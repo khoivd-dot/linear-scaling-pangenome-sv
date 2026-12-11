@@ -1,4 +1,4 @@
-# Frontier realistic test 2: pre-registration (fixed 2026-12-11)
+# Frontier realistic test 2: pre-registration (fixed 2026-12-11) and results
 
 Status: **fixed.** Khoa approved this document as written on 2026-12-11 at 17:15 UTC, after two advisor reviews and before any new person was run. From this commit on, the "What is not changed after seeing results" rule applies; any change goes in a Deviations section. The first realistic test (`FRONTIER_REALISTIC.md`) dropped the claim, and its verdict stands. This is a new test with new people, not a rerun.
 
@@ -77,3 +77,50 @@ The people, the region, the panels, the index, the read handling, the scorer and
 ## Cost
 
 One GitHub run (stage `frontier-realistic`, `masked_index=true`, `from_run=46495187304` for the panels, before those panels expire on 2026-12-30): 11 people × 8 read shards (4-18 minutes each in the first test, more with S3 retries), at about 20 jobs at a time, then one genotyping job per person: about 3-5 hours wall time. GitHub runners are free on this public repository. Recruited reads are kept 5 days; if genotyping has to be redone after that, the reads are streamed again.
+
+
+## Results (run 48834212284, 2026-12-11)
+
+**The pre-registered claim survives.** All three kill criteria were checked by `frontier/realistic.py` in the run itself (`frontier_runs/frontier_realistic_rept2.json`), and none fires:
+
+| Criterion | Rule (claim dropped if) | Result |
+| --- | --- | --- |
+| 1 | median paired in-SD gain < 0.01 | +0.060 |
+| 2 | 95% bootstrap interval of the mean includes 0 | +0.038 to +0.080 |
+| 3 | NA12878 gain vs GIAB HG001 v4.2.1 <= 0.005 | +0.011 |
+
+All 11 held-out people completed (10 new + NA12878; the 8-person minimum is met). Path-walk beat the standard panel inside SDs for all 11.
+
+| Person | Standard panel, in-SD F1 | Path-walk, in-SD F1 | Gain | In-SD truth records |
+| --- | --- | --- | --- | --- |
+| NA19468 | 0.587 | 0.710 | +0.123 | 2,741 |
+| NA20827 | 0.716 | 0.815 | +0.099 | 1,680 |
+| HG00272 | 0.751 | 0.834 | +0.083 | 1,930 |
+| HG02293 | 0.774 | 0.854 | +0.080 | 2,222 |
+| HG02040 | 0.778 | 0.855 | +0.077 | 1,716 |
+| NA18960 | 0.806 | 0.865 | +0.060 | 2,129 |
+| HG02622 | 0.642 | 0.686 | +0.044 | 2,130 |
+| HG01150 | 0.815 | 0.850 | +0.035 | 1,919 |
+| HG03927 | 0.828 | 0.856 | +0.029 | 1,346 |
+| NA12878 | 0.870 | 0.880 | +0.011 | 521 |
+| HG03804 | 0.716 | 0.724 | +0.008 | 2,104 |
+
+vcfeval genotype-match F1 inside GIAB v3.3 segdups, within each person's callable regions. Without NA12878 (sensitivity result, not the verdict): median +0.068, interval +0.043 to +0.084.
+
+**What else the run shows (reported, not part of the verdict):**
+
+- **Outside SDs, path-walk is slightly worse.** Its vcfeval F1 outside SDs is below the standard panel's for all 11 people, by 0.004 to 0.022 (for example 0.905 vs 0.894 for HG00272; same vcfeval scoring as the verdict). The gain is specific to the duplications; outside them the standard panel should stay the default.
+- **Genotyping quality control.** Outside-SD truvari genotype concordance with the standard panel was 0.954 to 0.994 for every person (NA12878 0.994 despite the haplotype split noted above), so the coverage-estimate failure of the first test did not recur.
+- **The rule-3 margin is thin.** NA12878's gain (+0.011) is just over the 0.005 threshold, on 521 easier, small-variant SD sites. HG03804's gain (+0.008) is the smallest of the ten new people.
+- **Index k-mers (known-gap check).** The masked index has about 7% fewer unique k-mers than the first test's index for both panels (standard: 472,034 vs 507,381; path-walk: 430,954 vs 464,643), and about 390 (standard) and 360 (path-walk) more bubbles with no unique k-mer. The loss is similar for the two panels.
+
+## Deviations
+
+- **Jobs refused for billing, then retried.** The repository was private when the run started, so GitHub Actions billed minutes, and GitHub refused to start 14 read jobs (HG03804, HG03927, NA12878) for "failed payments or spending limit". Khoa made the repository public and the failed jobs were rerun (attempt 2, `rerun-failed-jobs`). All 11 genotyping jobs and the summary ran again in attempt 2 on the same index and reads. No person was replaced. The incomplete attempt-1 summary was committed automatically (9ed2d99) and overwritten by attempt 2 (6ee9407); it was not used.
+- **Cost line.** "GitHub runners are free on this public repository" was wrong at the time of fixing: the repository was private.
+
+## What this does and does not show
+
+In ten people never used to build or tune the method, plus NA12878 against an outside truth, path-walk panels genotype 22q11.2 segmental duplications better than the standard vg deconstruct panel from k-mer-recruited whole-genome 30x short reads, with a region-masked PanGenie index. The gain (median +0.060 F1) is smaller than on the 11 development people with the same index and reads (+0.082, same scorer; development numbers were visible when the fix was chosen) and comes with a small loss outside duplications.
+
+It does not show: other loci or a genome-wide index; other read depths; that path-walk beats dedicated tools (Locityper, ctyper, Parascopy), which were not compared; or that the truth inside SDs is right, since ten of the eleven people's truth comes from assembly alignments to GRCh38, the same kind of alignment the path-walk caller uses. A head-to-head with those tools, on their own loci and on less circular truth, is a separate test to pre-register.
