@@ -2,6 +2,7 @@
 # Tier 4 truth sets for the scored haplotypes, per region:
 #   HG00673, HG00733  dipcall-style calls from the HPRC winnowmap GRCh38 alignments (tier3/truth_calls.py)
 #   HG002             GIAB HG002 Q100 v5.0q benchmark (giab_truth.py); SV scoring uses its stvar regions
+#   NA12878           with GIAB_HG001=1: GIAB HG001 v4.2.1 small-variant benchmark (realistic test 2)
 # Writes $W/truth/<region>_<sample>_<hap>.{vcf,bed} and $W/truthsv/<region>_<sample>_<hap>.bed.
 #   truth.sh REGION [REGION ...]      (needs fetch_ref.sh for each chromosome first)
 # TRUTH_SAMPLES="SAMPLE:S3DIR ..." replaces the assembly-truth samples (frontier-realistic: frontier/realistic.py truth-samples).
@@ -30,4 +31,12 @@ for reg in "$@"; do
   $PY "$T/giab_truth.py" giab/smvar.vcf.gz giab/stvar.vcf.gz giab/smvar.benchmark.bed giab/stvar.benchmark.bed \
     $chrom $start $end truth/$reg truthsv/$reg
   rm -f truthsv/${reg}_HG002_*.vcf
+  if [ "${GIAB_HG001:-0}" = 1 ]; then   # realistic test 2: NA12878, GIAB HG001 v4.2.1 (small variants only)
+    H=https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/NA12878_HG001/NISTv4.2.1/GRCh38/HG001_GRCh38_1_22_v4.2.1_benchmark
+    for f in vcf.gz vcf.gz.tbi bed; do
+      [ -s giab/hg001.$f ] || curl -sS -f --retry 6 --retry-all-errors --retry-delay 10 -o giab/hg001.$f $H.$f
+    done
+    $PY "$T/giab_truth.py" giab/hg001.vcf.gz - giab/hg001.bed giab/hg001.bed $chrom $start $end truth/$reg truthsv/$reg NA12878
+    rm -f truthsv/${reg}_NA12878_*.vcf
+  fi
 done

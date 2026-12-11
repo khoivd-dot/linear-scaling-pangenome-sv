@@ -1,0 +1,503 @@
+{
+ "gate": "standard panel outside-SD truvari genotype concordance >= 0.95",
+ "people": {
+  "HG002": {
+   "diag": {
+    "sample": "HG002",
+    "reads_url": "https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/data/AshkenazimTrio/HG002_NA24385_son/NIST_HiSeq_HG002_Homogeneity-10953946/NHGRI_Illumina300X_AJtrio_novoalign_bams/HG002.GRCh38.60x.1.bam",
+    "subsample": "42.72",
+    "arms": [
+     "A",
+     "C",
+     "AM",
+     "CM",
+     "Cc"
+    ],
+    "alts": [],
+    "reads": {
+     "A": 899154,
+     "C": 7470328
+    }
+   },
+   "arms": {
+    "A": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9309,
+      "truvari_other_gt_concordance": 0.9833,
+      "truvari_sd_f1": 0.9493,
+      "vcfeval_sd_f1": 0.9339,
+      "vcfeval_other_f1": 0.9218,
+      "kmer_abundance_peak": 30
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9371,
+      "truvari_other_gt_concordance": 0.9763,
+      "truvari_sd_f1": 0.9646,
+      "vcfeval_sd_f1": 0.9187,
+      "vcfeval_other_f1": 0.914,
+      "kmer_abundance_peak": 30
+     },
+     "recovers": true
+    },
+    "C": {
+     "deconstruct": {
+      "truvari_other_recall": 0.7261,
+      "truvari_other_gt_concordance": 0.7096,
+      "truvari_sd_f1": 0.8671,
+      "vcfeval_sd_f1": 0.6654,
+      "vcfeval_other_f1": 0.5282,
+      "kmer_abundance_peak": 1
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.6768,
+      "truvari_other_gt_concordance": 0.6862,
+      "truvari_sd_f1": 0.8149,
+      "vcfeval_sd_f1": 0.574,
+      "vcfeval_other_f1": 0.4838,
+      "kmer_abundance_peak": 1
+     },
+     "recovers": false
+    },
+    "AM": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9262,
+      "truvari_other_gt_concordance": 0.9842,
+      "truvari_sd_f1": 0.953,
+      "vcfeval_sd_f1": 0.9376,
+      "vcfeval_other_f1": 0.9171,
+      "kmer_abundance_peak": 30
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9339,
+      "truvari_other_gt_concordance": 0.9769,
+      "truvari_sd_f1": 0.9646,
+      "vcfeval_sd_f1": 0.9238,
+      "vcfeval_other_f1": 0.9084,
+      "kmer_abundance_peak": 30
+     },
+     "recovers": true
+    },
+    "CM": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9277,
+      "truvari_other_gt_concordance": 0.9858,
+      "truvari_sd_f1": 0.9479,
+      "vcfeval_sd_f1": 0.9337,
+      "vcfeval_other_f1": 0.9181,
+      "kmer_abundance_peak": 30
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9368,
+      "truvari_other_gt_concordance": 0.9776,
+      "truvari_sd_f1": 0.9534,
+      "vcfeval_sd_f1": 0.9065,
+      "vcfeval_other_f1": 0.9077,
+      "kmer_abundance_peak": 30
+     },
+     "recovers": true
+    },
+    "Cc": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9121,
+      "truvari_other_gt_concordance": 0.979,
+      "truvari_sd_f1": 0.9287,
+      "vcfeval_sd_f1": 0.8955,
+      "vcfeval_other_f1": 0.9014,
+      "kmer_abundance_peak": 132
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9183,
+      "truvari_other_gt_concordance": 0.9713,
+      "truvari_sd_f1": 0.9279,
+      "vcfeval_sd_f1": 0.8665,
+      "vcfeval_other_f1": 0.8911,
+      "kmer_abundance_peak": 132
+     },
+     "recovers": true
+    }
+   },
+   "nygc_vs_truth": null
+  },
+  "HG00350": {
+   "diag": {
+    "sample": "HG00350",
+    "reads_url": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240254/HG00350.final.cram",
+    "subsample": "-",
+    "arms": [
+     "A",
+     "C",
+     "AM",
+     "CM",
+     "Cc"
+    ],
+    "alts": [
+     "chr22_KI270875v1_alt",
+     "chr22_KI270878v1_alt",
+     "chr22_KI270879v1_alt",
+     "chr22_KI270876v1_alt",
+     "chr22_KI270877v1_alt",
+     "chr22_GL383583v2_alt",
+     "chr22_GL383582v2_alt",
+     "chr22_KB663609v1_alt",
+     "chr22_KI270928v1_alt"
+    ],
+    "reads": {
+     "A": 1290296,
+     "C": 7981420
+    }
+   },
+   "arms": {
+    "A": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9333,
+      "truvari_other_gt_concordance": 0.9813,
+      "truvari_sd_f1": 0.8958,
+      "vcfeval_sd_f1": 0.7624,
+      "vcfeval_other_f1": 0.9334,
+      "kmer_abundance_peak": 38
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9408,
+      "truvari_other_gt_concordance": 0.9787,
+      "truvari_sd_f1": 0.9518,
+      "vcfeval_sd_f1": 0.8537,
+      "vcfeval_other_f1": 0.9121,
+      "kmer_abundance_peak": 38
+     },
+     "recovers": true
+    },
+    "C": {
+     "deconstruct": {
+      "truvari_other_recall": 0.671,
+      "truvari_other_gt_concordance": 0.7871,
+      "truvari_sd_f1": 0.8346,
+      "vcfeval_sd_f1": 0.6241,
+      "vcfeval_other_f1": 0.5612,
+      "kmer_abundance_peak": 1
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.6679,
+      "truvari_other_gt_concordance": 0.7818,
+      "truvari_sd_f1": 0.8946,
+      "vcfeval_sd_f1": 0.6607,
+      "vcfeval_other_f1": 0.5413,
+      "kmer_abundance_peak": 1
+     },
+     "recovers": false
+    },
+    "AM": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9346,
+      "truvari_other_gt_concordance": 0.9803,
+      "truvari_sd_f1": 0.894,
+      "vcfeval_sd_f1": 0.764,
+      "vcfeval_other_f1": 0.9304,
+      "kmer_abundance_peak": 38
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9402,
+      "truvari_other_gt_concordance": 0.979,
+      "truvari_sd_f1": 0.952,
+      "vcfeval_sd_f1": 0.8522,
+      "vcfeval_other_f1": 0.9123,
+      "kmer_abundance_peak": 38
+     },
+     "recovers": true
+    },
+    "CM": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9352,
+      "truvari_other_gt_concordance": 0.981,
+      "truvari_sd_f1": 0.8948,
+      "vcfeval_sd_f1": 0.8002,
+      "vcfeval_other_f1": 0.9304,
+      "kmer_abundance_peak": 38
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9405,
+      "truvari_other_gt_concordance": 0.9777,
+      "truvari_sd_f1": 0.9525,
+      "vcfeval_sd_f1": 0.8855,
+      "vcfeval_other_f1": 0.9092,
+      "kmer_abundance_peak": 38
+     },
+     "recovers": true
+    },
+    "Cc": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9271,
+      "truvari_other_gt_concordance": 0.9808,
+      "truvari_sd_f1": 0.8542,
+      "vcfeval_sd_f1": 0.6648,
+      "vcfeval_other_f1": 0.9227,
+      "kmer_abundance_peak": 137
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9343,
+      "truvari_other_gt_concordance": 0.9745,
+      "truvari_sd_f1": 0.9254,
+      "vcfeval_sd_f1": 0.7625,
+      "vcfeval_other_f1": 0.9009,
+      "kmer_abundance_peak": 137
+     },
+     "recovers": true
+    }
+   },
+   "nygc_vs_truth": null
+  },
+  "HG01109": {
+   "diag": {
+    "sample": "HG01109",
+    "reads_url": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988842/HG01109.final.cram",
+    "subsample": "-",
+    "arms": [
+     "A",
+     "C",
+     "AM",
+     "CM",
+     "Cc"
+    ],
+    "alts": [
+     "chr22_KI270875v1_alt",
+     "chr22_KI270878v1_alt",
+     "chr22_KI270879v1_alt",
+     "chr22_KI270876v1_alt",
+     "chr22_KI270877v1_alt",
+     "chr22_GL383583v2_alt",
+     "chr22_GL383582v2_alt",
+     "chr22_KB663609v1_alt",
+     "chr22_KI270928v1_alt"
+    ],
+    "reads": {
+     "A": 1026803,
+     "C": 5971276
+    }
+   },
+   "arms": {
+    "A": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9201,
+      "truvari_other_gt_concordance": 0.9774,
+      "truvari_sd_f1": 0.8888,
+      "vcfeval_sd_f1": 0.7213,
+      "vcfeval_other_f1": 0.9121,
+      "kmer_abundance_peak": 29
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9127,
+      "truvari_other_gt_concordance": 0.9793,
+      "truvari_sd_f1": 0.9462,
+      "vcfeval_sd_f1": 0.8403,
+      "vcfeval_other_f1": 0.9033,
+      "kmer_abundance_peak": 29
+     },
+     "recovers": true
+    },
+    "C": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9144,
+      "truvari_other_gt_concordance": 0.9747,
+      "truvari_sd_f1": 0.8931,
+      "vcfeval_sd_f1": 0.7382,
+      "vcfeval_other_f1": 0.8995,
+      "kmer_abundance_peak": 28
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9075,
+      "truvari_other_gt_concordance": 0.9737,
+      "truvari_sd_f1": 0.9444,
+      "vcfeval_sd_f1": 0.8124,
+      "vcfeval_other_f1": 0.8903,
+      "kmer_abundance_peak": 28
+     },
+     "recovers": true
+    },
+    "AM": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9177,
+      "truvari_other_gt_concordance": 0.9759,
+      "truvari_sd_f1": 0.8895,
+      "vcfeval_sd_f1": 0.7282,
+      "vcfeval_other_f1": 0.9062,
+      "kmer_abundance_peak": 29
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9268,
+      "truvari_other_gt_concordance": 0.9764,
+      "truvari_sd_f1": 0.9543,
+      "vcfeval_sd_f1": 0.8469,
+      "vcfeval_other_f1": 0.9053,
+      "kmer_abundance_peak": 29
+     },
+     "recovers": true
+    },
+    "CM": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9159,
+      "truvari_other_gt_concordance": 0.977,
+      "truvari_sd_f1": 0.8934,
+      "vcfeval_sd_f1": 0.7463,
+      "vcfeval_other_f1": 0.906,
+      "kmer_abundance_peak": 29
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.908,
+      "truvari_other_gt_concordance": 0.9764,
+      "truvari_sd_f1": 0.9437,
+      "vcfeval_sd_f1": 0.8286,
+      "vcfeval_other_f1": 0.8955,
+      "kmer_abundance_peak": 29
+     },
+     "recovers": true
+    },
+    "Cc": {
+     "deconstruct": {
+      "truvari_other_recall": 0.8983,
+      "truvari_other_gt_concordance": 0.964,
+      "truvari_sd_f1": 0.8527,
+      "vcfeval_sd_f1": 0.6338,
+      "vcfeval_other_f1": 0.8789,
+      "kmer_abundance_peak": 129
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9045,
+      "truvari_other_gt_concordance": 0.9596,
+      "truvari_sd_f1": 0.8954,
+      "vcfeval_sd_f1": 0.7142,
+      "vcfeval_other_f1": 0.8689,
+      "kmer_abundance_peak": 129
+     },
+     "recovers": true
+    }
+   },
+   "nygc_vs_truth": null
+  },
+  "HG03654": {
+   "diag": {
+    "sample": "HG03654",
+    "reads_url": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3989196/HG03654.final.cram",
+    "subsample": "-",
+    "arms": [
+     "A",
+     "C",
+     "AM",
+     "CM",
+     "Cc"
+    ],
+    "alts": [
+     "chr22_KI270875v1_alt",
+     "chr22_KI270878v1_alt",
+     "chr22_KI270879v1_alt",
+     "chr22_KI270876v1_alt",
+     "chr22_KI270877v1_alt",
+     "chr22_GL383583v2_alt",
+     "chr22_GL383582v2_alt",
+     "chr22_KB663609v1_alt",
+     "chr22_KI270928v1_alt"
+    ],
+    "reads": {
+     "A": 1055589,
+     "C": 6051075
+    }
+   },
+   "arms": {
+    "A": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9281,
+      "truvari_other_gt_concordance": 0.9809,
+      "truvari_sd_f1": 0.9086,
+      "vcfeval_sd_f1": 0.833,
+      "vcfeval_other_f1": 0.9231,
+      "kmer_abundance_peak": 29
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9361,
+      "truvari_other_gt_concordance": 0.9716,
+      "truvari_sd_f1": 0.9581,
+      "vcfeval_sd_f1": 0.8721,
+      "vcfeval_other_f1": 0.9063,
+      "kmer_abundance_peak": 29
+     },
+     "recovers": true
+    },
+    "C": {
+     "deconstruct": {
+      "truvari_other_recall": 0.6904,
+      "truvari_other_gt_concordance": 0.748,
+      "truvari_sd_f1": 0.7982,
+      "vcfeval_sd_f1": 0.6134,
+      "vcfeval_other_f1": 0.5516,
+      "kmer_abundance_peak": 1
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.7172,
+      "truvari_other_gt_concordance": 0.7464,
+      "truvari_sd_f1": 0.8317,
+      "vcfeval_sd_f1": 0.636,
+      "vcfeval_other_f1": 0.5565,
+      "kmer_abundance_peak": 1
+     },
+     "recovers": false
+    },
+    "AM": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9251,
+      "truvari_other_gt_concordance": 0.982,
+      "truvari_sd_f1": 0.9029,
+      "vcfeval_sd_f1": 0.8296,
+      "vcfeval_other_f1": 0.9208,
+      "kmer_abundance_peak": 30
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9298,
+      "truvari_other_gt_concordance": 0.9731,
+      "truvari_sd_f1": 0.9576,
+      "vcfeval_sd_f1": 0.8719,
+      "vcfeval_other_f1": 0.9,
+      "kmer_abundance_peak": 30
+     },
+     "recovers": true
+    },
+    "CM": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9248,
+      "truvari_other_gt_concordance": 0.9805,
+      "truvari_sd_f1": 0.9042,
+      "vcfeval_sd_f1": 0.7985,
+      "vcfeval_other_f1": 0.9197,
+      "kmer_abundance_peak": 30
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.9281,
+      "truvari_other_gt_concordance": 0.974,
+      "truvari_sd_f1": 0.9588,
+      "vcfeval_sd_f1": 0.8481,
+      "vcfeval_other_f1": 0.8997,
+      "kmer_abundance_peak": 30
+     },
+     "recovers": true
+    },
+    "Cc": {
+     "deconstruct": {
+      "truvari_other_recall": 0.9198,
+      "truvari_other_gt_concordance": 0.973,
+      "truvari_sd_f1": 0.8351,
+      "vcfeval_sd_f1": 0.6754,
+      "vcfeval_other_f1": 0.9007,
+      "kmer_abundance_peak": 97
+     },
+     "pathwalk": {
+      "truvari_other_recall": 0.924,
+      "truvari_other_gt_concordance": 0.9666,
+      "truvari_sd_f1": 0.9217,
+      "vcfeval_sd_f1": 0.7561,
+      "vcfeval_other_f1": 0.8863,
+      "kmer_abundance_peak": 97
+     },
+     "recovers": true
+    }
+   },
+   "nygc_vs_truth": null
+  }
+ }
+}
