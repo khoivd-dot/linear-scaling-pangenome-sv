@@ -1,5 +1,7 @@
 # Frontier held-out test: PanGenie panels from path-walk and from vg deconstruct, on a sample not in the graph
 
+> **Region reads only (2026-12-11).** Every PanGenie number in this file used reads from the region alone. The pre-registered realistic test with whole-genome reads ([FRONTIER_REALISTIC.md](FRONTIER_REALISTIC.md)) failed its transfer check and dropped the claim that path-walk panels genotype SDs better.
+
 Gate review must-fix 2 ([FRONTIER_GATE1_REVIEW.md](FRONTIER_GATE1_REVIEW.md)): every haplotype scored so far
 was in the graph, so path-walk was in part reading back its own input. The use that matters for a reference
 pangenome is genotyping a new sample from short reads. This test builds the 22q11.2 graph without HG00733,
