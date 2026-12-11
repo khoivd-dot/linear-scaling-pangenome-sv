@@ -41,7 +41,9 @@ The diagnosis (`FRONTIER_GENOTYPING_NEXT.md`) found that the first test measured
 
 ## Precondition (checked on development data before any new person is run)
 
-With the fixed index, every one of the 11 people of the first test must reach outside-SD truvari genotype concordance of at least 0.95 with the standard panel. Seven have passed (0.970-0.987, run 48702519238). The other four (HG002, HG00350, HG01109, HG03654) are being re-streamed (run 48703495981) and will be checked the same way. If any of them fails, the test does not run; a new fix is checked on all 11 and needs a new pre-registration.
+With the fixed index, every one of the 11 people of the first test must reach outside-SD truvari genotype concordance of at least 0.95 with the standard panel. **Met for all 11 (0.970-0.987).** Seven passed in run 48702519238; the other four (HG002 0.986, HG00350 0.981, HG01109 0.977, HG03654 0.981) were re-streamed (run 48703495981) and passed in run 48710522058 (`frontier_runs/frontier_diagnose_rep3.json`), with PanGenie coverage estimates of 29-38, the same as on their region reads.
+
+Also visible on development data, and stated so the reader can weigh it: with the fixed index, path-walk's in-SD F1 gain over the 11 development people is +0.082 median (bootstrap interval of the mean +0.038 to +0.086, 10 of 11 positive). HG002 is the one loss (−0.027 against GIAB Q100), which would have fired criterion 3 had HG002 stayed the rule-3 person; Khoa chose NA12878 before this number was seen (the swap was decided on HG002's region-read result, −0.015).
 
 ## Missing data and stopping rule
 
