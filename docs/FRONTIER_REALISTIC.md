@@ -98,6 +98,8 @@ The split does not follow the CRAM batch (2504 vs 698-related) or the share of r
 
 **Post hoc index arm (not a verdict; 7 people only, because the first run's reads had expired):** flagging every candidate panel k-mer seen anywhere else in GRCh38 (481,878 k-mers) gives a median gain of +0.038 and an interval of −0.042 to +0.054 (the same 7 people gave +0.042 without it). It does not rescue the claim. It cannot flag paralog sequence that GRCh38 lacks, so it is not a test of an index that includes such sequence.
 
+**Diagnosis (2026-12-11, `FRONTIER_GENOTYPING_NEXT.md`):** PanGenie estimated a k-mer coverage of 1 on the recruited reads for every low-group person whose log could be checked (5 of 5), against 25-26 for the high group; on region reads all 11 people genotype well outside SDs, and the truth agrees with NYGC's 30x calls. The low group's failure was PanGenie's coverage estimate, not the panels or the truth. The verdict above stands.
+
 ### What still holds
 
 - The assembly-level results do not depend on short reads: released HPRC release 2 calls omit about half of the alignment-detectable variants in the 22q11.2 and SMN1/SMN2 SDs (`FRONTIER_E2.md`), path-walk re-calling recovers them (`FRONTIER_E1.md`, `FRONTIER_VALIDATION.md`), and on 500 planted paralog-specific variants path-walk places 490 in the right copy against 428 for vg deconstruct.

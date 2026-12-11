@@ -1,6 +1,6 @@
 # Next step after the realistic test: why short-read genotyping failed for most people (draft plan, 2026-12-11)
 
-Status: **Khoa approved step 1a, then 1b if 1a does not explain the result (2026-12-11).** Step 1a is the workflow stage `frontier-diagnose` (`pipeline/benchmark/frontier/diagnose.sh`, `diagnose.py`). The realistic test (`FRONTIER_REALISTIC.md`) dropped the claim that path-walk panels genotype segmental duplications (SDs) better. Khoa chose to write that up first, then plan a fix to the PanGenie index as a separate, newly pre-registered experiment. This is that plan. An independent review of the first draft (2026-12-11) found wrong comparisons and costs; this version fixes them. The main change from the request: the data point to a per-person zygosity problem more than to the index, so the plan diagnoses first.
+Status: **Khoa approved step 1a, then 1b if 1a does not explain the result (2026-12-11). Step 1a explained it; results below.** Step 1a is the workflow stage `frontier-diagnose` (`pipeline/benchmark/frontier/diagnose.sh`, `diagnose.py`). The realistic test (`FRONTIER_REALISTIC.md`) dropped the claim that path-walk panels genotype segmental duplications (SDs) better. Khoa chose to write that up first, then plan a fix to the PanGenie index as a separate, newly pre-registered experiment. This is that plan. An independent review of the first draft (2026-12-11) found wrong comparisons and costs; this version fixes them. The main change from the request: the data point to a per-person zygosity problem more than to the index, so the plan diagnoses first.
 
 ## What the realistic test leaves open
 
@@ -38,6 +38,33 @@ A to A′ shows what recruitment loses; A′ to B to C shows what extra reads do
 - **A does not recover for the low group either:** those people's reads differ in a way earlier runs never tested. That is a data question, not a panel question; report it and stop the short-read line unless Khoa wants it chased.
 
 Cost: 1a is about 11 × 2 PanGenie runs on region slices plus the log and truth checks, one GitHub run of 1-2 hours. 1b is 4 people × 3 arms × 2 panels = 24 PanGenie runs plus restreaming: these four people's shards took 253-1,073 seconds each, about 5 runner-hours in total, spread over parallel jobs. GitHub runners are free on this public repository. The 7 people's recruited reads from run 48653057192 are kept only until 2026-12-15 and have no alignment positions, so 1b restreams.
+
+## Step 1a results (run 48684476479, 2026-12-11)
+
+Summary `frontier_runs/frontier_diagnose_rep1.json`. **The gate's first outcome holds: PanGenie's logs explain the failure, and the truth is sound. Step 1b is not needed.**
+
+| Person | Group | Arm A (region reads): peak, outside-SD GT concordance | Arm C (recruited reads): peak, outside-SD GT concordance | NYGC 30x calls vs truth, outside / inside SDs (vcfeval F1) |
+|---|---|---|---|---|
+| HG01109 | high | 29, 0.977 | no log, 0.975 | 0.961 / 0.629 |
+| HG02178 | high | 27, 0.986 | 26, 0.981 | 0.959 / 0.421 |
+| NA20870 | high | 25, 0.982 | 25, 0.972 | 0.960 / 0.502 |
+| HG002 | low | 30, 0.983 | no log, 0.710 | (not in 1000 Genomes) |
+| HG00320 | low | 32, 0.985 | **1**, 0.592 | 0.960 / 0.497 |
+| HG00350 | low | 38, 0.981 | no log, 0.787 | 0.955 / 0.480 |
+| HG00738 | low | 28, 0.988 | **1**, 0.667 | 0.961 / 0.458 |
+| HG02135 | low | 30, 0.979 | **1**, 0.674 | 0.962 / 0.435 |
+| HG02984 | low | 32, 0.977 | **1**, 0.656 | 0.960 / 0.632 |
+| HG03654 | low | 29, 0.981 | no log, 0.748 | 0.952 / 0.687 |
+| NA18906 | low | 27, 0.975 | **1**, 0.593 | 0.949 / 0.626 |
+
+Peak = PanGenie's k-mer abundance peak, its coverage estimate, which sets the expected k-mer count for each genotype. Concordance = standard panel, truvari. Arm C has no log for the 4 people of the first realistic run, whose shards had expired; their concordance is from that run.
+
+- **Cause: PanGenie estimates coverage as 1 on the recruited reads for every low-group person with a log (5 of 5).** The high group gets 25-26, close to the 25-38 it estimates on region reads. With a coverage of 1, any k-mer count looks like several copies, which matches the zygosity errors.
+- **Region reads recover everyone.** In arm A all 11 people pass the gate (outside-SD concordance 0.975-0.988), HG002 included.
+- **The truth is sound.** The NYGC 30x GATK calls agree with the assembly truth outside SDs at vcfeval F1 0.949-0.962 for all ten 1000 Genomes people, with no low/high split.
+- **Not yet known: why the peak fails for some people and not others.** A likely mechanism (untested): the index covers all of chr22 plus the SD partners, so recruited reads from elsewhere on chr22 add many graph k-mers seen once or twice, and the histogram's first peak lands at 1. Whether it lands there seems to depend on how many such reads a person has.
+
+**Post hoc, not a verdict (region reads, chosen after the realistic test failed).** With arm A's reads, path-walk's in-SD vcfeval F1 gain over the standard panel is +0.091 median (mean +0.068, bootstrap interval +0.041 to +0.092), positive for 9 of 11 people. HG002 still loses (−0.015), so kill rule 3 would still fire. NYGC's linear-reference calls reach only 0.42-0.69 inside SDs against 0.66-0.93 for either PanGenie panel on region reads. These numbers come from alignment-selected reads, so they do not revive the dropped whole-genome claim (see the step 2 note on alignment-selected reads).
 
 ## Step 2: confirmatory test (only after the gate; pre-registered before any run)
 
