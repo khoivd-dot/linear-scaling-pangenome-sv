@@ -1,0 +1,14 @@
+# Held-out people for realistic test 2 (docs/FRONTIER_REALISTIC2.md), written by frontier/select_realistic2.py; the rule is in its docstring.
+# NA12878: rule-3 person (GIAB HG001 v4.2.1 truth), chosen by Khoa on 2026-12-11 in place of HG002.
+sample	population	superpopulation	truth	reads_url	subsample
+NA19468	LWK	AFR	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3239779/NA19468.final.cram	
+HG02622	GWD	AFR	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3989038/HG02622.final.cram	
+HG01150	CLM	AMR	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3988848/HG01150.final.cram	
+HG02293	PEL	AMR	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3989010/HG02293.final.cram	
+NA18960	JPT	EAS	HPP	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3239405/NA18960.final.cram	
+HG02040	KHV	EAS	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3242342/HG02040.final.cram	
+HG00272	FIN	EUR	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3240228/HG00272.final.cram	
+NA20827	TSI	EUR	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3239889/NA20827.final.cram	
+HG03804	BEB	SAS	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3989219/HG03804.final.cram	
+HG03927	BEB	SAS	HPRC	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/data/ERR3989230/HG03927.final.cram	
+NA12878	CEU	EUR	GIAB_HG001	https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/data/ERR3239334/NA12878.final.cram	

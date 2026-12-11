@@ -46,8 +46,8 @@ on:
       samples:
         description: "frontier-realistic: genotype only these held-out people (comma-separated; empty = all of tier4/haps_realistic.tsv)"
         default: ""
-      diag_fix:
-        description: "frontier-diagnose: also try the coverage-estimate fixes (masked-chr22 index, PanGenie -c)"
+      masked_index:
+        description: "frontier-realistic: realistic test 2 (docs/FRONTIER_REALISTIC2.md: masked-chr22 PanGenie index, tier4/haps_realistic2.tsv, NA12878 vs GIAB HG001); frontier-diagnose: also try the coverage-estimate fixes (masked-chr22 index, PanGenie -c)"
         type: boolean
         default: false
       reads_from:
@@ -56,6 +56,9 @@ on:
 
 env:
   HELDOUT_LEAVE_OUT: ${{ inputs.leave_out }}   # tier4/sets.py heldout: extra samples kept out of the panel
+  MASKED_INDEX: ${{ inputs.masked_index && '1' || '0' }}   # frontier/masked_ref.sh index (diagnose fix arms; realistic test 2)
+  REALISTIC_TABLE: ${{ inputs.stage == 'frontier-realistic' && inputs.masked_index && 'haps_realistic2.tsv' || '' }}   # frontier/realistic.py people
+  GIAB_HG001: ${{ inputs.stage == 'frontier-realistic' && inputs.masked_index && '1' || '0' }}   # tier4/truth.sh: NA12878 truth
 
 jobs:
   run:
@@ -951,7 +954,32 @@ jobs:
       - uses: actions/download-artifact@v4
         if: inputs.from_run != ''
         with: { name: ho-panels, path: /home/runner/work4/panels, run-id: "${{ inputs.from_run }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: re-elsewhere, path: /home/runner/work4 }
+      - name: "Realistic test 2 (docs/FRONTIER_REALISTIC2.md): masked index = chr22 N outside 18.4-21.7 Mb + SD partners + elsewhere k-mers"
+        if: inputs.masked_index
+        run: |
+          N=$(grep -c '>' $W/elsewhere.fa); echo "$N elsewhere k-mers"; [ "$N" = 481878 ] || { echo "elsewhere set differs from the pre-registered 481,878"; exit 1; }
+          bash pipeline/benchmark/frontier/masked_ref.sh $W/ref/chr22.fa $W/partners.fa $W/elsewhere.fa $W/masked.fa
+          mkdir -p $W/idx $W/res; T0=$(date +%s)
+          docker run --rm -v $W:$W "$IMG" PanGenie-index -v $W/panels/$P.bubbles.vcf -r $W/masked.fa -t 4 -e 400000000 -o $W/idx/$P \
+            2> $W/res/index_$P.log || { tail -30 $W/res/index_$P.log; exit 1; }
+          tail -6 $W/res/index_$P.log; du -sh $W/idx
+          export WALL=$(( $(date +%s) - T0 )) N
+          # known-gap check (FRONTIER_REALISTIC2.md): unique k-mers of this panel in the masked index vs the first test's index
+          # (chr22 + partners); depends on the panel only, not on any person's reads. The first-test index is not used further.
+          cat $W/ref/chr22.fa $W/partners.fa > $W/small.fa; mkdir -p $W/idx1
+          docker run --rm -v $W:$W "$IMG" PanGenie-index -v $W/panels/$P.bubbles.vcf -r $W/small.fa -t 4 -e 400000000 -o $W/idx1/$P 2> $W/res/index1_$P.log \
+            || { tail -30 $W/res/index1_$P.log; exit 1; }
+          export KM="$(python3 pipeline/benchmark/frontier/realistic.py index-kmers $W/idx/${P}_chr22_kmers.tsv.gz)"
+          export K1="$(python3 pipeline/benchmark/frontier/realistic.py index-kmers $W/idx1/${P}_chr22_kmers.tsv.gz)"; rm -rf $W/idx1
+          python3 -c "import json, os; e = os.environ; json.dump({'reference': 'chr22 N-masked outside 18,400,001-21,700,000 + genomicSuperDups partners + ' + e['N'] + ' elsewhere k-mers (frontier/masked_ref.sh)',
+            'jellyfish_hash': 400000000, 'wall_seconds': int(e['WALL']), 'full_grch38_attempt': 'skipped (test 2 index is pre-registered)', 'image': e['IMG'],
+            'unique_kmers': {'masked_index': json.loads(e['KM']), 'first_test_index_chr22_plus_partners': json.loads(e['K1'])}},
+            open(e['W'] + '/res/index_' + e['P'] + '.json', 'w'), indent=1)"
+          cat $W/res/index_$P.json
       - name: PanGenie-index (full GRCh38 first; chr22 + genomicSuperDups partners of 22q11.2 if that fails)
+        if: ${{ !inputs.masked_index }}
         run: |
           mkdir -p $W/idx $W/res; D() { docker run --rm -v $W:$W "$IMG" "$@"; }
           ( while sleep 20; do free -m | awk '/^Mem/ {print $3}'; done ) > $W/mem.log & M=$!
@@ -969,9 +997,8 @@ jobs:
             'full_grch38_attempt': e['NOTE'] or 'succeeded', 'host_mem_peak_mb': max(map(int, open(e['W'] + '/mem.log').read().split() or [0])),
             'image': e['IMG']}, open(e['W'] + '/res/index_' + e['P'] + '.json', 'w'), indent=1)"
           cat $W/res/index_$P.json
-      - uses: actions/download-artifact@v4
-        with: { name: re-elsewhere, path: /home/runner/work4 }
       - name: "POST HOC index arm (chosen after the smoke run): the fallback reference plus every panel k-mer seen elsewhere in GRCh38"
+        if: ${{ !inputs.masked_index }}
         run: |
           cat $W/ref/chr22.fa $W/partners.fa $W/elsewhere.fa > $W/posthoc.fa; grep -c '>' $W/elsewhere.fa
           docker run --rm -v $W:$W "$IMG" PanGenie-index -v $W/panels/$P.bubbles.vcf -r $W/posthoc.fa -t 4 -e 400000000 -o $W/idx/$P-posthoc \
@@ -1096,7 +1123,8 @@ jobs:
           mkdir -p $R $W/geno; ls -l $W/shards; [ $(ls $W/shards/shard_${S}_*.json | wc -l) = 8 ] || { echo "missing shards"; exit 1; }
           python3 pipeline/benchmark/frontier/realistic.py reads-merge $S $R/reads_$S.json $W/shards/shard_${S}_*.json
           zcat $W/shards/shard_${S}_*.fq.gz > $W/reads.fq; echo "$(( $(wc -l < $W/reads.fq) / 4 )) recruited reads"
-          for P in deconstruct pathwalk deconstruct-posthoc pathwalk-posthoc; do
+          PS="deconstruct pathwalk"; [ $MASKED_INDEX = 1 ] || PS="$PS deconstruct-posthoc pathwalk-posthoc"
+          for P in $PS; do
             docker run --rm -v $W:$W "$IMG" PanGenie -f $W/idx/$P -i $W/reads.fq -s $S -j 4 -t 4 -e 400000000 -o $W/geno/${S}_$P 2> $W/geno/geno_$P.log \
               || { tail -30 $W/geno/geno_$P.log; exit 1; }
             tail -4 $W/geno/geno_$P.log
@@ -1105,7 +1133,8 @@ jobs:
       - name: Back to the panels' own calls; truvari (as frontier-heldout) and rtg vcfeval (genotype match) against the truth
         run: |
           F=pipeline/benchmark/frontier
-          for P in deconstruct pathwalk deconstruct-posthoc pathwalk-posthoc; do
+          PS="deconstruct pathwalk"; [ $MASKED_INDEX = 1 ] || PS="$PS deconstruct-posthoc pathwalk-posthoc"
+          for P in $PS; do
             G=$(ls $W/geno/${S}_${P}_genotyping*.vcf | head -1); grep -vc '^#' $G; B=${P%-posthoc}
             $PY $F/heldout.py primitives $G $W/panels/$B.alleles.tsv $R/calls_${S}_$P.vcf --json $R/prim_${S}_$P.json
             $PY $F/heldout.py score $R/calls_${S}_$P.vcf $W/panels/$B.alleles.tsv $R/score_${S}_$P.json \
@@ -1138,7 +1167,8 @@ jobs:
           OUT=frontier_realistic_rep${{ inputs.rep }}.json
           python3 pipeline/benchmark/frontier/realistic.py summarize res $OUT --previous docs/frontier_runs/frontier_heldout_reploo3c.json \
             --set run ${{ github.run_id }} --set panels_from_run "${{ inputs.from_run || github.run_id }}" --set panel_haplotypes ${{ inputs.panel }} \
-            --set read_handling "8 shards per person, BBDuk k=31 recruitment, k-mers repeated > 10 times elsewhere in GRCh38 dropped" --set samples_input "${{ inputs.samples }}" --set pangenie_image "${{ needs.ho-pangenie.outputs.image }}" \
+            --set read_handling "8 shards per person, BBDuk k=31 recruitment, k-mers repeated > 10 times elsewhere in GRCh38 dropped" \
+            --set test "${{ inputs.masked_index && 'realistic test 2 (docs/FRONTIER_REALISTIC2.md, masked index, haps_realistic2.tsv)' || 'realistic test 1 (docs/FRONTIER_REALISTIC.md)' }}" --set samples_input "${{ inputs.samples }}" --set pangenie_image "${{ needs.ho-pangenie.outputs.image }}" \
             --set graph "22q11.2 (chr22:18.6-21.5 Mb) monolithic, pggb -p 98 -s 10000 -k 47, GRCh38 + panel haplotypes; max_missing 1"
           echo "OUT=$OUT" >> $GITHUB_ENV
       - name: Commit the run summary to the branch (docs/frontier_runs/)
@@ -1180,8 +1210,7 @@ jobs:
       matrix:
         sample: ${{ fromJSON(needs.dg-plan.outputs.samples) }}
     env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python, R: /home/runner/work4/res, S: "${{ matrix.sample }}",
-           IMG: "quay.io/biocontainers/pangenie:4.2.1--h077b44d_0@sha256:db24bebb23958d0ecfe765dc73bae5bfea58970552561285832c823efc02e66a",
-           DIAG_FIX: "${{ inputs.diag_fix && '1' || '0' }}" }
+           IMG: "quay.io/biocontainers/pangenie:4.2.1--h077b44d_0@sha256:db24bebb23958d0ecfe765dc73bae5bfea58970552561285832c823efc02e66a" }
     steps:
       - uses: actions/checkout@v4
       - name: Free disk; samtools, bcftools; pysam, truvari; RTG Tools 3.12.1; PanGenie image; NYGC GRCh38 (CRAMs)
@@ -1192,7 +1221,7 @@ jobs:
           curl -sSL -o rtg.zip https://github.com/RealTimeGenomics/rtg-tools/releases/download/3.12.1/rtg-tools-3.12.1-linux-x64.zip
           unzip -q rtg.zip -d /home/runner && mv /home/runner/rtg-tools-3.12.1 /home/runner/rtg && printf 'RTG_TALKBACK=false\nRTG_USAGE=false\n' >> /home/runner/rtg/rtg.cfg
           docker pull -q "$IMG"
-          if [ $S != HG002 ] || [ $DIAG_FIX = 1 ]; then
+          if [ $S != HG002 ] || [ $MASKED_INDEX = 1 ]; then
             mkdir -p $W/nygc && cd $W/nygc; B=https://1000genomes.s3.amazonaws.com/technical/reference/GRCh38_reference_genome
             for f in GRCh38_full_analysis_set_plus_decoy_hla.fa GRCh38_full_analysis_set_plus_decoy_hla.fa.fai; do
               curl -sS -f --retry 6 --retry-all-errors --retry-delay 10 -o $f $B/$f; done
@@ -1208,7 +1237,7 @@ jobs:
         continue-on-error: true   # kept 5 days; the 4 people of the first realistic run have none
         with: { pattern: "re-shard-${{ matrix.sample }}-*", path: /home/runner/work4/shards, merge-multiple: true, run-id: "${{ inputs.reads_from }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
-        if: inputs.diag_fix
+        if: inputs.masked_index
         with: { name: re-elsewhere, path: /home/runner/work4, run-id: "${{ inputs.reads_from }}", github-token: "${{ github.token }}" }
       - run: ls $W/idx | head; ls $W/shards 2>/dev/null | head -3; bash pipeline/benchmark/frontier/diagnose.sh $S
       - uses: actions/upload-artifact@v4

@@ -9,7 +9,7 @@
 #   C  the realistic test's recruited reads (8 shards), if all 8 are in shards/.
 # Truth check without PanGenie (1000 Genomes people only): the NYGC 30x GATK calls (3202-sample release, FILTER PASS)
 # for this person, scored with the same vcfeval against the same assembly truth.
-# With DIAG_FIX=1 (fix search, FRONTIER_GENOTYPING_NEXT.md step 2 prep), two candidate fixes for the coverage estimate:
+# With MASKED_INDEX=1 (fix search, FRONTIER_GENOTYPING_NEXT.md step 2 prep), two candidate fixes for the coverage estimate:
 #   CM  recruited reads, index on chr22 masked with N outside 18.4-21.7 Mb + SD partners + every panel k-mer seen
 #       elsewhere in GRCh38 ($W/elsewhere.fa), so graph k-mers elsewhere on chr22 cannot collect stray reads;
 #   Cc  recruited reads, the original index, PanGenie -c (histogram of all read k-mers, second peak = coverage);
@@ -34,25 +34,10 @@ fi
 for X in "${ARMS[@]}"; do echo "arm $X: $(( $(wc -l < "$W/reads_$X.fq") / 4 )) reads"; done
 declare -A IDX=() OPT=() RD=()
 for X in "${ARMS[@]}"; do IDX[$X]=idx; OPT[$X]=""; RD[$X]=$X; done
-if [ "${DIAG_FIX:-0}" = 1 ]; then
+if [ "${MASKED_INDEX:-0}" = 1 ]; then
   awk '{print $1":"$2+1"-"$3}' "$F/../tier4/r22_sd_partners.bed" > "$W/partners.reg"
   samtools faidx "$REF" -r "$W/partners.reg" | sed 's/^>\(.*\):\(.*\)-\(.*\)/>\1_\2_\3/' > "$W/partners.fa"
-  python3 - "$W/ref/chr22.fa" "$W/masked.fa" <<'PY'
-import sys
-name, seq = None, []
-for line in open(sys.argv[1]):
-    if line.startswith(">"):
-        name = line
-    else:
-        seq.append(line.strip())
-s = "".join(seq); lo, hi = 18_400_000, 21_700_000
-s = "N" * lo + s[lo:hi] + "N" * (len(s) - hi)
-with open(sys.argv[2], "w") as o:
-    o.write(name)
-    for i in range(0, len(s), 60):
-        o.write(s[i:i + 60] + "\n")
-PY
-  cat "$W/partners.fa" "$W/elsewhere.fa" >> "$W/masked.fa"; mkdir -p "$W/idxm"
+  bash "$F/masked_ref.sh" "$W/ref/chr22.fa" "$W/partners.fa" "$W/elsewhere.fa" "$W/masked.fa"; mkdir -p "$W/idxm"
   for P in deconstruct pathwalk; do
     docker run --rm -v "$W:$W" "$IMG" PanGenie-index -v "$W/panels/$P.bubbles.vcf" -r "$W/masked.fa" -t 4 -e 400000000 -o "$W/idxm/$P" \
       2> "$R/index_masked_$P.log" || { tail -30 "$R/index_masked_$P.log"; exit 1; }
@@ -81,7 +66,7 @@ for X in "${ARMS[@]}"; do
   done
 done
 
-if [ "$S" != HG002 ] && [ "${DIAG_FIX:-0}" != 1 ]; then
+if [ "$S" != HG002 ] && [ "${MASKED_INDEX:-0}" != 1 ]; then
   V=https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/working/20201028_3202_raw_GT_with_annot/20201028_CCDG_14151_B01_GRM_WGS_2020-08-05_chr22.recalibrated_variants.vcf.gz
   for try in 1 2 3 4; do
     bcftools view -r chr22:18000001-22000000 -s "$S" -f PASS "$V" -Ou | bcftools view -i 'GT="alt"' -Ou \

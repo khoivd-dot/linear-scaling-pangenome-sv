@@ -4,6 +4,8 @@ import json
 import os
 import sys
 
+import pytest
+
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "benchmark", "frontier"))
 import realistic  # noqa: E402
@@ -204,3 +206,66 @@ def test_kmer_filter_writes_kmers_seen_elsewhere(tmp_path, monkeypatch):
                                str(tmp_path / "o.fa"), elsewhere_fa=str(tmp_path / "e.fa"))
     assert sorted(dict(realistic.read_fasta(str(tmp_path / "e.fa"))).values()) == ["AAC", "CAA"]
     assert st["kmers_seen_elsewhere"] == 2
+
+
+TABLE2 = os.path.join(ROOT, "pipeline", "benchmark", "tier4", "haps_realistic2.tsv")
+
+
+def test_table2_is_ten_new_people_plus_na12878_disjoint_from_test1_and_panel():
+    rows = realistic.load_table(TABLE2)
+    names = [r["sample"] for r in rows]
+    assert len(names) == 11 and len(set(names)) == 11 and names[-1] == "NA12878" and rows[-1]["truth"] == "GIAB_HG001"
+    test1 = {r["sample"] for r in realistic.load_table(os.path.join(ROOT, "pipeline", "benchmark", "tier4", "haps_realistic.tsv"))}
+    panel = {l.split("\t")[1] for l in open(os.path.join(ROOT, "pipeline", "benchmark", "tier4", "haps_heldout.tsv"))
+             if not l.startswith("region")}
+    assert not set(names) & (test1 | panel | {"HG00673", "HG00733"})
+    assert sorted(r["superpopulation"] for r in rows[:10]) == sorted(["AFR", "AMR", "EAS", "EUR", "SAS"] * 2)
+    assert all(r["reads_url"].endswith(".final.cram") for r in rows)
+
+
+def test_test2_rule3_is_na12878_and_needs_eight_new_people(tmp_path, monkeypatch):
+    monkeypatch.setattr(realistic, "TABLE", TABLE2)
+    monkeypatch.setattr(realistic.load_table, "__defaults__", (TABLE2,))
+    rows = realistic.load_table()
+    new = [r["sample"] for r in rows[:10]]
+
+    def run(people):
+        res = tmp_path / f"res{len(people)}"
+        res.mkdir()
+        for s in people + ["NA12878"]:
+            for p, f1 in (("deconstruct", 0.80), ("pathwalk", 0.85)):
+                json.dump({"sd": {"f1": f1}}, open(res / f"vcfeval_{s}_{p}.json", "w"))
+        return realistic.summarize(str(res), str(tmp_path / "o.json"))["analysis"]
+
+    a = run(new[:7])
+    assert a["rule3_person"] == "NA12878" and a["verdict"]["claim"].startswith("no verdict (7 of 10")
+    a = run(new[:8])
+    assert a["verdict"]["claim"] == "survives" and "NA12878" in a["verdict"]["3_hg002"]["rule"]
+    assert "HG001" in a["verdict"]["3_hg002"]["rule"] and a["n"] == 9
+
+
+def test_giab_truth_names_outputs_by_sample_and_accepts_no_sv_vcf(tmp_path):
+    import subprocess
+    pysam = pytest.importorskip("pysam")
+    v = tmp_path / "s.vcf"
+    v.write_text("##fileformat=VCFv4.2\n##contig=<ID=chr22,length=1000>\n"
+                 '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n'
+                 "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tHG001\n"
+                 "chr22\t100\t.\tA\tG\t50\tPASS\t.\tGT\t0/1\nchr22\t200\t.\tC\tT\t50\tPASS\t.\tGT\t1/1\n")
+    pysam.tabix_index(str(v), preset="vcf", force=True)
+    (tmp_path / "b.bed").write_text("chr22\t50\t300\n")
+    subprocess.run([sys.executable, os.path.join(ROOT, "pipeline", "benchmark", "tier4", "giab_truth.py"), str(v) + ".gz", "-",
+                    str(tmp_path / "b.bed"), str(tmp_path / "b.bed"), "chr22", "0", "1000", str(tmp_path / "t"),
+                    str(tmp_path / "sv"), "NA12878"], check=True)
+    h1 = [l for l in open(tmp_path / "t_NA12878_1.vcf") if not l.startswith("##")]
+    h2 = [l for l in open(tmp_path / "t_NA12878_2.vcf") if not l.startswith("#")]
+    assert h1[0].rstrip().endswith("NA12878") and len(h1) == 2 and len(h2) == 2
+    assert open(tmp_path / "t_NA12878_1.bed").read() == "chr22\t50\t300\n"
+
+
+def test_index_kmers_counts_unique_kmers_per_bubble(tmp_path):
+    p = tmp_path / "x_chr22_kmers.tsv.gz"
+    with gzip.open(p, "wt") as fh:
+        fh.write("#chromosome\tposition\tallele_paths\tunique_kmers\tflanking_kmers\n")
+        fh.write("chr22\t100\t0,1\tAAA,CCC\tGGG\nchr22\t200\t0,1\tnan\tnan\nchr22\t300\t0\tTTT\tnan\n")
+    assert realistic.index_kmers(str(p)) == {"bubbles": 3, "bubbles_without_unique_kmers": 1, "unique_kmers": 3}

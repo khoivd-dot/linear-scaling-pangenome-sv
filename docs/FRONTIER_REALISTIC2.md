@@ -19,15 +19,25 @@ The diagnosis (`FRONTIER_GENOTYPING_NEXT.md`) found that the first test measured
 
 - **Graph and panels:** unchanged. The panels of run 46495187304 (one monolithic PGGB build of 22q11.2 from the 20 samples of `tier4/haps_heldout.tsv`; vg deconstruct and path-walk panels, `max_missing = 1`).
 - **Reads:** unchanged. Every primary read of each person's whole-genome 30x file, in 8 shards, kept by BBDuk if it shares a 31-mer with the region, its flanks or a panel allele (k-mers seen more than 10 times elsewhere in GRCh38 dropped).
-- **Index (the one change):** PanGenie-index on chr22 masked with N outside chr22:18,400,001-21,700,000, plus the 60 genomicSuperDups partner intervals of 22q11.2 (`tier4/r22_sd_partners.bed`), plus one record per candidate panel 31-mer seen at least once elsewhere in GRCh38 (the `re-elsewhere` set, 481,878 records on the panels of run 46495187304; the test's run must reproduce that count exactly). Built as in `frontier/diagnose.sh` with `DIAG_FIX=1`; for this test the realistic workflow's index step builds it.
-- **Known gap of the masked index:** the elsewhere set holds single-allele candidate k-mers. A k-mer spanning two nearby panel alleles that also occurs elsewhere on chr22 was flagged by the first index and is not flagged by this one, which may affect the two panels differently. Before the test, the number of unique k-mers per panel in the first and the masked index is reported for the development panels.
+- **Index (the one change):** PanGenie-index on chr22 masked with N outside chr22:18,400,001-21,700,000, plus the 60 genomicSuperDups partner intervals of 22q11.2 (`tier4/r22_sd_partners.bed`), plus one record per candidate panel 31-mer seen at least once elsewhere in GRCh38 (the `re-elsewhere` set, 481,878 records on the panels of run 46495187304; the test's run must reproduce that count exactly). Built by `frontier/masked_ref.sh`, the same script `frontier/diagnose.sh` uses with `MASKED_INDEX=1`; the realistic workflow builds it when dispatched with `masked_index=true`, and stops if the elsewhere set is not 481,878 records.
+- **Known gap of the masked index:** the elsewhere set holds single-allele candidate k-mers. A k-mer spanning two nearby panel alleles that also occurs elsewhere on chr22 was flagged by the first index and is not flagged by this one, which may affect the two panels differently. The run's index summary reports, per panel, the bubbles, the bubbles with no unique k-mer and the unique k-mers in both the first test's index and the masked index. This depends only on the panels, not on anyone's reads, and is reported, not used to decide anything.
 - **Scoring:** unchanged. rtg vcfeval in genotype-match mode against each person's diploid truth, inside the callable regions, split by GIAB v3.3 segdups; truvari alongside.
 
 ## People
 
 - **Development (never scored for the verdict):** the 11 people of the first test (NA18906, HG02984, HG01109, HG00738, HG02135, HG02178, HG00350, HG00320, NA20870, HG03654, HG002), plus HG00673 and HG00733 from earlier runs.
-- **New held-out people:** ten HPRC release 2 samples with a 1000 Genomes 30x NYGC CRAM (2504 or 698-related index), two per superpopulation, not in the graph panel and not a development person. The first test's rule is continued: per superpopulation the candidates sorted by name, shuffled with `random.Random(42)` (the same seed, no other seed tried), development people removed, and the next two in that order whose CRAM, CRAI and both winnowmap GRCh38 BAMs answer HTTP 200. A candidate who is a first-degree relative of a panel sample or of another chosen person (1000 Genomes pedigree file) is skipped. If a superpopulation has fewer than two eligible people, the shortfall is filled from the superpopulations in the order AFR, AMR, EAS, EUR, SAS. The selection script and the actual list go into this file before it is fixed.
-- **HG002 (decision pending, Khoa):** HG002 is the only person with a truth set made outside this project (GIAB Q100 v5.0q), but it is not independent: it was in the first test and in the diagnosis, and on region reads its path-walk gain is already known (−0.015, run 48684476479), which would trigger criterion 3. Run 48710522058 shows its value with the fixed index before the test. Options: keep criterion 3 with that value written here first; replace HG002 with a person not yet seen who has an outside truth set; or drop criterion 3 and decide on criteria 1-2 over the ten new people. This draft is not fixed until that choice is made.
+- **New held-out people:** ten HPRC release 2 samples with a 1000 Genomes 30x NYGC CRAM (2504 or 698-related index), two per superpopulation, not in the graph panel and not a development person. The first test's rule is continued: per superpopulation the candidates sorted by name, shuffled with `random.Random(42)` (the same seed, no other seed tried), development people removed, and the next two in that order whose CRAM, CRAI and both winnowmap GRCh38 BAMs answer HTTP 200. A candidate who is a first-degree relative of a panel sample or of another chosen person (1000 Genomes pedigree file) is skipped. If a superpopulation has fewer than two eligible people, the shortfall is filled from the superpopulations in the order AFR, AMR, EAS, EUR, SAS. NA12878 and its first-degree relatives are skipped too. Script: `frontier/select_realistic2.py` (candidates from the HPRC release 2 assembly index, `assemblies_release2_v1.0.index.csv`, 234 samples). Its `--check-first-test` mode, which leaves out the test-2 skips, reproduces the first test's ten people exactly, so the rule is the same one. Its output is `tier4/haps_realistic2.tsv`:
+
+  | Superpopulation | New people (population) |
+  |---|---|
+  | AFR | NA19468 (LWK), HG02622 (GWD) |
+  | AMR | HG01150 (CLM), HG02293 (PEL) |
+  | EAS | NA18960 (JPT), HG02040 (KHV) |
+  | EUR | HG00272 (FIN), NA20827 (TSI) |
+  | SAS | HG03804 (BEB), HG03927 (BEB) |
+
+  Each has a truth made the same way as in the first test (dipcall-style calls from the HPRC winnowmap GRCh38 alignments of both haplotypes; NA18960's assemblies sit in the HPP folder of the HPRC bucket). None of the ten has been used in the frontier work. HG03927's chr21 assemblies were one haplotype pair of the Tier 4 chr21 scaling graphs (`tier4/haps_arm.tsv`), which is another chromosome and another question, so it stays eligible; this is listed here so the reader can judge.
+- **Rule-3 person: NA12878 (Khoa's choice, 2026-12-11), in place of HG002.** HG002 is not independent any more: it was in the first test and the diagnosis, and its region-read path-walk gain is already known (−0.015, run 48684476479). NA12878 has a truth set made outside this project, the GIAB HG001 v4.2.1 GRCh38 small-variant benchmark, and has not been used anywhere in this project. Reads: its 1000 Genomes 30x NYGC CRAM (ERR3239334), handled like everyone else's (no subsampling). Two limits, stated before the run: HG001 v4.2.1 covers small variants only (no SV benchmark), and its benchmark regions cover 2.12 Mb of the 2.9 Mb region but only 326 kb of the 932 kb of segmental-duplication sequence in it, so NA12878's in-SD F1 rests on fewer sites than an HPRC person's. Its GTs are partly unphased; vcfeval's genotype match does not need phase, and the truvari numbers for NA12878 (haplotype-level) are reported only as quality control. HG002 becomes a development person.
 
 ## Precondition (checked on development data before any new person is run)
 
@@ -46,13 +56,13 @@ Per person, the paired in-SD genotype-match F1 difference (vcfeval, path-walk mi
 
 1. The median paired in-SD gain across the held-out people is below 0.01.
 2. The 95% bootstrap interval of the mean gain (10,000 resamples of people) includes 0.
-3. The HG002 gain against GIAB Q100 v5.0q is 0.005 or less.
+3. The NA12878 gain against GIAB HG001 v4.2.1 is 0.005 or less.
 
-"Held-out people" in criteria 1 and 2: depends on the HG002 decision above.
+"Held-out people" in criteria 1 and 2: the ten new people plus NA12878 (as HG002 was counted in the first test). The 8-person minimum of the stopping rule counts the ten new people only. Computed by `frontier/realistic.py` with `REALISTIC_TABLE=haps_realistic2.tsv`.
 
 ## What a pass would mean
 
-Path-walk panels genotype 22q11.2 SDs better than the standard panel from k-mer-recruited reads of whole-genome 30x files with a region-masked PanGenie index, in ten people not used to build or tune the method. It would say nothing about other loci, a genome-wide index or other read depths.
+Path-walk panels genotype 22q11.2 SDs better than the standard panel from k-mer-recruited reads of whole-genome 30x files with a region-masked PanGenie index, in eleven people (ten new, plus NA12878 against an outside truth) not used to build or tune the method. It would say nothing about other loci, a genome-wide index or other read depths.
 
 ## What is not changed after seeing results
 
@@ -60,4 +70,4 @@ The people, the region, the panels, the index, the read handling, the scorer and
 
 ## Cost
 
-One GitHub run: 10 people × 8 read shards (4-18 minutes each in the first test, more with S3 retries), at about 20 jobs at a time, then one genotyping job per person: about 3-5 hours wall time. GitHub runners are free on this public repository. Recruited reads are kept 5 days; if genotyping has to be redone after that, the reads are streamed again.
+One GitHub run (stage `frontier-realistic`, `masked_index=true`, `from_run=46495187304` for the panels, before those panels expire on 2026-12-30): 11 people × 8 read shards (4-18 minutes each in the first test, more with S3 retries), at about 20 jobs at a time, then one genotyping job per person: about 3-5 hours wall time. GitHub runners are free on this public repository. Recruited reads are kept 5 days; if genotyping has to be redone after that, the reads are streamed again.

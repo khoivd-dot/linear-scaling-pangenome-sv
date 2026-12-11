@@ -9,7 +9,11 @@ Writes, for HAP in 1 2:
   OUT_HG002_HAP.bed   smvar benchmark regions inside the region (all-sizes scoring)
   OUTSV_HG002_HAP.vcf the same calls; OUTSV_HG002_HAP.bed the stvar benchmark regions (SV scoring)
 
-    giab_truth.py SMVAR.vcf.gz STVAR.vcf.gz SMVAR.bed STVAR.bed CHROM START END OUT OUTSV
+    giab_truth.py SMVAR.vcf.gz STVAR.vcf.gz SMVAR.bed STVAR.bed CHROM START END OUT OUTSV [SAMPLE]
+
+SAMPLE (default HG002) names the outputs. STVAR.vcf.gz may be "-" (no SV benchmark, e.g. NA12878 = GIAB HG001
+v4.2.1, small variants only; its unphased GTs are split into haplotypes arbitrarily, which genotype-match vcfeval
+ignores but haplotype-level truvari does not).
 """
 import sys
 
@@ -42,24 +46,25 @@ def bed(path, chrom, start, end, out):
 
 
 def main():
-    smvar, stvar, smbed, stbed, chrom, start, end, out, outsv = sys.argv[1:]
+    smvar, stvar, smbed, stbed, chrom, start, end, out, outsv = sys.argv[1:10]
+    name = sys.argv[10] if len(sys.argv) > 10 else "HG002"
     start, end = int(start), int(end)
     calls = {1: set(), 2: set()}
-    for vcf in (smvar, stvar):
+    for vcf in [v for v in (smvar, stvar) if v != "-"]:
         for h, rec in records(vcf, chrom, start, end):
             if start < rec[0] <= end:
                 calls[h].add(rec)
     for h in (1, 2):
         for prefix in (out, outsv):
-            with open(f"{prefix}_HG002_{h}.vcf", "w") as fh:
+            with open(f"{prefix}_{name}_{h}.vcf", "w") as fh:
                 fh.write("##fileformat=VCFv4.2\n")
                 fh.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
-                fh.write("#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tHG002\n")
+                fh.write(f"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{name}\n")
                 for p, r, a in sorted(calls[h]):
                     fh.write(f"{chrom}\t{p}\t.\t{r}\t{a}\t60\tPASS\t.\tGT\t1\n")
-        bed(smbed, chrom, start, end, f"{out}_HG002_{h}.bed")
-        bed(stbed, chrom, start, end, f"{outsv}_HG002_{h}.bed")
-        print(f"HG002#{h}: {len(calls[h])} calls, {sum(len(r) != len(a) and max(len(r), len(a)) >= 50 for _, r, a in calls[h])} >= 50 bp")
+        bed(smbed, chrom, start, end, f"{out}_{name}_{h}.bed")
+        bed(stbed, chrom, start, end, f"{outsv}_{name}_{h}.bed")
+        print(f"{name}#{h}: {len(calls[h])} calls, {sum(len(r) != len(a) and max(len(r), len(a)) >= 50 for _, r, a in calls[h])} >= 50 bp")
 
 
 if __name__ == "__main__":

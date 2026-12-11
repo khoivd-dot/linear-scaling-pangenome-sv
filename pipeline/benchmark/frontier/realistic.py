@@ -46,7 +46,8 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-TABLE = os.path.join(HERE, "..", "tier4", "haps_realistic.tsv")
+# REALISTIC_TABLE=haps_realistic2.tsv selects realistic test 2 (docs/FRONTIER_REALISTIC2.md)
+TABLE = os.path.join(HERE, "..", "tier4", os.environ.get("REALISTIC_TABLE") or "haps_realistic.tsv")
 PANELS = ("deconstruct", "pathwalk")
 K = 31                                    # PanGenie's k-mer size
 FLANKED = ("chr22", 18_500_000, 21_600_000)   # 22q11.2 (chr22:18.6-21.5 Mb) with 100 kb flanks
@@ -54,6 +55,7 @@ UNPLACED_WEIGHT = 0.05                    # '*' (reads with no position) counted
 BOOT_N, BOOT_SEED = 10_000, 20261130
 # docs/FRONTIER_REALISTIC.md, "Kill criteria"
 MEDIAN_MIN, HG002_MIN, TRANSFER_DROP = 0.01, 0.005, 0.05
+MIN_NEW = 8   # docs/FRONTIER_REALISTIC2.md: no verdict if fewer than 8 of the 10 new people complete (test 2 only)
 
 
 def load_table(path=TABLE):
@@ -240,6 +242,22 @@ def kmer_filter(cand_fa, all_tsv, inside_tsv, out_fa, max_outside=10, elsewhere_
     if elsewhere_fa:
         st["kmers_seen_elsewhere"] = n
     return st
+
+
+def index_kmers(tsv_gz):
+    """Unique k-mers of a PanGenie-index <prefix>_<chrom>_kmers.tsv.gz (columns chrom, start, ?, unique k-mers,
+    flanking k-mers; "nan" = none): bubbles, bubbles with no unique k-mer, unique k-mers in all."""
+    n = empty = kmers = 0
+    with gzip.open(tsv_gz, "rt") as fh:
+        for line in fh:
+            if line.startswith("#"):
+                continue
+            col = line.rstrip("\n").split("\t")[3]
+            n += 1
+            k = 0 if col == "nan" else len(col.split(","))
+            empty += k == 0
+            kmers += k
+    return {"bubbles": n, "bubbles_without_unique_kmers": empty, "unique_kmers": kmers}
 
 
 def bbduk_counts(log):
@@ -441,20 +459,23 @@ def bootstrap_ci(x, n=BOOT_N, seed=BOOT_SEED, level=0.95):
     return [round(lo, 5), round(hi, 5)]
 
 
-def verdict(gains, hg002_gain):
-    """The three pre-registered kill criteria; any one met drops the claim."""
+def verdict(gains, hg002_gain, person="HG002", truth="GIAB Q100 v5.0q", n_new=None):
+    """The three pre-registered kill criteria; any one met drops the claim. person/truth: the rule-3 person (HG002 in
+    test 1, NA12878 with GIAB HG001 v4.2.1 in test 2); n_new (test 2): new people complete, no verdict below MIN_NEW."""
+    if n_new is not None and n_new < MIN_NEW:
+        return {"claim": f"no verdict ({n_new} of 10 new people complete, fewer than {MIN_NEW})"}
     if not gains:
         return {"claim": "not evaluable (no paired people)"}
     med, ci = statistics.median(gains), bootstrap_ci(gains)
     c1 = {"rule": f"median paired in-SD gain < {MEDIAN_MIN}", "value": round(med, 5), "killed": med < MEDIAN_MIN}
     c2 = {"rule": "95% bootstrap CI of the mean gain includes 0", "value": ci, "killed": ci[0] <= 0 <= ci[1]}
-    c3 = {"rule": f"HG002 gain vs GIAB Q100 v5.0q <= {HG002_MIN}", "value": hg002_gain,
+    c3 = {"rule": f"{person} gain vs {truth} <= {HG002_MIN}", "value": hg002_gain,
           "killed": None if hg002_gain is None else hg002_gain <= HG002_MIN}
     crit = {"1_median": c1, "2_bootstrap_ci": c2, "3_hg002": c3}
     if any(c["killed"] for c in crit.values()):
         claim = "dropped"
     elif c3["killed"] is None:
-        claim = "not confirmed (HG002 missing)"
+        claim = f"not confirmed ({person} missing)"
     else:
         claim = "survives"
     return dict(crit, claim=claim)
@@ -512,16 +533,19 @@ def analyse(d, previous=None, suffix=""):
             gains[s] = round(f["pathwalk"]["f1"] - f["deconstruct"]["f1"], 5)
     people = [s for s in gains if s in table]
     g = [gains[s] for s in people]
-    no_hg2 = [gains[s] for s in people if s != "HG002"]
-    hg2 = gains.get("HG002")
+    r3 = next((s for s, r in table.items() if r["truth"].startswith("GIAB")), "HG002")   # rule-3 person
+    test2 = r3 != "HG002"
+    no_hg2 = [gains[s] for s in people if s != r3]
+    hg2 = gains.get(r3)
     out = {"in_sd_vcfeval": rows, "paired_in_sd_f1_gain": gains,
            "people": people, "n": len(g),
            "median_gain": round(statistics.median(g), 5) if g else None,
            "mean_gain": round(statistics.mean(g), 5) if g else None,
            "bootstrap_ci95_mean": bootstrap_ci(g), "bootstrap": {"resamples": BOOT_N, "seed": BOOT_SEED},
            "people_with_gain_above_0": sum(x > 0 for x in g),
-           "hg002_gain": hg2,
-           "verdict": verdict(g, hg2),
+           "hg002_gain": hg2, "rule3_person": r3,
+           "verdict": verdict(g, hg2, r3, "GIAB HG001 v4.2.1" if test2 else "GIAB Q100 v5.0q",
+                              len(no_hg2) if test2 else None),
            "sensitivity_without_hg002": {"n": len(no_hg2), "median_gain": round(statistics.median(no_hg2), 5) if no_hg2 else None,
                                          "mean_gain": round(statistics.mean(no_hg2), 5) if no_hg2 else None,
                                          "bootstrap_ci95_mean": bootstrap_ci(no_hg2)},
@@ -590,6 +614,7 @@ def main(argv=None):
     for k in ("--sample", "--truth", "--segdups", "--chrom", "--ref", "--sdf"):
         v.add_argument(k, required=True)
     v.add_argument("--rtg", default="rtg")
+    ik = sub.add_parser("index-kmers"); ik.add_argument("tsv_gz")
     m = sub.add_parser("summarize"); m.add_argument("res_dir"); m.add_argument("out"); m.add_argument("--previous")
     m.add_argument("--set", nargs=2, action="append", default=[], metavar=("KEY", "VALUE"))
     a = ap.parse_args(argv)
@@ -601,7 +626,7 @@ def main(argv=None):
         (row,) = [r for r in rows if r["sample"] == a.sample]
         print(row["reads_url"], row["subsample"] or "-")
     elif a.cmd == "truth-samples":
-        print(" ".join(f"{r['sample']}:{r['truth']}" for r in rows if r["truth"] != "GIAB"))
+        print(" ".join(f"{r['sample']}:{r['truth']}" for r in rows if not r["truth"].startswith("GIAB")))
     elif a.cmd == "partners":
         iv = partners(a.sd_txt, a.chrom, int(a.start), int(a.end), a.out)
         print(f"{len(iv)} partner intervals, {sum(e - s for _, s, e in iv)} bp")
@@ -614,6 +639,8 @@ def main(argv=None):
     elif a.cmd == "kmer-filter":
         st = kmer_filter(a.cand, a.all_tsv, a.inside_tsv, a.out_fa, a.max_outside, a.elsewhere)
         json.dump(st, open(a.out_json, "w"), indent=1); print(json.dumps(st))
+    elif a.cmd == "index-kmers":
+        print(json.dumps(index_kmers(a.tsv_gz)))
     elif a.cmd == "combine":
         a_ = combine(a.out, a.inputs, a.previous)["analysis"]
         print(json.dumps({k: a_.get(k) for k in ("paired_in_sd_f1_gain", "median_gain", "mean_gain", "bootstrap_ci95_mean", "hg002_gain")}))
