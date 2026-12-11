@@ -1,4 +1,4 @@
-# Frontier realistic held-out test: pre-registration
+# Frontier realistic held-out test: pre-registration and results
 
 Fixed on 2026-11-30, before any run of this test, after Khoa chose the realistic test on the decision card. It answers the advisor review (`FRONTIER_HELDOUT_REVIEW.md`): region-only reads, a chr22-only PanGenie index, truvari scoring, and n = 3 development samples.
 
@@ -55,4 +55,48 @@ Change of read handling after the pre-registration (2026-12-01, before any genot
 - **Run 46552654794 (sharded smoke, HG00350):** the k-mer job kept 13.5 million candidate k-mer positions minus 1.5 million (198,422 distinct k-mers seen more than 10 times elsewhere). Shards streamed 123-143 million reads each in 5-8 minutes. Two of eight shards failed when S3 broke a remote CRAM read mid-stream.
 - **Runs 46555781943, 46558364853:** S3 stream failures again (one shard failed twice at the same place), and once UCSC returned an HTML page instead of genomicSuperDups. Fixes: each shard is cut into batches (one per contig of 10 Mb or more, `*` alone, the small contigs together), each batch is written to a local BAM and retried on its own; the 60 partner intervals are now vendored in `tier4/r22_sd_partners.bed`.
 - **Run 46562853280 (sharded smoke, HG00350, end to end):** passed. Shards took 9-24 minutes, merge and scoring 8 minutes. A summary key collision dropped the per-person read counts from `frontier_realistic_repsmoke-shard.json` (fixed). For this one person both panels score far below the region-only runs: outside SDs, truvari recall is 0.67 (the region-only runs gave 0.93-0.94 for other people) and genotype concordance is 0.78. In-SD vcfeval F1 is 0.624 (deconstruct) and 0.661 (path-walk). This looks like the threat the review predicted: reads from elsewhere in the genome inflate counts of k-mers that the chr22 + partners index treats as unique. It is reported, not corrected; the design is unchanged.
-- **Run 46567820616 (full, sharded, all 11 people, panels from run 46495187304):** dispatched.
+- **Run 46567820616 (full, sharded, all 11 people, panels from run 46495187304), 2026-12-01:** 4 people scored (HG002, HG00350, HG01109, HG03654). For each of the other 7, one shard failed every retry while streaming its CRAM from S3 (`samtools view: retrieval of region #0 failed`), so their genotyping jobs did not run. Summary `frontier_runs/frontier_realistic_rep1.json`.
+- **Run 48653057192 (the 7 missing people, same panels), 2026-12-10:** streamed again with the local-CRAM-copy fallback added after the first run (commit cc15215). The recruiting k-mers (13,542,972 candidates, 1,497,057 dropped) and both panels (31,434 and 29,723 records) are identical to run 46567820616. On the first attempt one runner could not install samtools (apt reached only packages.microsoft.com), which failed the path-walk index and one NA18906 shard; the failed jobs were re-run on the same commit and passed. The workflow now retries apt installs (`pipeline/benchmark/apt_install.sh`). Summary `frontier_runs/frontier_realistic_rep2.json`.
+- **Combined:** `realistic.py combine frontier_runs/frontier_realistic_combined.json frontier_realistic_rep1.json frontier_realistic_rep2.json --previous frontier_heldout_reploo3c.json` (each person comes from exactly one run).
+
+## Results (2026-12-11, all 11 people)
+
+**Verdict: the claim is dropped.** Two of the three pre-registered kill criteria fire. Path-walk panels do not genotype segmental duplications better than the standard panel when PanGenie gets whole-genome reads.
+
+| Criterion | Value | Kills the claim? |
+|---|---|---|
+| 1. Median paired in-SD gain < 0.01 | +0.037 | no |
+| 2. 95% bootstrap interval of the mean gain includes 0 | mean +0.014, interval −0.022 to +0.047 | yes |
+| 3. HG002 gain against GIAB Q100 ≤ 0.005 | −0.091 | yes |
+
+In-SD genotype-match F1 (rtg vcfeval) per person:
+
+| Person | Standard panel (deconstruct) | Path-walk panel | Gain | Outside-SD F1, standard / path-walk |
+|---|---|---|---|---|
+| HG002 | 0.665 | 0.574 | −0.091 | 0.528 / 0.484 |
+| HG00320 | 0.554 | 0.480 | −0.073 | 0.461 / 0.421 |
+| HG00350 | 0.624 | 0.661 | +0.037 | 0.561 / 0.541 |
+| HG00738 | 0.501 | 0.558 | +0.057 | 0.462 / 0.477 |
+| HG01109 | 0.738 | 0.812 | +0.074 | 0.900 / 0.890 |
+| HG02135 | 0.531 | 0.472 | −0.059 | 0.493 / 0.456 |
+| HG02178 | 0.721 | 0.763 | +0.042 | 0.921 / 0.901 |
+| HG02984 | 0.440 | 0.494 | +0.054 | 0.493 / 0.502 |
+| HG03654 | 0.613 | 0.636 | +0.023 | 0.552 / 0.557 |
+| NA18906 | 0.373 | 0.379 | +0.006 | 0.442 / 0.468 |
+| NA20870 | 0.781 | 0.865 | +0.084 | 0.908 / 0.894 |
+
+Path-walk gains in 8 of 11 people, but the three losses are large (HG002, HG00320, HG02135) and the interval crosses zero. Without HG002 (sensitivity check only, not the verdict) the median gain is +0.039 and the interval is −0.008 to +0.053, which still includes zero.
+
+**Transfer check fails.** HG002's in-SD truvari recall falls from 0.950 to 0.845 with the standard panel and from 0.957 to 0.747 with path-walk when region reads are replaced by whole-genome reads. Every region-only number in `FRONTIER_HELDOUT.md` (HG00733 0.947 vs 0.914, HG00673 0.942 vs 0.909, HG002 0.966 vs 0.949) is therefore labelled "region reads only" wherever it is quoted.
+
+**Both panels genotype poorly in this setup.** In-SD F1 is 0.37-0.87 and outside-SD F1 is 0.42-0.92. The region-only runs gave in-SD F1 of 0.91-0.97. The test measured the genotyping setup as much as the panels. The path-walk panel does contain more of each person's in-SD truth alleles (86-96% vs 77-93%, `score.panel_ceiling` in the summary), so the panel itself is not the bottleneck. Two observations, both unexplained and not tested:
+
+- Outside-SD F1 splits into two groups: about 0.90 for HG01109, HG02178 and NA20870 and 0.44-0.56 for the other eight. It does not follow the CRAM batch (2504 vs 698-related) or the share of reads recruited (0.78-0.87% for everyone). The two largest path-walk gains (NA20870, HG01109) are in the high group.
+- For HG002, the only person with region-only numbers, path-walk loses twice as much in-SD recall as the standard panel (0.21 vs 0.10). That fits the review's prediction that reads from SD copies outside chr22 and the 60 partner intervals inflate k-mer counts the index treats as unique. The path-walk panel separates paralogous copies into more alleles, so it would be hit harder.
+
+**Post hoc index arm (not a verdict; 7 people only, because the first run's reads had expired):** flagging every panel k-mer seen anywhere else in GRCh38 (481,878 k-mers) gives a median gain of +0.038 and an interval of −0.042 to +0.054. It does not rescue the claim.
+
+### What still holds
+
+- The assembly-level results do not depend on short reads: released HPRC release 2 calls omit about half of the alignment-detectable variants in the 22q11.2 and SMN1/SMN2 SDs (`FRONTIER_E2.md`), path-walk re-calling recovers them (`FRONTIER_E1.md`, `FRONTIER_VALIDATION.md`), and on 500 planted paralog-specific variants path-walk places 490 in the right copy against 428 for vg deconstruct.
+- What is dropped is the step from a better panel to better short-read genotypes. A genome-wide PanGenie index (full GRCh38 needs about 17 GB, more than a standard runner has) is the obvious next test, but it is a new experiment with its own pre-registration, not a rerun of this one.
