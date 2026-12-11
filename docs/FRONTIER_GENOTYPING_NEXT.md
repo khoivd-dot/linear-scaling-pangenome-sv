@@ -1,6 +1,6 @@
 # Next step after the realistic test: why short-read genotyping failed for most people (draft plan, 2026-12-11)
 
-Status: **draft for Khoa's review. Nothing here has run.** The realistic test (`FRONTIER_REALISTIC.md`) dropped the claim that path-walk panels genotype segmental duplications (SDs) better. Khoa chose to write that up first, then plan a fix to the PanGenie index as a separate, newly pre-registered experiment. This is that plan. An independent review of the first draft (2026-12-11) found wrong comparisons and costs; this version fixes them. The main change from the request: the data point to a per-person zygosity problem more than to the index, so the plan diagnoses first.
+Status: **Khoa approved step 1a, then 1b if 1a does not explain the result (2026-12-11).** Step 1a is the workflow stage `frontier-diagnose` (`pipeline/benchmark/frontier/diagnose.sh`, `diagnose.py`). The realistic test (`FRONTIER_REALISTIC.md`) dropped the claim that path-walk panels genotype segmental duplications (SDs) better. Khoa chose to write that up first, then plan a fix to the PanGenie index as a separate, newly pre-registered experiment. This is that plan. An independent review of the first draft (2026-12-11) found wrong comparisons and costs; this version fixes them. The main change from the request: the data point to a per-person zygosity problem more than to the index, so the plan diagnoses first.
 
 ## What the realistic test leaves open
 
@@ -17,7 +17,7 @@ Running a new confirmatory test on a setup that gets zygosity wrong for 8 of 11 
 
 **1a. Cheap checks first (one GitHub run, no streaming):**
 
-- PanGenie's own logs for all 11 people (coverage estimate, k-mer histogram), from the `re-res-*` artifacts on a runner (artifact downloads are blocked from this cloud session). If the low group's coverage estimate is off, that likely explains point 2.
+- PanGenie's k-mer abundance peak (its coverage estimate, which sets the genotype model) and histogram. The realistic runs did not keep PanGenie's logs, so PanGenie is re-run on the recruited reads (arm C) for the 7 people whose shards from run 48653057192 still exist (until 2026-12-15); the 4 people of the first run have arm C scores but no peak. If the low group's peak is off, that likely explains point 2.
 - Truth check without PanGenie: for the eight low-group people, compare the assembly truth outside SDs with the NYGC 30x calls from the same CRAMs (het/hom ratio, discordant genotypes). If the truth itself is off, the realistic test's low group is a truth problem.
 - Arm A for all 11 people: reads the CRAM places in chr22:18.5-21.6 Mb (region slice, no streaming), same index and panels. This is close to, but not the same as, the earlier region-only setup (that used chr22:18-22 Mb and a chr22-only index).
 
