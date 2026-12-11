@@ -4,7 +4,7 @@
 
 RES_DIR holds diagnose.sh outputs for every person: score_<S>_<arm>_<panel>.json (truvari, heldout.py score),
 vcfeval_<S>_<arm>_<panel>.json, pangenie_<S>_<arm>_<panel>.log, vcfeval_<S>_nygc.json, diag_<S>.json.
-Per person and arm: PanGenie's k-mer abundance peak, outside-SD truvari recall and genotype concordance, in-SD and
+Arms A and C, plus the fix arms AM, CM and Cc of a DIAG_FIX run. Per person and arm: PanGenie's k-mer abundance peak, outside-SD truvari recall and genotype concordance, in-SD and
 outside-SD vcfeval genotype-match F1; the NYGC 30x calls scored against the same truth; the realistic test's own
 numbers (arm C) from --realistic for people whose shards had expired. Gate (fixed before the run): an arm "recovers"
 if the standard panel's outside-SD truvari genotype concordance is at least 0.95.
@@ -45,7 +45,7 @@ def summarize(res, out, realistic=None):
     rows = {}
     for s in people:
         r = {"diag": load(find(f"diag_{s}.json")), "arms": {}}
-        for arm in ("A", "C"):
+        for arm in dict.fromkeys(["A", "C"] + list((r["diag"] or {}).get("arms", []))):   # + fix arms AM, CM, Cc
             pan = {}
             for p in PANELS:
                 n = f"{s}_{arm}_{p}"

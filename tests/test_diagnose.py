@@ -15,7 +15,8 @@ def score(conc, recall=0.9):
 def test_summary_gate_peak_and_realistic_fallback(tmp_path):
     res = tmp_path / "res"; res.mkdir()
     w = lambda name, obj: (res / name).write_text(json.dumps(obj))  # noqa: E731
-    w("diag_P1.json", {"sample": "P1", "arms": ["A", "C"]})
+    w("diag_P1.json", {"sample": "P1", "arms": ["A", "C", "CM"]})
+    w("score_P1_CM_deconstruct.json", score(0.96))
     w("score_P1_A_deconstruct.json", score(0.97)); w("vcfeval_P1_A_deconstruct.json", {"sd": {"f1": 0.9}, "other": {"f1": 0.95}})
     w("score_P1_C_deconstruct.json", score(0.60))
     (res / "pangenie_P1_A_deconstruct.log").write_text("Count kmers in reads ...\nComputed kmer abundance peak: 27\n")
@@ -28,6 +29,7 @@ def test_summary_gate_peak_and_realistic_fallback(tmp_path):
     assert d["P1"]["arms"]["A"]["recovers"] is True and d["P1"]["arms"]["C"]["recovers"] is False
     assert d["P1"]["arms"]["A"]["deconstruct"]["kmer_abundance_peak"] == 27
     assert d["P1"]["arms"]["C"]["deconstruct"]["kmer_abundance_peak"] is None
+    assert d["P1"]["arms"]["CM"]["recovers"] is True
     assert d["P1"]["nygc_vs_truth"] == {"sd": 0.7, "other": 0.96, "total": 0.9}
     assert d["HG002"]["arms"]["A"]["recovers"] is False and d["HG002"]["nygc_vs_truth"] is None
     c = d["HG002"]["arms"]["C"]
