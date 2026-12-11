@@ -3,7 +3,7 @@
 
     summarize.py /home/user/work/t3/runs docs/tier3.json [--scale /home/user/work/scale/runs] [--p98 /home/user/work/t3/runs_p98]
 
-Each graph's "truth" uses vcfbub -l 0 -a 100000 (PGGB's default); "truth_a10k" (where scored) uses -a 10000.
+Each graph's "truth" uses vcfbub -l 0 -a 100000 (pggb -V REF:100000); "truth_a10k" (where scored) uses -a 10000.
 """
 import argparse, glob, json, os
 

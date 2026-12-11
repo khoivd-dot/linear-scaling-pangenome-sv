@@ -46,7 +46,7 @@ how cost and accuracy behave at a larger scale.
   and kept the ranking of chunkings.
 - **PGGB's recommended human settings (`-p 98 -s 10k -k 47`) reduce but do not
   remove paralog merging in monolithic graphs, and expose a calling trap.**
-  With the PGGB pipeline's `vcfbub -l 0 -a 100000`, the `-p 98` monolithic
+  With `vcfbub -l 0 -a 100000` (pggb's `-V GRCh38:100000`), the `-p 98` monolithic
   graphs lost most of their calls (F1 0.47 in 17q21.31, 0.24 in 22q11.2)
   because the reference path loops through a short top-level bubble that hides
   hundreds of kb of nested sites. Rescored with `-a 10000` they reach 0.86 and
@@ -275,7 +275,8 @@ to end. The calls were lost in the VCF step. In both monolithic graphs the
 GRCh38 path itself revisits nodes (11% of its length in 17q21.31), so
 `vg deconstruct` reports one top-level bubble with a short reference allele
 (20 kb at chr17:46.49 Mb) whose 990 nested sites span about 700 kb of the
-region. `vcfbub -l 0 -a 100000`, the setting the PGGB pipeline uses, keeps
+region. `vcfbub -l 0 -a 100000` (what pggb runs when given `-V GRCh38:100000`; pggb
+has no default length, and its README example uses 1000) keeps
 only top-level sites and pops a bubble only when an allele exceeds 100 kb, so
 it dropped all 990. The graph VCF of the 17q21.31 monolithic graph had 880
 records against 1,800 for windows0.
@@ -295,8 +296,8 @@ all variants (in SDs) [SVs], with `-a 100000` / `-a 10000`:
 On chr21 the `-p 98` graphs score the same as at `-p 90` (F1 0.981, SV F1
 0.943 for both monolithic and windows0).
 
-- **The calling step matters as much as the settings.** With PGGB's own
-  vcfbub setting, a monolithic graph of a duplicated region can lose most of
+- **The calling step matters as much as the settings.** With pggb's own
+  vcfbub step at a 100 kb length, a monolithic graph of a duplicated region can lose most of
   its calls without any sign in the graph. The chunked graphs are almost
   untouched by the change (overall F1 moves by at most 0.003, SV F1 by up to
   0.05 in 22q11.2), because a chunk limits how far

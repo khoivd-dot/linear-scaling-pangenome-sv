@@ -137,7 +137,7 @@ def main(argv=None):
     ap.add_argument("--truvari", required=True)
     ap.add_argument("--truth-sv", help="prefix for the SV (>= 50 bp) scoring; default --truth (Tier 4: GIAB stvar regions)")
     ap.add_argument("--bub", default="-l 0 -a 100000",
-                    help="vcfbub options; the default is the PGGB pipeline's (sensitivity check: '-l 0 -a 10000')")
+                    help="vcfbub options; the default is what pggb runs for -V GRCh38:100000 (sensitivity check: '-l 0 -a 10000')")
     ap.add_argument("--vcf", action="store_true", help="GFA is a VCF in reference coordinates (use --region-start 0)")
     ap.add_argument("--score-vcf", help="score this phased VCF (GRCh38 coordinates, a column per sample, e.g. "
                     "frontier/pathwalk_call.py) as is, instead of calling the graph with vg deconstruct")
