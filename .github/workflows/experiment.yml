@@ -1095,8 +1095,9 @@ jobs:
            IMG: "${{ needs.ho-pangenie.outputs.image }}" }
     steps:
       - uses: actions/checkout@v4
-      - name: pysam, truvari, RTG Tools 3.12.1, PanGenie and PGGB (bcftools) images
+      - name: Free disk; pysam, truvari, RTG Tools 3.12.1, PanGenie and PGGB (bcftools) images
         run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL   # run 48703495981: all 4 genotype jobs ran out of disk
           python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam "truvari==5.5.0"
           curl -sSL -o rtg.zip https://github.com/RealTimeGenomics/rtg-tools/releases/download/3.12.1/rtg-tools-3.12.1-linux-x64.zip
           unzip -q rtg.zip -d /home/runner && mv /home/runner/rtg-tools-3.12.1 /home/runner/rtg && printf 'RTG_TALKBACK=false\nRTG_USAGE=false\n' >> /home/runner/rtg/rtg.cfg
@@ -1122,7 +1123,7 @@ jobs:
         run: |
           mkdir -p $R $W/geno; ls -l $W/shards; [ $(ls $W/shards/shard_${S}_*.json | wc -l) = 8 ] || { echo "missing shards"; exit 1; }
           python3 pipeline/benchmark/frontier/realistic.py reads-merge $S $R/reads_$S.json $W/shards/shard_${S}_*.json
-          zcat $W/shards/shard_${S}_*.fq.gz > $W/reads.fq; echo "$(( $(wc -l < $W/reads.fq) / 4 )) recruited reads"
+          zcat $W/shards/shard_${S}_*.fq.gz > $W/reads.fq; echo "$(( $(wc -l < $W/reads.fq) / 4 )) recruited reads"; rm -f $W/shards/*.fq.gz; df -h $W | tail -1
           PS="deconstruct pathwalk"; [ $MASKED_INDEX = 1 ] || PS="$PS deconstruct-posthoc pathwalk-posthoc"
           for P in $PS; do
             docker run --rm -v $W:$W "$IMG" PanGenie -f $W/idx/$P -i $W/reads.fq -s $S -j 4 -t 4 -e 400000000 -o $W/geno/${S}_$P 2> $W/geno/geno_$P.log \
