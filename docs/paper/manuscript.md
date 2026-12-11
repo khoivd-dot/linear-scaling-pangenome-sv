@@ -427,6 +427,21 @@ With HG002 added to the duplication regions, the Tier 3 pattern held (Table 19).
 
 Table 19. Duplication regions with HG00673, HG00733 and HG002 (6 haplotypes), all variants. With `-a 100000` the `-p 90` monolithic 22q11.2 graph scores 0.898 and the `-p 98` one 0.189; the other rows change by at most 0.002.
 
+### 3.9 An extra cut between paralogs does not help
+
+If chunk boundaries limit paralog collapse because a chunk cannot align copies it does not hold, then cutting between paralogous copies that still share a chunk should help further. We tested this on the Tier 4 duplication regions (6 haplotypes, two replicates). Self-alignment of GRCh38 found 61 paralog pairs in 22q11.2 and 24 in 17q21.31; the 400 kb zero-overlap windows already separated 53 and 23 of them. We added one cut between the copies of each remaining pair where an unmasked gap allowed it (two cuts in 22q11.2, one in 17q21.31) and, as a control, the same number of cuts in chunks holding no paralog pair, at matched distances from the nearest boundary.
+
+| Region | Settings | windows0 | extra paralog cut | control cut |
+| --- | --- | --- | --- | --- |
+| 22q11.2 | `-p 90` | 0.936 / 0.936 | 0.939 / 0.939 | 0.935 / 0.936 |
+| 22q11.2 | `-p 98` | 0.945 / 0.947 | 0.947 / 0.948 | 0.946 / – |
+| 17q21.31 | `-p 90` | 0.727 / 0.727 | 0.644 / 0.642 | 0.725 / 0.726 |
+| 17q21.31 | `-p 98` | 0.917 / 0.918 | 0.691 / 0.690 | 0.919 / 0.917 |
+
+Table 20. In-duplication F1 (`vcfbub -a 10000`), rep 1 / rep 2. One control replicate at `-p 98` lost a chunk and was not scored.
+
+In 22q11.2 the extra cuts beat the control by 0.003 to 0.004 at `-p 90` and by 0.0005 at `-p 98`, small next to the 0.08 to 0.14 that windows0 gains over the monolithic graph. In 17q21.31 the extra cut lowered in-duplication recall from 0.876 to 0.541 at `-p 98` while precision and the calls outside duplications did not change; the graph held 110 to 114 kb more sequence than the windows0 graph (under 0.3 kb for the control), and path revisits almost vanished. Every seam passed and every haplotype path matched the monolithic one. We read this as haplotype sequence placed, by its projected reference position, in a chunk without the reference copy the truth aligns it to, so that it stays unaligned; we did not inspect the alignments. Deliberate paralog cuts are not recommended, and the benefit of zero-overlap windows in duplications should be seen as incidental to where the windows fall (docs/TIER5.md).
+
 ### Figures
 
 ![Figure 1](figures/fig1.png)
