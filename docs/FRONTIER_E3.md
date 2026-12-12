@@ -193,13 +193,39 @@ clinical loci; any comparison with HPRC's impg partition graph.
 - [x] Advisor review of the first draft (Opus, 2026-12-11), fixes applied.
 - [x] `haps_e3.tsv` built (`frontier/select_e3.py`, 2026-12-12): all 40 haplotypes have a chain covering 17q21.31,
       so there are no replacements.
-- [ ] H1/H2 labels and the truth-availability count, without building graphs.
-- [ ] Go/no-go wfmash-only run: Khoa approved it 2026-12-12; stage `frontier-e3-gonogo`
-      (`frontier/e3_offdiag.py`), summary `docs/frontier_runs/frontier_e3_gonogo_rep1.json`.
+- [x] Truth availability: all 20 people have both HPRC winnowmap GRCh38 BAMs and indexes (HTTP check,
+      2026-12-12), so QC gate 2 can only fail on callable coverage, which is known after the truth job.
+- [ ] H1/H2 labels, without building graphs.
+- [x] Go/no-go wfmash-only run (approved by Khoa 2026-12-12; run 49006507210, stage `frontier-e3-gonogo`,
+      [`frontier_e3_gonogo_rep1.json`](frontier_runs/frontier_e3_gonogo_rep1.json)): **go**. See below.
 - [ ] Filter scripts written with unit tests (synthetic PAF with a planted cross-copy record and an
       unprojectable record).
 - [ ] Second advisor pass on the frozen text.
 - [ ] Khoa approves.
+
+## Go/no-go result (2026-12-12)
+
+pggb's own wfmash mapping and alignment passes at `-p 95 -s 10000` on GRCh38 plus the 40 haplotypes of 17q21.31
+(no seqwish, no graph) gave 5,392 alignment records covering 2.217 Gb of query span. Projected through each
+haplotype's minimap2 chain to GRCh38:
+
+| | aligned bp | off-diagonal at D = 25 kb | at D = 100 kb | at D = 400 kb | no projection |
+|---|---:|---:|---:|---:|---:|
+| all records | 2,216,934,357 | 6.63% | **6.63%** | 2.55% | 10.48% |
+| haplotype to haplotype | 2,115,667,524 | 6.61% | 6.61% | 2.55% | 10.78% |
+| GRCh38 to haplotype | 101,266,833 | 6.91% | 6.91% | 2.46% | 4.09% |
+
+1,576 records are off-diagonal at 100 kb (696 at 400 kb). The rule was "under 1% at D = 100 kb means redesign";
+6.6% is well above it, so E3 goes ahead to the remaining pre-freeze steps. Three things to keep in mind:
+
+- No record falls between 25 and 100 kb apart, so D = 25 kb and D = 100 kb will filter the same records here.
+- The largest off-diagonal pairs (about 260 kb each) join haplotype segments whose projections differ by more than
+  400 kb, the scale of the KANSL1/LRRC37A copies, so they are not edge effects of the projection.
+- 10.5% of aligned bp has no projection (long insertions relative to GRCh38, including inverted H2 sequence where
+  the chain does not cover it). Arm F keeps those records, so they stay in the graph either way.
+
+This counts candidate cross-copy alignments; it does not show that they cause the merging. That is what the
+arms test.
 
 ## Review log
 
