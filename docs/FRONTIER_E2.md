@@ -30,7 +30,7 @@ released calls score F1 0.94 to 0.97 against the truth; inside them the
 current build scores 0.64 (SMN1/SMN2), 0.65 (22q11.2), 0.71 (17q21.31) and
 0.90 (7q11.23). In the first three, 36% to 50% of the truth variants inside
 SDs match no call. In 16p11.2 the calls are fine as released (0.82 in SDs)
-but PGGB's usual `vcfbub` filter removes most of them (0.26). In 22q11.2 the
+but pggb's `vcfbub -l 0 -a LEN` step (at 10 or 100 kb) removes most of them (0.26). In 22q11.2 the
 released graph re-uses nodes over 12% to 26% of each path, more than our own
 monolithic graph, which is the signature of merged paralogs.
 
@@ -86,7 +86,7 @@ the calls:
 
 - **released**: every record, all nesting levels, no `vcfbub`;
 - **a10k**: `vcfbub -l 0 -a 10000`;
-- **a100k**: `vcfbub -l 0 -a 100000` (PGGB's default).
+- **a100k**: `vcfbub -l 0 -a 100000` (the Tier 3 setting; pggb runs vcfbub only when given `-V REF:LEN`, and its README example uses LEN = 1000).
 
 **No-calls.** For each haplotype, the share of top-level records (`LV=0`)
 where its allele is `.`, inside and outside SDs (`e2.py nocalls`).
@@ -162,8 +162,8 @@ Our Tier 4 graphs of the same two loci, same truth and same haplotypes, at
   most SD variation sits inside large top-level bubbles. `vcfbub -l 0`
   with `-a 10000` or `-a 100000` drops those bubbles and SD recall falls to
   0.15 (0.14), F1 overall from 0.886 to 0.618 (0.596), and HG002's F1 against
-  GIAB to 0.630 / 0.785. Anyone filtering the release the way PGGB's own
-  pipeline does would lose most calls in the 16p11.2 duplications. The other
+  GIAB to 0.630 / 0.785. Anyone filtering the release with pggb's own
+  `vcfbub -l 0 -a LEN` step at these sizes would lose most calls in the 16p11.2 duplications. The other
   loci change by at most 0.06 between the three variants.
 - **No-calls are confined to SDs.** Outside SDs the share of top-level
   records with a no-call is 0 in every locus and haplotype, except in

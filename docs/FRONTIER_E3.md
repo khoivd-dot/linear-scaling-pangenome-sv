@@ -1,0 +1,219 @@
+# Frontier E3: can an orthology filter on the alignments reduce paralog collapse without chunking?
+
+**Status: DRAFT pre-registration, 2026-12-11. Not approved, not frozen, nothing has run.** Khoa
+approves the final text before any build is dispatched. Until then every number in "Rules" can change;
+after approval the file is frozen and only "Results" and "Deviations" are added. An Opus advisor
+reviewed the first draft on 2026-12-11; its changes are folded in (see "Review log").
+
+This replaces E3 as written in [FRONTIER_PLAN.md](FRONTIER_PLAN.md) section 3. Two things found since
+that plan was written change the question.
+
+## 1. Why the plan's E3 needs rewriting
+
+**In 22q11.2 the chunk advantage disappears with a different caller.** E3 was meant to explain why
+chunked graphs beat monolithic ones inside SDs. E1 ([FRONTIER_E1.md](FRONTIER_E1.md)) has since called
+the same monolithic graphs by walking each haplotype's path, and the gap closes at every setting tried:
+
+| 22q11.2, in-SD F1 | vg deconstruct, monolithic | path-walk, monolithic | vg deconstruct, chunked |
+|---|---|---|---|
+| `-p 98 -k 47` | 0.868 | 0.942 | 0.946 |
+| `-p 98 -k 311` | 0.808 | 0.945 | 0.950 |
+| `-p 95 -k 79` | 0.812 | 0.947 | 0.946 |
+
+The remaining differences (0.005 or less) sit inside the replicate noise we measured for PGGB (up to
+0.015 F1). So, called by path-walk, the monolithic graphs score as well as the chunked ones; that does
+not make the graphs identical (Tier 2 found chunked against monolithic truvari F1 of 0.87-0.88 in these
+regions). These E1 numbers come from 3 people (HG00673, HG00733, HG002). Arms 3 to 5 of the old E3
+(zero-overlap chunks, a masked paralog, padding) were built to explain a scoring advantage that, in
+22q11.2, a better caller removes.
+
+**The plan's arm 2 is already PGGB's default.** Arm 2 was "a monolithic graph with the PAF filtered to
+one mapping per segment per target haplotype". The pinned image
+(`ghcr.io/pangenome/pggb@sha256:44f3563c...`, pggb commit 4225c6c) sets `n_mappings=1` and passes
+`-n 1` to wfmash, whose help text reads "number of mappings to retain for each query/reference pair".
+Each of our haplotypes is one sequence per locus, so the monolithic builds already keep one mapping per
+segment per target haplotype. A synthetic check with pggb's own mapping parameters (`-s 10000 -l 50000
+-k 19 -H 0.001 --hg-filter-ani-diff 30`, merged mappings) confirms it: two 340 kb haplotypes, each
+carrying two copies of an 80 kb block that differ by 1%, gave only the collinear mapping with `-n 1`
+and added both 80 kb cross-copy mappings with `-n 2`, at `-p 95` and at `-p 98`. Running arm 2 would
+re-run the baseline. (Copies shorter than the 50 kb block length are dropped by `-l` whatever `-n` is.)
+
+**What is still broken.** One case resists every caller. At 17q21.31 with `-p 95 -k 79` (the `-p`/`-k`
+of HPRC release 2's earlier p95-k79 PGGB build), in-SD F1 stays low:
+
+| 17q21.31, in-SD F1 (precision) | vg deconstruct, mono | path-walk `--refill-ends`, mono | vg deconstruct, chunked |
+|---|---|---|---|
+| `-p 98 -k 47` | 0.789 (0.752) | 0.976 (0.973) | 0.917 (0.963) |
+| `-p 98 -k 311` | 0.852 (0.856) | 0.973 (0.964) | 0.932 (0.969) |
+| `-p 95 -k 79` | 0.647 (0.528) | 0.716 (0.606) | 0.734 (0.642) |
+
+Precision falls to 0.53-0.64 with every caller, chunked graphs included, which points at paralog
+copies merged during construction. `--refill-ends` was designed on this locus (E1), so the 0.97 values
+are not an independent test; it is used here as a fixed, already-written caller. The genes at this
+locus (MAPT, KANSL1, CRHR1) are the ones behind Koolen-de Vries syndrome and the H1/H2 associations with
+Parkinson's disease and progressive supranuclear palsy. HPRC's released p95-k79 VCF (an earlier,
+laced build, not our graph) also scores low there: in-SD F1 0.616, precision 0.565
+([FRONTIER_E2.md](FRONTIER_E2.md), `vcfbub -a 10000`). Whether it has the same cause is not tested.
+
+Tier 5 ([TIER5.md](TIER5.md)) adds one reason not to fix this with cuts: at `-p 98`, one extra cut
+between paralogous copies in a chunked build (sdsplit against windows0) dropped in-SD recall from
+0.876 to 0.541, and the graph held 110-114 kb more sequence, which Tier 5 reads as sequence no longer
+aligned to its truth copy.
+
+## 2. Question
+
+When a monolithic PGGB graph merges paralogous copies, do the merges come from cross-copy alignments
+that wfmash's one-mapping filter lets through, and does removing those alignments before seqwish reduce
+the merging, without chunking?
+
+The intervention is a filter on the alignment PAF, applied between wfmash and seqwish (pggb `-a`).
+It keeps the build monolithic, so it is a different approach from both our reference-projected chunks
+and HPRC release 2's impg partitioning.
+
+## 3. Design
+
+**Loci and settings.** 17q21.31 (chr17:45.4-46.6 Mb) and 22q11.2 (chr22:18.6-21.5 Mb), the Tier 4
+regions. Primary setting `-p 95 -k 79`; secondary `-p 98 -k 311` (the `-p`/`-k` of HPRC release 2's
+two PGGB builds); `-s 10000` as in Tier 4. Two diagnostic builds, 17q21.31 only, separate `-p` from
+`-k`: `-p 95 -k 311` and `-p 98 -k 79` (arm M only). They reuse the `-p 95` and `-p 98` PAFs, since
+`-k` acts only in seqwish.
+
+**Panel.** The 20 release 2 people of `haps_heldout.tsv` (40 haplotypes) plus GRCh38, for both loci.
+HG002 and HG00733 are not in it, and of E1's three people only HG00673 is. 17q21.31 needs a new
+table, `haps_e3.tsv`: the same people, one contig per haplotype covering the region, chosen by the same
+rule as `haps_heldout.tsv`. A person with a haplotype that has no single covering contig is replaced as
+a whole by the next person of the seeded draw in `select_samples.py`, and the replacements are listed.
+Each 17q21.31 haplotype is labelled H1 or H2 from its alignment orientation over the inversion. All
+replacements and labels are fixed before any graph is built.
+
+**Arms.** All arms of one locus and setting share **one** wfmash run. pggb is run once to produce the
+alignment PAF (`*.alignments.wfmash.paf`); every arm then runs pggb `-a <PAF>` with identical
+settings. This removes wfmash run-to-run noise from the comparison.
+
+| Arm | PAF given to seqwish |
+|---|---|
+| M | unfiltered (the baseline monolithic graph) |
+| F | positional orthology filter: drop a record when the GRCh38 positions of its query and target midpoints differ by more than D = 100 kb. Each haplotype's positions are projected through its strand-aware minimap2 chain to GRCh38 (`project_chunks.projector`, the projection the chunked builds use). Records touching GRCh38 use the GRCh38 coordinate directly. A record whose query or target midpoint has no projection (outside the chain, for example extra LCR22A copies or the H2 inverted segment if the chain misses it) is kept, and its bp are reported |
+| R | reciprocal-best filter: for each pair of sequences, keep a record only if no other record of that pair overlapping at least 50% of its query interval, or at least 50% of its target interval, has more matching bases. Ties keep both |
+| C | chunked windows0, built as in Tier 4 (reference arm, its own wfmash runs) |
+
+D = 100 kb is set now. D = 25 kb and D = 400 kb (about one windows0 chunk) are run as sensitivity
+builds for arm F at 17q21.31 primary only, and do not enter the rules.
+
+**Calling and scoring.** Primary caller: path-walk with `--refill-ends`
+(`pipeline/benchmark/frontier/pathwalk_call.py`, at the commit frozen with this file). Secondary:
+`vg deconstruct` + `vcfbub -l 0 -a 10000`. Truth and stratification as in Tier 4: dipcall-style calls
+from the HPRC GRCh38 winnowmap alignments (`tier3/truth_calls.py`), SDs from GIAB v3.3 segdups. Every
+scored haplotype is in the graph (this measures how faithfully the graph and caller represent known
+haplotypes, not genotyping from reads).
+
+**Circularity and its checks.** The truth and arm F both rest on aligning each haplotype to GRCh38, so a
+gain in F could be agreement with that alignment rather than a better graph. Two checks, neither fully
+independent:
+
+1. *Planted variants.* The FRONTIER_VALIDATION planting (stage `frontier-plant`: 500 variants, 400
+   SNVs, 80 indels and 20 SVs, at sites whose 401 bp context is identical to a GRCh38 paralog) is
+   repeated on 17q21.31 for arms M and F at the primary setting, scored with path-walk. Each planted
+   variant's copy is set by the haplotype's own minimap2 asm5 alignment, the same kind of alignment F
+   projects through, so this guards against errors in the winnowmap truth, not against F's own
+   assumption.
+2. *Alignment-free.* Per-haplotype self-revisit bp (`path_revisits.py`, how much of each haplotype's
+   path re-uses its own nodes) for M and F. Merged paralogs show up as revisits without any reference.
+
+**Descriptive counts (no rule attached).** For each locus and setting: aligned bp in the unfiltered PAF
+whose projected midpoints differ by more than 100 kb ("off-diagonal bp"); bp in records with no
+projection; graph length and GRCh38 path revisits, on both the seqwish GFA and the final GFA (smoothxg
+can merge again what seqwish kept apart); F minus M reported separately for H1 and H2 haplotypes.
+
+**Replicates.** One build per arm, plus a second wfmash run for arms M and F at 17q21.31 primary as a
+spot check. Tier 1-4 replicates measure PGGB noise (up to 0.015 F1), not biological variance.
+
+## 4. Rules (set before any build)
+
+Unit: haplotype. Statistic: paired difference F minus M in in-SD F1, path-walk caller. Interval: 95%
+bootstrap of the mean over people (10,000 resamples, seed 42, resampling people so both haplotypes
+move together).
+
+Before freezing (a go/no-go that looks at inputs, not outcomes):
+- A wfmash-only run on the 17q21.31 primary panel counts off-diagonal bp. If they are under 1% of
+  aligned bp, F cannot change the graph, and the draft goes back to Khoa for redesign.
+- At least 10 of the 20 people have assembly truth at each locus. If fewer, the draft goes back to
+  Khoa.
+
+QC gate, checked before any variant is scored: in every sequence pair, F keeps at least 95% of the
+aligned bp whose projected midpoints are within D. A filter that throws away orthologous alignments
+fails here, not in the scores.
+
+Primary claim: **"a positional orthology filter reduces paralog collapse at 17q21.31 with `-p 95 -k 79`
+without chunking."** It survives only if all five hold:
+
+1. median in-SD F1 gain (F minus M) at 17q21.31, primary setting, is at least 0.05;
+2. the 95% interval of the mean gain excludes zero;
+3. the spot-check replicate's median gain is at least 0.035 (0.05 minus the 0.015 noise);
+4. on planted variants (at least 200 accepted at 17q21.31, otherwise inconclusive and no claim), F's
+   wrong-copy count is at most M's plus 5;
+5. F's median F1 minus M's is at least -0.015 both outside SDs at 17q21.31 and inside SDs at 22q11.2,
+   primary setting.
+
+A stronger statement, "F closes most of the gap", is made only if F also recovers at least half the
+in-SD F1 gap between M at `-p 95 -k 79` and M at `-p 98 -k 311` on the same panel.
+
+If 1-3 hold and 4 fails, the result is reported as "agrees better with alignment-based truth", not as
+a reduction in collapse. If 1-4 hold and 5 fails, it is reported as a trade-off, not a claim. Arm R and
+the `-p 98 -k 311` setting are secondary: reported in full, no claim.
+
+## 5. What each outcome would mean
+
+- **F works:** the collapse comes largely from cross-copy alignments. A PAF filter is a cheap patch for
+  anyone building PGGB graphs of SD loci, and an upstream suggestion (wfmash or pggb) once Khoa agrees.
+- **F fails and the `-k` diagnostic points at seqwish:** if M at `-p 98 -k 79` has in-SD F1 within 0.05
+  of M at `-p 95 -k 79`, while M at `-p 95 -k 311` is within 0.05 of M at `-p 98 -k 311`, the merges
+  come from short matches, not cross-copy alignments. The next step would be a `-k` floor for SD loci.
+- **F fails and the `-p` diagnostic points at mapping:** the opposite pattern (`-p 95 -k 311` low,
+  `-p 98 -k 79` high) means wfmash at 95% lets the copies align and D = 100 kb does not catch them; the
+  sensitivity builds show whether a smaller D would. Reported as a negative; E5 (the paralog cut rule)
+  stays closed.
+- **Mixed diagnostics:** reported as found, with no mechanism claimed.
+
+## 6. Cost and limits
+
+wfmash runs: 4 shared (2 loci x 2 settings), 1 spot check, about 8 for arm C's chunks, 1 go/no-go,
+and the planted pair. seqwish-to-final builds: 16 (2 loci x 2 settings x M, F, R, C), 2 diagnostic,
+2 D-sensitivity, 1 spot check and 2 planted, each a few Mb of sequence. Roughly 25-30 runner-hours on
+free public-repo runners (the fork is public since 2026-12-11; the repository's visibility is checked
+again at dispatch). Claude usage is the real budget: one implementation pass, one advisor review of the
+frozen draft, one of the results.
+
+Out of scope here, deferred: FastGA or sweepga as aligners (not in the pinned image; would need vetting
+first, so FRONTIER_PLAN's "E3 arm 6 covers it" no longer holds); genotyping from reads; the other three
+clinical loci; any comparison with HPRC's impg partition graph.
+
+## 7. Before freezing
+
+- [x] Advisor review of the first draft (Opus, 2026-12-11), fixes applied.
+- [ ] `haps_e3.tsv` built, H1/H2 labels and the truth-availability count known, without building graphs.
+- [ ] Go/no-go wfmash-only run (needs Khoa's OK to dispatch).
+- [ ] Filter scripts written with unit tests (synthetic PAF with a planted cross-copy record and an
+      unprojectable record).
+- [ ] Second advisor pass on the frozen text.
+- [ ] Khoa approves.
+
+## Review log
+
+2026-12-11, Opus advisor on the first draft. Must-fix items applied: the planted check was misdescribed
+(500 = 400 SNVs, 80 indels, 20 SVs) and shares F's alignment assumption, so an alignment-free
+revisit check was added; F now says what happens to records without a projection and reports H1/H2
+separately; the QC gate now covers haplotype-to-haplotype records; HG002 was removed (not in the
+panel); "fixes" became "reduces", with a half-gap rule for any stronger statement and a spot-check
+rule; the released p95-k79 graph is no longer equated with ours. Should-fix items applied: the
+synthetic check rerun with pggb's own mapping parameters; non-inferiority margin set to the 0.015
+noise; planted-count floor and tolerance; seqwish-GFA metrics; arm R defined; whole-person replacement;
+outcome definitions; costs recounted.
+
+## Results
+
+Not run.
+
+## Deviations
+
+None yet.
