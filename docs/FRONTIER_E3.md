@@ -195,11 +195,16 @@ clinical loci; any comparison with HPRC's impg partition graph.
       so there are no replacements.
 - [x] Truth availability: all 20 people have both HPRC winnowmap GRCh38 BAMs and indexes (HTTP check,
       2026-12-12), so QC gate 2 can only fail on callable coverage, which is known after the truth job.
-- [ ] H1/H2 labels, without building graphs.
+- [x] H1/H2 labels, without building graphs (`frontier/e3_labels.py`, 2026-12-12,
+      [`tier4/haps_e3_labels.tsv`](../pipeline/benchmark/tier4/haps_e3_labels.tsv)): 36 H1, 4 H2. A haplotype is H2
+      when more of MAPT (GRCh38 chr17:45,894,527-46,028,334) aligns to its contig on the opposite strand than on the
+      same strand in its HPRC minigraph-cactus chain. All 40 are unambiguous: the four H2 haplotypes (HG00344#2,
+      HG01433#1, NA20503#2, NA20809#2) have about 132 kb of MAPT on the opposite strand and none on the same strand.
 - [x] Go/no-go wfmash-only run (approved by Khoa 2026-12-12; run 49006507210, stage `frontier-e3-gonogo`,
       [`frontier_e3_gonogo_rep1.json`](frontier_runs/frontier_e3_gonogo_rep1.json)): **go**. See below.
-- [ ] Filter scripts written with unit tests (synthetic PAF with a planted cross-copy record and an
-      unprojectable record).
+- [x] Filter scripts written with unit tests (synthetic PAF with a planted cross-copy record and an
+      unprojectable record): `frontier/e3_paf_filter.py` (arms F and R), `tests/test_e3.py`.
+- [x] Workflow stage `tier4-e3` and analysis script `frontier/e3_analyse.py` (see "How it runs").
 - [ ] Second advisor pass on the frozen text.
 - [ ] Khoa approves.
 
@@ -226,6 +231,37 @@ haplotype's minimap2 chain to GRCh38:
 
 This counts candidate cross-copy alignments; it does not show that they cause the merging. That is what the
 arms test.
+
+Since the labels exist, one more input-level fact: 19 of the 20 largest off-diagonal pairs involve one of the four
+H2 haplotypes, and they carry 95% of those pairs' off-diagonal bp. Cross-copy alignment at 17q21.31 is
+concentrated in H2, so F's effect may be too. A merge joins two paths, so an H2-H1 cross-copy alignment can also
+damage the H1 haplotype's path, but the rules use the median over 40 haplotypes, of which 36 are H1. The H1 and
+H2 medians are reported for every arm.
+
+## How it runs
+
+Stage `tier4-e3` of `.github/workflows/experiment.yml`, three dispatches from the frozen commit:
+
+| Dispatch | `pggb` | `rep` | What it builds |
+|---|---|---|---|
+| primary | `p95k79` | `1` | both loci: M, F, R, C (`windows0`); 17q21.31 also F25k, F400k, M at `-k 311`; planted M and F |
+| secondary | `p98k311` | `1` | both loci: M, F, R, C; 17q21.31 also M at `-k 79` |
+| spot check | `p95k79` | `spot1` | 17q21.31 only: M and F from a second wfmash run |
+
+- `e3-paf` (one job per locus): the monolithic input (GRCh38 plus 40 haplotypes), pggb 4225c6c's own two wfmash
+  passes (`frontier/e3_paf.sh`), each haplotype against the GRCh38 slice with minimap2 asm5 for the projection,
+  the off-diagonal counts and the filtered PAFs with their stats.
+- `t4-build`: every PAF arm is pggb `-a <arm>.paf` on the exact FASTA the PAF was made from (`-A` keeps the
+  seqwish GFA, whose length and path revisits are recorded before smoothxg); arm C is the Tier 4 chunked build.
+- `t4-graph`: path-walk `--refill-ends` (always on for E3) and `vg deconstruct` + vcfbub at `-a 100000` and
+  `-a 10000`, truvari per haplotype against the dipcall-style truth of all 20 people, split by GIAB v3.3 segdups.
+- `e3-plant-paf`, `e3-plant-call` (primary dispatch only): 500 variants planted with seed 1, the planted input's own
+  shared PAF, arms M and F, path-walk calls.
+- `t4-summary`: `tier4/summarize.py`, then `frontier/e3_analyse.py`, which computes the paired F minus M
+  differences, the bootstrap intervals, the five rules and the verdict. Summaries are committed to
+  `docs/tier4_runs/tier4_e3_n40_<pggb>_rep<rep>.json` and `docs/frontier_runs/frontier_e3_*.json`. The rules need
+  all three dispatches, so the final verdict is recomputed with `e3_analyse.py` from the three committed summaries
+  and the planted result once the last one lands.
 
 ## Review log
 

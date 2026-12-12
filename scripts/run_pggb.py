@@ -74,11 +74,21 @@ def main():
     elif not transclose_batch.isdigit():
         sys.exit("FATAL: transclose batch must be a plain number of bp (no K/M suffix)")
 
+    # Frontier E3 (docs/FRONTIER_E3.md): PGGB_INPUT_PAF hands pggb a ready alignment PAF (-a), so wfmash is
+    # skipped and every arm of one locus shares the same alignments; PGGB_MATCH_LENGTH overrides -k.
+    input_paf = os.environ.get("PGGB_INPUT_PAF", "")
+    if os.environ.get("PGGB_MATCH_LENGTH"):
+        cfg["match_length"] = int(os.environ["PGGB_MATCH_LENGTH"])
+    paf_mount = ["-v", f"{os.path.dirname(os.path.abspath(input_paf))}:/data/paf"] if input_paf else []
+    paf_arg = f" -a /data/paf/{os.path.basename(input_paf)}" if input_paf else ""
+    if os.environ.get("PGGB_KEEP_TEMP") == "1":   # -A: keep the seqwish graph too (E3 measures it before smoothxg)
+        paf_arg += " -A"
+
     # Build canonical PGGB command — identical parameters to the applets.
     cmd = [
         "docker", "run", "--rm",
         "-v", f"{os.path.dirname(input_fa)}:/data/input",
-        "-v", f"{outdir}:/data/output",
+        "-v", f"{outdir}:/data/output", *paf_mount,
         cfg["image"],
         "bash", "-lc",
         "samtools faidx /data/input/{input_file} && "
@@ -92,8 +102,8 @@ def main():
         "-K {mash_kmer} "
         "-k {match_length} "
         "-j {path_jump_max} "
-        "-e {edge_jump_max}{batch}".format(
-            batch=f" -B {transclose_batch}" if transclose_batch else "",
+        "-e {edge_jump_max}{batch}{paf}".format(
+            batch=f" -B {transclose_batch}" if transclose_batch else "", paf=paf_arg,
             input_file=os.path.basename(input_fa),
             threads=cfg["threads"],
             num_paths=num_paths,
@@ -165,6 +175,7 @@ def main():
             "path_jump_max": cfg["path_jump_max"],
             "edge_jump_max": cfg["edge_jump_max"],
             **({"transclose_batch": int(transclose_batch)} if transclose_batch else {}),
+            **({"input_paf": os.path.basename(input_paf)} if input_paf else {}),
         },
     }
     meta_path = os.path.join(outdir, "run_metadata.json")

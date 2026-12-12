@@ -77,32 +77,48 @@ def read_paf(path):
                        "matches": int(p[9]), "strand": p[4]}
 
 
-def count(aln_paf, proj_dir, ds=(25_000, 100_000, 400_000), max_gap=1000, ref_prefix="GRCh38#"):
-    proj, missing = {}, set()
+class Projections:
+    """name -> f(pos) -> GRCh38 offset or None; GRCh38 records map to themselves."""
 
-    def get(name):
-        if name.startswith(ref_prefix):
+    def __init__(self, proj_dir, max_gap=1000, ref_prefix="GRCh38#"):
+        self.dir, self.max_gap, self.ref_prefix = proj_dir, max_gap, ref_prefix
+        self.f, self.missing = {}, set()
+
+    def __call__(self, name):
+        if name.startswith(self.ref_prefix):
             return lambda pos: pos
-        if name not in proj:
-            path = os.path.join(proj_dir, proj_name(name))
-            if not os.path.exists(path):
-                missing.add(name)
-                proj[name] = lambda pos: None
-            else:
-                try:
-                    proj[name] = hap_to_ref(chained_alignment(path), max_gap)
-                except SystemExit:   # no primary MAPQ >= 20 alignment: every position unprojected
-                    missing.add(name)
-                    proj[name] = lambda pos: None
-        return proj[name]
+        if name not in self.f:
+            path = os.path.join(self.dir, proj_name(name))
+            try:
+                if not os.path.exists(path):
+                    raise SystemExit
+                self.f[name] = hap_to_ref(chained_alignment(path), self.max_gap)
+            except SystemExit:   # no file, or no primary MAPQ >= 20 alignment: every position unprojected
+                self.missing.add(name)
+                self.f[name] = lambda pos: None
+        return self.f[name]
 
+    def ends(self, r):
+        """GRCh38 offsets of a record's query and target midpoints (None where not projected)."""
+        return self(r["q"])((r["qs"] + r["qe"]) // 2), self(r["t"])((r["ts"] + r["te"]) // 2)
+
+
+def prefix(name):
+    return "#".join(name.split("#")[:2])
+
+
+def count(aln_paf, proj_dir, ds=(25_000, 100_000, 400_000), max_gap=1000, ref_prefix="GRCh38#"):
+    P = Projections(proj_dir, max_gap, ref_prefix)
+    missing = P.missing
+    per_hap = collections.defaultdict(collections.Counter)
     tot = collections.Counter()
     pairs = collections.defaultdict(collections.Counter)
     for r in read_paf(aln_paf):
         bp = r["qe"] - r["qs"]
         kind = "hap-ref" if r["q"].startswith(ref_prefix) or r["t"].startswith(ref_prefix) else "hap-hap"
-        a = get(r["q"])((r["qs"] + r["qe"]) // 2)
-        b = get(r["t"])((r["ts"] + r["te"]) // 2)
+        a, b = P.ends(r)
+        for side in (r["q"], r["t"]):
+            per_hap[prefix(side)]["aligned_bp"] += bp
         keys = ["all", kind]
         tot["records"] += 1
         for k in keys:
@@ -111,6 +127,9 @@ def count(aln_paf, proj_dir, ds=(25_000, 100_000, 400_000), max_gap=1000, ref_pr
             for k in keys:
                 tot[f"unprojected_bp_{k}"] += bp
             continue
+        if abs(a - b) > 100_000:
+            for side in (r["q"], r["t"]):
+                per_hap[prefix(side)]["offdiag_bp_d100000"] += bp
         for d in ds:
             if abs(a - b) > d:
                 for k in keys:
@@ -131,6 +150,9 @@ def count(aln_paf, proj_dir, ds=(25_000, 100_000, 400_000), max_gap=1000, ref_pr
         out[f"offdiag_records_d{d}"] = tot[f"offdiag_records_d{d}"]
     top = sorted(pairs.items(), key=lambda kv: -kv[1][100_000] if 100_000 in ds else -max(kv[1].values()))[:20]
     out["top_offdiag_pairs"] = [{"pair": k.replace("\t", " / "), **{f"d{d}": v[d] for d in ds}} for k, v in top]
+    out["per_haplotype"] = {h: {"aligned_bp": c["aligned_bp"], "offdiag_bp_d100000": c["offdiag_bp_d100000"],
+                                "offdiag_share_d100000": round(c["offdiag_bp_d100000"] / c["aligned_bp"], 6)}
+                            for h, c in sorted(per_hap.items()) if c["aligned_bp"]}
     share = out["all"].get("offdiag_share_d100000")
     if share is not None:
         out["go_no_go"] = {"rule": "off-diagonal bp at D = 100 kb under 1% of aligned bp -> redesign",

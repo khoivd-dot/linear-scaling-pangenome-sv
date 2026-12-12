@@ -75,7 +75,11 @@ def test_e3_set():
     assert len(pre) == 40 and pre[0] == "HG00673#1"
     rows = sets.haps("e3", 40)
     assert sum(r["region"] == "r17" for r in rows) == 40 and sum(r["region"] == "r22" for r in rows) == 40
-    assert sets.strategies("e3", 40) == [("r17", "mono"), ("r22", "mono")]
+    st = sets.strategies("e3", 40)
+    assert ("r17", "F") in st and ("r22", "windows0") in st and ("r17", "Mk311") in st and len(st) == 11
+    assert all(os.path.exists(sets.manifest(r, s)) for r, s in st)
+    assert sets.scored("e3", 40, "r17")[0] == "HG00673#1" and len(sets.scored("e3", 40, "r17")) == 40
+    assert sets.E3_PAF_ARMS["Mk311"] == "M" and sets.E3_K["Mk79"] == 79
 
 
 def test_empty_projection_is_unprojected(tmp_path):
@@ -83,3 +87,74 @@ def test_empty_projection_is_unprojected(tmp_path):
     (proj / e3_offdiag.proj_name(H2)).write_text("")
     r = e3_offdiag.count(str(paf), str(proj))
     assert r["missing_projection"] == [H2]
+
+
+import e3_paf_filter  # noqa: E402
+import e3_labels  # noqa: E402
+
+
+def test_positional_filter_drops_offdiag_keeps_unprojected(tmp_path):
+    paf, proj = setup(tmp_path)
+    out, st = tmp_path / "f.paf", tmp_path / "f.json"
+    r = e3_paf_filter.positional(str(paf), str(proj), str(out), str(st))
+    kept = out.read_text().splitlines()
+    assert len(kept) == 3 and r["dropped_records"] == 1 and r["dropped_bp"] == 50000
+    assert r["unprojected_kept_bp"] == 2000 and r["qc_gate"]["pass"]
+    assert all("150000\t200000" not in line for line in kept)
+
+
+def test_reciprocal_filter(tmp_path):
+    def rr(q, qs, qe, t, ts, te, m):
+        return "\t".join(map(str, [q, 0, qs, qe, "+", t, 0, ts, te, m, qe - qs, 60])) + "\n"
+    paf = tmp_path / "r.paf"
+    paf.write_text(rr(H1, 0, 100000, H2, 0, 100000, 99000)          # best for its intervals
+                   + rr(H1, 20000, 80000, H2, 150000, 210000, 50000)  # query inside the best one: dropped
+                   + rr(H1, 150000, 200000, H2, 30000, 80000, 40000)  # target inside the best one: dropped
+                   + rr(H1, 200000, 250000, H2, 200000, 250000, 49000)
+                   + rr(H1, 200000, 250000, H2, 260000, 300000, 49000)  # tie: both kept
+                   + rr(H2, 0, 100000, H1, 0, 100000, 10))             # other pair direction: untouched
+    out, st = tmp_path / "o.paf", tmp_path / "o.json"
+    r = e3_paf_filter.reciprocal(str(paf), str(out), str(st))
+    assert r["dropped_records"] == 2 and r["kept_records"] == 4
+
+
+def test_mapt_label(tmp_path):
+    import gzip
+    p = tmp_path / "a_vs_GRCh38.chain.gz"
+    with gzip.open(p, "wt") as fh:   # target = assembly contig, query = GRCh38 (as the HPRC MC chains)
+        fh.write("chain 100 ctg 2000000 + 0 1000000 chr17 83257441 + 45000000 46000000 1\n1000000\n\n")
+        # MAPT (45,894,527-46,028,334) on the minus strand: rc coordinates of 45.85-46.05 Mb
+        fh.write("chain 50 ctg 2000000 + 1000000 1200000 chr17 83257441 - 37207441 37407441 2\n200000\n\n")
+    c = e3_labels.mapt_strand_bp(str(p), "ctg")
+    assert c["+"] == 105473 and c["-"] == 133807
+    assert e3_labels.label(c, "+") == "H2"
+    assert e3_labels.label({"+": 133807}, "+") == "H1" and e3_labels.label({"+": 100}, "+") == "unclear"
+
+
+def _graph(f1s, n_sd=10):
+    ph = {h: {"all": {"f1_sd": v, "f1_other": 0.9, "n_sd": n_sd, "n_other": 50}} for h, v in f1s.items()}
+    return {"truth_pathwalk_refill": {"per_hap": ph}, "stats": {"total_bp": 1000},
+            "path_revisit_share": {"GRCh38#0#chr17:0-1": 0.01, **{f"{h}#c:0-1": 0.02 for h in f1s}}}
+
+
+def test_analyse_rules_and_verdict():
+    import e3_analyse
+    people = [f"P{i}#{h}" for i in range(6) for h in (1, 2)]
+    m = {h: 0.60 for h in people}
+    f = {h: 0.70 for h in people}
+    s = {"pggb": "p95k79", "graphs": {"r17.mono": _graph(m), "r17.F": _graph(f), "r22.mono": _graph(m), "r22.F": _graph(m)}}
+    plant = {"planted": 300, "callers": {"M": {"all": {"wrong_copy": 20}}, "F": {"all": {"wrong_copy": 10}}}}
+    other = {"graphs": {"r17.mono": _graph({h: 0.76 for h in people})}}
+    r = e3_analyse.analyse(s, {"P0#1": "H2"}, spot=s, plant=plant, other=other)
+    assert r["arms"]["r17.F"]["pathwalk_refill.f1_sd"]["median"] == 0.1
+    assert r["arms"]["r17.F"]["pathwalk_refill.f1_sd"]["ci95_mean"] == [0.1, 0.1]
+    assert all(v is True for v in r["rules"].values()), r["rules"]
+    assert r["verdict"].startswith("claim survives")
+    assert r["closes_most_of_gap"] is True   # 0.10 >= 0.16 / 2
+    assert r["graph"]["r17.F"]["final_hap_revisit_median"] == 0.02
+    # planted check fails -> "agrees better with alignment-based truth"
+    plant["callers"]["F"]["all"]["wrong_copy"] = 30
+    assert e3_analyse.analyse(s, spot=s, plant=plant)["verdict"].startswith("agrees better")
+    # no spot or planted results yet -> pending; secondary setting -> no rules
+    assert e3_analyse.analyse(s)["verdict"] == "pending"
+    assert e3_analyse.analyse(dict(s, pggb="p98k311"))["rules"].startswith("not applied")
