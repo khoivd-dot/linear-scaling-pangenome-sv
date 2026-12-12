@@ -9,11 +9,14 @@ Per haplotype, F1 inside (f1_sd) and outside (f1_other) GIAB v3.3 segdups; haplo
 are left out of in-SD statistics. Interval: 95% bootstrap of the mean over people (both haplotypes move together),
 10,000 resamples, seed 42.
 
-Rules, applied only when the run's setting is p95k79 (primary): 1 median r17 in-SD F1 gain F-M >= 0.05; 2 its
-interval excludes 0; 3 the spot-check run's median gain >= 0.035 (--spot); 4 planted variants: at least 200
-accepted and F's wrong-copy count <= M's + 5 (--plant); 5 median F-M >= -0.015 outside SDs at r17 and inside SDs
-at r22. "Closes most of the gap" additionally needs median(F-M) >= half the median paired gap M(p98k311) - M(p95k79)
-at r17 (--other).
+Rules, applied only when the run's setting is p95k79 (primary): 1 median r17 in-SD F1 gain F-M >= 0.05; 2 the
+95% bootstrap interval of that median excludes 0 (lower bound > 0); 3 the spot-check run's median gain >= 0.035
+(--spot); 4 planted variants: at least 200 accepted and F's wrong-copy count <= M's + 5 (--plant); 5 median
+paired F-M >= -0.015 outside SDs at r17 and inside SDs at r22; 6 alignment-free: F lowers the self-revisit share
+of more than half the r17 haplotypes and the median paired change is below 0. QC gate (--stats, mc_F.json from
+frontier/e3_mcproj.py): failing it means no claim. "Closes most of the gap" additionally needs median(F-M) >=
+half the median paired gap M(p98k311) - M(p95k79) at r17 (--other). A gain seen only in H2 (H2 median >= 0.05,
+H1 median < 0.05) is flagged as h2_only_gain and is never the panel's claim.
 """
 import argparse
 import csv
@@ -40,8 +43,8 @@ def per_hap(summary, graph, caller, field):
     return out
 
 
-def boot_mean(diffs, n=10_000, seed=42):
-    """diffs: {haplotype: value}; resample people (SAMPLE of SAMPLE#HAP)."""
+def boot_mean(diffs, n=10_000, seed=42, stat=None):
+    """diffs: {haplotype: value}; resample people (SAMPLE of SAMPLE#HAP); stat defaults to the mean."""
     people = {}
     for h, v in diffs.items():
         people.setdefault(h.split("#")[0], []).append(v)
@@ -52,7 +55,7 @@ def boot_mean(diffs, n=10_000, seed=42):
     means = []
     for _ in range(n):
         vals = [x for k in (rng.choice(keys) for _ in keys) for x in people[k]]
-        means.append(sum(vals) / len(vals))
+        means.append(stat(vals) if stat else sum(vals) / len(vals))
     means.sort()
     return [round(means[int(0.025 * n)], 4), round(means[int(0.975 * n) - 1], 4)]
 
@@ -64,7 +67,8 @@ def compare(summary, region, arm, caller, field, base="mono"):
     if not d:
         return None
     return {"n": len(d), "median": round(statistics.median(d.values()), 4),
-            "mean": round(sum(d.values()) / len(d), 4), "ci95_mean": boot_mean(d), "per_hap": d}
+            "mean": round(sum(d.values()) / len(d), 4), "ci95_median": boot_mean(d, stat=statistics.median),
+            "ci95_mean": boot_mean(d), "per_hap": d}
 
 
 def labels(path):
@@ -132,7 +136,7 @@ def analyse(summary, lab=None, stats=None, other=None, spot=None, plant=None):
     f22 = (res["arms"].get("r22.F") or {}).get("pathwalk_refill.f1_sd")
     rules = {}
     rules["1_median_gain_ge_0.05"] = bool(f17 and f17["median"] >= 0.05)
-    rules["2_ci_excludes_0"] = bool(f17 and f17["ci95_mean"] and (f17["ci95_mean"][0] > 0 or f17["ci95_mean"][1] < 0))
+    rules["2_median_ci_excludes_0"] = bool(f17 and f17["ci95_median"] and f17["ci95_median"][0] > 0)
     if spot:
         s = compare(spot, "r17", "F", "pathwalk_refill", "f1_sd")
         res["spot"] = s
@@ -152,18 +156,39 @@ def analyse(summary, lab=None, stats=None, other=None, spot=None, plant=None):
     else:
         rules["4_planted"] = "pending"
     rules["5_no_cost"] = bool(f17o and f22 and f17o["median"] >= -0.015 and f22["median"] >= -0.015)
+    # 6, alignment-free: F lowers the haplotype's self-revisit share (final graph) for more than half the
+    # haplotypes, and the median paired change is below zero
+    rv = {}
+    for arm in ("mono", "F"):
+        sh = (summary["graphs"].get(f"r17.{arm}") or {}).get("path_revisit_share") or {}
+        rv[arm] = {"#".join(k.split("#")[:2]): v for k, v in sh.items() if not k.startswith("GRCh38#")}
+    dr = {h: round(rv["F"][h] - rv["mono"][h], 6) for h in rv["F"] if h in rv["mono"]}
+    if dr:
+        res["revisit_F_minus_M"] = {"n": len(dr), "median": statistics.median(dr.values()),
+                                    "n_lower": sum(v < 0 for v in dr.values()), "per_hap": dr}
+        rules["6_revisits_drop"] = statistics.median(dr.values()) < 0 and sum(v < 0 for v in dr.values()) > len(dr) / 2
+    else:
+        rules["6_revisits_drop"] = "pending"
+    # QC gate (frontier/e3_mcproj.py): F's drops confirmed by the minigraph-cactus projection at 17q21.31
+    gate = ((stats or {}).get("r17") or {}).get("mc_F", {}).get("qc_gate")
+    res["qc_gate_r17"] = gate if gate else "pending"
+    if f17 and lab:   # said in advance: a gain seen in H2 only is reported as such, never as the panel's claim
+        h1, h2 = f17.get("median_H1"), f17.get("median_H2")
+        res["h2_only_gain"] = bool(h2 is not None and h1 is not None and h2 >= 0.05 and h1 < 0.05)
     res["rules"] = rules
     vals = list(rules.values())
-    if any(v == "pending" for v in vals):
+    gain = all(rules[k] is True for k in ("1_median_gain_ge_0.05", "2_median_ci_excludes_0", "3_spot_median_ge_0.035"))
+    if any(v == "pending" for v in vals) or gate is None:
         verdict = "pending"
+    elif not gate.get("pass"):
+        verdict = "no claim (QC gate failed: F's drops not confirmed by the minigraph-cactus projection)"
     elif str(rules["4_planted"]).startswith("inconclusive"):
         verdict = "no claim (planted check inconclusive: fewer than 200 accepted sites)"
     elif all(v is True for v in vals):
         verdict = "claim survives: a positional orthology filter reduces paralog collapse at 17q21.31 (-p 95 -k 79)"
-    elif rules["1_median_gain_ge_0.05"] and rules["2_ci_excludes_0"] and rules["3_spot_median_ge_0.035"] is True \
-            and rules["4_planted"] is False:
-        verdict = "agrees better with alignment-based truth (not a reduction in collapse)"
-    elif all(rules[k] is True for k in list(rules)[:4]) and not rules["5_no_cost"]:
+    elif gain and (rules["4_planted"] is False or rules["6_revisits_drop"] is False):
+        verdict = "agrees better with alignment-based truth (not shown to reduce collapse)"
+    elif gain and rules["4_planted"] is True and rules["6_revisits_drop"] is True and not rules["5_no_cost"]:
         verdict = "trade-off, no claim"
     else:
         verdict = "claim dropped"

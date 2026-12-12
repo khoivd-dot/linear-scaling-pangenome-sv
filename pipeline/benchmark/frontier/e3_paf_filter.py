@@ -2,10 +2,10 @@
 """Frontier E3 arms F and R (docs/FRONTIER_E3.md section 3): filter a wfmash alignment PAF before seqwish.
 
     e3_paf_filter.py positional ALN.paf PROJ_DIR OUT.paf STATS.json [--d 100000] [--max-gap 1000]
-        Arm F. Drop a record when the GRCh38 offsets of its query and target midpoints (e3_offdiag.Projections:
-        each haplotype through its own minimap2 chain to the GRCh38 slice) differ by more than D. A record with
-        either midpoint unprojected is kept. STATS has kept and dropped bp, unprojected bp kept, and the QC gate:
-        per sequence pair, the share of within-D bp kept (must be >= 0.95).
+        Arm F. Drop a record when the GRCh38 offsets of its query midpoint and of the target base aligned to it
+        (e3_offdiag.aligned_pair, from the CIGAR; e3_offdiag.Projections: each haplotype through its own minimap2
+        chain to the GRCh38 slice) differ by more than D. A record with either end unprojected is kept. STATS has
+        kept and dropped bp and unprojected bp kept; the QC gate is frontier/e3_mcproj.py.
     e3_paf_filter.py reciprocal ALN.paf OUT.paf STATS.json
         Arm R. Within each ordered pair of sequences (query, target), drop a record when another record of that
         pair with more matching bases (PAF column 10) overlaps at least 50% of its query interval or at least
@@ -30,13 +30,13 @@ def records(path):
             p = line.rstrip("\n").split("\t")
             if len(p) >= 12:
                 yield line, {"q": p[0], "qs": int(p[2]), "qe": int(p[3]), "t": p[5], "ts": int(p[7]),
-                             "te": int(p[8]), "matches": int(p[9])}
+                             "te": int(p[8]), "matches": int(p[9]), "strand": p[4],
+                             "cg": next((x[5:] for x in p[12:] if x.startswith("cg:Z:")), None)}
 
 
 def positional(aln, proj_dir, out, stats, d=100_000, max_gap=1000):
     P = Projections(proj_dir, max_gap)
     tot = collections.Counter()
-    pair_within = collections.defaultdict(lambda: [0, 0])   # (pair) -> [within-D bp, within-D bp kept]
     with open(out, "w") as fo:
         for line, r in records(aln):
             bp = r["qe"] - r["qs"]
@@ -48,10 +48,6 @@ def positional(aln, proj_dir, out, stats, d=100_000, max_gap=1000):
                 keep = True
             else:
                 keep = abs(a - b) <= d
-                if keep:
-                    w = pair_within[f"{r['q']}\t{r['t']}"]
-                    w[0] += bp
-                    w[1] += bp
             if keep:
                 fo.write(line)
                 tot["kept_bp"] += bp
@@ -59,10 +55,8 @@ def positional(aln, proj_dir, out, stats, d=100_000, max_gap=1000):
             else:
                 tot["dropped_bp"] += bp
                 tot["dropped_records"] += 1
-    worst = min((k / w for w, k in pair_within.values() if w), default=1.0)
-    res = {"arm": "F", "d": d, "max_gap": max_gap, **tot, "missing_projection": sorted(P.missing),
-           "qc_gate": {"rule": "per sequence pair, share of within-D aligned bp kept >= 0.95",
-                       "worst_pair_share": round(worst, 6), "pass": worst >= 0.95}}
+    # the QC gate is an independent projection of these drops (frontier/e3_mcproj.py), not a count here
+    res = {"arm": "F", "d": d, "max_gap": max_gap, **tot, "missing_projection": sorted(P.missing)}
     json.dump(res, open(stats, "w"), indent=1)
     return res
 

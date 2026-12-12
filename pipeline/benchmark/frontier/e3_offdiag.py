@@ -7,7 +7,7 @@ slice (pipeline/prepare/project_chunks.chained_alignment: one colinear chain, ga
 inside an aligned block maps to its GRCh38 offset; a position in an insertion of at most --max-gap bp maps to
 the insertion's reference point; anything else (long insertions, outside the chain) has no projection.
 GRCh38 records (name starting with --ref-prefix) use their own offset. For each alignment record, the
-midpoints of its query and target intervals are projected; the record is off-diagonal at D when both project
+query midpoint and the target base aligned to it (from the record's CIGAR) are projected; the record is off-diagonal at D when both project
 and their GRCh38 offsets differ by more than D, and "unprojected" when either does not.
 
     e3_offdiag.py ALN.paf PROJ_DIR OUT.json [--d 25000 100000 400000] [--max-gap 1000] [--ref-prefix GRCh38#]
@@ -73,8 +73,34 @@ def read_paf(path):
         for line in fh:
             p = line.rstrip("\n").split("\t")
             if len(p) >= 12:
+                cg = next((x[5:] for x in p[12:] if x.startswith("cg:Z:")), None)
                 yield {"q": p[0], "qs": int(p[2]), "qe": int(p[3]), "t": p[5], "ts": int(p[7]), "te": int(p[8]),
-                       "matches": int(p[9]), "strand": p[4]}
+                       "matches": int(p[9]), "strand": p[4], "cg": cg}
+
+
+def aligned_pair(r):
+    """The query midpoint and the target base aligned to it, read from the record's CIGAR (seqwish's convention:
+    target forward from ts; query forward from qs on '+', backward from qe on '-'). Without a CIGAR, both
+    interval midpoints. Midpoints of the two intervals are not aligned to each other when the record carries a
+    net insertion or deletion (an H2 slice is ~1.8 Mb against ~1.2 Mb for H1), hence the CIGAR walk."""
+    half = (r["qe"] - r["qs"]) // 2
+    qpos = r["qs"] + half if r.get("strand", "+") == "+" else r["qe"] - 1 - half
+    if not r.get("cg"):
+        return qpos, (r["ts"] + r["te"]) // 2
+    q = t = 0
+    for n, op in CIGAR.findall(r["cg"]):
+        n = int(n)
+        if op in "=XM":
+            if q + n > half:
+                return qpos, r["ts"] + t + (half - q)
+            q += n; t += n
+        elif op == "I":
+            if q + n > half:
+                return qpos, r["ts"] + t
+            q += n
+        elif op == "D":
+            t += n
+    return qpos, r["ts"] + t
 
 
 class Projections:
@@ -99,8 +125,9 @@ class Projections:
         return self.f[name]
 
     def ends(self, r):
-        """GRCh38 offsets of a record's query and target midpoints (None where not projected)."""
-        return self(r["q"])((r["qs"] + r["qe"]) // 2), self(r["t"])((r["ts"] + r["te"]) // 2)
+        """GRCh38 offsets of a record's query midpoint and of the target base aligned to it (None where not projected)."""
+        qpos, tpos = aligned_pair(r)
+        return self(r["q"])(qpos), self(r["t"])(tpos)
 
 
 def prefix(name):

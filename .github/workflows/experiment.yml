@@ -190,6 +190,12 @@ jobs:
           mkdir -p $W/in && $PY pipeline/benchmark/tier4/chunk_fasta.py $W/coords mono chunk_0001 $W/ref/$CHROM.fa $W/in/mono.fa \
             --region ${{ matrix.region }} --chrom $CHROM --prefixes $(python3 pipeline/benchmark/tier4/sets.py prefixes e3 40)
           bash pipeline/benchmark/frontier/e3_paf.sh $W/in/mono.fa $P $W/e3 "$(python3 pipeline/benchmark/tier4/sets.py e3-arms ${{ matrix.region }})"
+          # QC gate: F's drops through an independent projection, HPRC release 2 minigraph-cactus chains (frontier/e3_mcproj.py)
+          mkdir -p $W/chains && for asm in $(awk -F'\t' -v r=${{ matrix.region }} '$1 == r {print $2 "/" $4}' pipeline/benchmark/tier4/haps_e3.tsv); do
+            curl -sS -f --retry 6 --retry-all-errors --retry-delay 10 -o $W/chains/${asm#*/}_vs_GRCh38.chain.gz \
+              https://s3-us-west-2.amazonaws.com/human-pangenomics/working/HPRC/${asm%/*}/assemblies/release2/annotation/chains/minigraph-cactus/${asm#*/}_vs_GRCh38.chain.gz
+          done
+          $PY pipeline/benchmark/frontier/e3_mcproj.py $W/e3/M.paf $W/e3/F.json $W/chains pipeline/benchmark/tier4/haps_e3.tsv ${{ matrix.region }} $W/e3/mc_F.json
           mkdir -p $W/stats/${{ matrix.region }} && cp $W/e3/*.json $W/stats/${{ matrix.region }}/
           $PY -c "import json; d = json.load(open('$W/e3/offdiag.json')); print(json.dumps(d.get('go_no_go'), indent=1))"
           for f in $W/e3/F*.json $W/e3/R.json; do echo "$f: $(head -c 600 $f)"; done

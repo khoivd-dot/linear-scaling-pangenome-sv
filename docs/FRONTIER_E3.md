@@ -1,9 +1,9 @@
 # Frontier E3: can an orthology filter on the alignments reduce paralog collapse without chunking?
 
-**Status: DRAFT pre-registration, 2026-12-11. Not approved, not frozen, nothing has run.** Khoa
-approves the final text before any build is dispatched. Until then every number in "Rules" can change;
-after approval the file is frozen and only "Results" and "Deviations" are added. An Opus advisor
-reviewed the first draft on 2026-12-11; its changes are folded in (see "Review log").
+**Status: DRAFT pre-registration, 2026-12-12. Not approved, not frozen; only the input-level go/no-go
+has run.** Khoa approves the final text before any build is dispatched. Until then every number in "Rules"
+can change; after approval the file is frozen and only "Results" and "Deviations" are added. Two advisor
+reviews (2026-12-11 and 2026-12-12) are folded in (see "Review log").
 
 This replaces E3 as written in [FRONTIER_PLAN.md](FRONTIER_PLAN.md) section 3. Two things found since
 that plan was written change the question.
@@ -93,7 +93,7 @@ settings. This removes wfmash run-to-run noise from the comparison.
 | Arm | PAF given to seqwish |
 |---|---|
 | M | unfiltered (the baseline monolithic graph) |
-| F | positional orthology filter: drop a record when the GRCh38 positions of its query and target midpoints differ by more than D = 100 kb. Each haplotype's positions are projected through its strand-aware minimap2 chain to GRCh38 (`project_chunks.projector`, the projection the chunked builds use). Records touching GRCh38 use the GRCh38 coordinate directly. A record whose query or target midpoint has no projection (outside the chain, for example extra LCR22A copies or the H2 inverted segment if the chain misses it) is kept, and its bp are reported |
+| F | positional orthology filter: drop a record when the GRCh38 positions of its query midpoint and of the target base aligned to that midpoint (read from the record's CIGAR) differ by more than D = 100 kb. Each haplotype's positions are projected through its strand-aware minimap2 chain to GRCh38 (`project_chunks.projector`, the projection the chunked builds use). Records touching GRCh38 use the GRCh38 coordinate directly. A record whose query midpoint or aligned target base has no projection (outside the chain, for example extra LCR22A copies or the H2 inverted segment if the chain misses it) is kept, and its bp are reported |
 | R | reciprocal-best filter: for each pair of sequences, keep a record only if no other record of that pair overlapping at least 50% of its query interval, or at least 50% of its target interval, has more matching bases. Ties keep both |
 | C | chunked windows0, built as in Tier 4 (reference arm, its own wfmash runs) |
 
@@ -117,22 +117,24 @@ independent:
    variant's copy is set by the haplotype's own minimap2 asm5 alignment, the same kind of alignment F
    projects through, so this guards against errors in the winnowmap truth, not against F's own
    assumption.
-2. *Alignment-free.* Per-haplotype self-revisit bp (`path_revisits.py`, how much of each haplotype's
-   path re-uses its own nodes) for M and F. Merged paralogs show up as revisits without any reference.
+2. *Alignment-free.* Per-haplotype self-revisit share (how much of each haplotype's path re-uses its own
+   nodes) for M and F. Merged paralogs show up as revisits without any reference. Rule 6 below.
 
 **Descriptive counts (no rule attached).** For each locus and setting: aligned bp in the unfiltered PAF
 whose projected midpoints differ by more than 100 kb ("off-diagonal bp"); bp in records with no
 projection; graph length and GRCh38 path revisits, on both the seqwish GFA and the final GFA (smoothxg
 can merge again what seqwish kept apart); F minus M reported separately for H1 and H2 haplotypes.
 
-**Replicates.** One build per arm, plus a second wfmash run for arms M and F at 17q21.31 primary as a
-spot check. Tier 1-4 replicates measure PGGB noise (up to 0.015 F1), not biological variance.
+**Replicates.** One build per arm, plus a second run for arms M and F at 17q21.31 primary as a
+spot check. Tier 1-4 replicates measure PGGB noise (up to 0.015 F1), not biological variance. wfmash itself
+gives the same records on a rerun (checked locally on GRCh38 plus one H1 and one H2 haplotype: the two PAFs
+differ only in line order), so the spot check measures the noise of seqwish, smoothxg and odgi, not of wfmash.
 
 ## 4. Rules (set before any build)
 
 Unit: haplotype. Statistic: paired difference F minus M in in-SD F1, path-walk caller. Interval: 95%
-bootstrap of the mean over people (10,000 resamples, seed 42, resampling people so both haplotypes
-move together).
+bootstrap of the median of those differences (10,000 resamples, seed 42, resampling people so both
+haplotypes move together). The interval of the mean is reported too.
 
 Before freezing (a go/no-go that looks at inputs, not outcomes):
 - A wfmash-only run on the 17q21.31 primary panel counts off-diagonal bp. If they are under 1% of
@@ -140,26 +142,34 @@ Before freezing (a go/no-go that looks at inputs, not outcomes):
 - At least 10 of the 20 people have assembly truth at each locus. If fewer, the draft goes back to
   Khoa.
 
-QC gate, checked before any variant is scored: in every sequence pair, F keeps at least 95% of the
-aligned bp whose projected midpoints are within D. A filter that throws away orthologous alignments
-fails here, not in the scores.
+QC gate, checked before any variant is scored: F's drops are re-projected through a second, independent
+alignment, HPRC release 2's minigraph-cactus chains of each assembly against GRCh38 (every chain on the
+contig, either strand; a position covered by two chains or none has no projection;
+`frontier/e3_mcproj.py`). Of F's dropped bp at 17q21.31 with both ends projected this way, at least 90%
+must also be more than D apart. If not, F is throwing away alignments the second projection calls
+orthologous, and there is no claim. The share of F's *kept* bp that the second projection calls
+off-diagonal is reported as the cross-copy alignment F misses.
 
 Primary claim: **"a positional orthology filter reduces paralog collapse at 17q21.31 with `-p 95 -k 79`
-without chunking."** It survives only if all five hold:
+without chunking."** It survives only if the QC gate passes and all six hold:
 
 1. median in-SD F1 gain (F minus M) at 17q21.31, primary setting, is at least 0.05;
-2. the 95% interval of the mean gain excludes zero;
+2. the 95% interval of that median lies above zero;
 3. the spot-check replicate's median gain is at least 0.035 (0.05 minus the 0.015 noise);
 4. on planted variants (at least 200 accepted at 17q21.31, otherwise inconclusive and no claim), F's
    wrong-copy count is at most M's plus 5;
-5. F's median F1 minus M's is at least -0.015 both outside SDs at 17q21.31 and inside SDs at 22q11.2,
-   primary setting.
+5. the median paired difference F minus M is at least -0.015 both outside SDs at 17q21.31 and inside
+   SDs at 22q11.2, primary setting;
+6. alignment-free: F lowers the haplotype's self-revisit share in the final graph for more than half of
+   the 17q21.31 haplotypes, and the median paired change is below zero.
 
 A stronger statement, "F closes most of the gap", is made only if F also recovers at least half the
 in-SD F1 gap between M at `-p 95 -k 79` and M at `-p 98 -k 311` on the same panel.
 
-If 1-3 hold and 4 fails, the result is reported as "agrees better with alignment-based truth", not as
-a reduction in collapse. If 1-4 hold and 5 fails, it is reported as a trade-off, not a claim. Arm R and
+If 1-3 hold and 4 or 6 fails, the result is reported as "agrees better with alignment-based truth", not
+as a reduction in collapse. If 1-4 and 6 hold and 5 fails, it is reported as a trade-off, not a claim.
+Rules 1-3 use the median over 40 haplotypes, 36 of them H1. A gain seen only in H2 (H2 median at least
+0.05, H1 median below it) is reported as an H2-only effect and is never the panel's claim. Arm R and
 the `-p 98 -k 311` setting are secondary: reported in full, no claim.
 
 ## 5. What each outcome would mean
@@ -205,7 +215,8 @@ clinical loci; any comparison with HPRC's impg partition graph.
 - [x] Filter scripts written with unit tests (synthetic PAF with a planted cross-copy record and an
       unprojectable record): `frontier/e3_paf_filter.py` (arms F and R), `tests/test_e3.py`.
 - [x] Workflow stage `tier4-e3` and analysis script `frontier/e3_analyse.py` (see "How it runs").
-- [ ] Second advisor pass on the frozen text.
+- [x] Second advisor pass (2026-12-12; Fable was asked for, refused for missing usage credits, so Opus ran it),
+      fixes applied. See "Review log".
 - [ ] Khoa approves.
 
 ## Go/no-go result (2026-12-12)
@@ -237,6 +248,13 @@ H2 haplotypes, and they carry 95% of those pairs' off-diagonal bp. Cross-copy al
 concentrated in H2, so F's effect may be too. A merge joins two paths, so an H2-H1 cross-copy alignment can also
 damage the H1 haplotype's path, but the rules use the median over 40 haplotypes, of which 36 are H1. The H1 and
 H2 medians are reported for every arm.
+
+Local check of the corrected test on GRCh38 plus NA20905#2 (H1) and NA20503#2 (H2), the case behind the
+largest pairs: the CIGAR-aligned positions call the same 741 kb off-diagonal as the midpoints did (8.7% of
+8.5 Mb), and the minigraph-cactus projection confirms all of it. It also calls 12.5% of the bp F keeps
+off-diagonal: most of the H2 slice's first 800 kb has no projection through its minimap2 chain (it holds an
+inverted copy of GRCh38 chr17:46.57-47.07 Mb, just past the region), so F keeps those records. F is therefore
+a partial filter on H2 haplotypes. The full run reports this share per locus.
 
 ## How it runs
 
@@ -274,6 +292,15 @@ rule; the released p95-k79 graph is no longer equated with ours. Should-fix item
 synthetic check rerun with pggb's own mapping parameters; non-inferiority margin set to the 0.015
 noise; planted-count floor and tolerance; seqwish-GFA metrics; arm R defined; whole-person replacement;
 outcome definitions; costs recounted.
+
+2026-12-12, second advisor pass on the full draft, code and workflow (Fable 5.2 requested; the account has no
+Fable usage credits, so Opus ran it). Must-fix items applied: the old QC gate was met by construction (it
+counted only kept records) and is replaced by the minigraph-cactus re-projection; F compared the two interval
+midpoints, which are not aligned to each other when a record carries a net insertion, and now projects the query
+midpoint and the target base the CIGAR aligns to it; rule 2 now bootstraps the median, matching rule 1, and an
+H2-only gain is defined in advance; an alignment-free rule (6) was added so that "reduces collapse" does not rest
+on GRCh38 alignment alone. Also applied: the spot check is described as build noise, since wfmash reruns give the
+same records.
 
 ## Results
 
