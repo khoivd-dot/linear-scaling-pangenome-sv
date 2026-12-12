@@ -11,7 +11,7 @@ on:
       stage:
         description: "What to run"
         type: choice
-        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose]
+        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo]
         default: tier4-hard
       reps:
         description: "Replicates (tier3-e1e2 only)"
@@ -1274,3 +1274,117 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with: { name: "frontier-diagnose-rep${{ inputs.rep }}", path: "frontier_diagnose_*.json", retention-days: 90 }
+
+  # Frontier E3 go/no-go (docs/FRONTIER_E3.md section 4): the 20 people of tier4/haps_e3.tsv at 17q21.31, pggb's own
+  # wfmash mapping and alignment commands at -p 95 -s 10000 (no seqwish, no graph), then the share of aligned bp whose
+  # two ends sit more than 100 kb apart on GRCh38 (frontier/e3_offdiag.py). Under 1% -> E3 is redesigned before freezing.
+  e3-plan:
+    if: inputs.stage == 'frontier-e3-gonogo'
+    runs-on: ubuntu-latest
+    outputs:
+      samples: ${{ steps.p.outputs.samples }}
+    env: { E3_REGIONS: r17 }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "samples=$(python3 pipeline/benchmark/tier4/sets.py plan e3 40 | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["samples"]))')" >> $GITHUB_OUTPUT
+
+  e3-prep:
+    needs: e3-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: ${{ fromJSON(needs.e3-plan.outputs.samples) }}
+    env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python, E3_REGIONS: r17 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools (pysam, minimap2 2.28)
+        run: |
+          python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam
+          mkdir -p /home/runner/bin && curl -sSL https://github.com/lh3/minimap2/releases/download/v2.28/minimap2-2.28_x64-linux.tar.bz2 \
+            | tar -jx -C /home/runner/bin --strip-components 1 minimap2-2.28_x64-linux/minimap2
+          echo /home/runner/bin >> $GITHUB_PATH
+      - run: bash pipeline/benchmark/tier4/fetch_ref.sh chr17
+      - run: bash pipeline/benchmark/tier4/prep_sample.sh e3 40 ${{ matrix.sample }} $W/prep
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3-prep-${{ matrix.sample }}", path: /home/runner/work4/prep/coords.*.tsv, retention-days: 5 }
+
+  e3-map:
+    needs: [e3-plan, e3-prep]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python, E3_REGIONS: r17 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk, tools (pysam, minimap2 2.28) and the pinned PGGB image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+          python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam
+          mkdir -p /home/runner/bin && curl -sSL https://github.com/lh3/minimap2/releases/download/v2.28/minimap2-2.28_x64-linux.tar.bz2 \
+            | tar -jx -C /home/runner/bin --strip-components 1 minimap2-2.28_x64-linux/minimap2
+          echo /home/runner/bin >> $GITHUB_PATH
+          docker pull -q ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474
+      - run: bash pipeline/benchmark/tier4/fetch_ref.sh chr17
+      - uses: actions/download-artifact@v4
+        with: { pattern: "e3-prep-*", path: /home/runner/work4/coords, merge-multiple: true }
+      - name: Monolithic input (GRCh38 plus 40 haplotypes)
+        run: |
+          mkdir -p $W/in && $PY pipeline/benchmark/tier4/chunk_fasta.py $W/coords mono chunk_0001 $W/ref/chr17.fa $W/in/r17.fa \
+            --region r17 --chrom chr17 --prefixes $(python3 pipeline/benchmark/tier4/sets.py prefixes e3 40)
+          grep -c '>' $W/in/r17.fa; du -h $W/in/r17.fa
+      - name: pggb's wfmash steps at -p 95 -s 10000 (fewer than 50 sequences, so one all-vs-all mapping, as pggb 4225c6c does)
+        run: |
+          # pggb defaults with our run_pggb.py flags (-p 95 -s 10000 -K 19): -l = 5 x -s, -n 1, -H 0.001, -Y '#',
+          # --hg-filter-ani-diff 30 (pggb sets 30 for -p >= 90); then the alignment pass over those mappings.
+          docker run --rm -v $W/in:/w -w /w ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474 bash -lc '
+            set -e; samtools faidx r17.fa; mkdir -p tmp; wfmash --version
+            C="-s 10000 -l 50000 -p 95 -n 1 -k 19 -H 0.001 -Y # -t 4 --tmp-base tmp"
+            /usr/bin/time -v -o map.time wfmash $C r17.fa --hg-filter-ani-diff 30 --approx-map > r17.map.paf
+            /usr/bin/time -v -o aln.time wfmash $C r17.fa --lower-triangular --hg-filter-ani-diff 30 -i r17.map.paf --invert-filtering > r17.aln.paf
+            wc -l r17.map.paf r17.aln.paf; grep -h "Elapsed\|Maximum resident" map.time aln.time'
+      - name: Each haplotype against the GRCh38 slice (minimap2 asm5), for the projection
+        run: |
+          mkdir -p $W/proj && cd $W/in
+          $PY - <<'PY'
+          import pysam, re
+          f = pysam.FastaFile("r17.fa")
+          ref = [n for n in f.references if n.startswith("GRCh38#")][0]
+          open("ref.fa", "w").write(f">{ref}\n{f.fetch(ref)}\n")
+          for n in f.references:
+              if n != ref:
+                  open("hap_" + re.sub(r"[#:]", "_", n) + ".fa", "w").write(f">{n}\n{f.fetch(n)}\n")
+          PY
+          for h in hap_*.fa; do b=${h#hap_}; minimap2 -x asm5 -c --eqx -t 4 ref.fa $h > $W/proj/${b%.fa}.paf 2>/dev/null; done
+          ls $W/proj | wc -l
+      - name: Off-diagonal share (go/no-go)
+        run: |
+          OUT=frontier_e3_gonogo_rep${{ inputs.rep }}.json
+          $PY pipeline/benchmark/frontier/e3_offdiag.py $W/in/r17.aln.paf $W/proj $OUT
+          $PY - "$OUT" "$W/in/r17.map.paf" <<'PY'
+          import json, subprocess, sys
+          out, mp = sys.argv[1:]
+          d = json.load(open(out))
+          d["run_id"] = "${{ github.run_id }}"; d["region"] = "r17 chr17:45400000-46600000"; d["pggb_wfmash"] = "-p 95 -s 10000 -l 50000 -n 1 -k 19 -H 0.001 -Y # --hg-filter-ani-diff 30"
+          d["mapping_records"] = sum(1 for _ in open(mp))
+          json.dump(d, open(out, "w"), indent=1)
+          PY
+          echo "OUT=$OUT" >> $GITHUB_ENV
+      - name: Commit the summary to the branch (docs/frontier_runs/)
+        if: startsWith(github.ref, 'refs/heads/claude/')
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR=${GITHUB_REF#refs/heads/}
+          for i in 1 2 3 4 5; do
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
+            git add docs/frontier_runs/$OUT
+            git diff --cached --quiet || git commit -q -m "Frontier E3 go/no-go summary: $OUT (run ${{ github.run_id }})"
+            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3-gonogo-rep${{ inputs.rep }}", path: "frontier_e3_gonogo_*.json", retention-days: 90 }
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3-paf-rep${{ inputs.rep }}", path: "/home/runner/work4/in/r17.*.paf", retention-days: 30 }

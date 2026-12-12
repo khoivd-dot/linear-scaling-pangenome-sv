@@ -14,6 +14,8 @@ SET cuts  the same regions and haplotypes; mono + windows0 + sdsplit (extra cuts
 SET heldout  22q11.2, the first N haplotypes of haps_heldout.tsv (20 release 2 samples, HG00673 first, then
           select_samples.py's seeded draw; HG00733 left out); mono only (frontier-heldout, docs/FRONTIER_HELDOUT.md).
           Samples named in $HELDOUT_LEAVE_OUT (comma-separated) are also left out.
+SET e3    17q21.31 and 22q11.2, the first N rows per region of haps_e3.tsv (the 20 heldout people, N = 40);
+          mono only (frontier E3, docs/FRONTIER_E3.md)
 """
 import csv
 import json
@@ -37,6 +39,10 @@ def haps(set_, n):
         out = set(filter(None, os.environ.get("HELDOUT_LEAVE_OUT", "").replace(" ", "").split(",")))
         rows = list(csv.DictReader(open(os.path.join(HERE, "haps_heldout.tsv")), delimiter="\t"))[:n]
         return [r for r in rows if r["sample"] not in out]
+    if set_ == "e3":
+        rows = list(csv.DictReader(open(os.path.join(HERE, "haps_e3.tsv")), delimiter="\t"))
+        regs = os.environ.get("E3_REGIONS", "r17 r22").split()   # the go/no-go job needs r17 only
+        return [r for reg in regs for r in [x for x in rows if x["region"] == reg][:n]]
     return list(csv.DictReader(open(os.path.join(HERE, "haps_hard.tsv")), delimiter="\t"))
 
 
@@ -45,6 +51,8 @@ def strategies(set_, n):
         return [("arm", "mono"), ("arm", "hotspots1m")] + ([("arm", "windows1m")] if n <= 6 else [])
     if set_ == "heldout":
         return [("r22", "mono")]
+    if set_ == "e3":
+        return [("r17", "mono"), ("r22", "mono")]
     if set_ == "cuts":
         return [(r, s) for r in ("r17", "r22") for s in ("mono", "windows0", "sdsplit", "ctrl")]
     return [(r, s) for r in ("r17", "r22") for s in ("mono", "windows0")]

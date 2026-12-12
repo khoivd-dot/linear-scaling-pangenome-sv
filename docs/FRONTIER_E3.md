@@ -191,8 +191,11 @@ clinical loci; any comparison with HPRC's impg partition graph.
 ## 7. Before freezing
 
 - [x] Advisor review of the first draft (Opus, 2026-12-11), fixes applied.
-- [ ] `haps_e3.tsv` built, H1/H2 labels and the truth-availability count known, without building graphs.
-- [ ] Go/no-go wfmash-only run (needs Khoa's OK to dispatch).
+- [x] `haps_e3.tsv` built (`frontier/select_e3.py`, 2026-12-12): all 40 haplotypes have a chain covering 17q21.31,
+      so there are no replacements.
+- [ ] H1/H2 labels and the truth-availability count, without building graphs.
+- [ ] Go/no-go wfmash-only run: Khoa approved it 2026-12-12; stage `frontier-e3-gonogo`
+      (`frontier/e3_offdiag.py`), summary `docs/frontier_runs/frontier_e3_gonogo_rep1.json`.
 - [ ] Filter scripts written with unit tests (synthetic PAF with a planted cross-copy record and an
       unprojectable record).
 - [ ] Second advisor pass on the frozen text.
