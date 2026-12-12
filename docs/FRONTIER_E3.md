@@ -219,8 +219,8 @@ haplotype's minimap2 chain to GRCh38:
 6.6% is well above it, so E3 goes ahead to the remaining pre-freeze steps. Three things to keep in mind:
 
 - No record falls between 25 and 100 kb apart, so D = 25 kb and D = 100 kb will filter the same records here.
-- The largest off-diagonal pairs (about 260 kb each) join haplotype segments whose projections differ by more than
-  400 kb, the scale of the KANSL1/LRRC37A copies, so they are not edge effects of the projection.
+- The largest off-diagonal pairs carry about 260 kb each, and 58-80% of that joins positions more than 400 kb
+  apart on GRCh38, the spacing of the large duplication blocks here, so they are not edge effects of the projection.
 - 10.5% of aligned bp has no projection (long insertions relative to GRCh38, including inverted H2 sequence where
   the chain does not cover it). Arm F keeps those records, so they stay in the graph either way.
 
