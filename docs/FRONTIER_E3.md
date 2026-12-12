@@ -1,9 +1,8 @@
 # Frontier E3: can an orthology filter on the alignments reduce paralog collapse without chunking?
 
-**Status: DRAFT pre-registration, 2026-12-12. Not approved, not frozen; only the input-level go/no-go
-has run.** Khoa approves the final text before any build is dispatched. Until then every number in "Rules"
-can change; after approval the file is frozen and only "Results" and "Deviations" are added. Two advisor
-reviews (2026-12-11 and 2026-12-12) are folded in (see "Review log").
+**Status: FROZEN pre-registration, approved by Khoa 2026-12-12 20:33 UTC.** From here only "Results" and
+"Deviations" are added. Two advisor reviews (2026-12-11 and 2026-12-12) are folded in (see "Review log").
+The three runs of "How it runs" are dispatched from the commit that froze this file.
 
 This replaces E3 as written in [FRONTIER_PLAN.md](FRONTIER_PLAN.md) section 3. Two things found since
 that plan was written change the question.
@@ -217,7 +216,7 @@ clinical loci; any comparison with HPRC's impg partition graph.
 - [x] Workflow stage `tier4-e3` and analysis script `frontier/e3_analyse.py` (see "How it runs").
 - [x] Second advisor pass (2026-12-12; Fable was asked for, refused for missing usage credits, so Opus ran it),
       fixes applied. See "Review log".
-- [ ] Khoa approves.
+- [x] Khoa approves (2026-12-12 20:33 UTC).
 
 ## Go/no-go result (2026-12-12)
 
