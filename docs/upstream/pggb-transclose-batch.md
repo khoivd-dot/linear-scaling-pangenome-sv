@@ -7,7 +7,7 @@ problem. A search of the pggb tracker for "transclose" returned 13 issues; the t
 
 ---
 
-**Title:** Default `TRANSCLOSE_BATCH=10M` reaches seqwish unparsed; large builds under-collapse
+**Title:** Default `TRANSCLOSE_BATCH=10M` is passed to seqwish unparsed; with seqwish v0.7.11-35 this under-collapses large regions
 
 **What happens**
 
@@ -30,6 +30,9 @@ pggb commit 4225c6c), `10M` behaves exactly like `1000000`, and the log shows 1 
 transitive closure then loses merges across batch edges, so inputs longer than about 1 Mb come out
 under-collapsed.
 
+The seqwish step was rerun alone as `seqwish -s <input.fa> -p <alignments.wfmash.paf> -k <k> -B <value> -g out.gfa`,
+with pggb's other seqwish arguments unchanged, on the PAF saved from the original pggb run.
+
 **Evidence** (rerunning seqwish from the same image on the same saved wfmash alignments)
 
 | seqwish `-B` | 17q21.31 graph (bp) | 22q11.2 graph (bp) |
@@ -43,8 +46,8 @@ under-collapsed.
 The 22q11.2 input is the 2.9 Mb GRCh38 region (chr22:18.6-21.5 Mb) plus four HPRC haplotypes (HG00673 and HG00733). Every haplotype aligned end to end to the
 reference at 99.8% identity, so the loss is in seqwish. A single 2.8 Mb reference-to-haplotype
 alignment, induced alone, merged only reference positions 109,564 to 1,000,000; everything after the
-first batch edge stayed unmerged. Inputs under 1 Mb are not affected (we checked 1 Mb chr21 builds at
-5 and 40 haplotypes).
+first batch edge stayed unmerged. Our 1.2 Mb (17q21.31) and 2.9 Mb (22q11.2) region builds were
+affected; 1 Mb chr21 builds at 5 and 40 haplotypes were not. We have not isolated the trigger.
 
 **Suggested fix**
 
@@ -54,7 +57,8 @@ transclose_batch=$(parse_numeric $TRANSCLOSE_BATCH)
 
 or `TRANSCLOSE_BATCH=10000000`. Passing a plain number with `-B` works around it today.
 
-We have not checked whether newer seqwish releases parse `10M` themselves; if they do, the bug only
+Before posting: check which seqwish the current pggb image bundles. We have not checked whether newer
+seqwish releases parse `10M` themselves; if they do, the bug only
 affects images that bundle an older seqwish, like the one above.
 
 Full write-up: https://github.com/khoivd-dot/linear-scaling-pangenome-sv/blob/main/docs/TIER2.md
