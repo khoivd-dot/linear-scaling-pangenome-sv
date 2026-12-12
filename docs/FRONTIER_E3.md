@@ -2,7 +2,7 @@
 
 **Status: FROZEN pre-registration, approved by Khoa 2026-12-12 20:33 UTC.** From here only "Results" and
 "Deviations" are added. Two advisor reviews (2026-12-11 and 2026-12-12) are folded in (see "Review log").
-The three runs of "How it runs" are dispatched from the commit that froze this file.
+The three runs of "How it runs" ran from the commit that froze this file; results added 2026-12-12.
 
 This replaces E3 as written in [FRONTIER_PLAN.md](FRONTIER_PLAN.md) section 3. Two things found since
 that plan was written change the question.
@@ -303,8 +303,89 @@ same records.
 
 ## Results
 
-Not run.
+Runs 49022966323 (`p95k79`, rep 1), 49022976420 (`p98k311`, rep 1) and 49022986734 (`p95k79`, spot check),
+all from the frozen commit 5318a8e, all jobs successful. Summaries:
+[`tier4_e3_n40_p95k79_rep1.json`](tier4_runs/tier4_e3_n40_p95k79_rep1.json),
+[`tier4_e3_n40_p98k311_rep1.json`](tier4_runs/tier4_e3_n40_p98k311_rep1.json),
+[`tier4_e3_n40_p95k79_repspot1.json`](tier4_runs/tier4_e3_n40_p95k79_repspot1.json); analysis
+[`frontier_e3_p95k79_rep1.json`](frontier_runs/frontier_e3_p95k79_rep1.json) and planted variants
+[`frontier_e3_plant_rep1.json`](frontier_runs/frontier_e3_plant_rep1.json). The run's own analysis already had the
+other two summaries and the planted result; rerunning `e3_analyse.py` locally on the committed files gives the
+same rules and verdict.
+
+**Verdict: claim dropped.** A positional orthology filter does not measurably improve in-SD calling at 17q21.31
+with `-p 95 -k 79`. It does remove cross-copy alignments and lowers self-revisits, but the calls barely change.
+
+| Check (17q21.31, `-p 95 -k 79`, path-walk `--refill-ends`) | Result | Rule | Holds |
+|---|---|---|---|
+| QC gate: F's dropped bp confirmed off-diagonal by the minigraph-cactus chains | 99.6% (of the 58.5 of 146.9 Mb the chains project) | >= 90% | yes |
+| 1. median in-SD F1 gain F minus M (n = 40) | **+0.0043** | >= 0.05 | **no** |
+| 2. 95% interval of that median | [+0.0016, +0.0054] | above 0 | yes |
+| 3. spot-check median gain | +0.0062 | >= 0.035 | **no** |
+| 4. planted variants, wrong copy (500 accepted) | M 1, F 1 (right copy 489 each, missed 10 each) | F <= M + 5 | yes |
+| 5. median F minus M outside SDs at 17q21.31 / inside SDs at 22q11.2 | +0.0022 / +0.0020 | >= -0.015 | yes |
+| 6. self-revisit share lower in F | 40 of 40 haplotypes, median change -0.032 | > half, median < 0 | yes |
+
+The gain is small for H1 and H2 alike (median +0.0039 and +0.0046), so there is no H2-only effect. "Closes most
+of the gap" is not met: the median paired gap between M at `-p 98 -k 311` and M at `-p 95 -k 79` is only 0.0094
+(the mean gap is 0.104, carried by the collapsed haplotypes below); F's 0.0043 is a little under half of it,
+and the stronger statement needed rules 1-6 to hold first.
+
+**Why the median barely moves: a third of the haplotypes collapse, and F does not rescue them.** At
+`-p 95 -k 79`, 13 of the 40 haplotypes have in-SD F1 below 0.8 (0.60-0.65) in arm M; the other 27 sit near 0.95.
+All 13 are H1. The same 13 stay below 0.8 in F, R and M at `-k 311`. At `-p 98`, with either `-k`, only one
+(HG00232#1, 0.77) does.
+
+| 17q21.31 in-SD F1, path-walk | median | mean | haplotypes below 0.8 |
+|---|---:|---:|---:|
+| M, `-p 95 -k 79` | 0.951 | 0.845 | 13 |
+| F, `-p 95 -k 79` | 0.954 | 0.849 | 13 |
+| R, `-p 95 -k 79` | 0.961 | 0.854 | 13 |
+| M, `-p 95 -k 311` (diagnostic) | 0.940 | 0.871 | 13 |
+| M, `-p 98 -k 79` (diagnostic) | 0.967 | 0.953 | 1 |
+| M, `-p 98 -k 311` | 0.965 | 0.950 | 1 |
+
+The draft chose 17q21.31 because every caller stayed at in-SD F1 0.65-0.73 there in earlier, smaller panels.
+With these 40 haplotypes that holds for `vg deconstruct` (M median 0.728) but not for path-walk, whose median
+is 0.951 and whose failures are concentrated in the 13 haplotypes, so a median rule of +0.05 had little room.
+On the 13 collapsed haplotypes F's median gain is +0.0019. The pre-registered diagnostic in section 5 did not name
+its statistic. Read on medians, every build is within 0.05 of every other, which matches the "short matches
+(seqwish)" branch. Read on means or on the count of collapsed haplotypes, `-k 311` at `-p 95` changes nothing
+and `-p 98` at `-k 79` fixes 12 of 13, which is the "`-p` points at mapping" branch. We report both and lean
+on the second, because the median of 40 haplotypes cannot see a failure that affects 13: this reading is ours,
+made after seeing the data. Under it, wfmash at 95% identity lets the 17q21.31 copies align in ways that a
+100 kb positional test does not catch: D = 25 kb drops exactly the same records as D = 100 kb, and D = 400 kb
+drops fewer (median gain +0.0004).
+
+**What F did to the alignments and the graph.**
+
+| | 17q21.31 | 22q11.2 |
+|---|---:|---:|
+| aligned bp in the shared PAF | 2.217 Gb | 5.537 Gb |
+| off-diagonal at D = 100 kb (CIGAR-aligned positions) | 6.6% | 1.9% |
+| no projection through the minimap2 chains (kept by F) | 10.5% | 19.1% |
+| dropped by F | 146.9 Mb | 107.6 Mb |
+| kept by F but off-diagonal under the minigraph-cactus chains | 3.2% | 1.4% |
+| dropped by R | 289.3 Mb | 504.0 Mb |
+
+At 17q21.31, F lowers the median haplotype self-revisit share from 0.166 to 0.134 in the final graph (0.149 to
+0.122 in the seqwish graph) and adds 87 kb of graph sequence. H2 haplotypes keep about twice the revisits of H1
+in every arm (0.31 in M, 0.27 in F). So F removes some merging, the kind the alignment-free check sees, but not
+the merging that costs the 13 collapsed haplotypes their in-SD calls.
+
+**Secondary results (no rules).** `vg deconstruct` with `vcfbub -a 10000`: F minus M at 17q21.31 in-SD median
++0.022 [0.015, 0.036]; M's median is 0.728, and the chunked arm C reaches 0.823. Arm R: path-walk +0.0066 at
+17q21.31, -0.0012 at 22q11.2. At 22q11.2, F changes nothing in SDs (+0.0020) and costs 0.0043 outside them.
+At `-p 98 -k 311`, F's 17q21.31 in-SD median is 0.958 against M's 0.965.
+
+**Arm C with path-walk did not run as intended.** The path-walk caller made no calls at all on the stitched
+chunked graphs (0 true and 0 false positives, both loci), so C has no path-walk result; see "Deviations".
 
 ## Deviations
 
-None yet.
+1. **Path-walk on arm C.** The design names path-walk as the primary caller for every arm, but the caller
+   produced an empty call set on the stitched windows0 graphs. Path-walk had only been run on monolithic graphs
+   before (E1). Arm C is a reference arm outside the rules, so the verdict does not change; C is compared with
+   `vg deconstruct` only. The cause was not investigated.
+2. **The section 5 diagnostic.** Its statistic was not specified; both readings are reported above, and the
+   one we lean on was chosen after seeing the per-haplotype pattern.
