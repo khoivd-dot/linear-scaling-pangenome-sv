@@ -74,7 +74,7 @@ def main(argv=None):
         print(f"{a.region}.{a.strategy}: missing chunks {res['missing']}; no graph")
     else:
         t0 = time.time()
-        if a.strategy == "mono":
+        if len(rows) == 1:   # monolithic (mono, or a frontier E3 arm built from the shared PAF)
             g = walks_as_paths(GfaGraph.parse_file(graphs[0][1]))
             os.replace(graphs[0][1], out_gfa)
         else:

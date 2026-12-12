@@ -126,7 +126,7 @@ What the numbers show:
   not be ranked.
 - **HG002 against GIAB** in 22q11.2 is 0.983 to 0.989 with path-walk and 0.943 to 0.983 with vg
   deconstruct.
-- With `vcfbub -a 100000` (PGGB's default), two monolithic graphs lose nearly all calls outside SDs
+- With `vcfbub -a 100000` (the Tier 3 setting; pggb has no default, see [TIER3.md](TIER3.md) section on the calling trap), two monolithic graphs lose nearly all calls outside SDs
   (22q11.2 at p98: F1 0.189 overall, 0.002 outside SDs; 17q21.31 at p98k311: 0.473 and 0.045; field
   `truth_a100k`). Path-walk does not use `vcfbub`.
 

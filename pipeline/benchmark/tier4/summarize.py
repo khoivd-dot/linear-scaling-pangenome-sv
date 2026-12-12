@@ -25,6 +25,12 @@ def truth(path):
             p = s["tp_comp"] / (s["tp_comp"] + s["fp"]) if s["tp_comp"] + s["fp"] else 0.0
             r = s["tp_base"] / (s["tp_base"] + s["fn"]) if s["tp_base"] + s["fn"] else 0.0
             o[m] = {**s, "f1": round(2 * p * r / (p + r), 4) if p + r else 0.0}
+            for z in ("sd", "other"):   # in and outside segmental duplications (frontier E3's endpoint)
+                c = v[m][z]
+                pz = c["tp_comp"] / (c["tp_comp"] + c["fp"]) if c["tp_comp"] + c["fp"] else 0.0
+                rz = c["tp_base"] / (c["tp_base"] + c["fn"]) if c["tp_base"] + c["fn"] else 0.0
+                o[m][f"f1_{z}"] = round(2 * pz * rz / (pz + rz), 4) if pz + rz else 0.0
+                o[m][f"n_{z}"] = c["tp_base"] + c["fn"]
         out["per_hap"][h] = o
     return out
 
@@ -53,6 +59,8 @@ def main(argv=None):
             "truth_a100k": truth(os.path.join(d, "truth_a100k.json")),
             "truth_a10k": truth(os.path.join(d, "truth_a10k.json")),
         }
+        if os.path.exists(os.path.join(d, "seqwish.json")):   # frontier E3: the seqwish graph before smoothxg
+            run["graphs"][os.path.basename(d)]["seqwish"] = json.load(open(os.path.join(d, "seqwish.json")))
         for m in ("pathwalk", "pathwalk_refill"):  # frontier E1, workflow input pathwalk
             if os.path.exists(os.path.join(d, f"truth_{m}.json")):
                 run["graphs"][os.path.basename(d)][f"truth_{m}"] = truth(os.path.join(d, f"truth_{m}.json"))

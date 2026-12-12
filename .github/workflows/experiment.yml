@@ -11,7 +11,7 @@ on:
       stage:
         description: "What to run"
         type: choice
-        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose]
+        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3]
         default: tier4-hard
       reps:
         description: "Replicates (tier3-e1e2 only)"
@@ -59,6 +59,9 @@ env:
   MASKED_INDEX: ${{ inputs.masked_index && '1' || '0' }}   # frontier/masked_ref.sh index (diagnose fix arms; realistic test 2)
   REALISTIC_TABLE: ${{ inputs.stage == 'frontier-realistic' && inputs.masked_index && 'haps_realistic2.tsv' || '' }}   # frontier/realistic.py people
   GIAB_HG001: ${{ inputs.stage == 'frontier-realistic' && inputs.masked_index && '1' || '0' }}   # tier4/truth.sh: NA12878 truth
+  E3_SETTING: ${{ inputs.pggb }}   # tier4/sets.py e3 arms per setting (frontier E3, docs/FRONTIER_E3.md)
+  E3_SPOT: ${{ inputs.stage == 'tier4-e3' && startsWith(inputs.rep, 'spot') && '1' || '0' }}   # rep "spot..." = E3 spot check
+  E3_REGIONS: ${{ inputs.stage == 'tier4-e3' && startsWith(inputs.rep, 'spot') && 'r17' || 'r17 r22' }}
 
 jobs:
   run:
@@ -123,6 +126,7 @@ jobs:
           case "${{ inputs.stage }}" in
             tier4-arm) SET=arm; N=${{ inputs.n }}; CH=chr21;;
             tier4-cuts) SET=cuts; N=6; CH="chr17 chr22";;   # Tier 5: cuts between paralogs
+            tier4-e3) SET=e3; N=40; CH="chr17 chr22"; [ "$E3_SPOT" = 1 ] && CH=chr17;;   # frontier E3
             *) SET=hard; N=6; CH="chr17 chr22";;
           esac
           echo "set=$SET" >> $GITHUB_OUTPUT; echo "n=$N" >> $GITHUB_OUTPUT; echo "chroms=$CH" >> $GITHUB_OUTPUT
@@ -152,6 +156,118 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "prep-${{ matrix.sample }}", path: /home/runner/work4/prep/coords.*.tsv, retention-days: 5 }
 
+  # Frontier E3 (docs/FRONTIER_E3.md): one shared wfmash alignment PAF per region (pggb 4225c6c's own wfmash
+  # commands), its filtered arms (F = positional orthology filter, R = reciprocal-best) and their stats. t4-build
+  # builds every PAF arm with pggb -a from this artifact, so all arms of a region see the same alignments.
+  e3-paf:
+    needs: [t4-plan, t4-prep]
+    if: inputs.stage == 'tier4-e3' && inputs.from_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        region: ${{ fromJSON(needs.t4-plan.outputs.plan).regions }}
+    env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk, tools (pysam, mappy, minimap2 2.28) and the pinned PGGB image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+          python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam pyyaml mappy
+          mkdir -p /home/runner/bin && curl -sSL https://github.com/lh3/minimap2/releases/download/v2.28/minimap2-2.28_x64-linux.tar.bz2 \
+            | tar -jx -C /home/runner/bin --strip-components 1 minimap2-2.28_x64-linux/minimap2
+          echo /home/runner/bin >> $GITHUB_PATH
+          docker pull -q ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474
+      - run: |
+          read -r CHROM _ < <(python3 pipeline/benchmark/tier4/sets.py region ${{ matrix.region }})
+          bash pipeline/benchmark/tier4/fetch_ref.sh $CHROM && echo "CHROM=$CHROM" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        with: { pattern: "prep-*", path: /home/runner/work4/coords, merge-multiple: true }
+      - name: Monolithic input, shared PAF and filtered arms
+        run: |
+          case "${{ inputs.pggb }}" in p95k79) P=95 K=79;; p98k311) P=98 K=311;; *) echo "E3 runs at p95k79 or p98k311"; exit 1;; esac
+          mkdir -p $W/in && $PY pipeline/benchmark/tier4/chunk_fasta.py $W/coords mono chunk_0001 $W/ref/$CHROM.fa $W/in/mono.fa \
+            --region ${{ matrix.region }} --chrom $CHROM --prefixes $(python3 pipeline/benchmark/tier4/sets.py prefixes e3 40)
+          bash pipeline/benchmark/frontier/e3_paf.sh $W/in/mono.fa $P $W/e3 "$(python3 pipeline/benchmark/tier4/sets.py e3-arms ${{ matrix.region }})"
+          # QC gate: F's drops through an independent projection, HPRC release 2 minigraph-cactus chains (frontier/e3_mcproj.py)
+          mkdir -p $W/chains && for asm in $(awk -F'\t' -v r=${{ matrix.region }} '$1 == r {print $2 "/" $4}' pipeline/benchmark/tier4/haps_e3.tsv); do
+            curl -sS -f --retry 6 --retry-all-errors --retry-delay 10 -o $W/chains/${asm#*/}_vs_GRCh38.chain.gz \
+              https://s3-us-west-2.amazonaws.com/human-pangenomics/working/HPRC/${asm%/*}/assemblies/release2/annotation/chains/minigraph-cactus/${asm#*/}_vs_GRCh38.chain.gz
+          done
+          $PY pipeline/benchmark/frontier/e3_mcproj.py $W/e3/M.paf $W/e3/F.json $W/chains pipeline/benchmark/tier4/haps_e3.tsv ${{ matrix.region }} $W/e3/mc_F.json
+          mkdir -p $W/stats/${{ matrix.region }} && cp $W/e3/*.json $W/stats/${{ matrix.region }}/
+          $PY -c "import json; d = json.load(open('$W/e3/offdiag.json')); print(json.dumps(d.get('go_no_go'), indent=1))"
+          for f in $W/e3/F*.json $W/e3/R.json; do echo "$f: $(head -c 600 $f)"; done
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3paf-${{ matrix.region }}", path: "/home/runner/work4/e3/*.paf\n/home/runner/work4/e3/in.fa", retention-days: 30 }
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3stats-${{ matrix.region }}", path: /home/runner/work4/stats/, retention-days: 90 }
+
+  # Frontier E3 rule 4: ~500 variants planted in 17q21.31 paralog copies (frontier/plant.py, truth by construction),
+  # a shared PAF of the planted input, arms M and F built with pggb -a at -p 95 -k 79, path-walk --refill-ends calls.
+  e3-plant-paf:
+    needs: [t4-plan, t4-prep]
+    if: inputs.stage == 'tier4-e3' && inputs.pggb == 'p95k79' && !startsWith(inputs.rep, 'spot') && inputs.from_run == ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk, tools (pysam, mappy, minimap2 2.28) and the pinned PGGB image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+          python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam pyyaml mappy
+          mkdir -p /home/runner/bin && curl -sSL https://github.com/lh3/minimap2/releases/download/v2.28/minimap2-2.28_x64-linux.tar.bz2 \
+            | tar -jx -C /home/runner/bin --strip-components 1 minimap2-2.28_x64-linux/minimap2
+          echo /home/runner/bin >> $GITHUB_PATH
+          docker pull -q ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474
+      - run: bash pipeline/benchmark/tier4/fetch_ref.sh chr17
+      - uses: actions/download-artifact@v4
+        with: { pattern: "prep-*", path: /home/runner/work4/coords, merge-multiple: true }
+      - name: Plant, then the shared PAF of the planted input and arm F
+        run: |
+          mkdir -p $W/in $W/plant && $PY pipeline/benchmark/tier4/chunk_fasta.py $W/coords mono chunk_0001 $W/ref/chr17.fa $W/in/r17.fa \
+            --region r17 --chrom chr17 --prefixes $(python3 pipeline/benchmark/tier4/sets.py prefixes e3 40)
+          $PY pipeline/benchmark/frontier/plant.py plant $W/in/r17.fa $W/ref/segdups.bed $W/in/planted.fa $W/plant/planted.tsv --seed 1
+          bash pipeline/benchmark/frontier/e3_paf.sh $W/in/planted.fa 95 $W/e3 F && cp $W/plant/planted.tsv $W/e3/
+      - uses: actions/upload-artifact@v4
+        with: { name: e3plant-paf, path: "/home/runner/work4/e3/*.paf\n/home/runner/work4/e3/in.fa\n/home/runner/work4/e3/planted.tsv", retention-days: 30 }
+
+  e3-plant-call:
+    needs: e3-plant-paf
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        arm: [M, F]
+    env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk, tools (pysam, mappy, minimap2 2.28) and the pinned PGGB image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+          python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam pyyaml mappy
+          mkdir -p /home/runner/bin && curl -sSL https://github.com/lh3/minimap2/releases/download/v2.28/minimap2-2.28_x64-linux.tar.bz2 \
+            | tar -jx -C /home/runner/bin --strip-components 1 minimap2-2.28_x64-linux/minimap2
+          echo /home/runner/bin >> $GITHUB_PATH
+          docker pull -q ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474
+      - uses: actions/download-artifact@v4
+        with: { name: e3plant-paf, path: /home/runner/work4/e3 }
+      - name: pggb -a at -p 95 -s 10000 -k 79, then path-walk --refill-ends
+        run: |
+          sed -e "s/minimum_identity: 90/minimum_identity: 95/" -e 's/segment_length: 5000/segment_length: 10000/' \
+              -e "s/match_length: 29/match_length: 79/" config/pipeline.yaml > $W/pipeline_alt.yaml
+          grep -q "minimum_identity: 95" $W/pipeline_alt.yaml && grep -q "match_length: 79" $W/pipeline_alt.yaml
+          mkdir -p $W/in && cp $W/e3/in.fa $W/in/planted.fa
+          PIPELINE_CONFIG=$W/pipeline_alt.yaml PGGB_INPUT_PAF=$W/e3/${{ matrix.arm }}.paf $PY scripts/run_pggb.py $W/in/planted.fa $W/build 4
+          mkdir -p $W/out && $PY pipeline/benchmark/frontier/pathwalk_call.py $W/build/final.gfa $W/out/${{ matrix.arm }}.vcf --refill-ends 2> $W/out/${{ matrix.arm }}.log \
+            || { cat $W/out/${{ matrix.arm }}.log; exit 1; }
+          tail -4 $W/out/${{ matrix.arm }}.log
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3plant-${{ matrix.arm }}", path: /home/runner/work4/out/, retention-days: 30 }
+
   t4-truth:
     needs: t4-plan
     if: inputs.from_run == ''
@@ -162,13 +278,17 @@ jobs:
       - uses: actions/checkout@v4
       - run: python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam
       - run: bash pipeline/benchmark/tier4/fetch_ref.sh ${{ needs.t4-plan.outputs.chroms }}
-      - run: bash pipeline/benchmark/tier4/truth.sh ${{ join(fromJSON(needs.t4-plan.outputs.plan).regions, ' ') }}
+      - run: |
+          # frontier E3 scores all 40 panel haplotypes per region: assembly truth for its 20 people
+          if [ "${{ needs.t4-plan.outputs.set }}" = e3 ]; then export TRUTH_SAMPLES="$(python3 pipeline/benchmark/tier4/sets.py truth-samples e3 40)"; fi
+          bash pipeline/benchmark/tier4/truth.sh ${{ join(fromJSON(needs.t4-plan.outputs.plan).regions, ' ') }}
       - run: cd $W && wc -l truth/*.vcf && cp ref/segdups.bed truth/
       - uses: actions/upload-artifact@v4
         with: { name: truth, path: "/home/runner/work4/truth*/", retention-days: 5 }
 
   t4-build:
-    needs: [t4-plan, t4-prep]
+    needs: [t4-plan, t4-prep, e3-paf]
+    if: ${{ !cancelled() && needs.t4-prep.result == 'success' && needs.e3-paf.result != 'failure' }}
     name: build ${{ matrix.unit.id }}
     runs-on: ubuntu-latest
     timeout-minutes: 355
@@ -181,7 +301,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Free disk for monolithic builds
-        if: matrix.unit.strategy == 'mono'
+        if: matrix.unit.strategy == 'mono' || needs.t4-plan.outputs.set == 'e3'
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
       - run: |
           python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam pyyaml
@@ -198,6 +318,22 @@ jobs:
           $PY pipeline/benchmark/tier4/chunk_fasta.py $W/coords ${{ matrix.unit.strategy }} ${{ matrix.unit.chunk }} $W/ref/$CHROM.fa \
             $W/in/${{ matrix.unit.id }}.fa --region ${{ matrix.unit.region }} --chrom $CHROM --prefixes $(python3 pipeline/benchmark/tier4/sets.py prefixes ${{ needs.t4-plan.outputs.set }} ${{ needs.t4-plan.outputs.n }})
           grep -c '>' $W/in/*.fa; du -h $W/in/*.fa
+      - name: Frontier E3 arms built from the shared wfmash PAF of their region (e3-paf)
+        if: needs.t4-plan.outputs.set == 'e3'
+        run: |
+          read -r ARM K < <(python3 pipeline/benchmark/tier4/sets.py e3-arm ${{ matrix.unit.strategy }})
+          echo "E3_ARM=$ARM" >> $GITHUB_ENV
+          [ "$ARM" = - ] && exit 0
+          echo "PGGB_INPUT_PAF=$W/e3/$ARM.paf" >> $GITHUB_ENV; echo "PGGB_KEEP_TEMP=1" >> $GITHUB_ENV
+          [ "$K" = - ] || echo "PGGB_MATCH_LENGTH=$K" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        if: needs.t4-plan.outputs.set == 'e3' && env.E3_ARM != '-'
+        with: { name: "e3paf-${{ matrix.unit.region }}", path: /home/runner/work4/e3 }
+      - name: The PAF arms use the exact FASTA their PAF was made from
+        if: needs.t4-plan.outputs.set == 'e3' && env.E3_ARM != '-'
+        run: |
+          cmp <(grep '>' $W/in/${{ matrix.unit.id }}.fa) <(grep '>' $W/e3/in.fa)
+          cp $W/e3/in.fa $W/in/${{ matrix.unit.id }}.fa; ls -l $W/e3
       - name: PGGB
         run: |
           case "${{ inputs.pggb }}" in p98) P=98 K=47;; p95k79) P=95 K=79;; p98k311) P=98 K=311;; *) P=;; esac
@@ -208,7 +344,18 @@ jobs:
             export PIPELINE_CONFIG=$W/pipeline_alt.yaml
           fi
           $PY scripts/run_pggb.py $W/in/${{ matrix.unit.id }}.fa $W/builds/${{ matrix.unit.id }} 4
-          cd $W/builds/${{ matrix.unit.id }} && find . -maxdepth 1 -type f ! -name final.gfa ! -name run_metadata.json ! -name time_v.txt ! -name pggb_run.log -delete
+          SW=$(ls $W/builds/${{ matrix.unit.id }}/*.seqwish.gfa 2>/dev/null | head -1 || true)
+          if [ -n "$SW" ]; then   # frontier E3: graph length and path revisits before smoothxg as well
+            $PY - "$SW" $W/builds/${{ matrix.unit.id }}/seqwish.json <<'PY'
+          import json, sys
+          sys.path.insert(0, "pipeline/benchmark/tier4"); sys.path.insert(0, ".")
+          from graph_eval import revisits, GfaGraph, walks_as_paths
+          g = walks_as_paths(GfaGraph.parse_file(sys.argv[1]))
+          json.dump({"total_bp": sum(len(v.sequence) for v in g.segments.values()), "nodes": len(g.segments),
+                     "path_revisit_share": revisits(g)}, open(sys.argv[2], "w"), indent=1)
+          PY
+          fi
+          cd $W/builds/${{ matrix.unit.id }} && find . -maxdepth 1 -type f ! -name final.gfa ! -name run_metadata.json ! -name time_v.txt ! -name pggb_run.log ! -name seqwish.json -delete
           cat run_metadata.json
       - uses: actions/upload-artifact@v4
         with: { name: "build-${{ matrix.unit.id }}", path: "/home/runner/work4/builds/", retention-days: 5 }
@@ -248,26 +395,26 @@ jobs:
           MONO=$(ls $W/mono/*/final.gfa 2>/dev/null | head -1 || true)
           $PY pipeline/benchmark/tier4/graph_eval.py $W/builds ${{ matrix.graph.region }} ${{ matrix.graph.strategy }} $W/g ${MONO:+--mono-gfa $MONO}
           [ "${{ matrix.bub }}" = a100k ] && cp $W/g/graph.json $W/res/${{ matrix.graph.id }}/ || true
+          [ "${{ matrix.bub }}" = a100k ] && cp $W/builds/*/seqwish.json $W/res/${{ matrix.graph.id }}/ 2>/dev/null || true
       - name: Score against truth
         run: |
           [ -s $W/g/graph.gfa ] || { echo "no graph"; exit 0; }
           case ${{ matrix.bub }} in a100k) BUB="-l 0 -a 100000";; a10k) BUB="-l 0 -a 10000";; esac
-          HAPS="HG00673#1 HG00673#2 HG00733#1 HG00733#2"
-          [ "${{ matrix.graph.region }}" = r17 ] || HAPS="$HAPS HG002#1 HG002#2"   # GIAB v5.0q has no benchmark regions in 17q21.31
+          HAPS=$(python3 pipeline/benchmark/tier4/sets.py scored ${{ needs.t4-plan.outputs.set }} ${{ needs.t4-plan.outputs.n }} ${{ matrix.graph.region }})
           $PY pipeline/benchmark/tier3/score_vs_truth.py $W/g/graph.gfa $W/res/${{ matrix.graph.id }}/truth_${{ matrix.bub }}.json \
             --chrom $CHROM --region-start $START --ref $W/ref/$CHROM.fa --truth $W/truth/${{ matrix.graph.region }} \
             --truth-sv $W/truthsv/${{ matrix.graph.region }} --haps $HAPS --segdups $W/truth/segdups.bed \
             --truvari /home/runner/venv/bin/truvari --bub "$BUB"
           rm -rf $W/res/${{ matrix.graph.id }}/truth_${{ matrix.bub }}_work
       - name: Path-walk calls and score (E1)
-        if: inputs.pathwalk && matrix.graph.strategy == 'mono' && matrix.bub == 'a100k'
+        if: matrix.bub == 'a100k' && ((inputs.pathwalk && matrix.graph.strategy == 'mono') || needs.t4-plan.outputs.set == 'e3')   # E3: always (primary caller)
         run: |
           [ -s $W/g/graph.gfa ] || { echo "no graph"; exit 0; }
           $PY -m pip install -q mappy
-          HAPS="HG00673#1 HG00673#2 HG00733#1 HG00733#2"
-          [ "${{ matrix.graph.region }}" = r17 ] || HAPS="$HAPS HG002#1 HG002#2"
+          HAPS=$(python3 pipeline/benchmark/tier4/sets.py scored ${{ needs.t4-plan.outputs.set }} ${{ needs.t4-plan.outputs.n }} ${{ matrix.graph.region }})
           R=$W/res/${{ matrix.graph.id }}
-          for m in pathwalk pathwalk_refill; do
+          MS="pathwalk pathwalk_refill"; [ "${{ needs.t4-plan.outputs.set }}" = e3 ] && MS=pathwalk_refill   # E3: --refill-ends only
+          for m in $MS; do
             $PY pipeline/benchmark/frontier/pathwalk_call.py $W/g/graph.gfa $R/$m.vcf $([ $m = pathwalk ] || echo --refill-ends) 2> $R/$m.log
             $PY pipeline/benchmark/tier3/score_vs_truth.py $W/g/graph.gfa $R/truth_$m.json --score-vcf $R/$m.vcf \
               --chrom $CHROM --region-start $START --ref $W/ref/$CHROM.fa --truth $W/truth/${{ matrix.graph.region }} \
@@ -280,7 +427,7 @@ jobs:
         with: { name: "res-${{ matrix.graph.id }}-${{ matrix.bub }}", path: /home/runner/work4/res/, retention-days: 30 }
 
   t4-summary:
-    needs: [t4-plan, t4-graph]
+    needs: [t4-plan, t4-graph, e3-plant-call]   # e3-plant-call: frontier E3 only (skipped otherwise)
     if: ${{ !cancelled() && needs.t4-plan.result == 'success' }}
     runs-on: ubuntu-latest
     permissions:
@@ -301,6 +448,32 @@ jobs:
           python3 pipeline/benchmark/tier4/summarize.py res $OUT --set ${{ needs.t4-plan.outputs.set }} \
             --n ${{ needs.t4-plan.outputs.n }} --pggb ${{ inputs.pggb }} --rep ${{ inputs.rep }}
           echo "OUT=$OUT" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4
+        if: needs.t4-plan.outputs.set == 'e3'
+        continue-on-error: true
+        with: { pattern: "e3stats-*", path: e3stats, merge-multiple: true, run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        if: needs.t4-plan.outputs.set == 'e3'
+        continue-on-error: true
+        with: { pattern: "e3plant-*", path: e3plant, run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
+      - name: Frontier E3 analysis (frontier/e3_analyse.py; rules in docs/FRONTIER_E3.md section 4)
+        if: needs.t4-plan.outputs.set == 'e3'
+        run: |
+          BR=${GITHUB_REF#refs/heads/}
+          git fetch -q origin $BR && git checkout -q FETCH_HEAD -- docs/tier4_runs docs/frontier_runs 2>/dev/null || true   # earlier E3 runs
+          PL=
+          if [ -s e3plant/e3plant-paf/planted.tsv ]; then
+            PL=frontier_e3_plant_rep${{ inputs.rep }}.json
+            python3 pipeline/benchmark/frontier/plant.py score e3plant/e3plant-paf/planted.tsv $PL M=e3plant/e3plant-M/M.vcf F=e3plant/e3plant-F/F.vcf
+          fi
+          [ -n "$PL" ] || PL=$(ls docs/frontier_runs/frontier_e3_plant_rep*.json 2>/dev/null | head -1 || true)
+          OTHER=docs/tier4_runs/tier4_e3_n40_p98k311_rep1.json; SPOT=$(ls docs/tier4_runs/tier4_e3_n40_p95k79_repspot*.json 2>/dev/null | head -1 || true)
+          [ "${{ inputs.pggb }}" = p95k79 ] && [ -f docs/tier4_runs/tier4_e3_n40_p95k79_rep1.json ] && [ "$E3_SPOT" = 1 ] && MAIN=docs/tier4_runs/tier4_e3_n40_p95k79_rep1.json || MAIN=$OUT
+          [ "$E3_SPOT" = 1 ] && SPOT=$OUT
+          E3OUT=frontier_e3_${{ inputs.pggb }}_rep${{ inputs.rep }}.json
+          python3 pipeline/benchmark/frontier/e3_analyse.py $MAIN $E3OUT --stats e3stats ${PL:+--plant $PL} \
+            $([ -f $OTHER ] && echo --other $OTHER) ${SPOT:+--spot $SPOT}
+          echo "E3OUT=$E3OUT" >> $GITHUB_ENV; echo "E3PL=$( [ -f frontier_e3_plant_rep${{ inputs.rep }}.json ] && echo frontier_e3_plant_rep${{ inputs.rep }}.json )" >> $GITHUB_ENV
       - name: Commit the run summary to the branch (docs/tier4_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
@@ -309,6 +482,7 @@ jobs:
           for i in 1 2 3 4 5; do   # take the branch head each time, so a file another run committed never conflicts
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/tier4_runs && cp $OUT docs/tier4_runs/
             git add docs/tier4_runs/$OUT
+            for f in $E3OUT $E3PL; do mkdir -p docs/frontier_runs && cp $f docs/frontier_runs/ && git add docs/frontier_runs/$f; done
             git diff --cached --quiet || git commit -q -m "Tier 4 run summary: $OUT (run ${{ inputs.from_run || github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
@@ -1274,3 +1448,117 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with: { name: "frontier-diagnose-rep${{ inputs.rep }}", path: "frontier_diagnose_*.json", retention-days: 90 }
+
+  # Frontier E3 go/no-go (docs/FRONTIER_E3.md section 4): the 20 people of tier4/haps_e3.tsv at 17q21.31, pggb's own
+  # wfmash mapping and alignment commands at -p 95 -s 10000 (no seqwish, no graph), then the share of aligned bp whose
+  # two ends sit more than 100 kb apart on GRCh38 (frontier/e3_offdiag.py). Under 1% -> E3 is redesigned before freezing.
+  e3-plan:
+    if: inputs.stage == 'frontier-e3-gonogo'
+    runs-on: ubuntu-latest
+    outputs:
+      samples: ${{ steps.p.outputs.samples }}
+    env: { E3_REGIONS: r17 }
+    steps:
+      - uses: actions/checkout@v4
+      - id: p
+        run: echo "samples=$(python3 pipeline/benchmark/tier4/sets.py plan e3 40 | python3 -c 'import json,sys; print(json.dumps(json.load(sys.stdin)["samples"]))')" >> $GITHUB_OUTPUT
+
+  e3-prep:
+    needs: e3-plan
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        sample: ${{ fromJSON(needs.e3-plan.outputs.samples) }}
+    env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python, E3_REGIONS: r17 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Tools (pysam, minimap2 2.28)
+        run: |
+          python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam
+          mkdir -p /home/runner/bin && curl -sSL https://github.com/lh3/minimap2/releases/download/v2.28/minimap2-2.28_x64-linux.tar.bz2 \
+            | tar -jx -C /home/runner/bin --strip-components 1 minimap2-2.28_x64-linux/minimap2
+          echo /home/runner/bin >> $GITHUB_PATH
+      - run: bash pipeline/benchmark/tier4/fetch_ref.sh chr17
+      - run: bash pipeline/benchmark/tier4/prep_sample.sh e3 40 ${{ matrix.sample }} $W/prep
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3-prep-${{ matrix.sample }}", path: /home/runner/work4/prep/coords.*.tsv, retention-days: 5 }
+
+  e3-map:
+    needs: [e3-plan, e3-prep]
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    permissions:
+      contents: write
+    env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python, E3_REGIONS: r17 }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk, tools (pysam, minimap2 2.28) and the pinned PGGB image
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
+          python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam
+          mkdir -p /home/runner/bin && curl -sSL https://github.com/lh3/minimap2/releases/download/v2.28/minimap2-2.28_x64-linux.tar.bz2 \
+            | tar -jx -C /home/runner/bin --strip-components 1 minimap2-2.28_x64-linux/minimap2
+          echo /home/runner/bin >> $GITHUB_PATH
+          docker pull -q ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474
+      - run: bash pipeline/benchmark/tier4/fetch_ref.sh chr17
+      - uses: actions/download-artifact@v4
+        with: { pattern: "e3-prep-*", path: /home/runner/work4/coords, merge-multiple: true }
+      - name: Monolithic input (GRCh38 plus 40 haplotypes)
+        run: |
+          mkdir -p $W/in && $PY pipeline/benchmark/tier4/chunk_fasta.py $W/coords mono chunk_0001 $W/ref/chr17.fa $W/in/r17.fa \
+            --region r17 --chrom chr17 --prefixes $(python3 pipeline/benchmark/tier4/sets.py prefixes e3 40)
+          grep -c '>' $W/in/r17.fa; du -h $W/in/r17.fa
+      - name: pggb's wfmash steps at -p 95 -s 10000 (fewer than 50 sequences, so one all-vs-all mapping, as pggb 4225c6c does)
+        run: |
+          # pggb defaults with our run_pggb.py flags (-p 95 -s 10000 -K 19): -l = 5 x -s, -n 1, -H 0.001, -Y '#',
+          # --hg-filter-ani-diff 30 (pggb sets 30 for -p >= 90); then the alignment pass over those mappings.
+          docker run --rm -v $W/in:/w -w /w ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474 bash -lc '
+            set -e; samtools faidx r17.fa; mkdir -p tmp; wfmash --version
+            C="-s 10000 -l 50000 -p 95 -n 1 -k 19 -H 0.001 -Y # -t 4 --tmp-base tmp"
+            /usr/bin/time -v -o map.time wfmash $C r17.fa --hg-filter-ani-diff 30 --approx-map > r17.map.paf
+            /usr/bin/time -v -o aln.time wfmash $C r17.fa --lower-triangular --hg-filter-ani-diff 30 -i r17.map.paf --invert-filtering > r17.aln.paf
+            wc -l r17.map.paf r17.aln.paf; grep -h "Elapsed\|Maximum resident" map.time aln.time'
+      - name: Each haplotype against the GRCh38 slice (minimap2 asm5), for the projection
+        run: |
+          mkdir -p $W/proj && cd $W/in
+          $PY - <<'PY'
+          import pysam, re
+          f = pysam.FastaFile("r17.fa")
+          ref = [n for n in f.references if n.startswith("GRCh38#")][0]
+          open("ref.fa", "w").write(f">{ref}\n{f.fetch(ref)}\n")
+          for n in f.references:
+              if n != ref:
+                  open("hap_" + re.sub(r"[#:]", "_", n) + ".fa", "w").write(f">{n}\n{f.fetch(n)}\n")
+          PY
+          for h in hap_*.fa; do b=${h#hap_}; minimap2 -x asm5 -c --eqx -t 4 ref.fa $h > $W/proj/${b%.fa}.paf 2>/dev/null; done
+          ls $W/proj | wc -l
+      - name: Off-diagonal share (go/no-go)
+        run: |
+          OUT=frontier_e3_gonogo_rep${{ inputs.rep }}.json
+          $PY pipeline/benchmark/frontier/e3_offdiag.py $W/in/r17.aln.paf $W/proj $OUT
+          $PY - "$OUT" "$W/in/r17.map.paf" <<'PY'
+          import json, subprocess, sys
+          out, mp = sys.argv[1:]
+          d = json.load(open(out))
+          d["run_id"] = "${{ github.run_id }}"; d["region"] = "r17 chr17:45400000-46600000"; d["pggb_wfmash"] = "-p 95 -s 10000 -l 50000 -n 1 -k 19 -H 0.001 -Y # --hg-filter-ani-diff 30"
+          d["mapping_records"] = sum(1 for _ in open(mp))
+          json.dump(d, open(out, "w"), indent=1)
+          PY
+          echo "OUT=$OUT" >> $GITHUB_ENV
+      - name: Commit the summary to the branch (docs/frontier_runs/)
+        if: startsWith(github.ref, 'refs/heads/claude/')
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR=${GITHUB_REF#refs/heads/}
+          for i in 1 2 3 4 5; do
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
+            git add docs/frontier_runs/$OUT
+            git diff --cached --quiet || git commit -q -m "Frontier E3 go/no-go summary: $OUT (run ${{ github.run_id }})"
+            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+          done
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3-gonogo-rep${{ inputs.rep }}", path: "frontier_e3_gonogo_*.json", retention-days: 90 }
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3-paf-rep${{ inputs.rep }}", path: "/home/runner/work4/in/r17.*.paf", retention-days: 30 }

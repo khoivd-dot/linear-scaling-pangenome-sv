@@ -1,5 +1,5 @@
 #!/bin/bash
-# Sensitivity of the truth scores to vcfbub's bubble-size cut (-a 100000, the PGGB pipeline's, against -a 10000).
+# Sensitivity of the truth scores to vcfbub's bubble-size cut (-a 100000, as pggb runs it for -V REF:100000, against -a 10000).
 # Why: when a haplotype path, GRCh38 included, revisits nodes, vg deconstruct can report a short top-level
 # bubble whose nested variants span hundreds of kb; vcfbub -l 0 then drops all of them (17q21.31 at -p 98).
 # With -a 10000 such a parent is popped and its nested variants are kept. As run on 2026-11-25. Resumable.

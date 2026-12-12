@@ -79,7 +79,7 @@ About 50-70 runner-hours if every gate passes, against 175-245 in the first draf
 
 ## 5. What could make results obsolete
 - The HPRC2 supplement may already evaluate the laced graph. Nothing gets written before step 0 reads it.
-- impg's default engine is now sweepga/FastGA, not wfmash. E3 arm 6 covers it.
+- impg's default engine is now sweepga/FastGA, not wfmash. The rewritten E3 ([FRONTIER_E3.md](FRONTIER_E3.md)) defers this (not in the pinned image; needs vetting).
 - A deterministic PGGB, a seqwish release after v0.7.10, or a change in vcfbub or `vg deconstruct` nested-site handling would mean re-running the affected comparisons.
 - Tier 3 strata used GIAB v3.3 segdups. Re-score on v5.0q stratifications where they differ.
 
