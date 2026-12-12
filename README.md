@@ -1,7 +1,6 @@
-
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-249%20passed-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-272%20passed%2C%202%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -12,46 +11,120 @@ This repository builds PGGB pangenome graphs in parallel chunks, stitches the ch
 
 Live site: [collaborativebioinformatics.github.io/linear-scaling-pangenome-sv](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/) | [Vercel mirror](https://web-lemon-zeta-40.vercel.app)
 
+Working on this repository with a coding agent? Start with [AGENTS.md](AGENTS.md). Every write-up in `docs/` is indexed in [docs/README.md](docs/README.md).
+
 ## Contents
 
 1. [Key findings](#key-findings)
-2. [Quick start](#quick-start)
-3. [How it works](#how-it-works)
-4. [Experiments and reproducibility](#experiments-and-reproducibility)
-5. [Web explorer](#web-explorer)
-6. [Configuration](#configuration)
-7. [DNAnexus](#dnanexus)
-8. [Repository structure](#repository-structure)
-9. [Current state](#current-state)
-10. [Team](#team)
-11. [License](#license)
+2. [Results figures](#results-figures)
+3. [Frontier: calling and genotyping inside segmental duplications](#frontier-calling-and-genotyping-inside-segmental-duplications)
+4. [Quick start](#quick-start)
+5. [How it works](#how-it-works)
+6. [Experiments and reproducibility](#experiments-and-reproducibility)
+7. [Web explorer](#web-explorer)
+8. [Configuration](#configuration)
+9. [DNAnexus](#dnanexus)
+10. [Repository structure](#repository-structure)
+11. [Current state](#current-state)
+12. [Team](#team)
+13. [License](#license)
 
 ## Key findings
 
 ### Where to cut: chunking experiments (Nov 2026)
 
-These runs ask whether the place you cut a region changes the stitched graph. All are on the 4 vCPU cloud container with the pinned PGGB image (pggb commit 4225c6c, ghcr.io build of 2026-07-24), real HPRC release 2 assemblies, and GRCh38 chr21:20-21 Mb unless noted. Full write-ups are in `docs/`.
+These runs ask whether the place you cut a region changes the stitched graph. Unless noted, all ran on the 4 vCPU cloud container with the pinned PGGB image (pggb commit 4225c6c, ghcr.io build of 2026-07-24), real HPRC release 2 assemblies, and GRCh38 chr21:20-21 Mb. Full write-ups are in `docs/`.
 
 | Step | Question | Finding | Write-up |
 |------|----------|---------|----------|
-| Pilot | Do cuts at recombination hotspots (haploblocks.org) beat fixed 400 kb windows? | Hotspot chunks looked closer to monolithic (+14 bp of node sequence vs +4,723 bp) | [RECOMBINATION_CHUNKS.md](docs/RECOMBINATION_CHUNKS.md) |
+| Pilot | Do cuts at recombination hotspots (haploblocks.org) beat fixed 400 kb windows? | Hotspot chunks looked closer to monolithic (+14 bp of node sequence vs +4,723 bp). | [RECOMBINATION_CHUNKS.md](docs/RECOMBINATION_CHUNKS.md) |
 | Tier 1 | Was that the hotspots, or the 50 kb overlap the windows had? | The overlap. Zero-overlap cuts anywhere (fixed, shifted or 20 random sets) leave no extra sequence at the seams, and hotspot cuts score at the random median (F1 0.9985 vs 0.9984). | [TIER1_CONTROLS.md](docs/TIER1_CONTROLS.md) |
 | Tier 2 | Does that hold at more haplotypes and in segmental duplications? | Seams stay clean up to 40 haplotypes. Across two replicates per N, chunked graphs differ from monolithic about as much as two monolithic builds differ from each other, and hotspot cuts never beat fixed windows by more than that noise. In 17q21.31 and 22q11.2, chunked graphs carry about 6.5% more sequence because paralogous copies land in different chunks. | [TIER2.md](docs/TIER2.md) |
-| Tier 3 | Which graph is right where they disagree, do duplication-aware groups help, and what happens at 10 Mb? | Scored against assembly-based truth calls, chunked graphs match monolithic on chr21 (F1 0.98) and beat it in 22q11.2 (0.96 vs 0.88), because monolithic PGGB merges paralogous LCR22 copies. Grouping the chunks that share a duplication undoes that gain. PGGB's human settings (`-p 98 -s 10k -k 47`) reduce the merging but chunked graphs still score higher (0.94-0.97 vs 0.86-0.93). Two replicates agree. At 10 Mb, 1 Mb chunks cost 1.22x the CPU and stay under 1 GB each, against 2.8 GB monolithic. | [TIER3.md](docs/TIER3.md) |
-| Tier 4 | Does chunking hold at chromosome scale, and against a curated truth set? | On 31 Mb of chr21 with 6 haplotypes, 29 hotspot chunks score the same as the monolithic graph (F1 0.976; HG002 0.980 against GIAB Q100) for 1.05x the CPU, at most 3.4 min and 0.97 GB per chunk against 49 min and 12.1 GB. At 20 and 40 haplotypes the monolithic build did not finish on a 16 GB runner, while chunks needed at most 1.5 and 3.0 GB; cost is 48 to 56 CPU-seconds per Mb per haplotype up to 20 haplotypes and 73 at 40. With HG002 added, chunked graphs still beat monolithic in 22q11.2 (0.965 vs 0.898) and 17q21.31 (0.80 vs 0.70) at `-p 90` and at `-p 98` (0.97 vs 0.94, 0.94 vs 0.85); against GIAB alone the 22q11.2 gap closes at `-p 98`. | [TIER4.md](docs/TIER4.md) |
+| Tier 3 | Which graph is right where they disagree, do duplication-aware groups help, and what happens at 10 Mb? | Against assembly-based truth calls, chunked graphs match monolithic on chr21 (F1 0.98) and beat it in 22q11.2 (0.96 vs 0.88), because monolithic PGGB merges paralogous LCR22 copies. Grouping the chunks that share a duplication undoes that gain. PGGB's human settings (`-p 98 -s 10k -k 47`) reduce the merging, but chunked graphs still score higher (0.94-0.97 vs 0.86-0.93). Two replicates agree. At 10 Mb, 1 Mb chunks cost 1.22x the CPU and stay under 1 GB each, against 2.8 GB monolithic. | [TIER3.md](docs/TIER3.md) |
+| Tier 4 | Does chunking hold at chromosome scale, and against a curated truth set? | On 31 Mb of chr21 with 6 haplotypes, 29 hotspot chunks score the same as the monolithic graph (F1 0.976; HG002 0.980 against GIAB Q100) for 1.05x the CPU, at most 3.4 min and 0.97 GB per chunk against 49 min and 12.1 GB. At 20 and 40 haplotypes the monolithic build did not finish on a 16 GB runner, while chunks needed at most 1.5 and 3.0 GB. Cost is 48 to 56 CPU-seconds per Mb per haplotype up to 20 haplotypes and 73 at 40. With HG002 added, chunked graphs still beat monolithic in 22q11.2 (0.965 vs 0.898) and 17q21.31 (0.80 vs 0.70) at `-p 90`, and at `-p 98` (0.97 vs 0.94, 0.94 vs 0.85). Against GIAB alone the 22q11.2 gap closes at `-p 98`. | [TIER4.md](docs/TIER4.md) |
 | Tier 5 | Does an extra cut between two paralogous copies that share a chunk help, beyond a cut of the same size placed away from any paralog? | No. At 22q11.2 the extra cuts beat the control by at most 0.004 in-SD F1, small next to windows0's 0.08-0.14 gain over monolithic. At 17q21.31 the one extra cut dropped in-SD recall from 0.876 to 0.541 at `-p 98`, with about 110 kb more unaligned sequence in the graph; the control cut changed nothing. Keep plain zero-overlap windows. | [TIER5.md](docs/TIER5.md) |
 
 What to take from it:
 
 - **Cut without overlap.** Chunks that touch end to end stitch cleanly (`seam_position` joins touching intervals, and `project_chunks.py` projects each cut onto every haplotype so neighbours meet exactly). About 1 Mb per chunk is a good size. At 50-270 kb each PGGB run is mostly fixed cost, and at 10 Mb the CPU overhead falls from 1.51x with 400 kb chunks to 1.22x with 1 Mb and 1.06x with 2.5 Mb.
 - **Where you cut matters less than we expected.** Recombination hotspots have not beaten fixed zero-overlap cuts in any comparison so far.
-- **In segmental duplications, chunk boundaries help.** With `-p 90`, monolithic PGGB routes about 9% of each 22q11.2 haplotype through nodes it has already used (collapsed paralogs); zero-overlap chunks bring that to 2.4% and score closer to the truth set. Keeping paralogous chunks together in one job (the rule Tier 2 proposed) makes it worse, so don't.
-- **Check monolithic VCFs in duplicated regions.** When a reference path loops through collapsed paralogs, `vg deconstruct` can put hundreds of kb of variants under one short top-level bubble, and PGGB's `vcfbub -l 0 -a 100000` drops them all: at `-p 98` the monolithic 22q11.2 VCF lost 86% of the truth calls. `pipeline/benchmark/tier3/path_revisits.py` shows the loops; scoring with `--bub "-l 0 -a 10000"` recovers the calls.
+- **In segmental duplications, chunk boundaries help.** With `-p 90`, monolithic PGGB routes about 9% of each 22q11.2 haplotype through nodes it has already used (collapsed paralogs); zero-overlap chunks bring that to 2.4% and score closer to the truth set. Keeping paralogous chunks together in one job (the rule Tier 2 proposed) makes it worse.
+- **Check monolithic VCFs in duplicated regions.** When a reference path loops through collapsed paralogs, `vg deconstruct` can put hundreds of kb of variants under one short top-level bubble, and `vcfbub -l 0 -a 100000` (the filter this project first scored with; PGGB itself sets no `-a` default) drops them all. At `-p 98` the monolithic 22q11.2 VCF lost 86% of the truth calls. `pipeline/benchmark/tier3/path_revisits.py` shows the loops; scoring with `--bub "-l 0 -a 10000"` recovers the calls.
 - **Chunking pays off around 40 haplotypes.** At N = 40 three chunks use 0.98 to 1.04 times the monolithic CPU across two replicates, the longest chunk finishes in 39 to 42% of the monolithic wall time, and peak memory stays near 970 MB per chunk against 2.3 to 2.4 GB monolithic.
 - **Replicate everything.** The pinned PGGB image is not deterministic: two monolithic builds of the same input differ by up to 9 nodes and 47 bp, which is the size of most effects above.
 - **seqwish bug, fixed here.** The pinned PGGB build (commit 4225c6c) passes its default `-B 10M` to seqwish unparsed, so any input sequence over about 1 Mb comes out under-collapsed (22q11.2: 12.3 Mb of node sequence instead of 4.3 Mb). `config/pipeline.yaml` now sets `transclose_batch: 100000000` and every runner passes it; set `PGGB_TRANSCLOSE_BATCH=pggb-default` to get the old behaviour. The 1 Mb chr21 results are not affected.
 
 The paper draft covers Tiers 1-4 and is in [docs/paper/manuscript.md](docs/paper/manuscript.md), with its five figures in [docs/paper/figures/](docs/paper/figures/) (regenerate with `python scripts/make_paper_figures.py`).
+
+## Results figures
+
+Both figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files, at journal double-column width (183 mm). Full legends, with every source file named, are in [docs/figures/README.md](docs/figures/README.md); the numbers behind each panel are in [docs/figures/source-data/](docs/figures/source-data/). Editable SVGs sit next to the PNGs.
+
+![Figure 1: chunk seams and the cost of building a chromosome arm](docs/figures/figure-1.png)
+
+**Figure 1. Chunk seams and the cost of building a chromosome arm.** **a**, Extra node sequence in the stitched graph relative to the monolithic graph, chr21:20-21 Mb: only overlapping windows add sequence. **b**, Truvari F1 against the monolithic callset; hotspot layouts fall inside the spread of 20 random cut sets. **c**, CPU-seconds per Mb per haplotype on the 31 Mb chr21 long arm. **d**, Peak memory of the largest build; the monolithic build gave no result at 20 and 40 haplotypes on a 16 GB runner.
+
+![Figure 2: accuracy inside segmental duplications](docs/figures/figure-2.png)
+
+**Figure 2. Accuracy inside segmental duplications.** **a**, In-SD truth F1 for monolithic, windows0, paralog-split (sdsplit) and control-cut (ctrl) graphs, two replicates. **b**, Path-walk calling of the monolithic graph against vg deconstruct calls of the monolithic and chunked graphs. **c**, PanGenie genotyping of 11 held-out people from whole-genome reads, standard panel vs path-walk panel. **d**, Paired gain per person with the pre-registered summary (median +0.060; 95% bootstrap CI of the mean +0.038 to +0.080).
+
+The pilot's August charts (single-point speed and accuracy, modelled scaling) are kept in [`slides/`](slides/) and listed under [Pilot benchmark on DNAnexus](#pilot-benchmark-on-dnanexus-aug-28-2026).
+
+## Frontier: calling and genotyping inside segmental duplications
+
+After Tier 4 the question moved from "is chunking safe" to "how should variants be called and genotyped where paralogs collapse". The plan is [FRONTIER_PLAN.md](docs/FRONTIER_PLAN.md), reviewed at [gate 1](docs/FRONTIER_GATE1_REVIEW.md).
+
+```mermaid
+flowchart LR
+    T4["Tier 4/5<br/>chunked graphs beat monolithic in SDs"] --> E2["E2: released HPRC calls<br/>in clinical SDs"]
+    T4 --> E1["E1: path-walk caller<br/>on the monolithic graph"]
+    E2 --> V["Validation<br/>planted paralog variants"]
+    E1 --> V
+    V --> H["Held-out PanGenie<br/>region reads"]
+    H --> R1["Realistic test 1<br/>whole-genome reads"]
+    R1 -->|"claim dropped;<br/>coverage bug found"| R2["Realistic test 2<br/>region-masked index"]
+    E1 --> E3["E3: orthology filter on<br/>wfmash alignments"]
+    R2:::pass
+    R1:::fail
+    E3:::running
+    classDef pass fill:#d9f2e6,stroke:#009E73
+    classDef fail fill:#fbe3d6,stroke:#D55E00
+    classDef running fill:#e8eef7,stroke:#0072B2
+```
+
+| Experiment | Question | Result | Write-up |
+|---|---|---|---|
+| Validation (2026-11-29) | Do HPRC release 2's released PGGB calls hold up in clinically important SDs, and does calling each haplotype along its own graph path recover what they miss? | Released calls miss about half of the alignment-detectable variants in the 22q11.2 and SMN1/SMN2 SDs. Path-walk re-calling recovers most of them and puts planted paralog variants in the right copy far more often. | [FRONTIER_E2.md](docs/FRONTIER_E2.md), [FRONTIER_E1.md](docs/FRONTIER_E1.md), [FRONTIER_VALIDATION.md](docs/FRONTIER_VALIDATION.md), [FRONTIER_HELDOUT.md](docs/FRONTIER_HELDOUT.md) |
+| Realistic test 1 (pre-registered, 2026-12-11) | With whole-genome 30x reads, 10 new held-out people plus HG002, and vcfeval genotype-match scoring, do path-walk panels genotype SDs better than the standard panel? | **No; claim dropped.** Two of three kill rules fired. A setup fault was found afterwards. | [FRONTIER_REALISTIC.md](docs/FRONTIER_REALISTIC.md), [FRONTIER_GENOTYPING_NEXT.md](docs/FRONTIER_GENOTYPING_NEXT.md) |
+| Realistic test 2 (pre-registered, 2026-12-11) | Same question with a region-masked PanGenie index, on 10 new held-out people plus NA12878. | **Yes; claim survives.** Path-walk wins inside SDs for all 11 people (Figure 2c-d). | [FRONTIER_REALISTIC2.md](docs/FRONTIER_REALISTIC2.md) |
+| E3 (pre-registration frozen 2026-12-12 on Khoa's approval) | Can a filter on the wfmash alignments reduce paralog merging in a monolithic graph, without chunking? | Go/no-go passed; full run dispatched 2026-12-12, results pending. | [FRONTIER_E3.md](docs/FRONTIER_E3.md) |
+
+**Validation.**
+- Released calls omit about half of the alignment-detectable variants inside the 22q11.2 and SMN1/SMN2 SDs: in-SD F1 0.65 and 0.64, against 0.94-0.97 outside (3 samples).
+- Path-walk re-calling of the released graph, after an inversion fix, raises 22q11.2 in-SD recall from 0.51 to 0.985 and finds every SMN2 truth variant (65/65).
+- On 500 planted paralog-specific variants, path-walk puts 490 in the right copy (vg deconstruct 428); wrong copy 5 vs 54.
+- Held out of a 20-sample 22q11.2 graph, HG00733 genotyped with PanGenie scores in-SD F1 0.947 with a path-walk panel vs 0.914 with the standard panel. A second held-out sample, HG00673, shows the same gap (0.942 vs 0.909), and HG00733 replicates on a new graph (0.951 vs 0.917).
+- Against GIAB Q100, held-out HG002 finds 382 of 399 SD variants vs 379, with half the false calls (after a post hoc read-set fix).
+- All these held-out PanGenie numbers come from **region reads only**, and they did not carry over to whole-genome reads (realistic test 1). They show better detection, not better zygosity. An advisor review lists the open threats. The assembly-level results still hold.
+
+**Realistic test 1.**
+- Path-walk gains in-SD F1 in 8 of 11 people (median +0.037), but the 95% interval of the mean gain includes zero (−0.022 to +0.047) and HG002 loses 0.091 against GIAB Q100, so two of the three pre-registered kill rules fire.
+- With whole-genome reads, 8 of 11 people genotype poorly even outside SDs, mostly on zygosity (truvari genotype concordance 0.58-0.79 vs 0.97-0.98 for the other three).
+- A follow-up (stage `frontier-diagnose`) found PanGenie estimated their k-mer coverage as 1 on recruited reads (25-26 for the other three). Region reads fix it for all 11, and an index masked to the region fixes it on recruited reads too (all 11 development people).
+
+**Realistic test 2.**
+- NA12878 is scored against GIAB HG001 v4.2.1 truth for rule 3.
+- Median in-SD vcfeval GT F1 gain +0.060 (95% interval of the mean +0.038 to +0.080); NA12878 +0.011, a thin margin on 521 small-variant SD sites, mostly from fewer false positives.
+- Outside SDs path-walk is 0.004-0.022 F1 lower.
+- Dedicated SD genotypers (Locityper, ctyper) were not compared.
+
+**E3.**
+- Rewritten from the plan: path-walk calling already closed the 22q11.2 chunk gap (E1), and the plan's one-mapping arm is PGGB's default (`-n 1`).
+- Target: 17q21.31 at `-p 95 -k 79`, where every caller and the chunked graph stay at in-SD F1 0.65-0.73. Arms: a positional orthology filter and a reciprocal-best filter on one shared PAF, 20 people, planted variants and an alignment-free revisit check. An Opus advisor review is folded in.
+- Go/no-go (approved and run 2026-12-12, stage `frontier-e3-gonogo`): **6.6%** of 17q21.31 wfmash alignment joins sequence more than 100 kb apart on GRCh38 (rule: under 1% means redesign), so E3 went ahead.
+- The 17q21.31 haplotypes are labelled 36 H1 / 4 H2 (MAPT strand), and the four H2 haplotypes sit in 19 of the 20 largest cross-copy pairs.
+- Full run: stage `tier4-e3`, three dispatches started 2026-12-12. A second advisor review replaced a QC gate that could not fail with an independent minigraph-cactus re-projection, fixed the off-diagonal test to use CIGAR-aligned positions, and added an alignment-free revisit rule.
+- Draft upstream reports (not posted): [pggb `-B 10M`](docs/upstream/pggb-transclose-batch.md), [vcfbub nested sites](docs/upstream/vcfbub-nested-span.md).
 
 ## Quick start
 
@@ -63,7 +136,7 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run 204 tests
+make test            # Run the 274 tests (pysam, mappy and samtools enable the optional ones)
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -97,22 +170,27 @@ The stitched graph is validated against a monolithic PGGB graph built the standa
 
 ### Pipeline flow
 
-```
-HPRC Release 2 (4 haplotypes + GRCh38)
-  -> minimap2 interval mapping
-  -> monolithic PGGB (baseline)  OR  chunk PGGB (parallel)
-  -> merge (overlap-aware stitch)
-  -> validation & benchmark
-  -> JSON -> web
+```mermaid
+flowchart TD
+    A["HPRC release 2 assemblies<br/>+ GRCh38"] --> B["Interval mapping<br/>pipeline/prepare/map_chromosome.py (minimap2)"]
+    B --> C["Cut placement<br/>fixed windows, hotspots, random, SD-aware"]
+    C --> D["Project each cut onto every haplotype<br/>pipeline/prepare/project_chunks.py"]
+    B --> M["Monolithic PGGB<br/>pipeline/baseline/, scripts/run_pggb.py"]
+    D --> P["Chunk PGGB, one job per chunk<br/>pipeline/parallel/, scripts/run_pggb.py"]
+    P --> S["Stitch chunk graphs<br/>pipeline/merge/merge_graphs.py"]
+    S --> V["Compare and score<br/>seams, paths, vg deconstruct + truvari,<br/>assembly truth, GIAB Q100"]
+    M --> V
+    V --> J["Result JSON<br/>docs/tier*.json, docs/tier4_runs/, docs/frontier_runs/"]
+    J --> W["Web explorer and figures"]
 ```
 
 Merge status: the overlap-aware stitch is on main (`pipeline/merge/merge_graphs.py`). `make demo` prints `Strategy: overlap_aware` and an EQUIVALENT 5-component graph. Disjoint union remains as a diagnostic strategy.
 
 ### Methods (pilot)
 
-The pilot used four haplotype-resolved assemblies from HPRC Release 2 and GRCh38, restricted to a 1 Mb smoke-test interval on chr21 (chr21:20,000,000–21,000,000). Each haplotype assembly has its own coordinate system, so minimap2 first aligns each haplotype to GRCh38 and projects the interval boundaries onto the haplotype's own sequence, dropping mappings below MAPQ 20 or query coverage 0.90. samtools-based interval extraction and a custom multi-FASTA builder then produce the per-haplotype sequence for the interval. From this input two graphs are built. The monolithic baseline runs PGGB v0.6.0 once over the full interval and all haplotypes in Docker. The parallel graph cuts the same interval into overlapping 400 kb windows (50 kb pairwise overlap), extracts each haplotype's sub-sequence per chunk under a parent-locus constraint that rejects chunks spanning contig boundaries or with ambiguous strand orientation, and runs PGGB on each chunk independently with identical parameters. Local synthetic runs and real HPRC runs are orchestrated the same way: a Makefile drives local execution, and a matching set of DNAnexus applets and shell scripts stages inputs and launches the chunked and baseline jobs in the cloud.
+The pilot used four haplotype-resolved assemblies from HPRC Release 2 and GRCh38, restricted to a 1 Mb smoke-test interval on chr21 (chr21:20,000,000–21,000,000). Each haplotype assembly has its own coordinate system, so minimap2 first aligns each haplotype to GRCh38 and projects the interval boundaries onto the haplotype's own sequence, dropping mappings below MAPQ 20 or query coverage 0.90. samtools-based interval extraction and a custom multi-FASTA builder then produce the per-haplotype sequence for the interval. From this input two graphs are built. The monolithic baseline runs PGGB once over the full interval and all haplotypes in Docker (the pinned image is pggb commit 4225c6c, not the v0.6.0 release). The parallel graph cuts the same interval into overlapping 400 kb windows (50 kb pairwise overlap), extracts each haplotype's sub-sequence per chunk under a parent-locus constraint that rejects chunks spanning contig boundaries or with ambiguous strand orientation, and runs PGGB on each chunk independently with identical parameters. Local synthetic runs and real HPRC runs are orchestrated the same way: a Makefile drives local execution, and a matching set of DNAnexus applets and shell scripts stages inputs and launches the chunked and baseline jobs in the cloud.
 
-Chunk graphs are handled with an in-house GFA data model and parser that supports the full GFA1 structure (headers, segments, links, paths, and the official W-line walk format) with round-trip parsing, serialization and file I/O. Reassembly has two strategies. A namespace-safe disjoint union concatenates chunk graphs without merging shared content and serves as a diagnostic baseline. The overlap-aware stitch, the project's core methodological contribution, finds each haplotype's common subpath in a chunk pair's overlap and welds matching segment IDs across the boundary into one continuous graph; a boundary report records per-haplotype stitch success and base-level identity at each seam. On synthetic data, `make demo` yields an EQUIVALENT 5-component graph with 2/2 boundaries passing. On HPRC release 2 data (chr21:20–21 Mb, 5 haplotypes, zero-overlap chunks), every haplotype path matches the monolithic build and truvari F1 against the monolithic callset is about 0.998 ([Tier 1](docs/TIER1_CONTROLS.md), [Tier 2](docs/TIER2.md)). Variants are called from both graphs with vg deconstruct and compared with truvari; the linear-reference SV callset for the same haplotypes is made with dipcall. A pytest suite (204 tests spanning the GFA model, chunking, merging, interval mapping and pipeline orchestration) covers the pipeline, and results are exported as compact JSON for a Next.js/React/TypeScript dashboard.
+Chunk graphs are handled with an in-house GFA data model and parser that supports the full GFA1 structure (headers, segments, links, paths, and the official W-line walk format) with round-trip parsing, serialization and file I/O. Reassembly has two strategies. A namespace-safe disjoint union concatenates chunk graphs without merging shared content and serves as a diagnostic baseline. The overlap-aware stitch, the project's core methodological contribution, finds each haplotype's common subpath in a chunk pair's overlap and welds matching segment IDs across the boundary into one continuous graph; a boundary report records per-haplotype stitch success and base-level identity at each seam. On synthetic data, `make demo` yields an EQUIVALENT 5-component graph with 2/2 boundaries passing. On HPRC release 2 data (chr21:20–21 Mb, 5 haplotypes, zero-overlap chunks), every haplotype path matches the monolithic build and truvari F1 against the monolithic callset is about 0.998 ([Tier 1](docs/TIER1_CONTROLS.md), [Tier 2](docs/TIER2.md)). Variants are called from both graphs with vg deconstruct and compared with truvari; the linear-reference SV callset for the same haplotypes is made with dipcall. A pytest suite (274 tests spanning the GFA model, chunking, merging, interval mapping, pipeline orchestration and the benchmark kits) covers the pipeline, and results are exported as compact JSON for a Next.js/React/TypeScript dashboard.
 
 <img src="slides/Screenshot 2026-08-27 at 8.53.22 AM.png" width="800"><br>
 <img src="slides/Screenshot 2026-08-27 at 8.55.52 AM.png" width="800">
@@ -122,20 +200,34 @@ Full editable deck: [`slides/methods_results_slide.pptx`](slides/methods_results
 
 ## Experiments and reproducibility
 
+### Experiment map
+
+```mermaid
+flowchart LR
+    P["Pilot<br/>1 Mb, hotspots vs windows"] --> T1["Tier 1<br/>overlap vs placement"]
+    T1 --> T2["Tier 2<br/>N up to 40, SD regions"]
+    T2 --> T3["Tier 3<br/>truth calls, SD groups, 10 Mb"]
+    T3 --> T4["Tier 4<br/>31 Mb arm, GIAB Q100"]
+    T4 --> T5["Tier 5<br/>paralog-split cuts"]
+    T4 --> F["Frontier<br/>E1, E2, validation,<br/>realistic tests, E3"]
+```
+
 ### Where each experiment lives
 
-| Step | Write-up | Scripts | Raw results |
+| Step | Write-up | Scripts and workflow stage | Raw results |
 |------|----------|---------|-------------|
-| Pilot | [docs/RECOMBINATION_CHUNKS.md](docs/RECOMBINATION_CHUNKS.md) | `pipeline/parallel/hotspot_chunks.py`, `pipeline/prepare/project_chunks.py`, `pipeline/benchmark/compare_chunking.py` | [docs/recombination_chunks_comparison.json](docs/recombination_chunks_comparison.json) |
-| Tier 1 | [docs/TIER1_CONTROLS.md](docs/TIER1_CONTROLS.md) | `pipeline/benchmark/run_tier1_controls.sh`, `pipeline/benchmark/seam_metrics.py` | [docs/tier1_controls.json](docs/tier1_controls.json) |
-| Tier 2 | [docs/TIER2.md](docs/TIER2.md) | [pipeline/benchmark/tier2/](pipeline/benchmark/tier2/) | [docs/tier2.json](docs/tier2.json) |
-| Tier 3 | [docs/TIER3.md](docs/TIER3.md) | [pipeline/benchmark/tier3/](pipeline/benchmark/tier3/) | [docs/tier3.json](docs/tier3.json), `docs/tier3_path_revisits_*.tsv` |
-| Tier 4 | [docs/TIER4.md](docs/TIER4.md) | [pipeline/benchmark/tier4/](pipeline/benchmark/tier4/) | [docs/tier4_runs/](docs/tier4_runs/) |
-| Tier 5 | [docs/TIER5.md](docs/TIER5.md) | [pipeline/benchmark/tier5/paralog_cuts.py](pipeline/benchmark/tier5/paralog_cuts.py); manifests `r17/r22.{sdsplit,ctrl}.tsv` in `pipeline/benchmark/tier4/manifests/`; stage `tier4-cuts` | `docs/tier4_runs/tier4_cuts_*.json`, [docs/tier5/](docs/tier5/) (paralog pairs) |
-| Frontier (validation, 2026-11-29) | Do HPRC release 2's released PGGB calls hold up in clinically important segmental duplications, and does calling each haplotype along its own graph path recover what they miss? Released calls omit about half of the alignment-detectable variants inside the 22q11.2 and SMN1/SMN2 SDs (in-SD F1 0.65 and 0.64 vs 0.94-0.97 outside; 3 samples). Path-walk re-calling of the released graph, after an inversion fix, recovers 22q11.2 in-SD recall 0.51 to 0.985 and every SMN2 truth variant (65/65). On 500 planted paralog-specific variants it puts 490 in the right copy (vg deconstruct 428; wrong copy 5 vs 54). Held out of a 20-sample 22q11.2 graph, HG00733 genotyped with PanGenie scores in-SD F1 0.947 with a path-walk panel vs 0.914 with the standard panel; a second held-out sample, HG00673, shows the same gap (0.942 vs 0.909) and HG00733 replicates on a new graph (0.951 vs 0.917). against GIAB Q100, held-out HG002 finds 382 of 399 SD variants vs 379 with half the false calls (after a post hoc read-set fix). All held-out PanGenie numbers here are **region reads only**: they did not carry over to whole-genome reads (see the realistic test below). Better detection, not better zygosity; an advisor review lists the open threats. [FRONTIER_PLAN.md](docs/FRONTIER_PLAN.md), [FRONTIER_E2.md](docs/FRONTIER_E2.md), [FRONTIER_E1.md](docs/FRONTIER_E1.md), [FRONTIER_VALIDATION.md](docs/FRONTIER_VALIDATION.md), [FRONTIER_HELDOUT.md](docs/FRONTIER_HELDOUT.md), [gate review](docs/FRONTIER_GATE1_REVIEW.md) | `pipeline/benchmark/frontier/`; stages `frontier-e2`, `frontier-e1b`, `frontier-plant`, `frontier-heldout`, `tier4-hard` with `pathwalk` | `docs/frontier_runs/`, `docs/tier4_runs/tier4_hard_n6_*_repe1.json` |
-| Frontier realistic test (pre-registered, 2026-12-11) | With whole-genome 30x reads, 10 new held-out people plus HG002, and vcfeval genotype-match scoring, do path-walk panels genotype SDs better than the standard panel? **No; the claim is dropped.** Path-walk gains in-SD F1 in 8 of 11 people (median +0.037), but the 95% interval of the mean gain includes zero (−0.022 to +0.047) and HG002 loses 0.091 against GIAB Q100, so two of the three pre-registered kill rules fire. With whole-genome reads, 8 of 11 people genotype poorly even outside SDs, mostly on zygosity (truvari genotype concordance 0.58-0.79 vs 0.97-0.98 for the other three); a follow-up found PanGenie estimated their k-mer coverage as 1 on recruited reads (25-26 for the other three), and region reads fix it for all 11. An index masked to the region fixes it on recruited reads too (all 11 development people); see the test 2 row below. The assembly-level results above still hold. [FRONTIER_REALISTIC.md](docs/FRONTIER_REALISTIC.md); diagnosis (stage `frontier-diagnose`): [FRONTIER_GENOTYPING_NEXT.md](docs/FRONTIER_GENOTYPING_NEXT.md) | `pipeline/benchmark/frontier/realistic.py`, `realistic_shard.sh`; stage `frontier-realistic` | `docs/frontier_runs/frontier_realistic_{rep1,rep2,combined}.json` |
-| Frontier realistic test 2 (pre-registered, 2026-12-11) | Same question with the region-masked PanGenie index, on 10 new held-out people plus NA12878 (GIAB HG001 v4.2.1 truth for rule 3). **Yes; the claim survives.** Path-walk beats the standard panel inside SDs for all 11 people: median in-SD vcfeval GT F1 gain +0.060 (95% interval of the mean +0.038 to +0.080), NA12878 +0.011 (a thin margin on 521 small-variant SD sites, mostly from fewer false positives). Outside SDs path-walk is 0.004-0.022 F1 lower. Dedicated SD genotypers (Locityper, ctyper) were not compared. [FRONTIER_REALISTIC2.md](docs/FRONTIER_REALISTIC2.md) | `pipeline/benchmark/frontier/masked_ref.sh`, `select_realistic2.py`, `tier4/haps_realistic2.tsv`; stage `frontier-realistic` with `masked_index=true` | `docs/frontier_runs/frontier_realistic_rept2.json` |
-| Frontier E3 (pre-registration frozen 2026-12-12 on Khoa's approval; full run dispatched) | Can a filter on the wfmash alignments reduce paralog merging in a monolithic graph, without chunking? Rewritten from the plan: path-walk calling already closed the 22q11.2 chunk gap (E1), and the plan's one-mapping arm is PGGB's default (`-n 1`). The draft targets 17q21.31 at `-p 95 -k 79`, where every caller and the chunked graph stay at in-SD F1 0.65-0.73, with a positional orthology filter and a reciprocal-best filter on one shared PAF, 20 people, planted variants and an alignment-free revisit check. An Opus advisor review is folded in. [FRONTIER_E3.md](docs/FRONTIER_E3.md); go/no-go (approved and run 2026-12-12): **6.6%** of 17q21.31 wfmash alignment joins sequence more than 100 kb apart on GRCh38 (rule: under 1% means redesign), so E3 can go ahead; stage `frontier-e3-gonogo`. 17q21.31 haplotypes labelled 36 H1 / 4 H2 (MAPT strand), and the four H2 haplotypes sit in 19 of the 20 largest cross-copy pairs. Full run as stage `tier4-e3` (three dispatches, started 2026-12-12); a second advisor review replaced a QC gate that could not fail with an independent minigraph-cactus re-projection, fixed the off-diagonal test to use CIGAR-aligned positions, and added an alignment-free revisit rule. Draft upstream reports (not posted): [pggb `-B 10M`](docs/upstream/pggb-transclose-batch.md), [vcfbub nested sites](docs/upstream/vcfbub-nested-span.md) | `pipeline/benchmark/frontier/select_e3.py`, `e3_offdiag.py`, `e3_paf.sh`, `e3_paf_filter.py`, `e3_labels.py`, `e3_mcproj.py`, `e3_analyse.py`, `tier4/haps_e3.tsv`, `tier4/haps_e3_labels.tsv`; stages `frontier-e3-gonogo`, `tier4-e3` | `docs/frontier_runs/frontier_e3_gonogo_rep1.json` |
+| Pilot | [RECOMBINATION_CHUNKS.md](docs/RECOMBINATION_CHUNKS.md) | `pipeline/parallel/hotspot_chunks.py`, `pipeline/prepare/project_chunks.py`, `pipeline/benchmark/compare_chunking.py` | [docs/recombination_chunks_comparison.json](docs/recombination_chunks_comparison.json) |
+| Tier 1 | [TIER1_CONTROLS.md](docs/TIER1_CONTROLS.md) | `pipeline/benchmark/run_tier1_controls.sh`, `pipeline/benchmark/seam_metrics.py` | [docs/tier1_controls.json](docs/tier1_controls.json) |
+| Tier 2 | [TIER2.md](docs/TIER2.md) | [pipeline/benchmark/tier2/](pipeline/benchmark/tier2/) | [docs/tier2.json](docs/tier2.json) |
+| Tier 3 | [TIER3.md](docs/TIER3.md) | [pipeline/benchmark/tier3/](pipeline/benchmark/tier3/) | [docs/tier3.json](docs/tier3.json), `docs/tier3_path_revisits_*.tsv` |
+| Tier 4 | [TIER4.md](docs/TIER4.md) | [pipeline/benchmark/tier4/](pipeline/benchmark/tier4/); stages `tier4-arm`, `tier4-hard` | [docs/tier4_runs/](docs/tier4_runs/) |
+| Tier 5 | [TIER5.md](docs/TIER5.md) | [pipeline/benchmark/tier5/paralog_cuts.py](pipeline/benchmark/tier5/paralog_cuts.py); manifests `r17/r22.{sdsplit,ctrl}.tsv` in `pipeline/benchmark/tier4/manifests/`; stage `tier4-cuts` | `docs/tier4_runs/tier4_cuts_*.json`, [docs/tier5/](docs/tier5/) (paralog pairs) |
+| Frontier validation | [FRONTIER_PLAN.md](docs/FRONTIER_PLAN.md), [FRONTIER_E2.md](docs/FRONTIER_E2.md), [FRONTIER_E1.md](docs/FRONTIER_E1.md), [FRONTIER_VALIDATION.md](docs/FRONTIER_VALIDATION.md), [FRONTIER_HELDOUT.md](docs/FRONTIER_HELDOUT.md), [gate review](docs/FRONTIER_GATE1_REVIEW.md) | `pipeline/benchmark/frontier/`; stages `frontier-e2`, `frontier-e1b`, `frontier-plant`, `frontier-heldout`, `tier4-hard` with `pathwalk` | `docs/frontier_runs/`, `docs/tier4_runs/tier4_hard_n6_*_repe1.json` |
+| Realistic test 1 | [FRONTIER_REALISTIC.md](docs/FRONTIER_REALISTIC.md); diagnosis [FRONTIER_GENOTYPING_NEXT.md](docs/FRONTIER_GENOTYPING_NEXT.md) | `pipeline/benchmark/frontier/realistic.py`, `realistic_shard.sh`; stages `frontier-realistic`, `frontier-diagnose` | `docs/frontier_runs/frontier_realistic_{rep1,rep2,combined}.json` |
+| Realistic test 2 | [FRONTIER_REALISTIC2.md](docs/FRONTIER_REALISTIC2.md) | `pipeline/benchmark/frontier/masked_ref.sh`, `select_realistic2.py`, `tier4/haps_realistic2.tsv`; stage `frontier-realistic` with `masked_index=true` | `docs/frontier_runs/frontier_realistic_rept2.json` |
+| E3 | [FRONTIER_E3.md](docs/FRONTIER_E3.md) | `pipeline/benchmark/frontier/select_e3.py`, `e3_offdiag.py`, `e3_paf.sh`, `e3_paf_filter.py`, `e3_labels.py`, `e3_mcproj.py`, `e3_analyse.py`, `tier4/haps_e3.tsv`, `tier4/haps_e3_labels.tsv`; stages `frontier-e3-gonogo`, `tier4-e3` | `docs/frontier_runs/frontier_e3_gonogo_rep1.json` |
+| README figures | [docs/figures/README.md](docs/figures/README.md) | `scripts/make_readme_figures.py` | [docs/figures/source-data/](docs/figures/source-data/) |
+| Paper figures | [docs/paper/manuscript.md](docs/paper/manuscript.md) | `scripts/make_paper_figures.py` | [docs/paper/figures/](docs/paper/figures/) |
 
 Each write-up lists the commands it was run with.
 
@@ -153,8 +245,7 @@ Each write-up lists the commands it was run with.
 | Chunk status | ✅ Rebuilt Nov 2026 with zero-overlap chunks projected onto every haplotype ([Tier 1](docs/TIER1_CONTROLS.md)) |
 | Stitch / Truvari | ✅ Every haplotype path identical to the monolithic build; truvari F1 ≈ 0.998 vs monolithic ([Tier 1](docs/TIER1_CONTROLS.md), [Tier 2](docs/TIER2.md)) |
 
-<img src="slides/results_1.png" width="800"><br>
-<img src="slides/results_2.png" width="800">
+The pilot's own charts are superseded by the [results figures](#results-figures) above and kept for the record: [results_1.png](slides/results_1.png) and [results_2.png](slides/results_2.png), plus four HTML charts.
 
 - [Speed comparison](slides/speed_comparison.html): monolithic vs. chunked, sequential vs. parallel
 - [Speed vs. accuracy](slides/speed_vs_accuracy.html): F1 against wall time
@@ -163,7 +254,21 @@ Each write-up lists the commands it was run with.
 
 ### Running the long experiments on GitHub
 
-The Tier 3 runs take hours. `.github/workflows/experiment.yml` runs them on a GitHub runner: open the Actions tab, pick **Experiment**, choose a stage (`tier3-e1e2`, `tier3-e4` or `tier3-scaling`) and a branch, and the JSON, TSV and log outputs come back as an artifact. Tier 4 fans out instead: stage `tier4-arm` (input `n` = 6, 20 or 40) or `tier4-hard`, with `pggb` = `p90` or `p98` and a replicate label, runs one job per sample, one per chunk and one per graph, and commits a summary JSON to `docs/tier4_runs/` when the branch is a `claude/` branch. Stage `tier4-cuts` (Tier 5) builds mono, windows0, sdsplit and ctrl for 17q21.31 and 22q11.2 at 6 haplotypes, with the same `pggb` and replicate inputs.
+Long runs go on GitHub Actions from a pushed branch. `.github/workflows/experiment.yml` runs them: open the Actions tab, pick **Experiment**, choose a stage and a branch.
+
+```mermaid
+flowchart LR
+    D["workflow_dispatch<br/>stage, branch, inputs"] --> F["Fan-out jobs<br/>one per sample, chunk and graph"]
+    F --> G["Build and score<br/>pinned PGGB image"]
+    G --> S["Summary job"]
+    S -->|"claude/ branch"| C["Commit summary JSON<br/>docs/tier4_runs/, docs/frontier_runs/"]
+    S --> A["Artifacts<br/>JSON, TSV, logs"]
+```
+
+- **Tier 3** stages (`tier3-e1e2`, `tier3-e4`, `tier3-scaling`) take hours; their JSON, TSV and log outputs come back as an artifact.
+- **Tier 4** fans out: stage `tier4-arm` (input `n` = 6, 20 or 40) or `tier4-hard`, with `pggb` = `p90` or `p98` and a replicate label, runs one job per sample, one per chunk and one per graph, and commits a summary JSON to `docs/tier4_runs/` when the branch is a `claude/` branch.
+- **Tier 5:** stage `tier4-cuts` builds mono, windows0, sdsplit and ctrl for 17q21.31 and 22q11.2 at 6 haplotypes, with the same `pggb` and replicate inputs.
+- **Frontier** stages are listed in the table above.
 
 ### haploblocks.org data and the AWS kit
 
@@ -171,15 +276,7 @@ The Tier 3 runs take hours. `.github/workflows/experiment.yml` runs them on a Gi
 
 ## Web explorer
 
-The site is a Next.js + React + TypeScript app. Since November 2026 it presents the
-Tier 1-4 results first: a genome-browser hero of the 31 Mb chr21 arm (29 chunks,
-peak memory chunked vs monolithic), Tier 4 cost and accuracy charts, the hard-region
-results at `-p 98`, the cut-placement controls, then the Cytoscape.js graph explorer.
-Every number on the page comes from `web/public/data/results.json`, which
-`python3 scripts/build_site_results.py` builds from `docs/tier*.json`,
-`docs/recombination_chunks_comparison.json` and `docs/tier4_runs/*.json`;
-`tests/test_site_results.py` fails if the file is stale. Rerun the script after
-adding results. Design notes: `web/DESIGN.md`.
+The site is a Next.js + React + TypeScript app. Since November 2026 it presents the Tier 1-4 results first: a genome-browser hero of the 31 Mb chr21 arm (29 chunks, peak memory chunked vs monolithic), Tier 4 cost and accuracy charts, the hard-region results at `-p 98`, the cut-placement controls, then the Cytoscape.js graph explorer. Design notes: `web/DESIGN.md`.
 
 ```bash
 cd web
@@ -190,22 +287,26 @@ npm run build   # production build
 
 ### Data architecture
 
-```
-DNAnexus / local GFA results
-   │  (offline, never sent to browser)
-   ▼
-pipeline/export/build_web_dataset.py
-   │  bounded compact JSON (no sequences, no GFA/FASTA/VCF)
-   ▼
-results/web/{manifest.json, overview.json, graphs/...}
-   │  scripts/sync_web_results.py (guards genomic + size)
-   ▼
-web/public/data/
-   │
-   ▼
-Next.js + Cytoscape.js explorer
+The site reads two kinds of static JSON. Neither holds sequences, and both are built offline.
+
+```mermaid
+flowchart TD
+    subgraph results["Results pages"]
+        R1["docs/tier*.json<br/>docs/recombination_chunks_comparison.json<br/>docs/tier4_runs/*.json"] --> R2["scripts/build_site_results.py"]
+        R2 --> R3["web/public/data/results.json"]
+        R3 -.->|"stale file fails"| R4["tests/test_site_results.py"]
+    end
+    subgraph explorer["Graph explorer"]
+        G1["DNAnexus or local GFA results<br/>(offline, never sent to the browser)"] --> G2["pipeline/export/build_web_dataset.py<br/>bounded compact JSON, no GFA/FASTA/VCF"]
+        G2 --> G3["results/web/<br/>manifest.json, overview.json, graphs/"]
+        G3 --> G4["scripts/sync_web_results.py<br/>genomic-content and size guards"]
+        G4 --> G5["web/public/data/"]
+    end
+    R3 --> N["Next.js + Cytoscape.js site"]
+    G5 --> N
 ```
 
+- Every number on the results pages comes from `web/public/data/results.json`. Rerun `python3 scripts/build_site_results.py` after adding results; `tests/test_site_results.py` fails if the file is stale.
 - `manifest.json`: sample/haplotype discovery, pipeline status, graph metrics.
 - `overview.json`: chunk coordinate windows.
 - `graphs/<graph>/<sample>_<hap>.json`: bounded per-haplotype subgraph (selected path + one-hop branches). It holds node ids, lengths, degree, and path/reference membership only, with no nucleotide sequences.
@@ -251,50 +352,47 @@ bash dnanexus/run_pipeline.sh --upload  # Full pipeline
 
 ## Repository structure
 
+```mermaid
+flowchart LR
+    root(("repo")) --> cfg["config/<br/>pipeline YAML"]
+    root --> pipe["pipeline/<br/>the method"]
+    root --> scr["scripts/<br/>runners, figures, site data"]
+    root --> docs["docs/<br/>write-ups and result JSON"]
+    root --> tests["tests/<br/>pytest suite"]
+    root --> web["web/<br/>Next.js site"]
+    root --> ops["dnanexus/, aws/,<br/>.github/workflows/"]
+    pipe --> p1["prepare/ parallel/ baseline/<br/>merge/ linear/ export/"]
+    pipe --> p2["benchmark/<br/>tier2-5, frontier"]
+    docs --> d1["TIER*.md, FRONTIER_*.md"]
+    docs --> d2["tier4_runs/, frontier_runs/"]
+    docs --> d3["figures/, paper/"]
 ```
-pangenome-parallel/
-|-- config/               # Pipeline configuration (YAML)
-|-- pipeline/prepare/faidx_utils.py  # samtools interval extraction
-|-- pipeline/prepare/map_chromosome.py  # minimap2 interval mapping
-|-- pipeline/prepare/prepare_sequences.py  # Multi-FASTA builder
-|-- pipeline/prepare/project_chunks.py  # Project reference cuts onto each haplotype
-|-- pipeline/parallel/make_chunks.py  # Overlapping chunk creation
-|-- pipeline/parallel/build_all_chunks.py  # Chunk FASTA builder
-|-- pipeline/parallel/hotspot_chunks.py  # Zero-overlap chunks cut at recombination hotspots
-|-- pipeline/baseline/build_baseline.sh  # Monolithic PGGB via Docker
-|-- pipeline/merge/gfa.py         # GFA data model (core library)
-|-- pipeline/merge/merge_graphs.py  # Merge strategies
-|-- pipeline/benchmark/           # Stats, path compare, reports
-|-- pipeline/benchmark/compare_chunking.py  # Monolithic vs chunked: topology, paths, variants
-|-- pipeline/benchmark/seam_metrics.py  # Extra sequence and errors by distance to a cut
-|-- pipeline/benchmark/tier2/      # Tier 2 scaling, hard-region and map scripts
-|-- pipeline/benchmark/tier3/      # Tier 3 truth set, scoring, SD groups, 10 Mb and replicate scripts
-|-- pipeline/benchmark/tier4/      # Tier 4 chr21 arm and HG002/GIAB kit: manifests, projection, fan-out build and scoring
-|-- pipeline/export/build_web_dataset.py  # GFA -> bounded web JSON (A6)
-|-- pipeline/haploblocks/prepare_block.py  # haploblocks.org block -> PanSN FASTA, optional dedupe
-|-- scripts/run_pggb.py           # Canonical PGGB runner (reads config)
-|-- scripts/fetch_hprc_index.py  # Official HPRC Release 2 index
-|-- scripts/download_hprc.py     # Download with gzip validation
-|-- scripts/prepare_reference.sh  # GRCh38 chr21 from DNAnexus/NCBI
-|-- scripts/setup_demo.py        # Synthetic end-to-end demo
-|-- scripts/check_environment.sh  # Tiered environment checker
-|-- .github/workflows/experiment.yml  # Long benchmark runs on a GitHub runner (manual dispatch)
-|-- dnanexus/applets/pggb_chunk/  # PGGB applet for parallel chunks
-|-- dnanexus/applets/pggb_baseline/  # PGGB applet for baseline
-|-- dnanexus/run_pipeline.sh      # Master orchestrator
-|-- dnanexus/run_parallel_chunks.sh  # Launch chunk jobs on DNAnexus
-|-- dnanexus/stage_inputs.sh      # Stage HPRC assemblies from storage
-|-- dnanexus/setup_workstation.sh  # Bootstrap Cloud Workstation
-|-- aws/                          # AWS Batch kit for haploblocks.org blocks
-|-- web/                         # Next.js + React + TypeScript
-|-- docs/                        # Architecture, methods, DNAnexus, chunking experiments
-|-- docs/tier4_runs/               # One JSON per Tier 4 GitHub run, committed by the workflow
-|-- tests/                       # 204 tests, pytest
-```
+
+| Path | What it holds |
+|------|---------------|
+| `config/` | Pipeline configuration (`pipeline.yaml`, `haploblocks.yaml`) |
+| `pipeline/prepare/` | `map_chromosome.py` (minimap2 interval mapping), `faidx_utils.py` (samtools interval extraction), `prepare_sequences.py` (multi-FASTA builder), `project_chunks.py` (projects reference cuts onto each haplotype) |
+| `pipeline/parallel/` | `make_chunks.py` (overlapping chunks), `build_all_chunks.py` (chunk FASTA builder), `hotspot_chunks.py` (zero-overlap chunks cut at recombination hotspots) |
+| `pipeline/baseline/build_baseline.sh` | Monolithic PGGB via Docker |
+| `pipeline/merge/` | `gfa.py` (GFA data model, core library), `merge_graphs.py` (merge strategies) |
+| `pipeline/linear/` | dipcall and SVIM-asm linear-reference SV calls |
+| `pipeline/benchmark/` | Stats, path comparison and reports; `compare_chunking.py` (topology, paths, variants), `seam_metrics.py` (extra sequence and errors by distance to a cut) |
+| `pipeline/benchmark/tier2/` … `tier5/` | Per-tier kits: scaling and hard regions (tier2); truth set, scoring, SD groups, 10 Mb and replicates (tier3); chr21 arm and HG002/GIAB kit with manifests, projection, fan-out build and scoring (tier4); paralog-split cuts (tier5) |
+| `pipeline/benchmark/frontier/` | Path-walk caller, planted variants, held-out and realistic PanGenie tests, E3 filters and analysis |
+| `pipeline/export/` | `build_web_dataset.py` (GFA → bounded web JSON) and web-data helpers |
+| `pipeline/haploblocks/prepare_block.py` | haploblocks.org block → PanSN FASTA, optional dedupe |
+| `scripts/` | `run_pggb.py` (canonical PGGB runner, reads config), `fetch_hprc_index.py` (official HPRC release 2 index), `download_hprc.py` (download with gzip validation), `prepare_reference.sh` (GRCh38 chr21 from DNAnexus/NCBI), `setup_demo.py` (synthetic end-to-end demo), `check_environment.sh` (tiered environment checker), `build_site_results.py`, `make_readme_figures.py`, `make_paper_figures.py` |
+| `.github/workflows/experiment.yml` | Long benchmark runs on GitHub runners (manual dispatch) |
+| `dnanexus/` | Applets `pggb_chunk` and `pggb_baseline`; `run_pipeline.sh` (master orchestrator), `run_parallel_chunks.sh`, `stage_inputs.sh`, `setup_workstation.sh` |
+| `aws/` | AWS Batch kit for haploblocks.org blocks |
+| `web/` | Next.js + React + TypeScript site |
+| `docs/` | Write-ups (indexed in [docs/README.md](docs/README.md)), result JSON, `tier4_runs/` and `frontier_runs/` (one JSON per GitHub run, committed by the workflow), `figures/`, `paper/`, `upstream/` |
+| `tests/` | 274 pytest tests |
+| `slides/` | Pilot slides and charts (August 2026) |
 
 ## Current state
 
-`python3 -m pytest -q` reports 269 passed, 5 skipped (2026-12-12).
+`python3 -m pytest -q` reports 272 passed, 2 skipped (2026-12-12, cloud container with pysam and mappy installed; the 2 skips need samtools). Without pysam and mappy, 13 tests skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
@@ -305,7 +403,7 @@ pangenome-parallel/
 | Merge (disjoint union) | ✅ | Namespace-safe concatenation, diagnostic only |
 | Overlap-aware stitch | ✅ | `overlap_aware_stitch()`; `make demo` EQUIVALENT, 5 components |
 | Synthetic demo | ✅ | `make demo` generates full vertical slice |
-| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection; 204 pass |
+| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters; 274 tests |
 | Web explorer | ✅ Interactive | Cytoscape.js graph, sample/haplotype selector, inspector, 4 tabs, real JSON loading |
 | Web dataset export | ✅ | `pipeline/export/build_web_dataset.py`: GFA → bounded compact JSON (no sequences) |
 | Web JSON guard | ✅ | `guard_no_genomic()` blocks GFA/FASTA/VCF/BAM/CRAM; `WEB_MAX_FILE_MB` size guard |
@@ -316,6 +414,8 @@ pangenome-parallel/
 | Stitch boundary validation | ✅ | `results/merge/boundary_report.tsv`; per-haplotype PASS/FAIL |
 | Equivalence validation | ✅ | `make demo` EQUIVALENT; 1 Mb HPRC windowed stitch EQUIVALENT; independent zero-overlap chunk builds on HPRC chr21:20-21 Mb keep every haplotype path identical to monolithic ([Tier 1](docs/TIER1_CONTROLS.md)) |
 | Variant comparison | ✅ | `vg deconstruct` + truvari; F1 ≈ 0.998 vs monolithic ([Tier 1](docs/TIER1_CONTROLS.md), [Tier 2](docs/TIER2.md)); truth-set scoring in [Tier 3](docs/TIER3.md) and [Tier 4](docs/TIER4.md) |
+| Results figures | ✅ | `scripts/make_readme_figures.py` → `docs/figures/` (Figures 1-2, legends, source data) |
+| E3 | ⏳ Running | Three dispatches of stage `tier4-e3` started 2026-12-12; results to [FRONTIER_E3.md](docs/FRONTIER_E3.md) |
 
 ## Team
 

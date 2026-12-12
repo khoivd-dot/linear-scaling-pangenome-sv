@@ -1,0 +1,8 @@
+haplotypes,graph,builds,finished,cpu_s,cpu_s_per_mb_per_haplotype,longest_build_wall_s,largest_build_peak_rss_mb
+6,hotspots1m,29,yes,10351.0,55.7,203.8,973.3
+6,mono,1,yes,9892.1,53.2,2925.8,12053.4
+6,windows1m,31,yes,10668.5,57.4,181.0,972.0
+20,hotspots1m,29,yes,29924.0,48.3,494.0,1498.3
+20,mono,1,no,,,,
+40,hotspots1m,29,yes,90389.0,72.9,1475.7,2960.2
+40,mono,1,no,,,,
