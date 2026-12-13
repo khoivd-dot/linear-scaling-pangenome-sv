@@ -1,6 +1,6 @@
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-272%20passed%2C%202%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-276%20passed%2C%202%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -124,7 +124,7 @@ flowchart LR
 - Go/no-go (approved and run 2026-12-12, stage `frontier-e3-gonogo`): **6.6%** of 17q21.31 wfmash alignment joins sequence more than 100 kb apart on GRCh38 (rule: under 1% means redesign), so E3 went ahead.
 - The 17q21.31 haplotypes are labelled 36 H1 / 4 H2 (MAPT strand), and the four H2 haplotypes sit in 19 of the 20 largest cross-copy pairs.
 - Full run: stage `tier4-e3`, three dispatches started 2026-12-12. A second advisor review replaced a QC gate that could not fail with an independent minigraph-cactus re-projection, fixed the off-diagonal test to use CIGAR-aligned positions, and added an alignment-free revisit rule.
-- Result (runs 49022966323, 49022976420, 49022986734): **claim dropped**. Median in-SD F1 gain F minus M +0.004 (rule 0.05), spot check +0.006; QC gate, planted variants (1 wrong copy in each arm), no-cost and revisit rules all held. 13 of 40 haplotypes (all H1, in-SD F1 0.60-0.68) are collapsed in every monolithic `-p 95` arm, `-k 311` included, and only 1 is at `-p 98`: a post hoc pattern; the pre-registered diagnostic is mixed, so no mechanism is claimed. The +0.004 is about the size of build noise. Path-walk scored no calls on the chunked graphs (a deviation; arm C compared with `vg deconstruct` only).
+- Result (runs 49022966323, 49022976420, 49022986734): **claim dropped**. Median in-SD F1 gain F minus M +0.004 (rule 0.05), spot check +0.006; QC gate, planted variants (1 wrong copy in each arm), no-cost and revisit rules all held. 13 of 40 haplotypes (all H1, in-SD F1 0.60-0.68) are collapsed in every monolithic `-p 95` arm, `-k 311` included, and only 1 is at `-p 98`: a post hoc pattern; the pre-registered diagnostic is mixed, so no mechanism is claimed. The +0.004 is about the size of build noise. Path-walk first scored no calls on the chunked graphs because the stitched reference path carries no start coordinate; fixed 2026-12-13 (`--region-start`), and re-called post hoc (stage `tier4-e3c`), path-walk on chunked graphs differs from path-walk on monolithic ones by a median of at most 0.0023 in-SD F1 at both loci and settings, and the 13 collapsed haplotypes stay collapsed ([Deviation 1 addendum](docs/frontier/FRONTIER_E3.md#deviations)).
 - Draft upstream reports (not posted): [pggb `-B 10M`](docs/upstream/pggb-transclose-batch.md), [vcfbub nested sites](docs/upstream/vcfbub-nested-span.md).
 
 ## Quick start
@@ -137,7 +137,7 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run the 274 tests (pysam, mappy and samtools enable the optional ones)
+make test            # Run the 278 tests (pysam, mappy and samtools enable the optional ones)
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -191,7 +191,7 @@ Merge status: the overlap-aware stitch is on main (`pipeline/merge/merge_graphs.
 
 The pilot used four haplotype-resolved assemblies from HPRC Release 2 and GRCh38, restricted to a 1 Mb smoke-test interval on chr21 (chr21:20,000,000–21,000,000). Each haplotype assembly has its own coordinate system, so minimap2 first aligns each haplotype to GRCh38 and projects the interval boundaries onto the haplotype's own sequence, dropping mappings below MAPQ 20 or query coverage 0.90. samtools-based interval extraction and a custom multi-FASTA builder then produce the per-haplotype sequence for the interval. From this input two graphs are built. The monolithic baseline runs PGGB once over the full interval and all haplotypes in Docker (the pinned image is pggb commit 4225c6c, not the v0.6.0 release). The parallel graph cuts the same interval into overlapping 400 kb windows (50 kb pairwise overlap), extracts each haplotype's sub-sequence per chunk under a parent-locus constraint that rejects chunks spanning contig boundaries or with ambiguous strand orientation, and runs PGGB on each chunk independently with identical parameters. Local synthetic runs and real HPRC runs are orchestrated the same way: a Makefile drives local execution, and a matching set of DNAnexus applets and shell scripts stages inputs and launches the chunked and baseline jobs in the cloud.
 
-Chunk graphs are handled with an in-house GFA data model and parser that supports the full GFA1 structure (headers, segments, links, paths, and the official W-line walk format) with round-trip parsing, serialization and file I/O. Reassembly has two strategies. A namespace-safe disjoint union concatenates chunk graphs without merging shared content and serves as a diagnostic baseline. The overlap-aware stitch, the project's core methodological contribution, finds each haplotype's common subpath in a chunk pair's overlap and welds matching segment IDs across the boundary into one continuous graph; a boundary report records per-haplotype stitch success and base-level identity at each seam. On synthetic data, `make demo` yields an EQUIVALENT 5-component graph with 2/2 boundaries passing. On HPRC release 2 data (chr21:20–21 Mb, 5 haplotypes, zero-overlap chunks), every haplotype path matches the monolithic build and truvari F1 against the monolithic callset is about 0.998 ([Tier 1](docs/tiers/TIER1_CONTROLS.md), [Tier 2](docs/tiers/TIER2.md)). Variants are called from both graphs with vg deconstruct and compared with truvari; the linear-reference SV callset for the same haplotypes is made with dipcall. A pytest suite (274 tests spanning the GFA model, chunking, merging, interval mapping, pipeline orchestration and the benchmark kits) covers the pipeline, and results are exported as compact JSON for a Next.js/React/TypeScript dashboard.
+Chunk graphs are handled with an in-house GFA data model and parser that supports the full GFA1 structure (headers, segments, links, paths, and the official W-line walk format) with round-trip parsing, serialization and file I/O. Reassembly has two strategies. A namespace-safe disjoint union concatenates chunk graphs without merging shared content and serves as a diagnostic baseline. The overlap-aware stitch, the project's core methodological contribution, finds each haplotype's common subpath in a chunk pair's overlap and welds matching segment IDs across the boundary into one continuous graph; a boundary report records per-haplotype stitch success and base-level identity at each seam. On synthetic data, `make demo` yields an EQUIVALENT 5-component graph with 2/2 boundaries passing. On HPRC release 2 data (chr21:20–21 Mb, 5 haplotypes, zero-overlap chunks), every haplotype path matches the monolithic build and truvari F1 against the monolithic callset is about 0.998 ([Tier 1](docs/tiers/TIER1_CONTROLS.md), [Tier 2](docs/tiers/TIER2.md)). Variants are called from both graphs with vg deconstruct and compared with truvari; the linear-reference SV callset for the same haplotypes is made with dipcall. A pytest suite (278 tests spanning the GFA model, chunking, merging, interval mapping, pipeline orchestration and the benchmark kits) covers the pipeline, and results are exported as compact JSON for a Next.js/React/TypeScript dashboard.
 
 <img src="docs/pilot/methods-slide-1.png" width="800"><br>
 <img src="docs/pilot/methods-slide-2.png" width="800">
@@ -226,7 +226,7 @@ flowchart LR
 | Frontier validation | [FRONTIER_PLAN.md](docs/frontier/FRONTIER_PLAN.md), [FRONTIER_E2.md](docs/frontier/FRONTIER_E2.md), [FRONTIER_E1.md](docs/frontier/FRONTIER_E1.md), [FRONTIER_VALIDATION.md](docs/frontier/FRONTIER_VALIDATION.md), [FRONTIER_HELDOUT.md](docs/frontier/FRONTIER_HELDOUT.md), [gate review](docs/frontier/FRONTIER_GATE1_REVIEW.md) | `pipeline/benchmark/frontier/`; stages `frontier-e2`, `frontier-e1b`, `frontier-plant`, `frontier-heldout`, `tier4-hard` with `pathwalk` | `docs/results/frontier_runs/`, `docs/results/tier4_runs/tier4_hard_n6_*_repe1.json` |
 | Realistic test 1 | [FRONTIER_REALISTIC.md](docs/frontier/FRONTIER_REALISTIC.md); diagnosis [FRONTIER_GENOTYPING_NEXT.md](docs/frontier/FRONTIER_GENOTYPING_NEXT.md) | `pipeline/benchmark/frontier/realistic.py`, `realistic_shard.sh`; stages `frontier-realistic`, `frontier-diagnose` | `docs/results/frontier_runs/frontier_realistic_{rep1,rep2,combined}.json` |
 | Realistic test 2 | [FRONTIER_REALISTIC2.md](docs/frontier/FRONTIER_REALISTIC2.md) | `pipeline/benchmark/frontier/masked_ref.sh`, `select_realistic2.py`, `tier4/haps_realistic2.tsv`; stage `frontier-realistic` with `masked_index=true` | `docs/results/frontier_runs/frontier_realistic_rept2.json` |
-| E3 | [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) | `pipeline/benchmark/frontier/select_e3.py`, `e3_offdiag.py`, `e3_paf.sh`, `e3_paf_filter.py`, `e3_labels.py`, `e3_mcproj.py`, `e3_analyse.py`, `tier4/haps_e3.tsv`, `tier4/haps_e3_labels.tsv`; stages `frontier-e3-gonogo`, `tier4-e3` | `docs/results/frontier_runs/frontier_e3_gonogo_rep1.json`, `frontier_e3_p95k79_rep1.json`, `frontier_e3_p98k311_rep1.json`, `frontier_e3_p95k79_repspot1.json`, `frontier_e3_plant_rep1.json`; `docs/results/tier4_runs/tier4_e3_n40_*.json` |
+| E3 | [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) | `pipeline/benchmark/frontier/select_e3.py`, `e3_offdiag.py`, `e3_paf.sh`, `e3_paf_filter.py`, `e3_labels.py`, `e3_mcproj.py`, `e3_analyse.py`, `e3c_compare.py`, `tier4/haps_e3.tsv`, `tier4/haps_e3_labels.tsv`; stages `frontier-e3-gonogo`, `tier4-e3`, `tier4-e3c` | `docs/results/frontier_runs/frontier_e3_gonogo_rep1.json`, `frontier_e3_p95k79_rep1.json`, `frontier_e3_p98k311_rep1.json`, `frontier_e3_p95k79_repspot1.json`, `frontier_e3_plant_rep1.json`, `frontier_e3c_pathwalk_*.json`; `docs/results/tier4_runs/tier4_e3_n40_*.json` |
 | README figures | [docs/figures/README.md](docs/figures/README.md) | `scripts/make_readme_figures.py` | [docs/figures/source-data/](docs/figures/source-data/) |
 | Paper figures | [docs/paper/manuscript.md](docs/paper/manuscript.md) | `scripts/make_paper_figures.py` | [docs/paper/figures/](docs/paper/figures/) |
 
@@ -399,11 +399,11 @@ flowchart LR
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 274 pytest tests |
+| `tests/` | 278 pytest tests |
 
 ## Current state
 
-`python3 -m pytest -q` reports 272 passed, 2 skipped (2026-12-12, cloud container with pysam and mappy installed; the 2 skips need samtools). Without pysam and mappy, 13 tests skip.
+`python3 -m pytest -q` reports 276 passed, 2 skipped (2026-12-13, cloud container with pysam and mappy installed; the 2 skips need samtools). Without pysam and mappy, 13 tests skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
@@ -414,7 +414,7 @@ flowchart LR
 | Merge (disjoint union) | ✅ | Namespace-safe concatenation, diagnostic only |
 | Overlap-aware stitch | ✅ | `overlap_aware_stitch()`; `make demo` EQUIVALENT, 5 components |
 | Synthetic demo | ✅ | `make demo` generates full vertical slice |
-| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters; 274 tests |
+| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters; 278 tests |
 | Web explorer | ✅ Interactive | Cytoscape.js graph, sample/haplotype selector, inspector, 4 tabs, real JSON loading |
 | Web dataset export | ✅ | `pipeline/export/build_web_dataset.py`: GFA → bounded compact JSON (no sequences) |
 | Web JSON guard | ✅ | `guard_no_genomic()` blocks GFA/FASTA/VCF/BAM/CRAM; `WEB_MAX_FILE_MB` size guard |

@@ -50,7 +50,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_REALISTIC.md](frontier/FRONTIER_REALISTIC.md) | Realistic test 1, pre-registered (claim dropped) | `frontier_runs/frontier_realistic_{rep1,rep2,combined}.json` |
 | [FRONTIER_GENOTYPING_NEXT.md](frontier/FRONTIER_GENOTYPING_NEXT.md) | Why whole-genome genotyping failed, and the fix | `frontier_runs/` |
 | [FRONTIER_REALISTIC2.md](frontier/FRONTIER_REALISTIC2.md) | Realistic test 2, pre-registered (claim survives) | `frontier_runs/frontier_realistic_rept2.json` |
-| [FRONTIER_E3.md](frontier/FRONTIER_E3.md) | Orthology filter on alignments, pre-registered; claim dropped | `frontier_runs/frontier_e3_*.json` |
+| [FRONTIER_E3.md](frontier/FRONTIER_E3.md) | Orthology filter on alignments, pre-registered; claim dropped. Addendum: path-walk on the chunked arm | `frontier_runs/frontier_e3_*.json`, `frontier_runs/frontier_e3c_pathwalk_*.json` |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper

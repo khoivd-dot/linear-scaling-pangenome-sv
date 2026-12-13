@@ -12,9 +12,10 @@ copy. Here each haplotype path H is compared with the reference path R directly:
      otherwise they are trimmed, aligned (affine Needleman-Wunsch when small, minimap2 through mappy
      when large) and written as left-aligned SNVs, indels and sequence-resolved SVs (no symbolic ALT).
 Writes one VCF on GRCh38 coordinates (the offset comes from the R path name, e.g.
-GRCh38#0#chr17:45400000-46600000) with a phased genotype per sample from its SAMPLE#HAP#... paths.
+GRCh38#0#chr17:45400000-46600000, or from --region-start when the name has no subrange, as in a graph
+from the overlap-aware stitch) with a phased genotype per sample from its SAMPLE#HAP#... paths.
 
-    pathwalk_call.py GRAPH.gfa OUT.vcf [--ref-prefix GRCh38] [--refill-ends]
+    pathwalk_call.py GRAPH.gfa OUT.vcf [--ref-prefix GRCh38] [--region-start N] [--refill-ends]
 
 Shortcuts: inversions and other opposite-strand stretches give no anchors; between two anchors an
 inversion that mappy aligns on the reverse strand is called as the variants inside it (as the winnowmap
@@ -249,6 +250,8 @@ def main(argv=None):
     ap.add_argument("--ref-prefix", default="GRCh38")
     ap.add_argument("--max-ref-visits", type=int, default=32,
                     help="nodes the reference visits more often give no anchors (left to alignment)")
+    ap.add_argument("--region-start", type=int,
+                    help="0-based GRCh38 start of the reference path; required when its name has no subrange")
     ap.add_argument("--refill-ends", action="store_true",
                     help="also call GRCh38 outside the chain from the haplotype's traversal of the same nodes")
     a = ap.parse_args(argv)
@@ -261,7 +264,11 @@ def main(argv=None):
     rname = refs[0]
     contig = rname.split("#")[-1]
     chrom, _, rng = contig.partition(":")
-    offset = int(rng.split("-")[0]) if rng else 0
+    offset = int(rng.split("-")[0]) if rng else a.region_start
+    if offset is None:
+        raise SystemExit(f"FATAL: {rname} has no subrange; pass --region-start")
+    if a.region_start is not None and offset != a.region_start:
+        raise SystemExit(f"FATAL: {rname} starts at {offset}, but --region-start is {a.region_start}")
     rsteps = g.path_steps(rname)
     R, roffs = spell(rsteps, seqs)
     rocc = collections.defaultdict(list)

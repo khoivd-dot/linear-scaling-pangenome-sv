@@ -403,7 +403,8 @@ is -0.0095 [-0.0138, -0.0001] paired (medians 0.958 against 0.965), and F has 2 
 **Arm C has no path-walk result.** Path-walk on the stitched chunked graphs scored no calls (0 true and 0 false
 positives for all 40 haplotypes, both loci, both settings); see "Deviations". No monolithic arm is affected:
 M, F, R, F25k, F400k, M at `-k 311`, M at `-k 79` and both spot builds have calls for all 40 haplotypes against
-the same truth totals (41,627 records at 17q21.31, 172,039 at 22q11.2).
+the same truth totals (41,627 records at 17q21.31, 172,039 at 22q11.2). The cause was found and fixed on
+2026-12-13; arm C's path-walk scores are in the addendum to Deviation 1.
 
 ## Deviations
 
@@ -412,5 +413,29 @@ the same truth totals (41,627 records at 17q21.31, 172,039 at 22q11.2).
    wrote an empty VCF or calls under names the scorer did not match is not known. Path-walk had only been run on monolithic graphs
    before (E1). Arm C is a reference arm outside the rules, so the verdict does not change; C is compared with
    `vg deconstruct` only. The cause was not investigated.
+
+   *Addendum (2026-12-13, post hoc, rules and verdict unchanged).* The overlap-aware stitch names the
+   reference path `GRCh38#0#chrN` with no subrange, so `pathwalk_call.py` took offset 0 and wrote every call
+   about 45.4 Mb (17q21.31) or 18.6 Mb (22q11.2) before the scored region; truvari's region filter then counted
+   neither true nor false positives. `pathwalk_call.py` now takes `--region-start` (and refuses a reference
+   with no subrange without it), the Tier 4 step passes the region start and fails on an empty VCF, and a
+   stitched-graph test covers it. Stage `tier4-e3c` re-called the windows0 builds of the two primary runs
+   (runs 49051645944 and 49051651718; the spot run built no windows0 graph). Paired per-haplotype in-SD F1,
+   40 haplotypes per locus, path-walk `--refill-ends`, computed by
+   [`e3c_compare.py`](../../pipeline/benchmark/frontier/e3c_compare.py) into
+   [`frontier_e3c_pathwalk_compare.json`](../results/frontier_runs/frontier_e3c_pathwalk_compare.json):
+
+   | Setting, locus | C path-walk, median | C minus M, path-walk: median [95% CI] | C path-walk minus C `vg deconstruct`, median | C haplotypes below 0.8 |
+   |---|---|---|---|---|
+   | `-p 95 -k 79`, 17q21.31 | 0.936 | +0.0023 [-0.0015, 0.0055] | +0.015 | 13 (the same 13 as M) |
+   | `-p 95 -k 79`, 22q11.2 | 0.925 | +0.0023 [0.0001, 0.0035] | +0.028 | 0 |
+   | `-p 98 -k 311`, 17q21.31 | 0.969 | +0.0021 [-0.0009, 0.0055] | +0.061 | 3 |
+   | `-p 98 -k 311`, 22q11.2 | 0.921 | -0.0020 [-0.0036, 0.0008] | +0.098 | 0 |
+
+   With path-walk as the caller, chunking changes in-SD F1 by at most 0.0023 in either direction, about the
+   size of build noise (F against F25k differ by 0.0035). Chunking does not rescue the 13 collapsed H1
+   haplotypes at `-p 95`. Path-walk beats `vg deconstruct` on the chunked graphs as well as on the
+   monolithic ones. This supports E1's reading that the chunk advantage seen with `vg deconstruct` came
+   from the caller, not the graph.
 2. **The section 5 diagnostic.** Its statistic was not specified. On medians it cannot separate the
    branches, so it is reported as mixed with no mechanism claimed; the `-p` pattern is a post hoc observation.

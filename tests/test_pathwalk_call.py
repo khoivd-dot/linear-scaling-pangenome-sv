@@ -122,3 +122,54 @@ def test_inverted_block_is_called_in_place(tmp_path):
     segs = {"1": rs(2000), "a": rs(700), "s": "A", "t": "G", "b": rs(799), "4": rs(2000)}
     _, recs = call(tmp_path, segs, {REF: "1+,a+,s+,b+,4+", "S1#1#c": "1+,b-,t-,a-,4+"})
     assert recs == [["chr1", "3701", "A", "G", "1|."]]
+
+
+def test_stitched_reference_without_range_takes_region_start(tmp_path):
+    # the overlap-aware stitch names the reference GRCh38#0#chr1 (no subrange), so the offset must be given
+    paths = {"GRCh38#0#chr1": "1+,2+,4+", "S1#1#c": "1+,3+,4+", "S1#2#c": "1+,2+,4+"}
+    _, recs = call(tmp_path, SEGS, paths, "--region-start", "1000")
+    assert recs == [["chr1", "1009", "A", "G", "1|0"]]
+
+
+def test_reference_without_range_or_region_start_is_refused(tmp_path):
+    # writing offset-0 positions scored nothing for E3 arm C (FRONTIER_E3.md, Deviations 1)
+    with pytest.raises(SystemExit, match="region-start"):
+        call(tmp_path, SEGS, {"GRCh38#0#chr1": "1+,2+,4+", "S1#1#c": "1+,3+,4+"})
+
+
+def test_region_start_must_agree_with_a_ranged_reference(tmp_path):
+    _, recs = call(tmp_path, SEGS, {REF: "1+,2+,4+", "S1#1#c": "1+,3+,4+"}, "--region-start", "1000")
+    assert recs == [["chr1", "1009", "A", "G", "1|."]]
+    with pytest.raises(SystemExit, match="region-start"):
+        call(tmp_path, SEGS, {REF: "1+,2+,4+", "S1#1#c": "1+,3+,4+"}, "--region-start", "2000")
+
+
+def test_calls_on_an_overlap_aware_stitched_graph_land_on_grch38(tmp_path):
+    # two chunks of chr21:1000-1100 stitched as the Tier 4 chunked arms are; S1#1 carries a SNP at chr21:1071
+    sys.path.insert(0, ROOT)
+    from pipeline.merge.gfa import GfaGraph, Header, Path, Segment
+    from pipeline.merge.merge_graphs import overlap_aware_stitch
+    ref = "ACGTTGCAAGCT" * 9   # 108 bp; the region uses the first 100
+    hap = ref[:70] + ("A" if ref[70] != "A" else "C") + ref[71:]
+
+    def chunk(cid, lo, hi, cuts):   # shared nodes between cuts; the SNP base is its own node when cuts hold 70, 71
+        g = GfaGraph(); g.headers.append(Header("1.1"))
+        bounds = [lo] + cuts + [hi]
+        rsteps, hsteps = [], []
+        for i, (a, b) in enumerate(zip(bounds, bounds[1:])):
+            if ref[a:b] == hap[a:b]:
+                g.segments[f"{cid}_{i}"] = Segment(f"{cid}_{i}", ref[a:b]); rsteps.append(f"{cid}_{i}+"); hsteps.append(f"{cid}_{i}+")
+            else:
+                for tag, seq, st in (("r", ref, rsteps), ("h", hap, hsteps)):
+                    g.segments[f"{cid}_{i}{tag}"] = Segment(f"{cid}_{i}{tag}", seq[a:b]); st.append(f"{cid}_{i}{tag}+")
+        for name, st in ((f"GRCh38#0#chr21:{1000 + lo}-{1000 + hi}", rsteps), (f"S1#1#ctg:{lo}-{hi}", hsteps)):
+            g.paths[name] = Path(name, st)
+        return cid, g
+
+    merged, br = overlap_aware_stitch([chunk("chunk_0001", 0, 60, []), chunk("chunk_0002", 40, 100, [70, 71])])
+    assert [b["status"] for b in br] == ["PASS"] and "GRCh38#0#chr21" in merged.paths
+    p = tmp_path / "stitched.gfa"; merged.write_gfa(str(p))
+    out = tmp_path / "out.vcf"
+    pathwalk_call.main([str(p), str(out), "--region-start", "1000"])
+    body = [l.split("\t") for l in out.read_text().splitlines() if not l.startswith("#")]
+    assert [f[:2] + f[3:5] for f in body] == [["chr21", "1071", ref[70], hap[70]]]
