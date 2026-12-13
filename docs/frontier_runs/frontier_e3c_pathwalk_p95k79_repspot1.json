@@ -1,0 +1,7 @@
+{
+ "from_run": "49022986734",
+ "pggb": "p95k79",
+ "rep": "spot1",
+ "caller": "pathwalk_call.py --refill-ends --region-start",
+ "graphs": {}
+}
