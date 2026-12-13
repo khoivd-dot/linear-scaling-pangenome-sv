@@ -52,7 +52,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_REALISTIC2.md](frontier/FRONTIER_REALISTIC2.md) | Realistic test 2, pre-registered (claim survives) | `frontier_runs/frontier_realistic_rept2.json` |
 | [FRONTIER_E3.md](frontier/FRONTIER_E3.md) | Orthology filter on alignments, pre-registered; claim dropped. Addendum: path-walk on the chunked arm | `frontier_runs/frontier_e3_*.json`, `frontier_runs/frontier_e3c_pathwalk_*.json` |
 | [FRONTIER_E4.md](frontier/FRONTIER_E4.md) | Excess-copy map (E4), released-graph locus consistency (E2b), HPRC partition reconstruction (E2c, not run); pre-registered, frozen and run 2026-12-13: E4 passes narrowly, no gain over the SD annotation | `frontier_runs/frontier_e4_*.json` |
-| [FRONTIER_E6.md](frontier/FRONTIER_E6.md) | Cost of 100-haplotype builds at 17q21.31 (monolithic, `-x auto`, chunked), stitch memory, and the reproducibility floor as graph edit distance; analysis plan fixed 2026-12-13 before the runs | `tier4_runs/tier4_e6_*.json`, `frontier_runs/frontier_e6.json` |
+| [FRONTIER_E6.md](frontier/FRONTIER_E6.md) | Cost of 100-haplotype builds at 17q21.31 (monolithic, `-x auto`, chunked), stitch memory, and the reproducibility floor as graph edit distance; analysis plan fixed 2026-12-13 before the runs; run the same day | `tier4_runs/tier4_e6_*.json`, `frontier_runs/frontier_e6.json` |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper
