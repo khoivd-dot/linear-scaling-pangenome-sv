@@ -212,6 +212,9 @@ N(min(x["other"] for x in ny), ".3f", VE, "diagnose truth check: NYGC 30x GATK c
 N(max(x["other"] for x in ny), ".3f", VE, "diagnose truth check: NYGC calls vs assembly truth, OUTSIDE SD, maximum", src)
 N(min(x["sd"] for x in ny), ".3f", VE, "diagnose truth check: NYGC calls vs assembly truth, IN-SD, minimum", src + " people.*.nygc_vs_truth.sd")
 N(max(x["sd"] for x in ny), ".3f", VE, "diagnose truth check: NYGC calls vs assembly truth, IN-SD, maximum", src)
+# Added 2026-12-13 (Reviewer A finding 3): released calls as shipped (every record, no vcfbub), in-SD recall.
+for _l in ("r22", "r5", "r17"):
+    N(E2[_l]["released"]["all"]["sd"]["recall"], ".3f", "recall (truvari)", f"E2 {LOC[_l]} released p98-k311, in-SD recall, every record (no vcfbub), as shipped", FR + f"frontier_e2_rep1.json builds.p98-k311.{_l}.released.all.sd.recall")
 
 # ---------------- write-up claims vs computed (typed claims, to catch mismatches) ----------------
 check("E2 22q11.2 in-SD a10k (write-up 0.647/0.65)", E2["r22"]["a10k"]["all"]["sd"]["f1"], 0.647, 0.0006)

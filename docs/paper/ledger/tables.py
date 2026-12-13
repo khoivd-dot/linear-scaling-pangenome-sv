@@ -20,6 +20,8 @@ def v(nid, i=None, sep=" / "):
     return s.split(sep)[i].strip() if i is not None else s
 
 def table(title, head, rows, note=""):
+    if head[-1] == "Ledger":  # ledger ids stay in this script, not in the printed table
+        head, rows = head[:-1], [r[:-1] for r in rows]
     print(f"**{title}**\n")
     print("| " + " | ".join(head) + " |")
     print("|" + "---|" * len(head))
@@ -65,7 +67,7 @@ table("Table 4. Cost and accuracy at 100 haplotypes of 17q21.31 (E6), `-p 98 -k 
        ["Median in-SD F1 change, path-walk (noise band " + v("N-F144") + ")", v("N-F145"), v("N-F146"), "N-F144-N-F146"]],
       "F1 is scored on the 40 E3 haplotypes inside the 100-haplotype graphs. The noise band is the difference between the two monolithic replicates; a change counts only if it exceeds twice the band in both replicates with the same sign (rule fixed before the runs).")
 
-table("Table 5. Truth F1 in the SD regions, six haplotypes (HG00673, HG00733, HG002), two replicates (rep1 / rep2).",
+table("Table 5. Truth F1 in the SD regions with six haplotypes (HG00673, HG00733, HG002; at 17q21.31 two samples, four haplotypes, are scored). Deconstruct rows: two replicate builds (rep1 / rep2). Path-walk rows: one build.",
       ["Region, settings, graph, caller", "F1, all variants", "F1 inside SDs", "Ledger"],
       [["22q11.2, `-p 98 -k 47`, monolithic, deconstruct", v("N-C550"), v("N-C551"), "N-C550, N-C551"],
        ["22q11.2, `-p 98 -k 47`, windows0, deconstruct", v("N-C559"), v("N-C560"), "N-C559, N-C560"],
@@ -77,14 +79,23 @@ table("Table 5. Truth F1 in the SD regions, six haplotypes (HG00673, HG00733, HG
        ["17q21.31, `-p 98 -k 47`, monolithic: plain path-walk ; path-walk `--refill-ends`", "", f"{v('N-K030')} ; {v('N-K031')}", "N-K030, N-K031"]],
       "Deconstruct calls filtered with `vcfbub -l 0 -a 10000`. Truth: assembly-derived calls for HG00673 and HG00733, GIAB Q100 v5.0q for HG002 where it has benchmark regions. `--refill-ends` was designed after seeing the 17q21.31 result.")
 
+table("Table 5b. 40 haplotypes (E3 graphs, one build per arm, post hoc E3c): median per-haplotype in-SD F1, chunked (windows0) vs monolithic.",
+      ["Locus, settings", "vg deconstruct: chunked vs monolithic", "Path-walk `--refill-ends`: median paired difference, chunked minus monolithic [95% interval over haplotypes]", "Ledger"],
+      [["22q11.2, `-p 95 -k 79`", v("N-F159"), v("N-F073"), "N-F159, N-F073"],
+       ["17q21.31, `-p 95 -k 79`", v("N-F160"), v("N-F068"), "N-F160, N-F068"],
+       ["22q11.2, `-p 98 -k 311`", v("N-F161"), v("N-F081"), "N-F161, N-F081"],
+       ["17q21.31, `-p 98 -k 311`", v("N-F162"), v("N-F077"), "N-F162, N-F077"]],
+      f"Path-walk build noise was measured once: two monolithic builds at 17q21.31 `-p 95 -k 79` differed by {v('N-F060')} in median in-SD F1. The intervals resample haplotypes within one build pair and do not include build-to-build variation.")
+
 rows = []
 for locus, ids in [("22q11.2", ("N-K002", "N-K001", "N-K016", "N-K003")), ("SMN1/SMN2", ("N-K005", "N-K004", "N-K017", "N-K006")),
                    ("17q21.31", ("N-K008", "N-K007", "N-K018", "N-K009")), ("7q11.23", ("N-K011", "N-K010", "", "N-K012")),
                    ("16p11.2", ("N-K014", "N-K013", "N-K019", "N-K015"))]:
+    ids = (ids[1], ids[0], ids[2], ids[3])
     rows.append([locus] + [v(i) if i else "-" for i in ids])
-table("Table 6. HPRC release 2 released PGGB calls (`p98-k311`) against assembly-derived truth, three samples (E2).",
-      ["Locus", "In-SD F1 (`vcfbub -a 10000`)", "In-SD F1 (every record)", "In-SD recall (`-a 10000`)", "F1 outside SDs"], rows,
-      f"Path-walk on the released graph (E1b): 22q11.2 in-SD recall {v('N-K040')}, F1 {v('N-K041')}; SMN2 truth variants found {v('N-K042')} of 65 (released VCF {v('N-K037')}), after the strand fix.")
+table("Table 6. HPRC release 2 released PGGB calls (`p98-k311`) against assembly-derived truth, HG00673, HG00733 and HG002 (E2, one scoring run).",
+      ["Locus", "In-SD F1, as released (every record)", "In-SD F1 after `vcfbub -l 0 -a 10000`", "In-SD recall after `-a 10000`", "F1 outside SDs (`-a 10000`)"], rows,
+      f"Path-walk on the released graph (E1b, after the strand fix): 22q11.2 in-SD recall {v('N-K040')}, F1 {v('N-K041')}; 17q21.31 with `--refill-ends` in-SD recall {v('N-K044')}, F1 {v('N-K043')}; SMN2 truth variants found {v('N-K042')} of 65 (released VCF after `-a 10000`: {v('N-K037')}). 7q11.23 and 16p11.2 were not re-called.")
 
 t1 = ["N-K083", "N-K073", "N-K074", "N-K075", "N-K076", "N-K077", "N-K078", "N-K079", "N-K080", "N-K081", "N-K082"]
 t2 = ["N-K106"] + [f"N-K{i:03d}" for i in range(97, 106)] + ["N-K107"]

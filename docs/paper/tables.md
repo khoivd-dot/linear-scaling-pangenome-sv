@@ -1,16 +1,16 @@
 **Table 2. Run-to-run variation of PGGB on identical input.**
 
-| Comparison | Difference | Ledger |
-|---|---|---|
-| chr21 1 Mb, 4 haplotypes, three monolithic builds: spread of nodes ; node sequence (bp) | 9 ; 47 | N-C068, N-C069 |
-| chr21 1 Mb, 10 haplotypes, two monolithic builds: nodes ; bp | 87 ; 54 | N-C105 |
-| chr21 1 Mb, 20 haplotypes: nodes ; bp | 18 ; 32 | N-C136 |
-| chr21 1 Mb, 40 haplotypes: nodes ; bp | 6 ; 68 | N-C167 |
-| 22q11.2, 4 haplotypes, `-p 90`: nodes ; bp | 183 ; 167 | N-C326 |
-| 17q21.31, 100 haplotypes, `-p 98 -k 311`, monolithic | 205 nodes, 3.2 kb | N-F132 |
-| same, monolithic with `-x auto` | 25 nodes, 1.3 kb | N-F133 |
-| same, three zero-overlap chunks | 73 nodes, 1.7 kb | N-F134 |
-| same, graph edit distance per Mb between replicates: monolithic ; `-x auto` ; chunked | 880 ; 913 ; 300 | N-F148-N-F150 |
+| Comparison | Difference |
+|---|---|
+| chr21 1 Mb, 4 haplotypes, three monolithic builds: spread of nodes ; node sequence (bp) | 9 ; 47 |
+| chr21 1 Mb, 10 haplotypes, two monolithic builds: nodes ; bp | 87 ; 54 |
+| chr21 1 Mb, 20 haplotypes: nodes ; bp | 18 ; 32 |
+| chr21 1 Mb, 40 haplotypes: nodes ; bp | 6 ; 68 |
+| 22q11.2, 4 haplotypes, `-p 90`: nodes ; bp | 183 ; 167 |
+| 17q21.31, 100 haplotypes, `-p 98 -k 311`, monolithic | 205 nodes, 3.2 kb |
+| same, monolithic with `-x auto` | 25 nodes, 1.3 kb |
+| same, three zero-overlap chunks | 73 nodes, 1.7 kb |
+| same, graph edit distance per Mb between replicates: monolithic ; `-x auto` ; chunked | 880 ; 913 ; 300 |
 
 Graph edit distance counts node-boundary edits (pancat) and is not a measure of accuracy.
 
@@ -28,43 +28,54 @@ The monolithic build produced no graph at N = 20 and N = 40 on a 16 GB runner. T
 
 **Table 4. Cost and accuracy at 100 haplotypes of 17q21.31 (E6), `-p 98 -k 311`, two replicates, ratios to the monolithic build.**
 
-| Quantity | `-x auto` | Three chunks | Ledger |
-|---|---|---|---|
-| CPU time | 0.48 and 0.70 | 0.71 and 0.75 | N-F122, N-F125 |
-| Wall time (chunks: longest chunk) | 0.49 and 0.71 | 0.39 and 0.36 | N-F123, N-F126 |
-| Peak memory | 0.98 and 1.00 | 0.39 and 0.39 | N-F124, N-F127 |
-| Graph size | 1.064 and 1.067 | 1.50 and 1.51 | N-F130, N-F131 |
-| Median in-SD F1 change, vg deconstruct (noise band 0.0223) | +0.0030, +0.0269 -> within replicate noise (needs > 0.0446 in both, same sign) | +0.0952, +0.1316 -> beyond noise (needs > 0.0446 in both, same sign) | N-F139-N-F141 |
-| Median in-SD F1 change, path-walk (noise band 0.0054) | -0.0021, +0.0093 -> within replicate noise (needs > 0.0108 in both, same sign) | +0.0095, +0.0135 -> within replicate noise (needs > 0.0108 in both, same sign) | N-F144-N-F146 |
+| Quantity | `-x auto` | Three chunks |
+|---|---|---|
+| CPU time | 0.48 and 0.70 | 0.71 and 0.75 |
+| Wall time (chunks: longest chunk) | 0.49 and 0.71 | 0.39 and 0.36 |
+| Peak memory | 0.98 and 1.00 | 0.39 and 0.39 |
+| Graph size | 1.064 and 1.067 | 1.50 and 1.51 |
+| Median in-SD F1 change, vg deconstruct (noise band 0.0223) | +0.0030, +0.0269 -> within replicate noise (needs > 0.0446 in both, same sign) | +0.0952, +0.1316 -> beyond noise (needs > 0.0446 in both, same sign) |
+| Median in-SD F1 change, path-walk (noise band 0.0054) | -0.0021, +0.0093 -> within replicate noise (needs > 0.0108 in both, same sign) | +0.0095, +0.0135 -> within replicate noise (needs > 0.0108 in both, same sign) |
 
 F1 is scored on the 40 E3 haplotypes inside the 100-haplotype graphs. The noise band is the difference between the two monolithic replicates; a change counts only if it exceeds twice the band in both replicates with the same sign (rule fixed before the runs).
 
-**Table 5. Truth F1 in the SD regions, six haplotypes (HG00673, HG00733, HG002), two replicates (rep1 / rep2).**
+**Table 5. Truth F1 in the SD regions with six haplotypes (HG00673, HG00733, HG002; at 17q21.31 two samples, four haplotypes, are scored). Deconstruct rows: two replicate builds (rep1 / rep2). Path-walk rows: one build.**
 
-| Region, settings, graph, caller | F1, all variants | F1 inside SDs | Ledger |
-|---|---|---|---|
-| 22q11.2, `-p 98 -k 47`, monolithic, deconstruct | 0.944 / 0.943 | 0.869 / 0.868 | N-C550, N-C551 |
-| 22q11.2, `-p 98 -k 47`, windows0, deconstruct | 0.968 / 0.968 | 0.947 / 0.946 | N-C559, N-C560 |
-| 17q21.31, `-p 98 -k 47`, monolithic, deconstruct | 0.857 / 0.854 | 0.789 / 0.785 | N-C568, N-C569 |
-| 17q21.31, `-p 98 -k 47`, windows0, deconstruct | 0.939 / 0.938 | 0.918 / 0.917 | N-C575, N-C576 |
-| 22q11.2, `-p 98 -k 47`, monolithic, path-walk (rep1) |  | 0.942 | N-K021 |
-| 22q11.2, `-p 98 -k 311`, monolithic: deconstruct ; path-walk ; windows0 deconstruct |  | 0.808 ; 0.945 ; 0.950 | N-K023-N-K025 |
-| 22q11.2, `-p 95 -k 79`, monolithic: deconstruct ; path-walk ; windows0 deconstruct |  | 0.812 ; 0.947 ; 0.946 | N-K026-N-K028 |
-| 17q21.31, `-p 98 -k 47`, monolithic: plain path-walk ; path-walk `--refill-ends` |  | 0.699 ; 0.976 | N-K030, N-K031 |
+| Region, settings, graph, caller | F1, all variants | F1 inside SDs |
+|---|---|---|
+| 22q11.2, `-p 98 -k 47`, monolithic, deconstruct | 0.944 / 0.943 | 0.869 / 0.868 |
+| 22q11.2, `-p 98 -k 47`, windows0, deconstruct | 0.968 / 0.968 | 0.947 / 0.946 |
+| 17q21.31, `-p 98 -k 47`, monolithic, deconstruct | 0.857 / 0.854 | 0.789 / 0.785 |
+| 17q21.31, `-p 98 -k 47`, windows0, deconstruct | 0.939 / 0.938 | 0.918 / 0.917 |
+| 22q11.2, `-p 98 -k 47`, monolithic, path-walk (rep1) |  | 0.942 |
+| 22q11.2, `-p 98 -k 311`, monolithic: deconstruct ; path-walk ; windows0 deconstruct |  | 0.808 ; 0.945 ; 0.950 |
+| 22q11.2, `-p 95 -k 79`, monolithic: deconstruct ; path-walk ; windows0 deconstruct |  | 0.812 ; 0.947 ; 0.946 |
+| 17q21.31, `-p 98 -k 47`, monolithic: plain path-walk ; path-walk `--refill-ends` |  | 0.699 ; 0.976 |
 
 Deconstruct calls filtered with `vcfbub -l 0 -a 10000`. Truth: assembly-derived calls for HG00673 and HG00733, GIAB Q100 v5.0q for HG002 where it has benchmark regions. `--refill-ends` was designed after seeing the 17q21.31 result.
 
-**Table 6. HPRC release 2 released PGGB calls (`p98-k311`) against assembly-derived truth, three samples (E2).**
+**Table 5b. 40 haplotypes (E3 graphs, one build per arm, post hoc E3c): median per-haplotype in-SD F1, chunked (windows0) vs monolithic.**
 
-| Locus | In-SD F1 (`vcfbub -a 10000`) | In-SD F1 (every record) | In-SD recall (`-a 10000`) | F1 outside SDs |
+| Locus, settings | vg deconstruct: chunked vs monolithic | Path-walk `--refill-ends`: median paired difference, chunked minus monolithic [95% interval over haplotypes] |
+|---|---|---|
+| 22q11.2, `-p 95 -k 79` | 0.892 vs 0.789 | +0.0023 [+0.0001, +0.0035] |
+| 17q21.31, `-p 95 -k 79` | 0.823 vs 0.728 | +0.0023 [-0.0015, +0.0055] |
+| 22q11.2, `-p 98 -k 311` | 0.826 vs 0.749 | -0.0020 [-0.0036, +0.0008] |
+| 17q21.31, `-p 98 -k 311` | 0.905 vs 0.852 | +0.0021 [-0.0009, +0.0055] |
+
+Path-walk build noise was measured once: two monolithic builds at 17q21.31 `-p 95 -k 79` differed by 0.0079 in median in-SD F1. The intervals resample haplotypes within one build pair and do not include build-to-build variation.
+
+**Table 6. HPRC release 2 released PGGB calls (`p98-k311`) against assembly-derived truth, HG00673, HG00733 and HG002 (E2, one scoring run).**
+
+| Locus | In-SD F1, as released (every record) | In-SD F1 after `vcfbub -l 0 -a 10000` | In-SD recall after `-a 10000` | F1 outside SDs (`-a 10000`) |
 |---|---|---|---|---|
-| 22q11.2 | 0.647 | 0.696 | 0.505 | 0.971 |
-| SMN1/SMN2 | 0.638 | 0.644 | 0.529 | 0.960 |
-| 17q21.31 | 0.710 | 0.822 | 0.637 | 0.955 |
-| 7q11.23 | 0.895 | 0.913 | - | 0.953 |
-| 16p11.2 | 0.255 | 0.819 | 0.148 | 0.883 |
+| 22q11.2 | 0.696 | 0.647 | 0.505 | 0.971 |
+| SMN1/SMN2 | 0.644 | 0.638 | 0.529 | 0.960 |
+| 17q21.31 | 0.822 | 0.710 | 0.637 | 0.955 |
+| 7q11.23 | 0.913 | 0.895 | - | 0.953 |
+| 16p11.2 | 0.819 | 0.255 | 0.148 | 0.883 |
 
-Path-walk on the released graph (E1b): 22q11.2 in-SD recall 0.985, F1 0.960; SMN2 truth variants found 65 of 65 (released VCF 56), after the strand fix.
+Path-walk on the released graph (E1b, after the strand fix): 22q11.2 in-SD recall 0.985, F1 0.960; 17q21.31 with `--refill-ends` in-SD recall 0.975, F1 0.955; SMN2 truth variants found 65 of 65 (released VCF after `-a 10000`: 56). 7q11.23 and 16p11.2 were not re-called.
 
 **Table 7. Per-person in-SD genotype-match F1 gain (path-walk panel minus deconstruct panel), pre-registered tests 1 and 2.**
 
