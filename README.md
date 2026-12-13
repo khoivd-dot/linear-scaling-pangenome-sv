@@ -227,7 +227,7 @@ flowchart LR
 | Realistic test 1 | [FRONTIER_REALISTIC.md](docs/frontier/FRONTIER_REALISTIC.md); diagnosis [FRONTIER_GENOTYPING_NEXT.md](docs/frontier/FRONTIER_GENOTYPING_NEXT.md) | `pipeline/benchmark/frontier/realistic.py`, `realistic_shard.sh`; stages `frontier-realistic`, `frontier-diagnose` | `docs/results/frontier_runs/frontier_realistic_{rep1,rep2,combined}.json` |
 | Realistic test 2 | [FRONTIER_REALISTIC2.md](docs/frontier/FRONTIER_REALISTIC2.md) | `pipeline/benchmark/frontier/masked_ref.sh`, `select_realistic2.py`, `tier4/haps_realistic2.tsv`; stage `frontier-realistic` with `masked_index=true` | `docs/results/frontier_runs/frontier_realistic_rept2.json` |
 | E3 | [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) | `pipeline/benchmark/frontier/select_e3.py`, `e3_offdiag.py`, `e3_paf.sh`, `e3_paf_filter.py`, `e3_labels.py`, `e3_mcproj.py`, `e3_analyse.py`, `e3c_compare.py`, `tier4/haps_e3.tsv`, `tier4/haps_e3_labels.tsv`; stages `frontier-e3-gonogo`, `tier4-e3`, `tier4-e3c` | `docs/results/frontier_runs/frontier_e3_gonogo_rep1.json`, `frontier_e3_p95k79_rep1.json`, `frontier_e3_p98k311_rep1.json`, `frontier_e3_p95k79_repspot1.json`, `frontier_e3_plant_rep1.json`, `frontier_e3c_pathwalk_*.json`; `docs/results/tier4_runs/tier4_e3_n40_*.json` |
-| E4, E2b, E2c | [FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md) (draft pre-registration) | `pipeline/benchmark/frontier/e4.py`, `e4_analyse.py`, `e2b.py`, `e2c.sh`; stages `keep-artifacts`, `frontier-e4` | `docs/results/frontier_runs/frontier_e4_dryrun.json` (pre-freeze dry run) |
+| E4, E2b, E2c | [FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md) (pre-registered, frozen 2026-12-13) | `pipeline/benchmark/frontier/e4.py`, `e4_analyse.py`, `e2b.py`, `e2c.sh`; stages `keep-artifacts`, `frontier-e4` | `docs/results/frontier_runs/frontier_e4_dryrun.json` (pre-freeze dry run) |
 | README figures | [docs/figures/README.md](docs/figures/README.md) | `scripts/make_readme_figures.py` | [docs/figures/source-data/](docs/figures/source-data/) |
 | Paper figures | [docs/paper/manuscript.md](docs/paper/manuscript.md) | `scripts/make_paper_figures.py` | [docs/paper/figures/](docs/paper/figures/) |
 
@@ -428,7 +428,7 @@ flowchart LR
 | Variant comparison | ✅ | `vg deconstruct` + truvari; F1 ≈ 0.998 vs monolithic ([Tier 1](docs/tiers/TIER1_CONTROLS.md), [Tier 2](docs/tiers/TIER2.md)); truth-set scoring in [Tier 3](docs/tiers/TIER3.md) and [Tier 4](docs/tiers/TIER4.md) |
 | Results figures | ✅ | `scripts/make_readme_figures.py` → `docs/figures/` (Figures 1-2, legends, source data) |
 | E3 | ✅ Done (negative) | Claim dropped; results and two deviations in [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) |
-| E4, E2b, E2c | 🟡 Pre-registration draft | Excess-copy map from HPRC release 2's GRCh38 alignments, tested against per-window errors of the E3 graphs; released-graph locus consistency; genome-wide `impg partition` reconstruction ([FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md)) |
+| E4, E2b, E2c | 🟡 Frozen 2026-12-13, running | Excess-copy map from HPRC release 2's GRCh38 alignments, tested against per-window errors of the E3 graphs; released-graph locus consistency; genome-wide `impg partition` reconstruction ([FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md)) |
 
 ## Team
 

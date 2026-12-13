@@ -1,9 +1,9 @@
-# Frontier E4, E2b and E2c: where can a PGGB VCF not be trusted, and why? (DRAFT pre-registration)
+# Frontier E4, E2b and E2c: where can a PGGB VCF not be trusted, and why? (pre-registration)
 
-> **Status: DRAFT, revised 2026-12-13 after two advisor reviews.** Plan step 3 of
-> [FRONTIER_PLAN.md](FRONTIER_PLAN.md). Nothing in sections 2-4 has been run except the pre-freeze pilot in
-> section 5. The E4 rules in section 2.5 are frozen by the commit that removes this DRAFT line, **before the map and
-> before any per-window error label is computed**; the only label-side data seen before the freeze is the
+> **Status: FROZEN 2026-12-13 (Khoa approved "Freeze and run" at 16:24 UTC), after two advisor reviews.** Plan
+> step 3 of [FRONTIER_PLAN.md](FRONTIER_PLAN.md). Nothing in sections 2-3 had been run when this commit froze the
+> E4 rules in section 2.5, **before the map and before any per-window error label was computed**; E2c (section 4,
+> descriptive) was attempted in the pilot and did not run; the only label-side data seen before the freeze is the
 > callable-BED dry run (section 2.4, check 1), which contains no error information. The E3 graphs that supply the
 > labels were built on 2026-12-12 and are kept until 2027-03-13 (artifacts `keep-49022966323` for `-p 95 -k 79`,
 > `keep-49022976420` for `-p 98 -k 311`, `keep-49022986734` for the `-p 95 -k 79` 17q21.31 spot build, uploaded by
