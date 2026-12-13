@@ -5,7 +5,7 @@
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
 
-This repository builds PGGB pangenome graphs in parallel chunks, stitches the chunk graphs back into one graph, and compares the result with a monolithic PGGB build of the same region and haplotypes. On HPRC release 2 assemblies, chunks cut without overlap reproduce every haplotype path of the monolithic graph, and where the cuts fall matters little. In segmental duplications the chunked graphs score closer to assembly-based truth calls than the monolithic graph does.
+This repository builds PGGB pangenome graphs in parallel chunks, stitches the chunk graphs back into one graph, and compares the result with a monolithic PGGB build of the same region and haplotypes. On HPRC release 2 assemblies, chunks cut without overlap reproduce every haplotype path of the monolithic graph, and where the cuts fall matters little. In segmental duplications the chunked graphs' `vg deconstruct` calls score closer to assembly-based truth calls than the monolithic graph's do, but calling each haplotype along its own graph path closes that gap on the monolithic graph, and in a pre-registered test on 11 held-out people PanGenie panels built from path-walk calls genotyped 22q11.2 SDs better in all 11.
 
 > **Research question:** Can pangenome graphs be built in parallel chunks and stitched back together while preserving haplotype paths, topology, and variant representation compared to a monolithic build?
 
@@ -48,7 +48,7 @@ What to take from it:
 
 - **Cut without overlap.** Chunks that touch end to end stitch cleanly (`seam_position` joins touching intervals, and `project_chunks.py` projects each cut onto every haplotype so neighbours meet exactly). About 1 Mb per chunk is a good size. At 50-270 kb each PGGB run is mostly fixed cost, and at 10 Mb the CPU overhead falls from 1.51x with 400 kb chunks to 1.22x with 1 Mb and 1.06x with 2.5 Mb.
 - **Where you cut matters less than we expected.** Recombination hotspots have not beaten fixed zero-overlap cuts in any comparison so far.
-- **In segmental duplications, chunk boundaries help.** With `-p 90`, monolithic PGGB routes about 9% of each 22q11.2 haplotype through nodes it has already used (collapsed paralogs); zero-overlap chunks bring that to 2.4% and score closer to the truth set. Keeping paralogous chunks together in one job (the rule Tier 2 proposed) makes it worse.
+- **In segmental duplications, chunk boundaries help.** With `-p 90`, monolithic PGGB routes about 9% of each 22q11.2 haplotype through nodes it has already used (collapsed paralogs); zero-overlap chunks bring that to 2.4% and score closer to the truth set. Keeping paralogous chunks together in one job (the rule Tier 2 proposed) makes it worse. The gap is in how variants are read out of the graph, not in the graph alone: path-walk calling scores the monolithic 22q11.2 graph (`-p 98`) at in-SD F1 0.942 against 0.947 for chunked `vg deconstruct` calls ([E1](docs/frontier/FRONTIER_E1.md)), and path-walk calls on chunked and monolithic graphs differ by a median of at most 0.0023 ([E3](docs/frontier/FRONTIER_E3.md#deviations)).
 - **Check monolithic VCFs in duplicated regions.** When a reference path loops through collapsed paralogs, `vg deconstruct` can put hundreds of kb of variants under one short top-level bubble, and `vcfbub -l 0 -a 100000` (the filter this project first scored with; PGGB itself sets no `-a` default) drops them all. At `-p 98` the monolithic 22q11.2 VCF lost 86% of the truth calls. `pipeline/benchmark/tier3/path_revisits.py` shows the loops; scoring with `--bub "-l 0 -a 10000"` recovers the calls.
 - **Chunking pays off around 40 haplotypes.** At N = 40 three chunks use 0.98 to 1.04 times the monolithic CPU across two replicates, the longest chunk finishes in 39 to 42% of the monolithic wall time, and peak memory stays near 970 MB per chunk against 2.3 to 2.4 GB monolithic.
 - **Replicate everything.** The pinned PGGB image is not deterministic: two monolithic builds of the same input differed by up to 9 nodes and 47 bp in small builds, which is the size of most effects above, and by 205 nodes and 3.2 kb at 100 haplotypes ([E6](docs/frontier/FRONTIER_E6.md)).
@@ -85,14 +85,19 @@ flowchart LR
     R1 -->|"claim dropped;<br/>coverage bug found"| R2["Realistic test 2<br/>region-masked index"]
     E1 --> E3["E3: orthology filter on<br/>wfmash alignments"]
     E3 --> E4["E4: excess-copy map<br/>E2b: released-graph audit"]
+    E3 --> E6["E6: 100-haplotype cost,<br/>-x auto, replicate floor"]
     R2:::pass
     R1:::fail
     E3:::fail
     E4:::pass
+    E6:::desc
     classDef pass fill:#d9f2e6,stroke:#009E73
     classDef fail fill:#fbe3d6,stroke:#D55E00
     classDef running fill:#e8eef7,stroke:#0072B2
+    classDef desc fill:#eeeeee,stroke:#666666
 ```
+
+Green: the pre-registered claim held. Orange: it was dropped. Grey: descriptive, with no pass rule.
 
 | Experiment | Question | Result | Write-up |
 |---|---|---|---|
@@ -220,6 +225,9 @@ flowchart LR
     T3 --> T4["Tier 4<br/>31 Mb arm, GIAB Q100"]
     T4 --> T5["Tier 5<br/>paralog-split cuts"]
     T4 --> F["Frontier<br/>E1, E2, validation,<br/>realistic tests, E3"]
+    F --> F2["Frontier<br/>E4, E2b, E6"]
+    T5 --> PA["Paper draft<br/>docs/paper/"]
+    F2 --> PA
 ```
 
 ### Where each experiment lives
@@ -414,7 +422,7 @@ flowchart LR
 
 ## Current state
 
-`python3 -m pytest -q` reports 276 passed, 2 skipped (2026-12-13, cloud container with pysam and mappy installed; the 2 skips need samtools). Without pysam and mappy, 13 tests skip.
+`python3 -m pytest -q` reports 322 passed, 2 skipped (2026-12-13, cloud container with pysam and mappy installed; the 2 skips need samtools). Without pysam and mappy, 311 pass and 13 skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
@@ -440,6 +448,7 @@ flowchart LR
 | E3 | ✅ Done (negative) | Claim dropped; results and two deviations in [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) |
 | E4, E2b, E2c | ✅ Done | E4 passes narrowly (AUC 0.710) but does not separate from the SD annotation; E2b finds two thirds of SD node sequence placed at two or more GRCh38 loci; E2c not run ([FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md)) |
 | E6 | ✅ Done | 100 haplotypes at 17q21.31: `-x auto` halves CPU time at no F1 cost beyond noise but saves no memory; chunking cuts peak memory to 0.39; replicate builds differ by 880 (mono) and 300 (chunked) node-boundary edits per Mb, layouts by about 6,400 ([FRONTIER_E6.md](docs/frontier/FRONTIER_E6.md)) |
+| Paper | 🟡 Draft, not ready | Target: one Research article for Genome Biology, bioRxiv preprint first. Draft revised and reviewed once ([manuscript.md](docs/paper/manuscript.md)). Still owed: final figures, Additional file 1, path-walk method details, archived release DOI, venue formatting, and the authors' declarations (affiliations, funding, competing interests, contributions, AI-use wording); 12 `[MISSING]` items in all ([verification-report.md](docs/paper/verification-report.md)) |
 
 ## Team
 
