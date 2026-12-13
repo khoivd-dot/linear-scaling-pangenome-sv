@@ -11,7 +11,7 @@ on:
       stage:
         description: "What to run"
         type: choice
-        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3]
+        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3, tier4-e3c]
         default: tier4-hard
       reps:
         description: "Replicates (tier3-e1e2 only)"
@@ -28,7 +28,7 @@ on:
         description: "Replicate label (tier4, frontier-e2, frontier-e1b; frontier-plant: also the planting seed)"
         default: "1"
       from_run:
-        description: "Tier 4: re-summarize the res-* artifacts of this earlier run ID instead of building; frontier-realistic: reuse its ho-panels instead of building"
+        description: "Tier 4: re-summarize the res-* artifacts of this earlier run ID instead of building (tier4-e3c: the tier4-e3 run whose builds to call); frontier-realistic: reuse its ho-panels instead of building"
         default: ""
       pathwalk:
         description: "Tier 4: also call the monolithic graphs with frontier/pathwalk_call.py (experiment E1)"
@@ -126,7 +126,7 @@ jobs:
           case "${{ inputs.stage }}" in
             tier4-arm) SET=arm; N=${{ inputs.n }}; CH=chr21;;
             tier4-cuts) SET=cuts; N=6; CH="chr17 chr22";;   # Tier 5: cuts between paralogs
-            tier4-e3) SET=e3; N=40; CH="chr17 chr22"; [ "$E3_SPOT" = 1 ] && CH=chr17;;   # frontier E3
+            tier4-e3|tier4-e3c) SET=e3; N=40; CH="chr17 chr22"; [ "$E3_SPOT" = 1 ] && CH=chr17;;   # frontier E3
             *) SET=hard; N=6; CH="chr17 chr22";;
           esac
           echo "set=$SET" >> $GITHUB_OUTPUT; echo "n=$N" >> $GITHUB_OUTPUT; echo "chroms=$CH" >> $GITHUB_OUTPUT
@@ -415,7 +415,10 @@ jobs:
           R=$W/res/${{ matrix.graph.id }}
           MS="pathwalk pathwalk_refill"; [ "${{ needs.t4-plan.outputs.set }}" = e3 ] && MS=pathwalk_refill   # E3: --refill-ends only
           for m in $MS; do
-            $PY pipeline/benchmark/frontier/pathwalk_call.py $W/g/graph.gfa $R/$m.vcf $([ $m = pathwalk ] || echo --refill-ends) 2> $R/$m.log
+            # --region-start: a stitched graph names its reference GRCh38#0#chrN with no subrange
+            $PY pipeline/benchmark/frontier/pathwalk_call.py $W/g/graph.gfa $R/$m.vcf --region-start $START $([ $m = pathwalk ] || echo --refill-ends) 2> $R/$m.log \
+              || { tail -5 $R/$m.log; exit 1; }
+            grep -qv '^#' $R/$m.vcf || { echo "path-walk wrote no records"; tail -5 $R/$m.log; exit 1; }
             $PY pipeline/benchmark/tier3/score_vs_truth.py $W/g/graph.gfa $R/truth_$m.json --score-vcf $R/$m.vcf \
               --chrom $CHROM --region-start $START --ref $W/ref/$CHROM.fa --truth $W/truth/${{ matrix.graph.region }} \
               --truth-sv $W/truthsv/${{ matrix.graph.region }} --haps $HAPS --segdups $W/truth/segdups.bed \
@@ -428,7 +431,7 @@ jobs:
 
   t4-summary:
     needs: [t4-plan, t4-graph, e3-plant-call]   # e3-plant-call: frontier E3 only (skipped otherwise)
-    if: ${{ !cancelled() && needs.t4-plan.result == 'success' }}
+    if: ${{ !cancelled() && needs.t4-plan.result == 'success' && inputs.stage != 'tier4-e3c' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -488,6 +491,84 @@ jobs:
           done
       - uses: actions/upload-artifact@v4
         with: { name: "tier4-${{ needs.t4-plan.outputs.set }}-n${{ needs.t4-plan.outputs.n }}-${{ inputs.pggb }}-rep${{ inputs.rep }}", path: "tier4_*.json", retention-days: 90 }
+
+  # Frontier E3 arm C after the fact (FRONTIER_E3.md, Deviations 1): path-walk on the stitched windows0 graphs of
+  # the tier4-e3 run `from_run`, from its build and truth artifacts (kept 5 days). The original run wrote path-walk
+  # positions from offset 0 because the stitched reference path has no subrange, so nothing scored.
+  e3c-pathwalk:
+    needs: t4-plan
+    if: inputs.stage == 'tier4-e3c' && inputs.from_run != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    strategy:
+      fail-fast: false
+      matrix:
+        region: ${{ fromJSON(needs.t4-plan.outputs.plan).regions }}
+    env: { W: /home/runner/work4, PY: /home/runner/venv/bin/python }
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam pyyaml mappy "truvari==5.5.0"
+          docker pull -q ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474
+          read -r CHROM START _ < <(python3 pipeline/benchmark/tier4/sets.py region ${{ matrix.region }})
+          bash pipeline/benchmark/tier4/fetch_ref.sh $CHROM
+          echo "CHROM=$CHROM" >> $GITHUB_ENV; echo "START=$START" >> $GITHUB_ENV
+      - uses: actions/download-artifact@v4   # a spot-check run built r17 only
+        continue-on-error: true
+        with: { pattern: "build-${{ matrix.region }}.windows0.*", path: /home/runner/work4/builds, merge-multiple: true, run-id: "${{ inputs.from_run }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: truth, path: /home/runner/work4, run-id: "${{ inputs.from_run }}", github-token: "${{ github.token }}" }
+      - name: Stitch, path-walk --refill-ends, score
+        run: |
+          ls $W/builds/*/final.gfa >/dev/null 2>&1 || { echo "no windows0 build for ${{ matrix.region }} in run ${{ inputs.from_run }}"; exit 0; }
+          G=${{ matrix.region }}.windows0; R=$W/res/$G; mkdir -p $R
+          $PY pipeline/benchmark/tier4/graph_eval.py $W/builds ${{ matrix.region }} windows0 $W/g
+          HAPS=$(python3 pipeline/benchmark/tier4/sets.py scored e3 40 ${{ matrix.region }})
+          $PY pipeline/benchmark/frontier/pathwalk_call.py $W/g/graph.gfa $R/pathwalk_refill.vcf --region-start $START --refill-ends \
+            2> $R/pathwalk_refill.log || { tail -5 $R/pathwalk_refill.log; exit 1; }
+          grep -qv '^#' $R/pathwalk_refill.vcf || { echo "path-walk wrote no records"; exit 1; }
+          tail -3 $R/pathwalk_refill.log
+          $PY pipeline/benchmark/tier3/score_vs_truth.py $W/g/graph.gfa $R/truth_pathwalk_refill.json --score-vcf $R/pathwalk_refill.vcf \
+            --chrom $CHROM --region-start $START --ref $W/ref/$CHROM.fa --truth $W/truth/${{ matrix.region }} \
+            --truth-sv $W/truthsv/${{ matrix.region }} --haps $HAPS --segdups $W/truth/segdups.bed \
+            --truvari /home/runner/venv/bin/truvari
+          rm -rf $R/truth_pathwalk_refill_work $R/pathwalk_refill.vcf
+      - uses: actions/upload-artifact@v4
+        with: { name: "e3c-${{ matrix.region }}", path: /home/runner/work4/res/, retention-days: 30 }
+
+  e3c-summary:
+    needs: [t4-plan, e3c-pathwalk]
+    if: ${{ !cancelled() && inputs.stage == 'tier4-e3c' && needs.t4-plan.result == 'success' }}
+    runs-on: ubuntu-latest
+    permissions: { contents: write, actions: read }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: "e3c-*", path: res, merge-multiple: true }
+      - name: Summary
+        run: |
+          OUT=frontier_e3c_pathwalk_${{ inputs.pggb }}_rep${{ inputs.rep }}.json
+          python3 - "$OUT" <<'PY'
+          import glob, json, os, sys
+          out = {"from_run": "${{ inputs.from_run }}", "pggb": "${{ inputs.pggb }}", "rep": "${{ inputs.rep }}",
+                 "caller": "pathwalk_call.py --refill-ends --region-start", "graphs": {}}
+          for f in sorted(glob.glob("res/*/truth_pathwalk_refill.json")):
+              out["graphs"][os.path.basename(os.path.dirname(f))] = {"truth_pathwalk_refill": json.load(open(f))}
+          json.dump(out, open(sys.argv[1], "w"), indent=1)
+          print({g: v["truth_pathwalk_refill"]["all"]["sd"]["f1"] for g, v in out["graphs"].items()})
+          PY
+          echo "OUT=$OUT" >> $GITHUB_ENV
+      - name: Commit the summary to the branch (docs/frontier_runs/)
+        if: startsWith(github.ref, 'refs/heads/claude/')
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR=${GITHUB_REF#refs/heads/}
+          for i in 1 2 3 4 5; do
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
+            git add docs/frontier_runs/$OUT
+            git diff --cached --quiet || git commit -q -m "Frontier E3 arm C path-walk summary: $OUT (builds of run ${{ inputs.from_run }})"
+            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+          done
 
   # ---------------------------------------------------------------- Frontier E2 (docs/FRONTIER_E2.md)
   # HPRC release 2's own PGGB VCFs in segmental-duplication loci, scored against the Tier 4 truth.
