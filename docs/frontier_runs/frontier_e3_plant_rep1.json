@@ -1,0 +1,77 @@
+{
+ "planted": 500,
+ "by_type": {
+  "SNV": 400,
+  "INDEL": 80,
+  "SV": 20
+ },
+ "by_tier": {
+  "diff_free_200bp": 500
+ },
+ "callers": {
+  "M": {
+   "all": {
+    "right_copy": 489,
+    "wrong_copy": 1,
+    "missed": 10,
+    "also_in_paralog": 52
+   },
+   "SNV": {
+    "right_copy": 392,
+    "wrong_copy": 1,
+    "missed": 7,
+    "also_in_paralog": 42
+   },
+   "diff_free_200bp": {
+    "right_copy": 489,
+    "wrong_copy": 1,
+    "missed": 10,
+    "also_in_paralog": 52
+   },
+   "INDEL": {
+    "right_copy": 77,
+    "wrong_copy": 0,
+    "missed": 3,
+    "also_in_paralog": 10
+   },
+   "SV": {
+    "right_copy": 20,
+    "wrong_copy": 0,
+    "missed": 0,
+    "also_in_paralog": 0
+   }
+  },
+  "F": {
+   "all": {
+    "right_copy": 489,
+    "wrong_copy": 1,
+    "missed": 10,
+    "also_in_paralog": 52
+   },
+   "SNV": {
+    "right_copy": 392,
+    "wrong_copy": 1,
+    "missed": 7,
+    "also_in_paralog": 42
+   },
+   "diff_free_200bp": {
+    "right_copy": 489,
+    "wrong_copy": 1,
+    "missed": 10,
+    "also_in_paralog": 52
+   },
+   "INDEL": {
+    "right_copy": 77,
+    "wrong_copy": 0,
+    "missed": 3,
+    "also_in_paralog": 10
+   },
+   "SV": {
+    "right_copy": 20,
+    "wrong_copy": 0,
+    "missed": 0,
+    "also_in_paralog": 0
+   }
+  }
+ }
+}
