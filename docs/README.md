@@ -51,6 +51,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_GENOTYPING_NEXT.md](frontier/FRONTIER_GENOTYPING_NEXT.md) | Why whole-genome genotyping failed, and the fix | `frontier_runs/` |
 | [FRONTIER_REALISTIC2.md](frontier/FRONTIER_REALISTIC2.md) | Realistic test 2, pre-registered (claim survives) | `frontier_runs/frontier_realistic_rept2.json` |
 | [FRONTIER_E3.md](frontier/FRONTIER_E3.md) | Orthology filter on alignments, pre-registered; claim dropped. Addendum: path-walk on the chunked arm | `frontier_runs/frontier_e3_*.json`, `frontier_runs/frontier_e3c_pathwalk_*.json` |
+| [FRONTIER_E4.md](frontier/FRONTIER_E4.md) | Excess-copy map (E4), released-graph locus consistency (E2b), HPRC partition reconstruction (E2c, not run); pre-registered, frozen and run 2026-12-13: E4 passes narrowly, no gain over the SD annotation | `frontier_runs/frontier_e4_*.json` |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper

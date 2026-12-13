@@ -111,6 +111,11 @@ def main():
     if cmd == "region":
         print(*REGIONS[args[0]])
         return
+    if cmd == "region-bed":   # frontier/e2c.sh fallback: the five SD loci as GRCh38 PanSN BED
+        for k in ("r22", "r17", "r16", "r7", "r5"):
+            c, s, e = REGIONS[k]
+            print(f"GRCh38#0#{c}\t{s}\t{e}\t{k}")
+        return
     if cmd == "e3-arm":   # sets.py e3-arm STRATEGY -> PAF arm and -k override ("-" = none)
         print(E3_PAF_ARMS.get(args[0], "-"), E3_K.get(args[0], "-"))
         return
