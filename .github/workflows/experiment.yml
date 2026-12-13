@@ -11,7 +11,7 @@ on:
       stage:
         description: "What to run"
         type: choice
-        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3, tier4-e3c, keep-artifacts, frontier-e4]
+        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3, tier4-e3c, keep-artifacts, frontier-e4, tier4-e6, frontier-e6-compare]
         default: tier4-hard
       reps:
         description: "Replicates (tier3-e1e2 only)"
@@ -28,7 +28,7 @@ on:
         description: "Replicate label (tier4, frontier-e2, frontier-e1b; frontier-plant: also the planting seed; frontier-e4: pilot = pre-freeze dry run + E2c only)"
         default: "1"
       from_run:
-        description: "Tier 4: re-summarize the res-* artifacts of this earlier run ID instead of building (tier4-e3c: the tier4-e3 run whose builds to call; keep-artifacts: the run whose builds and truth to keep for 90 days); frontier-realistic: reuse its ho-panels instead of building"
+        description: "Tier 4: re-summarize the res-* artifacts of this earlier run ID instead of building (tier4-e3c: the tier4-e3 run whose builds to call; keep-artifacts: the run whose builds and truth to keep for 90 days; frontier-e6-compare: the tier4-e6 rep 1 and rep 2 run IDs, space-separated); frontier-realistic: reuse its ho-panels instead of building"
         default: ""
       pathwalk:
         description: "Tier 4: also call the monolithic graphs with frontier/pathwalk_call.py (experiment E1)"
@@ -127,6 +127,7 @@ jobs:
             tier4-arm) SET=arm; N=${{ inputs.n }}; CH=chr21;;
             tier4-cuts) SET=cuts; N=6; CH="chr17 chr22";;   # Tier 5: cuts between paralogs
             tier4-e3|tier4-e3c) SET=e3; N=40; CH="chr17 chr22"; [ "$E3_SPOT" = 1 ] && CH=chr17;;   # frontier E3
+            tier4-e6) SET=e6; N=100; CH=chr17;;   # frontier E6: 100 haplotypes at 17q21.31
             *) SET=hard; N=6; CH="chr17 chr22";;
           esac
           echo "set=$SET" >> $GITHUB_OUTPUT; echo "n=$N" >> $GITHUB_OUTPUT; echo "chroms=$CH" >> $GITHUB_OUTPUT
@@ -280,7 +281,8 @@ jobs:
       - run: bash pipeline/benchmark/tier4/fetch_ref.sh ${{ needs.t4-plan.outputs.chroms }}
       - run: |
           # frontier E3 scores all 40 panel haplotypes per region: assembly truth for its 20 people
-          if [ "${{ needs.t4-plan.outputs.set }}" = e3 ]; then export TRUTH_SAMPLES="$(python3 pipeline/benchmark/tier4/sets.py truth-samples e3 40)"; fi
+          # frontier E6 scores E3's 40 haplotypes inside its 100-haplotype graphs
+          case "${{ needs.t4-plan.outputs.set }}" in e3|e6) export TRUTH_SAMPLES="$(python3 pipeline/benchmark/tier4/sets.py truth-samples ${{ needs.t4-plan.outputs.set }} ${{ needs.t4-plan.outputs.n }})";; esac
           bash pipeline/benchmark/tier4/truth.sh ${{ join(fromJSON(needs.t4-plan.outputs.plan).regions, ' ') }}
       - run: cd $W && wc -l truth/*.vcf && cp ref/segdups.bed truth/
       - uses: actions/upload-artifact@v4
@@ -301,7 +303,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Free disk for monolithic builds
-        if: matrix.unit.strategy == 'mono' || needs.t4-plan.outputs.set == 'e3'
+        if: matrix.unit.strategy == 'mono' || needs.t4-plan.outputs.set == 'e3' || needs.t4-plan.outputs.set == 'e6'
         run: sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL; df -h /
       - run: |
           python3 -m venv /home/runner/venv && /home/runner/venv/bin/pip install -q pysam pyyaml
@@ -343,7 +345,13 @@ jobs:
             grep -q "minimum_identity: $P" $W/pipeline_alt.yaml && grep -q "match_length: $K" $W/pipeline_alt.yaml
             export PIPELINE_CONFIG=$W/pipeline_alt.yaml
           fi
+          [ "${{ matrix.unit.strategy }}" = monox ] && export PGGB_SPARSE_MAP=auto   # frontier E6: pggb -x auto
           $PY scripts/run_pggb.py $W/in/${{ matrix.unit.id }}.fa $W/builds/${{ matrix.unit.id }} 4
+          if [ "${{ needs.t4-plan.outputs.set }}" = e6 ]; then   # E6: the build must have run with the intended -x
+            grep -h "sparse-map:" $W/builds/${{ matrix.unit.id }}/*.params.yml
+            X=$(grep -h "sparse-map:" $W/builds/${{ matrix.unit.id }}/*.params.yml | awk '{print $2}')
+            [ "$X" = "$([ ${{ matrix.unit.strategy }} = monox ] && echo auto || echo false)" ] || { echo "unexpected sparse-map $X"; exit 1; }
+          fi
           SW=$(ls $W/builds/${{ matrix.unit.id }}/*.seqwish.gfa 2>/dev/null | head -1 || true)
           if [ -n "$SW" ]; then   # frontier E3: graph length and path revisits before smoothxg as well
             $PY - "$SW" $W/builds/${{ matrix.unit.id }}/seqwish.json <<'PY'
@@ -355,10 +363,10 @@ jobs:
                      "path_revisit_share": revisits(g)}, open(sys.argv[2], "w"), indent=1)
           PY
           fi
-          cd $W/builds/${{ matrix.unit.id }} && find . -maxdepth 1 -type f ! -name final.gfa ! -name run_metadata.json ! -name time_v.txt ! -name pggb_run.log ! -name seqwish.json -delete
+          cd $W/builds/${{ matrix.unit.id }} && find . -maxdepth 1 -type f ! -name final.gfa ! -name run_metadata.json ! -name time_v.txt ! -name pggb_run.log ! -name seqwish.json ! -name '*.params.yml' -delete
           cat run_metadata.json
       - uses: actions/upload-artifact@v4
-        with: { name: "build-${{ matrix.unit.id }}", path: "/home/runner/work4/builds/", retention-days: 5 }
+        with: { name: "build-${{ matrix.unit.id }}", path: "/home/runner/work4/builds/", retention-days: "${{ needs.t4-plan.outputs.set == 'e6' && 90 || 5 }}" }
 
   t4-graph:
     needs: [t4-plan, t4-build, t4-truth]
@@ -407,13 +415,13 @@ jobs:
             --truvari /home/runner/venv/bin/truvari --bub "$BUB"
           rm -rf $W/res/${{ matrix.graph.id }}/truth_${{ matrix.bub }}_work
       - name: Path-walk calls and score (E1)
-        if: matrix.bub == 'a100k' && ((inputs.pathwalk && matrix.graph.strategy == 'mono') || needs.t4-plan.outputs.set == 'e3')   # E3: always (primary caller)
+        if: matrix.bub == 'a100k' && ((inputs.pathwalk && matrix.graph.strategy == 'mono') || needs.t4-plan.outputs.set == 'e3' || needs.t4-plan.outputs.set == 'e6')   # E3, E6: always (primary caller)
         run: |
           [ -s $W/g/graph.gfa ] || { echo "no graph"; exit 0; }
           $PY -m pip install -q mappy
           HAPS=$(python3 pipeline/benchmark/tier4/sets.py scored ${{ needs.t4-plan.outputs.set }} ${{ needs.t4-plan.outputs.n }} ${{ matrix.graph.region }})
           R=$W/res/${{ matrix.graph.id }}
-          MS="pathwalk pathwalk_refill"; [ "${{ needs.t4-plan.outputs.set }}" = e3 ] && MS=pathwalk_refill   # E3: --refill-ends only
+          MS="pathwalk pathwalk_refill"; case "${{ needs.t4-plan.outputs.set }}" in e3|e6) MS=pathwalk_refill;; esac   # E3, E6: --refill-ends only
           for m in $MS; do
             # --region-start: a stitched graph names its reference GRCh38#0#chrN with no subrange
             $PY pipeline/benchmark/frontier/pathwalk_call.py $W/g/graph.gfa $R/$m.vcf --region-start $START $([ $m = pathwalk ] || echo --refill-ends) 2> $R/$m.log \
@@ -428,6 +436,10 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "res-${{ matrix.graph.id }}-${{ matrix.bub }}", path: /home/runner/work4/res/, retention-days: 30 }
+      - name: Frontier E6 keeps the scored graph (stitched for windows0) for the edit-distance comparison
+        if: needs.t4-plan.outputs.set == 'e6' && matrix.bub == 'a100k'
+        uses: actions/upload-artifact@v4
+        with: { name: "e6gfa-${{ matrix.graph.id }}", path: /home/runner/work4/g/graph.gfa, retention-days: 90, if-no-files-found: error }
 
   t4-summary:
     needs: [t4-plan, t4-graph, e3-plant-call]   # e3-plant-call: frontier E3 only (skipped otherwise)

@@ -17,6 +17,8 @@ SET heldout  22q11.2, the first N haplotypes of haps_heldout.tsv (20 release 2 s
 SET e3    17q21.31 and 22q11.2, the first N rows per region of haps_e3.tsv (the 20 heldout people, N = 40);
           frontier E3 arms (docs/frontier/FRONTIER_E3.md): mono, F, R, windows0, plus per-setting extras ($E3_SETTING);
           $E3_SPOT=1: the spot-check replicate (r17 mono and F only)
+SET e6    17q21.31, the first N rows of haps_e6.tsv (E3's 20 people, then 30 more; N = 100); frontier E6
+          (docs/frontier/FRONTIER_E6.md): mono, monox (mono with pggb -x auto) and windows0; scores E3's 40 haplotypes
     sets.py scored SET N REGION   haplotypes scored against truth
     sets.py truth-samples SET N   TRUTH_SAMPLES for tier4/truth.sh
     sets.py e3-arm STRATEGY       PAF arm and -k override of an E3 strategy
@@ -48,6 +50,8 @@ def haps(set_, n):
         rows = list(csv.DictReader(open(os.path.join(HERE, "haps_e3.tsv")), delimiter="\t"))
         regs = os.environ.get("E3_REGIONS", "r17 r22").split()   # the go/no-go job needs r17 only
         return [r for reg in regs for r in [x for x in rows if x["region"] == reg][:n]]
+    if set_ == "e6":
+        return list(csv.DictReader(open(os.path.join(HERE, "haps_e6.tsv")), delimiter="\t"))[:n]
     return list(csv.DictReader(open(os.path.join(HERE, "haps_hard.tsv")), delimiter="\t"))
 
 
@@ -56,6 +60,8 @@ def strategies(set_, n):
         return [("arm", "mono"), ("arm", "hotspots1m")] + ([("arm", "windows1m")] if n <= 6 else [])
     if set_ == "heldout":
         return [("r22", "mono")]
+    if set_ == "e6":
+        return [("r17", "mono"), ("r17", "monox"), ("r17", "windows0")]
     if set_ == "e3":
         return e3_strategies(os.environ.get("E3_SETTING", "p95k79"))
     if set_ == "cuts":
@@ -85,6 +91,8 @@ def scored(set_, n, region):
     """Haplotypes scored against truth: HG002 has no GIAB regions in 17q21.31; E3 scores every panel haplotype."""
     if set_ == "e3":
         return [f"{r['sample']}#{r['hap']}" for r in haps(set_, n) if r["region"] == region]
+    if set_ == "e6":   # the E3 people, who have assembly truth
+        return scored("e3", 40, region)
     h = ["HG00673#1", "HG00673#2", "HG00733#1", "HG00733#2"]
     return h if region == "r17" else h + ["HG002#1", "HG002#2"]
 
@@ -129,7 +137,8 @@ def main():
     elif cmd == "scored":
         print(" ".join(scored(set_, n, args[2])))
     elif cmd == "truth-samples":   # tier4/truth.sh TRUTH_SAMPLES: assembly truth from the HPRC winnowmap BAMs
-        print(" ".join(f"{s}:HPRC" for s in dict.fromkeys(r["sample"] for r in haps(set_, n))))
+        src = haps("e3", 40) if set_ == "e6" else haps(set_, n)   # E6: truth for E3's people only
+        print(" ".join(f"{s}:HPRC" for s in dict.fromkeys(r["sample"] for r in src)))
     elif cmd == "haps":
         for r in haps(set_, n):
             if r["sample"] == args[2]:

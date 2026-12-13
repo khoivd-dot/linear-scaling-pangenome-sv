@@ -18,7 +18,7 @@ Usage:
     python3 scripts/run_pggb.py input.fa output_dir [threads]
     (threads: argument, else $PGGB_THREADS, else config pggb.threads)
 """
-import json, os, subprocess, sys, time, yaml
+import json, os, re, subprocess, sys, time, yaml
 from pathlib import Path
 
 # Import the canonical loader so there is a single source of truth.
@@ -81,6 +81,12 @@ def main():
         cfg["match_length"] = int(os.environ["PGGB_MATCH_LENGTH"])
     paf_mount = ["-v", f"{os.path.dirname(os.path.abspath(input_paf))}:/data/paf"] if input_paf else []
     paf_arg = f" -a /data/paf/{os.path.basename(input_paf)}" if input_paf else ""
+    # Frontier E6 (docs/frontier/FRONTIER_E6.md): PGGB_SPARSE_MAP passes -x (wfmash mapping sparsification, e.g. "auto").
+    sparse_map = os.environ.get("PGGB_SPARSE_MAP", "")
+    if sparse_map:
+        if not re.fullmatch(r"auto|0?\.\d+|1(\.0+)?", sparse_map):
+            sys.exit(f"FATAL: PGGB_SPARSE_MAP must be 'auto' or a fraction, got {sparse_map!r}")
+        paf_arg += f" -x {sparse_map}"
     if os.environ.get("PGGB_KEEP_TEMP") == "1":   # -A: keep the seqwish graph too (E3 measures it before smoothxg)
         paf_arg += " -A"
 
