@@ -1869,3 +1869,99 @@ jobs:
             git diff --cached --quiet || git commit -q -m "Frontier E4 summary: $OUT"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
+
+  # ---------------------------------------------------------------- Frontier E6 (docs/frontier/FRONTIER_E6.md)
+  # tier4-e6 (dispatched twice, rep 1 and rep 2) builds and scores the 100-haplotype graphs. frontier-e6-compare takes
+  # both run IDs in from_run and measures graph edit distance with rs-pancat-compare, vetted and pinned
+  # (/mnt/project-files/pangenome/e6/VET_PANCAT.md; Khoa allowed it in CI 2026-12-13): built with --locked, run in a job
+  # with read-only permissions.
+  e6-compare:
+    if: inputs.stage == 'frontier-e6-compare'
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    permissions: { contents: read, actions: read }
+    steps:
+      - uses: actions/checkout@v4
+      - id: ids
+        run: |
+          read -r R1 R2 <<< "${{ inputs.from_run }}"
+          [ -n "$R1" ] && [ -n "$R2" ] || { echo "from_run must hold the rep 1 and rep 2 tier4-e6 run IDs"; exit 1; }
+          echo "r1=$R1" >> $GITHUB_OUTPUT; echo "r2=$R2" >> $GITHUB_OUTPUT
+      - uses: actions/download-artifact@v4
+        with: { pattern: "e6gfa-*", path: g/rep1, run-id: "${{ steps.ids.outputs.r1 }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { pattern: "e6gfa-*", path: g/rep2, run-id: "${{ steps.ids.outputs.r2 }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4   # E3, 40 haplotypes: -p 95 -k 79 rep 1 and its spot-check replicate, -p 98 -k 311 rep 1
+        with: { name: keep-49022966323, path: g/e3p95rep1, run-id: "49064325416", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: keep-49022986734, path: g/e3p95spot1, run-id: "49064328535", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: keep-49022976420, path: g/e3p98rep1, run-id: "49064327107", github-token: "${{ github.token }}" }
+      - name: rs-pancat-compare (pinned commit, locked dependencies)
+        run: |
+          cargo install -q --git https://github.com/dubssieg/rs-pancat-compare --rev f1630cdfd51a896bb6c09cd6d1307f855e9b68a4 --locked --root $HOME/pancat
+          echo "$HOME/pancat/bin" >> $GITHUB_PATH
+      - name: Same path names in every graph (e6.py rename)
+        run: |
+          mkdir -p n
+          for r in rep1 rep2; do for s in mono monox windows0; do
+            python3 pipeline/benchmark/frontier/e6.py rename g/$r/e6gfa-r17.$s/graph.gfa n/${r}_$s.gfa
+          done; done
+          for k in e3p95rep1 e3p95spot1 e3p98rep1; do
+            f=$(find g/$k -path '*build-r17.mono.*' -name final.gfa | head -1); [ -n "$f" ] || { echo "no r17 mono graph in $k"; exit 1; }
+            python3 pipeline/benchmark/frontier/e6.py rename $f n/${k}_mono.gfa
+          done
+          ls -l n
+      - name: Edit distances
+        run: |
+          mkdir -p pc
+          cmp() {   # NAME A B MIN_SHARED_PATHS
+            /usr/bin/time -v -o pc/$1.time rs-pancat-compare n/$2.gfa n/$3.gfa > pc/$1.tsv
+            python3 pipeline/benchmark/frontier/e6.py parse pc/$1.tsv pc/$1.json --min-paths $4
+            grep -E "Maximum resident|Elapsed" pc/$1.time
+          }
+          # smoke check: a graph against itself has distance 0 and shared breakpoints
+          cmp self_rep1_mono rep1_mono rep1_mono 101
+          python3 -c "import json,sys; d=json.load(open('pc/self_rep1_mono.json')); sys.exit(0 if d['D']==0 and d['E']>0 else 'self-comparison is not 0')"
+          for s in mono monox windows0; do cmp ${s}_rep1_vs_rep2 rep1_$s rep2_$s 101; done
+          for r in rep1 rep2; do
+            cmp mono_vs_monox_$r ${r}_mono ${r}_monox 101
+            cmp mono_vs_windows0_$r ${r}_mono ${r}_windows0 101
+            cmp monox_vs_windows0_$r ${r}_monox ${r}_windows0 101
+          done
+          cmp e3_p95k79_mono_rep1_vs_spot1 e3p95rep1_mono e3p95spot1_mono 41
+          cmp mono_n40_vs_n100_rep1 e3p98rep1_mono rep1_mono 41
+          rm -f pc/self_rep1_mono.json; gzip pc/*.tsv
+      - uses: actions/upload-artifact@v4
+        with: { name: e6-pancat, path: pc/, retention-days: 90 }
+
+  e6-summary:
+    needs: e6-compare
+    if: inputs.stage == 'frontier-e6-compare'
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: e6-pancat, path: pc }
+      - name: Summary (docs/frontier/FRONTIER_E6.md section 3)
+        run: |
+          BR=${GITHUB_REF#refs/heads/}
+          git fetch -q origin $BR && git checkout -q FETCH_HEAD -- docs/results/tier4_runs
+          T=docs/results/tier4_runs
+          python3 pipeline/benchmark/frontier/e6.py summary frontier_e6.json --pancat pc \
+            --rep1 $T/tier4_e6_n100_p98k311_rep1.json --rep2 $T/tier4_e6_n100_p98k311_rep2.json --e3 $T/tier4_e3_n40_p98k311_rep1.json
+          python3 -c "import json; d=json.load(open('frontier_e6.json')); d['runs']='${{ inputs.from_run }}'; json.dump(d, open('frontier_e6.json','w'), indent=1)"
+      - uses: actions/upload-artifact@v4
+        with: { name: e6-summary, path: frontier_e6.json, retention-days: 90 }
+      - name: Commit the summary to the branch (docs/results/frontier_runs/)
+        if: startsWith(github.ref, 'refs/heads/claude/')
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR=${GITHUB_REF#refs/heads/}
+          for i in 1 2 3 4 5; do
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp frontier_e6.json docs/results/frontier_runs/
+            git add docs/results/frontier_runs/frontier_e6.json
+            git diff --cached --quiet || git commit -q -m "Frontier E6 summary: frontier_e6.json"
+            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+          done

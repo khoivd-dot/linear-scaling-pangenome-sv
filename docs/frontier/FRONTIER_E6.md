@@ -40,8 +40,8 @@ Plan source: [FRONTIER_PLAN.md](FRONTIER_PLAN.md), E6 ("two small additions"). K
   shared paths. `pipeline/benchmark/frontier/e6.py rename` gives every path the name SAMPLE#HAP#CONTIG in both graphs
   (the tool matches paths by name only), and `e6.py parse` fails on the tool's silent failures (paths of different
   length, too few shared paths, no shared breakpoint). D is reported per Mb of compared path sequence. A graph
-  compared with itself must give D = 0 (smoke check in the job). **Running this tool needs Khoa's approval; until
-  then E6 reports questions 1 and 2 only.**
+  compared with itself must give D = 0 (smoke check in the job). Khoa allowed building and running it in a read-only
+  GitHub Actions job on 2026-12-13 (stage `frontier-e6-compare`, given both `tier4-e6` run IDs).
 
 ## 3. Comparisons and how they are read
 
