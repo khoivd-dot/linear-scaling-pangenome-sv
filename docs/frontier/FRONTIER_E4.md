@@ -1,127 +1,196 @@
-# Frontier E4, E2b and E2c: where can a PGGB graph not be trusted, and why? (DRAFT pre-registration)
+# Frontier E4, E2b and E2c: where can a PGGB VCF not be trusted, and why? (DRAFT pre-registration)
 
-> **Status: DRAFT, 2026-12-13.** Plan step 3 of [FRONTIER_PLAN.md](FRONTIER_PLAN.md). Nothing in sections 2-4 has
-> been run. The E4 rules in section 2.4 are frozen by the commit that removes this DRAFT line, before the map is
-> computed. The E3 graphs that supply the E4 labels were built on 2026-12-12 and are kept until 2027-03-13
-> (`keep-49022966323`, `keep-49022976420`, workflow stage `keep-artifacts`).
+> **Status: DRAFT, revised 2026-12-13 after the first advisor review.** Plan step 3 of
+> [FRONTIER_PLAN.md](FRONTIER_PLAN.md). Nothing in sections 2-4 has been run except the pre-freeze pilot in
+> section 5. The E4 rules in section 2.5 are frozen by the commit that removes this DRAFT line, **before the map and
+> before any per-window error label is computed**; the only label-side data seen before the freeze is the
+> callable-BED dry run (section 2.4, check 1), which contains no error information. The E3 graphs that supply the
+> labels were built on 2026-12-12 and are kept until 2027-03-13 (artifacts `keep-49022966323` for `-p 95 -k 79`,
+> `keep-49022976420` for `-p 98 -k 311`, `keep-49022986734` for the `-p 95 -k 79` 17q21.31 spot build; workflow
+> stage `keep-artifacts`).
 
 ## 1. Why these three
 
 E1 showed the released HPRC graph can be called well in segmental duplications (SDs) if each haplotype is walked on
 its own path. E3 showed a positional alignment filter does not fix collapse at 17q21.31. What is still missing is a
-way for a user of a PGGB graph or VCF to know *where* not to trust it, and evidence about *how* HPRC's own
-partitioning places paralogs. E4 builds that map and tests it against measured errors. E2b and E2c are descriptive
-audits of the released release 2 products that explain the map.
+way for a user of a PGGB VCF to know *where* not to trust it, and evidence about *how* HPRC's own partitioning places
+paralogs. E4 builds a map from released alignments and tests it against measured errors. E2b and E2c are
+descriptive audits of the released release 2 products.
 
-## 2. E4: alignment-ambiguity map (the only experiment here with a kill rule)
+## 2. E4: excess-copy map (the only experiment here with a kill rule)
 
 ### 2.1 Map
 
-Source: HPRC release 2's own wfmash alignments of every assembly to GRCh38,
-`pangenomes/freeze/release2/impg/pafs/hprc465vsgrch38.aln.paf.gz` (6.3 GB, streamed, never stored whole). In this PAF
-each query segment maps once (one-to-one chaining), but a GRCh38 interval can receive several segments of the same
-haplotype when that haplotype carries more copies than GRCh38 has at that place.
+Source: HPRC release 2's wfmash alignments of every assembly to GRCh38,
+`pangenomes/freeze/release2/impg/pafs/hprc465vsgrch38.aln.paf.gz` (6,342,372,371 bytes, BGZF, streamed once, never
+stored whole). Each query segment maps once (one-to-one chaining), but a GRCh38 interval can receive several segments
+of one haplotype when that haplotype carries more copies than GRCh38 has there.
 
-For each haplotype *h* and each 10 kb GRCh38 window *w* on chr17 and chr22:
+For each haplotype *h* and each 10 kb GRCh38 window *w* (fixed grid from position 0) on chr17 and chr22:
 
-- collect records of *h* whose target interval overlaps *w* by at least 1 kb;
-- merge their query intervals on the same contig when they are less than 10 kb apart;
-- *c_h(w)* = number of merged query intervals (copies of *w* in *h*).
+- keep records of *h* whose target interval overlaps *w*;
+- merge records of the same query contig and strand whose query intervals are less than 10 kb apart **and** whose
+  target intervals overlap or are within 10 kb (so the two flanks of an insertion, deletion or chain split stay one
+  copy);
+- *c_h(w)* = the median, over the bases of *w* that *h* covers, of the number of merged intervals whose target
+  interval covers that base (target depth). *h* covers *w* if at least 1 kb of *w* has depth ≥ 1.
 
-**A(w)** = share of haplotypes with *c_h(w)* ≥ 2 among haplotypes with *c_h(w)* ≥ 1. Windows covered by fewer than
-50 haplotypes get no score.
+**A(w)**, the *excess-copy share*, is the share of haplotypes with *c_h(w)* ≥ 2 among the haplotypes that cover *w*.
+Windows covered by fewer than 50 haplotypes get no score.
 
 Panel: every haplotype in the PAF except GRCh38, CHM13 and the 20 people whose graphs supply the labels
 (`tier4/haps_e3.tsv`), so the map never sees the haplotypes it is scored on.
 
-Deviations from the plan, fixed now: GRCh38 instead of CHM13 windows (the labels are in GRCh38, so no liftover), and
-direct counting from the PAF instead of `impg query -x` (no transitive hops; the count is the quantity the plan
-describes, and it is simpler to test). As a cross-check, `impg query -x` (impg 0.4.1 from the pinned image) is run
-on 20 windows and its copy counts are reported next to ours; this check does not decide anything.
+**Deviations from the plan, fixed now.** GRCh38 instead of CHM13 windows (the labels are in GRCh38), and a direct
+count from the one-to-one PAF instead of `impg query -x`. This changes the quantity. The plan's share counted every
+homologous copy that a transitive search returns, paralogs included. Ours counts only copies **beyond GRCh38's own**
+at that place, so copy-neutral paralogy is invisible to it. No `impg` cross-check is run: on this star-shaped PAF a
+transitive query can only hop through GRCh38, which makes the check nearly tautological.
+
+**Map QC (a bug check, not a test of the hypothesis).** Among windows with GIAB v3.3 segdup fraction 0, at least
+95 % must have *A(w)* ≤ 0.05. If not, the map is reported as broken and is not scored until the cause is found and
+recorded under Deviations.
 
 ### 2.2 Labels
 
 E3's monolithic graphs (40 haplotypes from 20 people, PGGB `-s 10000` with HPRC's `-p 98 -k 311` and `-p 95 -k 79`)
-at 22q11.2 (chr22:18.6-21.5 Mb) and 17q21.31 (chr17:45.4-46.6 Mb), called with `vg deconstruct` + `vcfbub -l 0 -a
-10000` (the repository's scoring setting; `-a 100000` drops nested sites in collapsed duplications) and scored with the Tier 4 truth (`score_vs_truth.py`, truvari, each haplotype's callable BED). Each
-false-negative and false-positive record is assigned to the 10 kb window that holds its position.
+at 22q11.2 (chr22:18.6-21.5 Mb, 290 windows) and 17q21.31 (chr17:45.4-46.6 Mb, 120 windows), called with
+`vg deconstruct` + `vcfbub -l 0 -a 10000` (the repository's scoring setting) and scored with the Tier 4 truth
+(`score_vs_truth.py`: truvari, each haplotype's callable BED). Counts come from the `truvari_all_*` outputs only
+(the `sv` run benches the same SVs again). An FN is placed by the truth record's POS, an FP and a TP-comp by the
+call's POS, a TP-base by the truth record's POS.
 
-A window is **scorable** if at least 20 of the 40 haplotypes have at least half of it inside their callable BED. A
-scorable window is an **error window** if at least 4 haplotypes (10 %) have at least one FN or FP in it.
+For each window *w* and each haplotype *h* whose callable BED covers at least half of *w*, count FN, FP and TP-base.
+A window is **scorable** if at least 20 of the 40 haplotypes count, and it has at least 50 summed truth records
+(TP-base + FN). The window error rate is *e(w)* = Σ_h (FN + FP) / Σ_h (TP-base + FN + FP) over the counted
+haplotypes. **Primary label:** *e(w)* in the top quartile of scorable windows **within its locus** (ties broken
+toward non-error). Secondary label, reported only: *e(w)* ≥ 0.15.
+
+The claim is about the **`vg deconstruct` VCF** of a PGGB graph, the product users of released HPRC calls have. E1
+and the E3c addendum showed path-walk beats `vg deconstruct` by 0.06-0.10 in-SD F1 on the same graphs, so the
+path-walk label (section 2.3) is the one that tells caller error from graph error.
 
 ### 2.3 Tests
 
-- **Primary:** ROC AUC of *A(w)* for error windows, `-p 98 -k 311`, both loci pooled.
-- **Replication:** the same at `-p 95 -k 79`.
-- **Added value over the SD annotation:** AUC of *A(w)* minus AUC of the window's GIAB v3.3 segdup fraction (the
-  BED the scorer already uses), paired.
-- **Inside SDs only:** AUC of *A(w)* among windows with segdup fraction ≥ 0.5.
-- **Secondary label:** the same primary test with path-walk calls (`pathwalk_call.py --refill-ends`) instead of
-  `vg deconstruct`.
-- **Small-panel sensitivity:** *A(w)* from 20 haplotypes (10 people) not in the label set, chosen as the first 10
-  people in alphabetical order with both haplotypes in the PAF.
+- **Primary:** stratified ROC AUC of *A(w)* for error windows at `-p 98 -k 311`: the share of (error, non-error)
+  window pairs **from the same locus** in which the error window has the higher *A*, ties counted as 1/2, pooled
+  over the two loci by pair count. Per-locus AUCs are always reported next to it.
+- **Across PGGB settings:** the same at `-p 95 -k 79` (same truth, haplotypes, windows and map, so this is
+  consistency across settings, not a replicate).
+- **Added value over the SD annotation:** stratified AUC of *A(w)* minus stratified AUC of the window's GIAB v3.3
+  segdup fraction (the BED the scorer uses), paired over the same resamples.
+- **Inside SDs only:** the primary AUC among windows with segdup fraction ≥ 0.5, reported only if at least 3
+  duplication blocks hold both labels.
+- **Path-walk label:** the primary test with `pathwalk_call.py --refill-ends` calls instead of `vg deconstruct`.
+- **Small panel:** *A(w)* from 20 haplotypes (10 people) outside the label set, drawn with seed 1 and stratified by
+  1000 Genomes superpopulation (2 people from each of AFR, AMR, EAS, EUR, SAS), people with both haplotypes in the
+  PAF only.
+- **Baselines** (descriptive): mean wfmash MAPQ (PAF column 12) of panel records overlapping *w*; GRCh38 path revisit
+  share per window in the label graph; truth-record density per window (a confound check, not a predictor).
+- **Sensitivity:** unscored windows (fewer than 50 covering haplotypes) set to *A* = 1 and to *A* = 0; 5 kb and
+  20 kb windows; precision-recall AUC next to the ROC AUC.
+- **Label noise ceiling:** 17q21.31 labels from the `-p 95 -k 79` spot build versus rep 1, Cohen's kappa.
 
-Intervals: block bootstrap over 100 kb blocks of windows, 2,000 resamples, seed 1, percentile 95 % intervals.
+Inference, all with seed 1 and 2,000 draws:
 
-### 2.4 Rules (frozen with this document)
+- **Circular-shift null** within each locus: shift *A* along the locus by a uniform random offset of at least 500 kb
+  (wrapping at the locus ends), keep labels fixed, recompute the stratified AUC. One-sided p = share of shifts with
+  AUC ≥ observed. At 17q21.31 (1.2 Mb) offsets run from 500 to 700 kb.
+- **Interval:** block bootstrap with 500 kb blocks within each locus, percentile 95 %. The 100 kb block interval is
+  a sensitivity analysis only.
 
-1. **Kill:** primary AUC < 0.70. Then E4 is reported as a failed map and E2b/E2c stay descriptive.
-2. **Pass:** primary AUC ≥ 0.70 and its interval lower bound > 0.5.
-3. **Replicates:** the replication AUC is also ≥ 0.70. Otherwise the result is reported as setting-dependent.
-4. **Adds beyond SD annotation:** claimed only if the paired AUC difference has an interval that excludes 0. If it
-   does not, the write-up says the map recovers the SD annotation and nothing more.
-5. **Uninformative, not a kill:** fewer than 20 error windows or fewer than 20 non-error windows. Then the write-up
-   reports the counts and no verdict.
-6. Inside-SD, path-walk and small-panel results are reported whatever they show and never become the claim.
+The effective sample size is the number of duplication blocks (LCR22A-D and the 17q21.31 complex), not the number of
+windows; the write-up lists the blocks.
 
-Expected sizes: 290 + 120 = 410 windows before the scorable filter.
+### 2.4 Checks on the labels (reported whatever they show)
+
+1. **Dry run before the freeze** (callable BEDs only): scorable windows per locus and per SD stratum. Committed with
+   the freeze.
+2. After the run: Spearman(*A*, share of label haplotypes callable), and the AUC of *A* for unscorable versus
+   scorable. If more than 25 % of windows with *A* ≥ 0.2 are unscorable, the write-up says the test is restricted to
+   windows where most label people carry a single copy.
+3. Windows with *A* ≥ 0.9 (likely GRCh38 collapses) are a separate stratum, and the primary AUC is repeated without
+   them.
+
+### 2.5 Rules (frozen with this document)
+
+Applied in the order below. Rules 4 and 5 are evaluated only if rule 3 passes (fixed-sequence gatekeeping, so no
+multiplicity correction).
+
+1. **Map QC** (section 2.1) must pass, or nothing below is evaluated.
+2. **Uninformative:** fewer than 20 windows or fewer than 3 separate 500 kb blocks in either class at either locus.
+   Reported with counts and no verdict.
+3. **Kill:** primary AUC < 0.70. **Pass:** primary AUC ≥ 0.70, bootstrap lower bound > 0.5, circular-shift
+   p < 0.05, and each per-locus AUC > 0.5. **Inconclusive:** AUC ≥ 0.70 but any other pass condition fails; neither a
+   pass nor a kill.
+4. **Consistent across settings:** the `-p 95 -k 79` AUC is also ≥ 0.70. Otherwise "setting-dependent".
+5. **Adds beyond the SD annotation:** claimed only if the interval of the AUC difference lies entirely above 0. If it
+   lies entirely below 0, the write-up says the map is worse than the SD annotation; otherwise, that the map does
+   not separate from it.
+6. Inside-SD, path-walk, small-panel, baseline and sensitivity results are reported whatever they show and never
+   become the claim.
+
+**Wording rule.** A pass means *A(w)* predicts where `vg deconstruct` calls disagree with the alignment-based truth.
+On its own it does not say which of the two is wrong: the truth is a single winnowmap alignment, weakest where *A* is
+high.
 
 ## 3. E2b: do released graph nodes join different GRCh38 loci?
 
 Descriptive, no kill rule. Released `p98-k311` by-chromosome GFAs (chr22 3.5 GB compressed; chr17 checked for size
-first, run only if under 6 GB), cut to 22q11.2 and 17q21.31 with `extract_locus.py` (E1b).
+first, run only if under 6 GB), cut to 22q11.2 and 17q21.31 by a new mode of `extract_locus.py` (tests first) that
+keeps **every** haplotype path's steps on nodes of the GRCh38 locus subpath, with no stretch or paralogous-copy
+filter, and records each step's contig offset.
 
-For each node in the locus subgraph and each traversal of it by a haplotype path, project the traversal's offset in
-that haplotype to GRCh38 through the same `hprc465vsgrch38` PAF (CIGAR walk). **Locus consistency L(n)** = number of
-distinct GRCh38 positions among the node's traversals, where positions within 10 kb count as one. Report per 10 kb
-GRCh38 window: the bp-weighted share of nodes with L ≥ 2, inside and outside SDs, and its Spearman correlation with
-E4's *A(w)* and with E2a's per-window misses.
+The projection index holds every PAF record (with its `cg:Z` CIGAR) of every query contig that has at least one step
+on a locus node: pass 1 over the GFA finds the contigs, pass 2 over the PAF keeps their records. Each traversal's
+contig offset is projected to GRCh38 by a CIGAR walk; traversals that cannot be projected are counted and reported.
+
+**Locus consistency L(n):** sort a node's projected positions, start a new cluster at any gap over 10 kb, and count
+clusters that hold traversals from at least 2 haplotypes (so one misassembly cannot raise L). Report per 10 kb GRCh38
+window the bp-weighted share of nodes with L ≥ 2, inside and outside SDs, and its Spearman correlation with *A(w)*
+and with E2a's per-window misses. The correlation with *A* is partly mechanical (both come from the same PAF's
+placement of extra copies) and is not independent support.
 
 Dropped from the plan: comparing traversal copy number with assembly k-mer copy number. A haplotype path spells its
-assembly, so the two agree by construction; the question that matters is whether the copies come from different
-GRCh38 loci, which L(n) answers.
+assembly, so the two agree by construction; whether the copies come from different GRCh38 loci is what L(n) asks.
 
 ## 4. E2c: does HPRC's partitioning put paralog copies together?
 
-Descriptive, no kill rule. Inputs: the 466 release 2 tracepoint alignment files
-(`impg/tpas/*.tpa`, 25 GB in total; these alignments are sparse, each target file holds about 40 other haplotypes),
-impg 0.4.1 from the pinned image (the version HPRC release 2 names).
+Descriptive, no kill rule. A **reconstruction** of HPRC's partitioning for the five locus chromosomes, not a copy of
+its genome-wide run: `impg partition` is greedy and order-dependent. Inputs: the 466 release 2 tracepoint alignment
+files (`impg/tpas/*.tpa`, one per assembly, whole genome each, 25.1 GB in total) and impg 0.4.1 from the pinned image,
+the version the HPRC release 2 paper names. Flags from the HPRCv2 README (commit recorded in the run JSON):
+`-w 1000000 -m 5 --min-missing-size 10000 -d 1000000 --min-transitive-len 1000 --selection-mode total`, starting from
+the CHM13 chromosome of each locus.
 
-Command, with HPRC's flags from the HPRCv2 README: `impg partition -w 1000000 -m 5 --min-missing-size 10000
--d 1000000 --min-transitive-len 1000 --selection-mode total`, starting from CHM13's chromosome for each locus (chr22,
-chr17, chr16, chr7, chr5), one job per chromosome. If a job cannot finish in 5.5 h on a GitHub runner, the fallback
-is `impg query -x -m 5 --min-transitive-len 1000 -d 1000000` from the CHM13 1 Mb windows that contain the locus,
-and the write-up says so.
+Run rule: one job. It frees runner disk, and stops unless at least 60 GB of disk (root plus `/mnt`) and 14 GB of
+memory are available. It downloads the TPAs once, builds the index, and times one partition of CHM13 chr22. If the
+extrapolated time for the five chromosomes exceeds 5 h, it falls back to `impg query -x -m 5 --min-transitive-len
+1000 -d 1000000` from the CHM13 1 Mb windows holding the five loci. If a gate fails, E2c is reported as not run, with
+the measured numbers. Release 2 does not publish its partition lists (bucket listing of `pangenomes/freeze/release2/`,
+2026-12-13).
 
 Report, for each locus: the partition(s) holding its GRCh38 intervals; every GRCh38 interval of at least 10 kb in
 those partitions, flagged as SD or not; and per haplotype, how many copies of each SD block fall in one partition. A
-pair of paralog copies in one partition means the per-partition PGGB build could merge them, as our `sdgroup` arm did
-in Tier 3.
+pair of paralog copies in one partition means the per-partition PGGB build *could* merge them. The E3c addendum found
+that chunking changes path-walk in-SD F1 by at most 0.0023, so co-partitioning is a possible merge route, not a
+demonstrated cause of error.
 
 ## 5. Run plan
 
-One workflow stage, `frontier-e4`, from a pushed commit:
+Workflow stage `frontier-e4`, from a pushed commit:
 
-- `e4-map`: stream the GRCh38 PAF once, write *A(w)* for chr17 and chr22 (both panels) and the E2b projection index.
-- `e4-labels`: per setting, download `keep-<run>`, call and score the two monolithic graphs, write per-window
-  FN/FP counts per haplotype.
-- `e2b-locus`: per locus, cut the released graph and compute L(n).
-- `e2c-partition`: per chromosome, download the TPAs and run the partition.
-- `e4-summary`: compute the tests and commit `docs/results/frontier_runs/frontier_e4_rep1.json`.
+- **Pilot, before the freeze** (`rep=pilot`): the callable-BED dry run (section 2.4, check 1) and the E2c disk,
+  memory and timing gates. It computes no map and no error label.
+- **Full run, after the freeze:** `e4-map` (one PAF stream: *A(w)* for both panels, MAPQ baseline, and the E2b
+  contig records), `e4-labels` (per setting: download `keep-<run>`, call and score both monolithic graphs, per-window
+  counts), `e2b-locus` (per locus), `e2c-partition` (one job), `e4-summary` (tests; commits
+  `docs/results/frontier_runs/frontier_e4_rep1.json`).
 
-Budget: about 10 runner-hours, as the plan said.
+Runner budget: E4 about 3 h, E2b about 3 h, E2c at most 6 h.
 
 ## 6. What would make this obsolete
 
-A published orthology-ambiguity or "distrust" track for HPRC release 2, or an impg release that changes partition
-semantics. Neither was found when this was written.
+A published excess-copy, orthology-ambiguity or "distrust" track for HPRC release 2; an impg release that changes
+partition semantics; a release 3 or new alignment set that changes the GRCh38 PAF. None was found when this was
+written.
