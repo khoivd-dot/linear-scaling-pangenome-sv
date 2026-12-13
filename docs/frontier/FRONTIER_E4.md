@@ -6,8 +6,8 @@
 > before any per-window error label is computed**; the only label-side data seen before the freeze is the
 > callable-BED dry run (section 2.4, check 1), which contains no error information. The E3 graphs that supply the
 > labels were built on 2026-12-12 and are kept until 2027-03-13 (artifacts `keep-49022966323` for `-p 95 -k 79`,
-> `keep-49022976420` for `-p 98 -k 311`, `keep-49022986734` for the `-p 95 -k 79` 17q21.31 spot build; workflow
-> stage `keep-artifacts`).
+> `keep-49022976420` for `-p 98 -k 311`, `keep-49022986734` for the `-p 95 -k 79` 17q21.31 spot build, uploaded by
+> keep-artifacts runs 49064325416, 49064327107 and 49064328535).
 
 ## 1. Why these three
 

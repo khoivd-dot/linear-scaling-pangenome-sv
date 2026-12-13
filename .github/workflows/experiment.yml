@@ -1665,13 +1665,13 @@ jobs:
   # ---------------------------------------------------------------- Frontier E4, E2b, E2c (docs/frontier/FRONTIER_E4.md)
   # rep=pilot: callable-BED dry run (no error labels, no map) and E2c's genome-wide impg partition with its gates.
   e4-dryrun:
-    if: inputs.stage == 'frontier-e4' && inputs.rep == 'pilot'
+    if: inputs.stage == 'frontier-e4' && (inputs.rep == 'pilot' || inputs.rep == 'dryrun')
     runs-on: ubuntu-latest
     env: { W: /home/runner/work4 }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
-        with: { name: keep-49022976420, path: /home/runner/work4/keep, run-id: "49022976420", github-token: "${{ github.token }}" }
+        with: { name: keep-49022976420, path: /home/runner/work4/keep, run-id: "49064327107", github-token: "${{ github.token }}" }   # keep run of E3 run 49022976420
       - name: Dry run (section 2.4 check 1)
         run: |
           TD=$(dirname "$(find $W/keep -name 'r22_*_1.bed' | head -1)"); SD=$(find $W/keep -name segdups.bed | head -1)
