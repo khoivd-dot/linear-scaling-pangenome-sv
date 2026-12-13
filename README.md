@@ -54,7 +54,7 @@ What to take from it:
 - **Replicate everything.** The pinned PGGB image is not deterministic: two monolithic builds of the same input differed by up to 9 nodes and 47 bp in small builds, which is the size of most effects above, and by 205 nodes and 3.2 kb at 100 haplotypes ([E6](docs/frontier/FRONTIER_E6.md)).
 - **seqwish bug, fixed here.** The pinned PGGB build (commit 4225c6c) passes its default `-B 10M` to seqwish unparsed, so any input sequence over about 1 Mb comes out under-collapsed (22q11.2: 12.3 Mb of node sequence instead of 4.3 Mb). `config/pipeline.yaml` now sets `transclose_batch: 100000000` and every runner passes it; set `PGGB_TRANSCLOSE_BATCH=pggb-default` to get the old behaviour. The 1 Mb chr21 results are not affected.
 
-The paper draft covers Tiers 1-4 and is in [docs/paper/manuscript.md](docs/paper/manuscript.md), with its five figures in [docs/paper/figures/](docs/paper/figures/) (regenerate with `python scripts/make_paper_figures.py`).
+The paper draft (revised 2026-12-13, all tiers and frontier experiments) is [docs/paper/manuscript.md](docs/paper/manuscript.md), generated from `manuscript.src.md` by `python3 docs/paper/number_refs.py`. Every number in it comes from the ledger scripts in [docs/paper/ledger/](docs/paper/ledger/), which read the committed result files; [paper-ledger.md](docs/paper/paper-ledger.md) lists the open items and [verification-report.md](docs/paper/verification-report.md) says what is still missing before submission. The November draft and its five figures are kept in [docs/history/manuscript-2026-11-28.md](docs/history/manuscript-2026-11-28.md) and [docs/paper/figures/](docs/paper/figures/).
 
 ## Results figures
 
@@ -405,7 +405,7 @@ flowchart LR
 | `docs/frontier/` | Frontier write-ups, pre-registrations and advisor reviews (`FRONTIER_*.md`) |
 | `docs/results/` | Result data: `tier1_controls.json`, `tier2.json`, `tier3.json`, `tier3_path_revisits_*.tsv`, `recombination_chunks_comparison.json`, `tier4_runs/` and `frontier_runs/` (one JSON per GitHub run, committed by the workflow), `tier5/` (paralog pairs) |
 | `docs/figures/` | README figures, legends and source data (generated) |
-| `docs/paper/` | Manuscript draft and its figures |
+| `docs/paper/` | Manuscript source and generated draft, evidence ledger scripts, verified references, figures |
 | `docs/methods/` | Methods, architecture, static-results architecture, demo walkthrough, DNAnexus operations |
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
