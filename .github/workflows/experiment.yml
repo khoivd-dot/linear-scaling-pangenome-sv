@@ -11,7 +11,7 @@ on:
       stage:
         description: "What to run"
         type: choice
-        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3, tier4-e3c]
+        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3, tier4-e3c, keep-artifacts]
         default: tier4-hard
       reps:
         description: "Replicates (tier3-e1e2 only)"
@@ -28,7 +28,7 @@ on:
         description: "Replicate label (tier4, frontier-e2, frontier-e1b; frontier-plant: also the planting seed)"
         default: "1"
       from_run:
-        description: "Tier 4: re-summarize the res-* artifacts of this earlier run ID instead of building (tier4-e3c: the tier4-e3 run whose builds to call); frontier-realistic: reuse its ho-panels instead of building"
+        description: "Tier 4: re-summarize the res-* artifacts of this earlier run ID instead of building (tier4-e3c: the tier4-e3 run whose builds to call; keep-artifacts: the run whose builds and truth to keep for 90 days); frontier-realistic: reuse its ho-panels instead of building"
         default: ""
       pathwalk:
         description: "Tier 4: also call the monolithic graphs with frontier/pathwalk_call.py (experiment E1)"
@@ -1643,3 +1643,21 @@ jobs:
         with: { name: "e3-gonogo-rep${{ inputs.rep }}", path: "frontier_e3_gonogo_*.json", retention-days: 90 }
       - uses: actions/upload-artifact@v4
         with: { name: "e3-paf-rep${{ inputs.rep }}", path: "/home/runner/work4/in/r17.*.paf", retention-days: 30 }
+
+  # ---------------------------------------------------------------- keep-artifacts
+  # Re-upload an earlier run's monolithic/windows0 builds and truth with 90-day retention (build and truth
+  # artifacts expire after 5 days). Frontier E4 scores per-window errors on the E3 graphs (docs/frontier/FRONTIER_E4.md).
+  keep:
+    if: inputs.stage == 'keep-artifacts' && inputs.from_run != ''
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { pattern: "build-*.mono.*", path: keep/builds, run-id: "${{ inputs.from_run }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        continue-on-error: true   # a spot-check run built r17 only
+        with: { pattern: "build-*.windows0.*", path: keep/builds, run-id: "${{ inputs.from_run }}", github-token: "${{ github.token }}" }
+      - uses: actions/download-artifact@v4
+        with: { name: truth, path: keep/truth, run-id: "${{ inputs.from_run }}", github-token: "${{ github.token }}" }
+      - run: find keep -maxdepth 2 | sort | head -40 && du -sh keep && find keep -name final.gfa | sort
+      - uses: actions/upload-artifact@v4
+        with: { name: "keep-${{ inputs.from_run }}", path: keep/, retention-days: 90 }
