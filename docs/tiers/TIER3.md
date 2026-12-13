@@ -191,8 +191,8 @@ E1 and E2 conclusions do not rest on one lucky build. Rep2 ran faster on the
 same machine (22q11.2 monolithic 291 s against 383 s wall), and the grouped
 22q11.2 job again took longer than the whole monolithic build (307 s against
 291 s). Per-path revisit counts are in
-[`tier3_path_revisits_rep1.tsv`](tier3_path_revisits_rep1.tsv) and
-[`tier3_path_revisits_rep2.tsv`](tier3_path_revisits_rep2.tsv).
+[`tier3_path_revisits_rep1.tsv`](../results/tier3_path_revisits_rep1.tsv) and
+[`tier3_path_revisits_rep2.tsv`](../results/tier3_path_revisits_rep2.tsv).
 
 ## E4: 10 Mb of chr21
 
@@ -311,7 +311,7 @@ On chr21 the `-p 98` graphs score the same as at `-p 90` (F1 0.981, SV F1
   (17q21.31 0.862 against 0.743; 22q11.2 0.929 against 0.903) and still
   trails windows0 at `-p 98` (0.941 and 0.965). Revisits fall from 10.5% to
   6.4% in 17q21.31 and from 9.0% to 7.7% in 22q11.2, against 2.6% and 2.3%
-  for windows0 ([`tier3_path_revisits_p98.tsv`](tier3_path_revisits_p98.tsv)).
+  for windows0 ([`tier3_path_revisits_p98.tsv`](../results/tier3_path_revisits_p98.tsv)).
   Higher identity reduces paralog merging; it does not stop it.
 - **The best graphs in this study are chunked graphs at `-p 98`.** In
   17q21.31 they reach F1 0.941 and find all 9 truth SVs with no false
@@ -359,5 +359,5 @@ Scripts as run are in `pipeline/benchmark/tier3/`; `setup_inputs.sh`,
 for the order. The same
 stages run on a GitHub runner from `.github/workflows/experiment.yml`.
 `summarize.py RUNS tier3.json --scale SCALE_RUNS --p98 RUNS_P98` writes
-[`tier3.json`](tier3.json) (`truth` uses `-a 100000`, `truth_a10k` uses
+[`tier3.json`](../results/tier3.json) (`truth` uses `-a 100000`, `truth_a10k` uses
 `-a 10000`).

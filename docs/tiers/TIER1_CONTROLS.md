@@ -152,4 +152,4 @@ python3 pipeline/benchmark/compare_chunking.py runs/rep1 --mono fa/mono/_mono.fa
 python3 pipeline/benchmark/seam_metrics.py runs/rep1 --manifests windows0=windows0.tsv --truvari $(which truvari)
 ```
 
-Raw numbers for every build: [`tier1_controls.json`](tier1_controls.json).
+Raw numbers for every build: [`tier1_controls.json`](../results/tier1_controls.json).

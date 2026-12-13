@@ -324,4 +324,4 @@ Scripts as run are in `pipeline/benchmark/tier2/`:
   layouts).
 - `hard_prepare.sh`, `hard_fetch_align.sh`, `hard_run_fixb.sh`: section 6.
 
-Raw numbers: [`tier2.json`](tier2.json).
+Raw numbers: [`tier2.json`](../results/tier2.json).

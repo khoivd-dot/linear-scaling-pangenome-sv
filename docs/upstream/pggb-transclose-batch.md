@@ -61,5 +61,5 @@ Before posting: check which seqwish the current pggb image bundles. We have not 
 seqwish releases parse `10M` themselves; if they do, the bug only
 affects images that bundle an older seqwish, like the one above.
 
-Full write-up: https://github.com/khoivd-dot/linear-scaling-pangenome-sv/blob/main/docs/TIER2.md
+Full write-up: https://github.com/khoivd-dot/linear-scaling-pangenome-sv/blob/main/docs/tiers/TIER2.md
 (section 1).

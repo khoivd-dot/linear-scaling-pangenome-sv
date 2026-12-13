@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier E3 analysis (docs/FRONTIER_E3.md section 4): paired arm-minus-M differences and the pre-registered rules.
+"""Frontier E3 analysis (docs/frontier/FRONTIER_E3.md section 4): paired arm-minus-M differences and the pre-registered rules.
 
     e3_analyse.py SUMMARY.json OUT.json [--labels tier4/haps_e3_labels.tsv] [--stats DIR]
                   [--other SUMMARY_p98k311.json] [--spot SUMMARY_spot.json] [--plant PLANT.json]

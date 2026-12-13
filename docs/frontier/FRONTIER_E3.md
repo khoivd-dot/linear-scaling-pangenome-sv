@@ -54,7 +54,7 @@ Parkinson's disease and progressive supranuclear palsy. HPRC's released p95-k79 
 laced build, not our graph) also scores low there: in-SD F1 0.616, precision 0.565
 ([FRONTIER_E2.md](FRONTIER_E2.md), `vcfbub -a 10000`). Whether it has the same cause is not tested.
 
-Tier 5 ([TIER5.md](TIER5.md)) adds one reason not to fix this with cuts: at `-p 98`, one extra cut
+Tier 5 ([TIER5.md](../tiers/TIER5.md)) adds one reason not to fix this with cuts: at `-p 98`, one extra cut
 between paralogous copies in a chunked build (sdsplit against windows0) dropped in-SD recall from
 0.876 to 0.541, and the graph held 110-114 kb more sequence, which Tier 5 reads as sequence no longer
 aligned to its truth copy.
@@ -205,12 +205,12 @@ clinical loci; any comparison with HPRC's impg partition graph.
 - [x] Truth availability: all 20 people have both HPRC winnowmap GRCh38 BAMs and indexes (HTTP check,
       2026-12-12), so QC gate 2 can only fail on callable coverage, which is known after the truth job.
 - [x] H1/H2 labels, without building graphs (`frontier/e3_labels.py`, 2026-12-12,
-      [`tier4/haps_e3_labels.tsv`](../pipeline/benchmark/tier4/haps_e3_labels.tsv)): 36 H1, 4 H2. A haplotype is H2
+      [`tier4/haps_e3_labels.tsv`](../../pipeline/benchmark/tier4/haps_e3_labels.tsv)): 36 H1, 4 H2. A haplotype is H2
       when more of MAPT (GRCh38 chr17:45,894,527-46,028,334) aligns to its contig on the opposite strand than on the
       same strand in its HPRC minigraph-cactus chain. All 40 are unambiguous: the four H2 haplotypes (HG00344#2,
       HG01433#1, NA20503#2, NA20809#2) have about 132 kb of MAPT on the opposite strand and none on the same strand.
 - [x] Go/no-go wfmash-only run (approved by Khoa 2026-12-12; run 49006507210, stage `frontier-e3-gonogo`,
-      [`frontier_e3_gonogo_rep1.json`](frontier_runs/frontier_e3_gonogo_rep1.json)): **go**. See below.
+      [`frontier_e3_gonogo_rep1.json`](../results/frontier_runs/frontier_e3_gonogo_rep1.json)): **go**. See below.
 - [x] Filter scripts written with unit tests (synthetic PAF with a planted cross-copy record and an
       unprojectable record): `frontier/e3_paf_filter.py` (arms F and R), `tests/test_e3.py`.
 - [x] Workflow stage `tier4-e3` and analysis script `frontier/e3_analyse.py` (see "How it runs").
@@ -276,7 +276,7 @@ Stage `tier4-e3` of `.github/workflows/experiment.yml`, three dispatches from th
   shared PAF, arms M and F, path-walk calls.
 - `t4-summary`: `tier4/summarize.py`, then `frontier/e3_analyse.py`, which computes the paired F minus M
   differences, the bootstrap intervals, the five rules and the verdict. Summaries are committed to
-  `docs/tier4_runs/tier4_e3_n40_<pggb>_rep<rep>.json` and `docs/frontier_runs/frontier_e3_*.json`. The rules need
+  `docs/results/tier4_runs/tier4_e3_n40_<pggb>_rep<rep>.json` and `docs/results/frontier_runs/frontier_e3_*.json`. The rules need
   all three dispatches, so the final verdict is recomputed with `e3_analyse.py` from the three committed summaries
   and the planted result once the last one lands.
 
@@ -305,11 +305,11 @@ same records.
 
 Runs 49022966323 (`p95k79`, rep 1), 49022976420 (`p98k311`, rep 1) and 49022986734 (`p95k79`, spot check),
 all from the frozen commit 5318a8e, all jobs successful. Summaries:
-[`tier4_e3_n40_p95k79_rep1.json`](tier4_runs/tier4_e3_n40_p95k79_rep1.json),
-[`tier4_e3_n40_p98k311_rep1.json`](tier4_runs/tier4_e3_n40_p98k311_rep1.json),
-[`tier4_e3_n40_p95k79_repspot1.json`](tier4_runs/tier4_e3_n40_p95k79_repspot1.json); analysis
-[`frontier_e3_p95k79_rep1.json`](frontier_runs/frontier_e3_p95k79_rep1.json) and planted variants
-[`frontier_e3_plant_rep1.json`](frontier_runs/frontier_e3_plant_rep1.json). The run's own analysis already had the
+[`tier4_e3_n40_p95k79_rep1.json`](../results/tier4_runs/tier4_e3_n40_p95k79_rep1.json),
+[`tier4_e3_n40_p98k311_rep1.json`](../results/tier4_runs/tier4_e3_n40_p98k311_rep1.json),
+[`tier4_e3_n40_p95k79_repspot1.json`](../results/tier4_runs/tier4_e3_n40_p95k79_repspot1.json); analysis
+[`frontier_e3_p95k79_rep1.json`](../results/frontier_runs/frontier_e3_p95k79_rep1.json) and planted variants
+[`frontier_e3_plant_rep1.json`](../results/frontier_runs/frontier_e3_plant_rep1.json). The run's own analysis already had the
 other two summaries and the planted result; rerunning `e3_analyse.py` locally on the committed files gives the
 same rules and verdict.
 
@@ -397,8 +397,8 @@ have about twice the revisits of H1 in M and F (0.31 and 0.27), 1.5 times in R, 
 changes nothing in SDs (+0.0020) and costs 0.0043 outside them. At `-p 98 -k 311`, F minus M at 17q21.31 in-SD
 is -0.0095 [-0.0138, -0.0001] paired (medians 0.958 against 0.965), and F has 2 haplotypes below 0.8
 (HG00232#1 and NA20809#2, an H2 haplotype) against M's 1. Full summaries also in
-[`frontier_e3_p98k311_rep1.json`](frontier_runs/frontier_e3_p98k311_rep1.json) and
-[`frontier_e3_p95k79_repspot1.json`](frontier_runs/frontier_e3_p95k79_repspot1.json).
+[`frontier_e3_p98k311_rep1.json`](../results/frontier_runs/frontier_e3_p98k311_rep1.json) and
+[`frontier_e3_p95k79_repspot1.json`](../results/frontier_runs/frontier_e3_p95k79_repspot1.json).
 
 **Arm C has no path-walk result.** Path-walk on the stitched chunked graphs scored no calls (0 true and 0 false
 positives for all 40 haplotypes, both loci, both settings); see "Deviations". No monolithic arm is affected:

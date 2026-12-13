@@ -1,5 +1,5 @@
 name: Experiment
-# Long benchmark runs on GitHub runners instead of a cloud session (docs/TIER3.md, docs/TIER4.md).
+# Long benchmark runs on GitHub runners instead of a cloud session (docs/tiers/TIER3.md, docs/tiers/TIER4.md).
 # Start it from the Actions tab (Run workflow) on any pushed branch; results come back as an artifact.
 # tier3-* stages run on one runner. tier4-* stages fan out: one job per sample to align and project,
 # one job per chunk (and one for the monolithic graph) to build, one job per graph to stitch and score.
@@ -47,7 +47,7 @@ on:
         description: "frontier-realistic: genotype only these held-out people (comma-separated; empty = all of tier4/haps_realistic.tsv)"
         default: ""
       masked_index:
-        description: "frontier-realistic: realistic test 2 (docs/FRONTIER_REALISTIC2.md: masked-chr22 PanGenie index, tier4/haps_realistic2.tsv, NA12878 vs GIAB HG001); frontier-diagnose: also try the coverage-estimate fixes (masked-chr22 index, PanGenie -c)"
+        description: "frontier-realistic: realistic test 2 (docs/frontier/FRONTIER_REALISTIC2.md: masked-chr22 PanGenie index, tier4/haps_realistic2.tsv, NA12878 vs GIAB HG001); frontier-diagnose: also try the coverage-estimate fixes (masked-chr22 index, PanGenie -c)"
         type: boolean
         default: false
       reads_from:
@@ -59,7 +59,7 @@ env:
   MASKED_INDEX: ${{ inputs.masked_index && '1' || '0' }}   # frontier/masked_ref.sh index (diagnose fix arms; realistic test 2)
   REALISTIC_TABLE: ${{ inputs.stage == 'frontier-realistic' && inputs.masked_index && 'haps_realistic2.tsv' || '' }}   # frontier/realistic.py people
   GIAB_HG001: ${{ inputs.stage == 'frontier-realistic' && inputs.masked_index && '1' || '0' }}   # tier4/truth.sh: NA12878 truth
-  E3_SETTING: ${{ inputs.pggb }}   # tier4/sets.py e3 arms per setting (frontier E3, docs/FRONTIER_E3.md)
+  E3_SETTING: ${{ inputs.pggb }}   # tier4/sets.py e3 arms per setting (frontier E3, docs/frontier/FRONTIER_E3.md)
   E3_SPOT: ${{ inputs.stage == 'tier4-e3' && startsWith(inputs.rep, 'spot') && '1' || '0' }}   # rep "spot..." = E3 spot check
   E3_REGIONS: ${{ inputs.stage == 'tier4-e3' && startsWith(inputs.rep, 'spot') && 'r17' || 'r17 r22' }}
 
@@ -110,7 +110,7 @@ jobs:
           name: experiment-${{ inputs.stage }}
           path: results.tgz
 
-  # ---------------------------------------------------------------- Tier 4 (docs/TIER4.md)
+  # ---------------------------------------------------------------- Tier 4 (docs/tiers/TIER4.md)
   t4-plan:
     if: startsWith(inputs.stage, 'tier4')
     runs-on: ubuntu-latest
@@ -156,7 +156,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: "prep-${{ matrix.sample }}", path: /home/runner/work4/prep/coords.*.tsv, retention-days: 5 }
 
-  # Frontier E3 (docs/FRONTIER_E3.md): one shared wfmash alignment PAF per region (pggb 4225c6c's own wfmash
+  # Frontier E3 (docs/frontier/FRONTIER_E3.md): one shared wfmash alignment PAF per region (pggb 4225c6c's own wfmash
   # commands), its filtered arms (F = positional orthology filter, R = reciprocal-best) and their stats. t4-build
   # builds every PAF arm with pggb -a from this artifact, so all arms of a region see the same alignments.
   e3-paf:
@@ -456,40 +456,40 @@ jobs:
         if: needs.t4-plan.outputs.set == 'e3'
         continue-on-error: true
         with: { pattern: "e3plant-*", path: e3plant, run-id: "${{ inputs.from_run || github.run_id }}", github-token: "${{ github.token }}" }
-      - name: Frontier E3 analysis (frontier/e3_analyse.py; rules in docs/FRONTIER_E3.md section 4)
+      - name: Frontier E3 analysis (frontier/e3_analyse.py; rules in docs/frontier/FRONTIER_E3.md section 4)
         if: needs.t4-plan.outputs.set == 'e3'
         run: |
           BR=${GITHUB_REF#refs/heads/}
-          git fetch -q origin $BR && git checkout -q FETCH_HEAD -- docs/tier4_runs docs/frontier_runs 2>/dev/null || true   # earlier E3 runs
+          git fetch -q origin $BR && git checkout -q FETCH_HEAD -- docs/results/tier4_runs docs/results/frontier_runs 2>/dev/null || true   # earlier E3 runs
           PL=
           if [ -s e3plant/e3plant-paf/planted.tsv ]; then
             PL=frontier_e3_plant_rep${{ inputs.rep }}.json
             python3 pipeline/benchmark/frontier/plant.py score e3plant/e3plant-paf/planted.tsv $PL M=e3plant/e3plant-M/M.vcf F=e3plant/e3plant-F/F.vcf
           fi
-          [ -n "$PL" ] || PL=$(ls docs/frontier_runs/frontier_e3_plant_rep*.json 2>/dev/null | head -1 || true)
-          OTHER=docs/tier4_runs/tier4_e3_n40_p98k311_rep1.json; SPOT=$(ls docs/tier4_runs/tier4_e3_n40_p95k79_repspot*.json 2>/dev/null | head -1 || true)
-          [ "${{ inputs.pggb }}" = p95k79 ] && [ -f docs/tier4_runs/tier4_e3_n40_p95k79_rep1.json ] && [ "$E3_SPOT" = 1 ] && MAIN=docs/tier4_runs/tier4_e3_n40_p95k79_rep1.json || MAIN=$OUT
+          [ -n "$PL" ] || PL=$(ls docs/results/frontier_runs/frontier_e3_plant_rep*.json 2>/dev/null | head -1 || true)
+          OTHER=docs/results/tier4_runs/tier4_e3_n40_p98k311_rep1.json; SPOT=$(ls docs/results/tier4_runs/tier4_e3_n40_p95k79_repspot*.json 2>/dev/null | head -1 || true)
+          [ "${{ inputs.pggb }}" = p95k79 ] && [ -f docs/results/tier4_runs/tier4_e3_n40_p95k79_rep1.json ] && [ "$E3_SPOT" = 1 ] && MAIN=docs/results/tier4_runs/tier4_e3_n40_p95k79_rep1.json || MAIN=$OUT
           [ "$E3_SPOT" = 1 ] && SPOT=$OUT
           E3OUT=frontier_e3_${{ inputs.pggb }}_rep${{ inputs.rep }}.json
           python3 pipeline/benchmark/frontier/e3_analyse.py $MAIN $E3OUT --stats e3stats ${PL:+--plant $PL} \
             $([ -f $OTHER ] && echo --other $OTHER) ${SPOT:+--spot $SPOT}
           echo "E3OUT=$E3OUT" >> $GITHUB_ENV; echo "E3PL=$( [ -f frontier_e3_plant_rep${{ inputs.rep }}.json ] && echo frontier_e3_plant_rep${{ inputs.rep }}.json )" >> $GITHUB_ENV
-      - name: Commit the run summary to the branch (docs/tier4_runs/)
+      - name: Commit the run summary to the branch (docs/results/tier4_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR=${GITHUB_REF#refs/heads/}
           for i in 1 2 3 4 5; do   # take the branch head each time, so a file another run committed never conflicts
-            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/tier4_runs && cp $OUT docs/tier4_runs/
-            git add docs/tier4_runs/$OUT
-            for f in $E3OUT $E3PL; do mkdir -p docs/frontier_runs && cp $f docs/frontier_runs/ && git add docs/frontier_runs/$f; done
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/tier4_runs && cp $OUT docs/results/tier4_runs/
+            git add docs/results/tier4_runs/$OUT
+            for f in $E3OUT $E3PL; do mkdir -p docs/results/frontier_runs && cp $f docs/results/frontier_runs/ && git add docs/results/frontier_runs/$f; done
             git diff --cached --quiet || git commit -q -m "Tier 4 run summary: $OUT (run ${{ inputs.from_run || github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
       - uses: actions/upload-artifact@v4
         with: { name: "tier4-${{ needs.t4-plan.outputs.set }}-n${{ needs.t4-plan.outputs.n }}-${{ inputs.pggb }}-rep${{ inputs.rep }}", path: "tier4_*.json", retention-days: 90 }
 
-  # ---------------------------------------------------------------- Frontier E2 (docs/FRONTIER_E2.md)
+  # ---------------------------------------------------------------- Frontier E2 (docs/frontier/FRONTIER_E2.md)
   # HPRC release 2's own PGGB VCFs in segmental-duplication loci, scored against the Tier 4 truth.
   e2-truth:
     if: inputs.stage == 'frontier-e2' && inputs.from_run == ''
@@ -600,21 +600,21 @@ jobs:
           OUT=frontier_e2_rep${{ inputs.rep }}.json
           python3 pipeline/benchmark/frontier/e2.py summarize res $OUT
           echo "OUT=$OUT" >> $GITHUB_ENV
-      - name: Commit the run summary to the branch (docs/frontier_runs/)
+      - name: Commit the run summary to the branch (docs/results/frontier_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR=${GITHUB_REF#refs/heads/}
           for i in 1 2 3 4 5; do
-            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
-            git add docs/frontier_runs/$OUT
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
+            git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier E2 run summary: $OUT (run ${{ inputs.from_run || github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
       - uses: actions/upload-artifact@v4
         with: { name: "frontier-e2-rep${{ inputs.rep }}", path: "frontier_e2_*.json", retention-days: 90 }
 
-  # ---------------------------------------------------------------- Frontier E1b (docs/FRONTIER_E1.md)
+  # ---------------------------------------------------------------- Frontier E1b (docs/frontier/FRONTIER_E1.md)
   # Path-walk calls (frontier/pathwalk_call.py) on HPRC release 2's released p98-k311 graph: the locus is cut
   # out of the by-chromosome GFA (frontier/extract_locus.py), called, and scored with E2's truth and scoring.
   e1b-truth:
@@ -709,26 +709,26 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { pattern: "res-e1b-*", path: res, merge-multiple: true }
-      - name: Summary (released-VCF numbers from docs/frontier_runs/frontier_e2_rep1.json alongside)
+      - name: Summary (released-VCF numbers from docs/results/frontier_runs/frontier_e2_rep1.json alongside)
         run: |
           OUT=frontier_e1b_rep${{ inputs.rep }}.json
-          python3 pipeline/benchmark/frontier/extract_locus.py summarize res docs/frontier_runs/frontier_e2_rep1.json $OUT
+          python3 pipeline/benchmark/frontier/extract_locus.py summarize res docs/results/frontier_runs/frontier_e2_rep1.json $OUT
           echo "OUT=$OUT" >> $GITHUB_ENV
-      - name: Commit the run summary to the branch (docs/frontier_runs/)
+      - name: Commit the run summary to the branch (docs/results/frontier_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR=${GITHUB_REF#refs/heads/}
           for i in 1 2 3 4 5; do
-            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
-            git add docs/frontier_runs/$OUT
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
+            git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier E1b run summary: $OUT (run ${{ github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
       - uses: actions/upload-artifact@v4
         with: { name: "frontier-e1b-rep${{ inputs.rep }}", path: "frontier_e1b_*.json", retention-days: 90 }
 
-  # ---------------------------------------------------------------- Frontier validation (docs/FRONTIER_VALIDATION.md)
+  # ---------------------------------------------------------------- Frontier validation (docs/frontier/FRONTIER_VALIDATION.md)
   # Planted variants: ~500 synthetic SNVs, indels and SVs written into known paralog copies of the six Tier 4
   # 22q11.2 haplotypes (frontier/plant.py, truth set by construction), monolithic PGGB at Tier 4's p98, then
   # vg deconstruct (vcfbub -l 0 -a 10000, vcfwave) and path-walk, each scored on the planted variants only.
@@ -776,7 +776,7 @@ jobs:
           tail -8 $R/pathwalk.log
           $PY pipeline/benchmark/frontier/plant.py score $R/planted.tsv $R/score.json \
             vg_deconstruct_a10k=$R/deconstruct_a10k.vcf pathwalk=$R/pathwalk.vcf
-      - name: Commit the run summary to the branch (docs/frontier_runs/)
+      - name: Commit the run summary to the branch (docs/results/frontier_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
           OUT=frontier_plant_rep${{ inputs.rep }}.json
@@ -785,8 +785,8 @@ jobs:
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR=${GITHUB_REF#refs/heads/}
           for i in 1 2 3 4 5; do
-            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
-            git add docs/frontier_runs/$OUT
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
+            git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier planted-variant run summary: $OUT (run ${{ github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
@@ -794,7 +794,7 @@ jobs:
         if: always()
         with: { name: "frontier-plant-rep${{ inputs.rep }}", path: /home/runner/work4/res/, retention-days: 30 }
 
-  # ---------------------------------------------------------------- Frontier held-out (docs/FRONTIER_HELDOUT.md)
+  # ---------------------------------------------------------------- Frontier held-out (docs/frontier/FRONTIER_HELDOUT.md)
   # Leave-one-out genotyping in 22q11.2: monolithic PGGB (Tier 4 p98) from the first `panel` haplotypes of
   # tier4/haps_heldout.tsv (20 release 2 samples, no HG00733), two PanGenie panels from that graph (vg deconstruct +
   # vcfbub -l 0 -a 10000 + vcfwave, and path-walk; both merged into bubbles by frontier/heldout.py), HG00733's
@@ -980,7 +980,7 @@ jobs:
           tail -4 $R/pathwalk.log
           MM=$([ "${{ needs.ho-pangenie.outputs.missing_ok }}" = 1 ] && echo 0.2 || echo 0)
           [ "${{ inputs.max_missing }}" = auto ] || MM=${{ inputs.max_missing }}
-          [ "${{ inputs.stage }}" = frontier-realistic ] && MM=1   # docs/FRONTIER_REALISTIC.md: max_missing 1
+          [ "${{ inputs.stage }}" = frontier-realistic ] && MM=1   # docs/frontier/FRONTIER_REALISTIC.md: max_missing 1
           for p in deconstruct pathwalk; do
             $PY pipeline/benchmark/frontier/heldout.py bubbles $R/$p.vcf $W/ref/chr22.fa $R/$p.bubbles.vcf $R/$p.alleles.tsv \
               --max-missing $MM --json $R/panel_$p.json
@@ -1053,21 +1053,21 @@ jobs:
             --set pangenie_missing_alleles_ok "${{ needs.ho-pangenie.outputs.missing_ok }}" \
             --set graph "22q11.2 (chr22:18.6-21.5 Mb) monolithic, pggb -p 98 -s 10000 -k 47, GRCh38 + panel haplotypes"
           echo "OUT=$OUT" >> $GITHUB_ENV
-      - name: Commit the run summary to the branch (docs/frontier_runs/)
+      - name: Commit the run summary to the branch (docs/results/frontier_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR=${GITHUB_REF#refs/heads/}
           for i in 1 2 3 4 5; do
-            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
-            git add docs/frontier_runs/$OUT
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
+            git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier held-out run summary: $OUT (run ${{ github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
       - uses: actions/upload-artifact@v4
         with: { name: "frontier-heldout-rep${{ inputs.rep }}", path: "frontier_heldout_*.json", retention-days: 90 }
 
-  # ---------------------------------------------------------------- Frontier realistic held-out (docs/FRONTIER_REALISTIC.md)
+  # ---------------------------------------------------------------- Frontier realistic held-out (docs/frontier/FRONTIER_REALISTIC.md)
   # Pre-registered test. The graph and panels are ho-plan/ho-prep/ho-build's (all 20 samples of tier4/haps_heldout.tsv,
   # max_missing 1), or the ho-panels artifact of `from_run`. Held-out people: tier4/haps_realistic.tsv (10 HPRC release 2
   # samples with 1000 Genomes 30x CRAMs, plus HG002). Per panel one PanGenie index against full GRCh38 (no alts, decoys or
@@ -1130,7 +1130,7 @@ jobs:
         with: { name: ho-panels, path: /home/runner/work4/panels, run-id: "${{ inputs.from_run }}", github-token: "${{ github.token }}" }
       - uses: actions/download-artifact@v4
         with: { name: re-elsewhere, path: /home/runner/work4 }
-      - name: "Realistic test 2 (docs/FRONTIER_REALISTIC2.md): masked index = chr22 N outside 18.4-21.7 Mb + SD partners + elsewhere k-mers"
+      - name: "Realistic test 2 (docs/frontier/FRONTIER_REALISTIC2.md): masked index = chr22 N outside 18.4-21.7 Mb + SD partners + elsewhere k-mers"
         if: inputs.masked_index
         run: |
           N=$(grep -c '>' $W/elsewhere.fa); echo "$N elsewhere k-mers"; [ "$N" = 481878 ] || { echo "elsewhere set differs from the pre-registered 481,878"; exit 1; }
@@ -1340,27 +1340,27 @@ jobs:
       - name: Summary and kill-criteria verdict
         run: |
           OUT=frontier_realistic_rep${{ inputs.rep }}.json
-          python3 pipeline/benchmark/frontier/realistic.py summarize res $OUT --previous docs/frontier_runs/frontier_heldout_reploo3c.json \
+          python3 pipeline/benchmark/frontier/realistic.py summarize res $OUT --previous docs/results/frontier_runs/frontier_heldout_reploo3c.json \
             --set run ${{ github.run_id }} --set panels_from_run "${{ inputs.from_run || github.run_id }}" --set panel_haplotypes ${{ inputs.panel }} \
             --set read_handling "8 shards per person, BBDuk k=31 recruitment, k-mers repeated > 10 times elsewhere in GRCh38 dropped" \
-            --set test "${{ inputs.masked_index && 'realistic test 2 (docs/FRONTIER_REALISTIC2.md, masked index, haps_realistic2.tsv)' || 'realistic test 1 (docs/FRONTIER_REALISTIC.md)' }}" --set samples_input "${{ inputs.samples }}" --set pangenie_image "${{ needs.ho-pangenie.outputs.image }}" \
+            --set test "${{ inputs.masked_index && 'realistic test 2 (docs/frontier/FRONTIER_REALISTIC2.md, masked index, haps_realistic2.tsv)' || 'realistic test 1 (docs/frontier/FRONTIER_REALISTIC.md)' }}" --set samples_input "${{ inputs.samples }}" --set pangenie_image "${{ needs.ho-pangenie.outputs.image }}" \
             --set graph "22q11.2 (chr22:18.6-21.5 Mb) monolithic, pggb -p 98 -s 10000 -k 47, GRCh38 + panel haplotypes; max_missing 1"
           echo "OUT=$OUT" >> $GITHUB_ENV
-      - name: Commit the run summary to the branch (docs/frontier_runs/)
+      - name: Commit the run summary to the branch (docs/results/frontier_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR=${GITHUB_REF#refs/heads/}
           for i in 1 2 3 4 5; do
-            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
-            git add docs/frontier_runs/$OUT
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
+            git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier realistic run summary: $OUT (run ${{ github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
       - uses: actions/upload-artifact@v4
         with: { name: "frontier-realistic-rep${{ inputs.rep }}", path: "frontier_realistic_*.json", retention-days: 90 }
 
-  # ---------------------------------------------------------------- Frontier diagnosis step 1a (docs/FRONTIER_GENOTYPING_NEXT.md)
+  # ---------------------------------------------------------------- Frontier diagnosis step 1a (docs/frontier/FRONTIER_GENOTYPING_NEXT.md)
   # No claim tested. Panels: ho-panels of `from_run`; index (chr22 + SD partners), truth and recruited-read shards: the
   # realistic run `reads_from`. Per person (frontier/diagnose.sh): PanGenie on region reads (arm A) and, where the shards
   # still exist, on the recruited reads (arm C), keeping PanGenie's log; and the NYGC 30x calls scored against the truth.
@@ -1433,23 +1433,23 @@ jobs:
       - name: Summary against the gate
         run: |
           OUT=frontier_diagnose_rep${{ inputs.rep }}.json
-          python3 pipeline/benchmark/frontier/diagnose.py summarize res $OUT --realistic docs/frontier_runs/frontier_realistic_combined.json
+          python3 pipeline/benchmark/frontier/diagnose.py summarize res $OUT --realistic docs/results/frontier_runs/frontier_realistic_combined.json
           echo "OUT=$OUT" >> $GITHUB_ENV
-      - name: Commit the run summary to the branch (docs/frontier_runs/)
+      - name: Commit the run summary to the branch (docs/results/frontier_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR=${GITHUB_REF#refs/heads/}
           for i in 1 2 3 4 5; do
-            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
-            git add docs/frontier_runs/$OUT
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
+            git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier diagnosis run summary: $OUT (run ${{ github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done
       - uses: actions/upload-artifact@v4
         with: { name: "frontier-diagnose-rep${{ inputs.rep }}", path: "frontier_diagnose_*.json", retention-days: 90 }
 
-  # Frontier E3 go/no-go (docs/FRONTIER_E3.md section 4): the 20 people of tier4/haps_e3.tsv at 17q21.31, pggb's own
+  # Frontier E3 go/no-go (docs/frontier/FRONTIER_E3.md section 4): the 20 people of tier4/haps_e3.tsv at 17q21.31, pggb's own
   # wfmash mapping and alignment commands at -p 95 -s 10000 (no seqwish, no graph), then the share of aligned bp whose
   # two ends sit more than 100 kb apart on GRCh38 (frontier/e3_offdiag.py). Under 1% -> E3 is redesigned before freezing.
   e3-plan:
@@ -1547,14 +1547,14 @@ jobs:
           json.dump(d, open(out, "w"), indent=1)
           PY
           echo "OUT=$OUT" >> $GITHUB_ENV
-      - name: Commit the summary to the branch (docs/frontier_runs/)
+      - name: Commit the summary to the branch (docs/results/frontier_runs/)
         if: startsWith(github.ref, 'refs/heads/claude/')
         run: |
           git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           BR=${GITHUB_REF#refs/heads/}
           for i in 1 2 3 4 5; do
-            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/frontier_runs && cp $OUT docs/frontier_runs/
-            git add docs/frontier_runs/$OUT
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
+            git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier E3 go/no-go summary: $OUT (run ${{ github.run_id }})"
             git push -q origin HEAD:$BR && break; sleep $((i * 10))
           done

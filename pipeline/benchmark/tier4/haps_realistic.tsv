@@ -1,4 +1,4 @@
-# Held-out people for the realistic test (docs/FRONTIER_REALISTIC.md). Not in the graph: the graph panel is all 20
+# Held-out people for the realistic test (docs/frontier/FRONTIER_REALISTIC.md). Not in the graph: the graph panel is all 20
 # samples of haps_heldout.tsv (HG00673 included). Selection rule, fixed before any run: HPRC release 2 samples with a
 # 1000 Genomes 30x NYGC CRAM (2504 or 698-related index), not in haps_heldout.tsv, not HG00673/HG00733/HG002;
 # per superpopulation (AFR, AMR, EAS, EUR, SAS) the candidates sorted by name, shuffled with random.Random(42), and the

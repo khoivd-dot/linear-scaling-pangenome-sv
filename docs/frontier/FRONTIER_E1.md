@@ -15,7 +15,7 @@
 Inside segmental duplications (SDs), PGGB can merge paralogous copies into the same nodes. The GRCh38
 path then loops back through nodes it already used, and `vg deconstruct`, which reads bubbles off the
 reference walk, can place a haplotype's variant in the wrong copy or miss it. Tier 4 showed this as a
-gap between our monolithic and our chunked graphs ([TIER4.md](TIER4.md)); E2 showed that HPRC release
+gap between our monolithic and our chunked graphs ([TIER4.md](../tiers/TIER4.md)); E2 showed that HPRC release
 2's released PGGB VCF misses about half of the truth variants inside the 22q11.2 and SMN1/SMN2 SDs
 ([FRONTIER_E2.md](FRONTIER_E2.md)).
 
@@ -75,7 +75,7 @@ Six haplotypes (HG00673, HG00733, HG002), one graph per locus, three PGGB settin
 `-s 10000`: `p98` = `-p 98 -k 47`, `p98k311` = `-p 98 -k 311` (HPRC release 2's current build), and
 `p95k79` = `-p 95 -k 79` (its earlier build). Runs 46224290455 (p98), 46224295108 (p98k311) and
 46224292857 (p95k79), stage `tier4-hard` with `pathwalk=true`; summaries in
-`docs/tier4_runs/tier4_hard_n6_{p98,p98k311,p95k79}_repe1.json`.
+`docs/results/tier4_runs/tier4_hard_n6_{p98,p98k311,p95k79}_repe1.json`.
 
 | Locus | PGGB | Calls | F1 all | F1 in SDs | F1 outside SDs | Recall / precision in SDs | SV F1 | HG002 hap 1 / hap 2 |
 |---|---|---|---|---|---|---|---|---|
@@ -126,14 +126,14 @@ What the numbers show:
   not be ranked.
 - **HG002 against GIAB** in 22q11.2 is 0.983 to 0.989 with path-walk and 0.943 to 0.983 with vg
   deconstruct.
-- With `vcfbub -a 100000` (the Tier 3 setting; pggb has no default, see [TIER3.md](TIER3.md) section on the calling trap), two monolithic graphs lose nearly all calls outside SDs
+- With `vcfbub -a 100000` (the Tier 3 setting; pggb has no default, see [TIER3.md](../tiers/TIER3.md) section on the calling trap), two monolithic graphs lose nearly all calls outside SDs
   (22q11.2 at p98: F1 0.189 overall, 0.002 outside SDs; 17q21.31 at p98k311: 0.473 and 0.045; field
   `truth_a100k`). Path-walk does not use `vcfbub`.
 
 ## (b) HPRC release 2's released p98-k311 graph
 
 Run 46227023030 (stage `frontier-e1b`), summary in
-[`docs/frontier_runs/frontier_e1b_rep1.json`](frontier_runs/frontier_e1b_rep1.json), which also carries
+[`docs/results/frontier_runs/frontier_e1b_rep1.json`](../results/frontier_runs/frontier_e1b_rep1.json), which also carries
 E2's released-VCF numbers for the same locus and haplotypes (run 46223357278). Same six haplotypes, same
 truth, same scoring as E2; HG002 is not scored in 17q21.31 (no GIAB regions). We have no chunked graph of
 the SMN locus.
@@ -275,5 +275,5 @@ Part (a): dispatch `.github/workflows/experiment.yml` with stage `tier4-hard`, `
 `pggb` = `p98`, `p98k311` or `p95k79`. Part (b): stage `frontier-e1b`. Jobs: `e1b-truth` (truth for
 22q11.2, 17q21.31 and SMN1/SMN2, as in E2), `e1b-call` (one job per locus: extract the locus from the
 released GFA, path-walk with and without `--refill-ends`, score, re-score the released VCF, count per
-gene) and `e1b-summary`, which commits `docs/frontier_runs/frontier_e1b_rep<rep>.json`. Each locus job
+gene) and `e1b-summary`, which commits `docs/results/frontier_runs/frontier_e1b_rep<rep>.json`. Each locus job
 took 7 to 12 minutes; the two streaming passes over a chromosome GFA took 2 to 5 minutes.

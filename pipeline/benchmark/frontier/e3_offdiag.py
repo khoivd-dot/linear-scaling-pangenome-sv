@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier E3 go/no-go (docs/FRONTIER_E3.md section 4): how much of a wfmash all-vs-all alignment PAF joins
+"""Frontier E3 go/no-go (docs/frontier/FRONTIER_E3.md section 4): how much of a wfmash all-vs-all alignment PAF joins
 sequence from different GRCh38 positions ("off-diagonal")?
 
 Each haplotype record's position is projected to GRCh38 through its own minimap2 alignment to the GRCh38

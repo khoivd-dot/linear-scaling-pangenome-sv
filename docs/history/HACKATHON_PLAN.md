@@ -1,11 +1,11 @@
 # Hackathon task plan
 
-The original hackathon task plan, kept for the record. For the current state of the project, see the [README](../README.md).
+The original hackathon task plan, kept for the record. For the current state of the project, see the [README](../../README.md).
 
 ## Who Is Doing What?
 
 **Full task breakdown with commands, file paths, and acceptance criteria:**
-👉 **[docs/TASK_BREAKDOWN.md](TASK_BREAKDOWN.md)**
+👉 **[docs/history/TASK_BREAKDOWN.md](TASK_BREAKDOWN.md)**
 
 | Person | Primary Area | What They Are Working On |
 |--------|-------------|--------------------------|
@@ -86,7 +86,7 @@ Stitch is the single critical unimplemented component.
 
 | # | Task | Area | Instructions |
 |---|------|------|-------------|
-| D1 | **Architecture diagram** | `docs/ARCHITECTURE.md` | Draw pipeline architecture (ASCII/Mermaid). Mark merge as SYNTHETIC_VALIDATED, equivalence NOT_RUN. |
+| D1 | **Architecture diagram** | `docs/methods/ARCHITECTURE.md` | Draw pipeline architecture (ASCII/Mermaid). Mark merge as SYNTHETIC_VALIDATED, equivalence NOT_RUN. |
 | D2 | **Methods summary** | `docs/` | 1-2 pages: parallelization strategy, parent-locus constraint, provenance hashing, benchmark design. |
 | D3 | **Presentation slides** | `docs/presentation/` | Research question, architecture, status, timeline, next steps. |
 | D4 | **README review** | `README.md` | Verify "Who Is Doing What" table. Read for clarity. |

@@ -31,7 +31,7 @@ const R = data as unknown as {
 };
 
 const GH = "https://github.com/khoivd-dot/linear-scaling-pangenome-sv";
-const doc = (name: string) => `${GH}/blob/main/docs/${name}`;
+const doc = (name: string) => `${GH}/blob/main/docs/${/^(TIER|RECOMBINATION)/.test(name) ? "tiers/" : ""}${name}`;
 const n = (x: number) => x.toLocaleString("en-US");
 const f3 = (x: number) => x.toFixed(3);
 const f2 = (x: number) => x.toFixed(2);
@@ -385,7 +385,7 @@ export default function Home() {
             <div className="repro">
               <h3>Reproduce</h3>
               <p>Every Tier 4 number comes from a dispatch of <code>.github/workflows/experiment.yml</code>: stage <code>tier4-arm</code> with <code>n</code> = 6, 20 or 40, and <code>tier4-hard</code> with <code>pggb</code> = p90 or p98 and <code>rep</code> = 1 or 2.
-                One job runs per chunk, and each run commits a summary JSON to <code>docs/tier4_runs/</code>. The <code>tier3-*</code> stages run the Tier 3 scripts on one runner.</p>
+                One job runs per chunk, and each run commits a summary JSON to <code>docs/results/tier4_runs/</code>. The <code>tier3-*</code> stages run the Tier 3 scripts on one runner.</p>
               <p>This page reads its numbers from <code>web/public/data/results.json</code>, which <code>scripts/build_site_results.py</code> builds from the files in <code>docs/</code>. A test fails when the two drift apart.</p>
               <pre><code>python3 scripts/build_site_results.py{"\n"}python3 -m pytest tests/test_site_results.py</code></pre>
               <p><a href={`${GH}/blob/main/.github/workflows/experiment.yml`}>experiment.yml</a> <a href={`${GH}/tree/main/pipeline/benchmark`}>pipeline/benchmark</a></p>

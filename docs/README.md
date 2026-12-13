@@ -2,42 +2,55 @@
 
 Write-ups in reading order. Each experiment write-up names its commands, workflow stage and result files. The project overview and headline findings are in the [top-level README](../README.md).
 
-## Method and architecture
+| Folder | Holds |
+|---|---|
+| [tiers/](tiers/) | Chunking experiments: the pilot and Tiers 1-5 |
+| [frontier/](frontier/) | Calling and genotyping inside segmental duplications, with pre-registrations and advisor reviews |
+| [results/](results/) | Result data only (JSON, TSV). Result paths in the tables below are relative to this folder |
+| [figures/](figures/README.md), [paper/](paper/) | Generated figures and the manuscript |
+| [methods/](methods/) | How the pipeline, site data and DNAnexus runs work |
+| [history/](history/) | Hackathon plans, audits and merge notes |
+| [pilot/](pilot/) | August 2026 pilot slides and charts |
+| [upstream/](upstream/) | Draft bug reports for upstream tools |
+
+A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (the workflow commits run summaries to `results/tier4_runs/` and `results/frontier_runs/`).
+
+## Methods (`methods/`)
 
 | Document | What it covers |
 |---|---|
-| [METHODS.md](METHODS.md) | Pipeline methods |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | Code architecture |
-| [STATIC_RESULTS_ARCHITECTURE.md](STATIC_RESULTS_ARCHITECTURE.md) | How results become static site data |
-| [DEMO.md](DEMO.md) | Synthetic demo walkthrough |
-| [DNANEXUS.md](DNANEXUS.md) | DNAnexus applets and operations |
+| [METHODS.md](methods/METHODS.md) | Pipeline methods |
+| [ARCHITECTURE.md](methods/ARCHITECTURE.md) | Code architecture |
+| [STATIC_RESULTS_ARCHITECTURE.md](methods/STATIC_RESULTS_ARCHITECTURE.md) | How results become static site data |
+| [DEMO.md](methods/DEMO.md) | Synthetic demo walkthrough |
+| [DNANEXUS.md](methods/DNANEXUS.md) | DNAnexus applets and operations |
 
-## Chunking experiments (Tiers)
-
-| Document | Question | Result files |
-|---|---|---|
-| [RECOMBINATION_CHUNKS.md](RECOMBINATION_CHUNKS.md) | Pilot: hotspot cuts vs fixed 400 kb windows | `recombination_chunks_comparison.json` |
-| [TIER1_CONTROLS.md](TIER1_CONTROLS.md) | Overlap or placement? Controls and replicates | `tier1_controls.json` |
-| [TIER2.md](TIER2.md) | More haplotypes, harder regions, other recombination maps | `tier2.json` |
-| [TIER3.md](TIER3.md) | Truth-set accuracy, duplication-aware chunks, 10 Mb | `tier3.json`, `tier3_path_revisits_*.tsv` |
-| [TIER4.md](TIER4.md) | A 31 Mb chromosome arm, 40 haplotypes, GIAB Q100 | `tier4_runs/tier4_{arm,hard}_*.json` |
-| [TIER5.md](TIER5.md) | An extra cut between paralogous copies | `tier4_runs/tier4_cuts_*.json`, `tier5/` |
-
-## Frontier: segmental duplications
+## Chunking experiments (`tiers/`)
 
 | Document | Question | Result files |
 |---|---|---|
-| [FRONTIER_PLAN.md](FRONTIER_PLAN.md) | Research plan | |
-| [FRONTIER_E2.md](FRONTIER_E2.md) | Are HPRC release 2's released calls accurate in SDs? | `frontier_runs/` |
-| [FRONTIER_E1.md](FRONTIER_E1.md) | Path-walk calling on our graphs and HPRC's graph | `tier4_runs/tier4_hard_n6_*_repe1.json`, `frontier_runs/` |
-| [FRONTIER_GATE1_REVIEW.md](FRONTIER_GATE1_REVIEW.md) | Advisor review of E1 and E2 | |
-| [FRONTIER_VALIDATION.md](FRONTIER_VALIDATION.md) | SMN copy assignment and planted variants | `frontier_runs/` |
-| [FRONTIER_HELDOUT.md](FRONTIER_HELDOUT.md) | PanGenie panels on held-out samples (region reads) | `frontier_runs/` |
-| [FRONTIER_HELDOUT_REVIEW.md](FRONTIER_HELDOUT_REVIEW.md) | Advisor review of the held-out test | |
-| [FRONTIER_REALISTIC.md](FRONTIER_REALISTIC.md) | Realistic test 1, pre-registered (claim dropped) | `frontier_runs/frontier_realistic_{rep1,rep2,combined}.json` |
-| [FRONTIER_GENOTYPING_NEXT.md](FRONTIER_GENOTYPING_NEXT.md) | Why whole-genome genotyping failed, and the fix | `frontier_runs/` |
-| [FRONTIER_REALISTIC2.md](FRONTIER_REALISTIC2.md) | Realistic test 2, pre-registered (claim survives) | `frontier_runs/frontier_realistic_rept2.json` |
-| [FRONTIER_E3.md](FRONTIER_E3.md) | Orthology filter on alignments, pre-registered; claim dropped | `frontier_runs/frontier_e3_*.json` |
+| [RECOMBINATION_CHUNKS.md](tiers/RECOMBINATION_CHUNKS.md) | Pilot: hotspot cuts vs fixed 400 kb windows | `recombination_chunks_comparison.json` |
+| [TIER1_CONTROLS.md](tiers/TIER1_CONTROLS.md) | Overlap or placement? Controls and replicates | `tier1_controls.json` |
+| [TIER2.md](tiers/TIER2.md) | More haplotypes, harder regions, other recombination maps | `tier2.json` |
+| [TIER3.md](tiers/TIER3.md) | Truth-set accuracy, duplication-aware chunks, 10 Mb | `tier3.json`, `tier3_path_revisits_*.tsv` |
+| [TIER4.md](tiers/TIER4.md) | A 31 Mb chromosome arm, 40 haplotypes, GIAB Q100 | `tier4_runs/tier4_{arm,hard}_*.json` |
+| [TIER5.md](tiers/TIER5.md) | An extra cut between paralogous copies | `tier4_runs/tier4_cuts_*.json`, `tier5/` |
+
+## Frontier: segmental duplications (`frontier/`)
+
+| Document | Question | Result files |
+|---|---|---|
+| [FRONTIER_PLAN.md](frontier/FRONTIER_PLAN.md) | Research plan | |
+| [FRONTIER_E2.md](frontier/FRONTIER_E2.md) | Are HPRC release 2's released calls accurate in SDs? | `frontier_runs/` |
+| [FRONTIER_E1.md](frontier/FRONTIER_E1.md) | Path-walk calling on our graphs and HPRC's graph | `tier4_runs/tier4_hard_n6_*_repe1.json`, `frontier_runs/` |
+| [FRONTIER_GATE1_REVIEW.md](frontier/FRONTIER_GATE1_REVIEW.md) | Advisor review of E1 and E2 | |
+| [FRONTIER_VALIDATION.md](frontier/FRONTIER_VALIDATION.md) | SMN copy assignment and planted variants | `frontier_runs/` |
+| [FRONTIER_HELDOUT.md](frontier/FRONTIER_HELDOUT.md) | PanGenie panels on held-out samples (region reads) | `frontier_runs/` |
+| [FRONTIER_HELDOUT_REVIEW.md](frontier/FRONTIER_HELDOUT_REVIEW.md) | Advisor review of the held-out test | |
+| [FRONTIER_REALISTIC.md](frontier/FRONTIER_REALISTIC.md) | Realistic test 1, pre-registered (claim dropped) | `frontier_runs/frontier_realistic_{rep1,rep2,combined}.json` |
+| [FRONTIER_GENOTYPING_NEXT.md](frontier/FRONTIER_GENOTYPING_NEXT.md) | Why whole-genome genotyping failed, and the fix | `frontier_runs/` |
+| [FRONTIER_REALISTIC2.md](frontier/FRONTIER_REALISTIC2.md) | Realistic test 2, pre-registered (claim survives) | `frontier_runs/frontier_realistic_rept2.json` |
+| [FRONTIER_E3.md](frontier/FRONTIER_E3.md) | Orthology filter on alignments, pre-registered; claim dropped | `frontier_runs/frontier_e3_*.json` |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper
@@ -47,13 +60,30 @@ Write-ups in reading order. Each experiment write-up names its commands, workflo
 | [figures/](figures/README.md) | README Figures 1-2 with legends and source data (`scripts/make_readme_figures.py`) |
 | [paper/manuscript.md](paper/manuscript.md) | Paper draft, Tiers 1-4 |
 | [paper/figures/](paper/figures/) | Paper Figures 1-5 (`scripts/make_paper_figures.py`) |
+| [pilot/](pilot/) | Pilot methods slides, decks and the August HTML charts |
 
-## Project history and audits
+## Project history and audits (`history/`)
 
 | Document | What it covers |
 |---|---|
-| [HACKATHON_PLAN.md](HACKATHON_PLAN.md) | Original hackathon task plan |
-| [TASK_BREAKDOWN.md](TASK_BREAKDOWN.md) | Team task breakdown |
-| [FINAL_INTEGRATION_AUDIT.md](FINAL_INTEGRATION_AUDIT.md) | Integration audit before the demo |
-| [FINAL_LOGIC_AUDIT.md](FINAL_LOGIC_AUDIT.md) | Logic audit of static results and the 1 Mb validation |
-| [ZERO_EDGE_ROOT_CAUSE.md](ZERO_EDGE_ROOT_CAUSE.md) | Root cause of zero-edge chunk graphs |
+| [HACKATHON_PLAN.md](history/HACKATHON_PLAN.md) | Original hackathon task plan |
+| [TASK_BREAKDOWN.md](history/TASK_BREAKDOWN.md) | Team task breakdown |
+| [FINAL_INTEGRATION_AUDIT.md](history/FINAL_INTEGRATION_AUDIT.md) | Integration audit before the demo |
+| [FINAL_LOGIC_AUDIT.md](history/FINAL_LOGIC_AUDIT.md) | Logic audit of static results and the 1 Mb validation |
+| [ZERO_EDGE_ROOT_CAUSE.md](history/ZERO_EDGE_ROOT_CAUSE.md) | Root cause of zero-edge chunk graphs |
+| [MERGE_NOTES.md](history/MERGE_NOTES.md) | Notes for integrating the hackathon branches (`gfa.py` W-line parser) |
+
+## Moved on 2026-12-13
+
+Before this date every write-up and result file sat directly in `docs/`, and the pilot slides were in `slides/` at the top level. Old links map as follows:
+
+| Old path | New path |
+|---|---|
+| `docs/TIER*.md`, `docs/RECOMBINATION_CHUNKS.md` | `docs/tiers/` |
+| `docs/FRONTIER_*.md` | `docs/frontier/` |
+| `docs/*.json`, `docs/*.tsv`, `docs/tier4_runs/`, `docs/frontier_runs/`, `docs/tier5/` | `docs/results/` |
+| `docs/METHODS.md`, `ARCHITECTURE.md`, `STATIC_RESULTS_ARCHITECTURE.md`, `DEMO.md`, `DNANEXUS.md` | `docs/methods/` |
+| `docs/HACKATHON_PLAN.md`, `TASK_BREAKDOWN.md`, `FINAL_*_AUDIT.md`, `ZERO_EDGE_ROOT_CAUSE.md`, `MERGE_NOTES.md` | `docs/history/` |
+| `slides/`, `pilot_pipeline.pptx` | `docs/pilot/` (the three screenshots are now `methods-slide-1.png` to `-3.png`) |
+
+Result JSON written before the move can still name old paths inside its fields; those are records of the run and were left as they are.

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Collect the numbers the website shows into web/public/data/results.json.
 
-Reads the result files in docs/ (tier*.json, recombination_chunks_comparison.json,
+Reads the result files in docs/results/ (tier*.json, recombination_chunks_comparison.json,
 tier4_runs/*.json, tier3_path_revisits_*.tsv) and rounds each value to the precision
 the page prints, so every number on the page can be traced to one entry here.
 Numbers that exist only in a Markdown write-up are constants below, each naming
@@ -18,14 +18,14 @@ import sys
 from decimal import ROUND_HALF_UP, Decimal
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
-DOCS = os.path.join(ROOT, "docs")
+DOCS = os.path.join(ROOT, "docs", "results")
 OUT = os.path.join(ROOT, "web", "public", "data", "results.json")
 
-# docs/TIER4.md, intro: GitHub-hosted runners, 4 vCPU, 16 GB RAM, one runner per chunk.
+# docs/tiers/TIER4.md, intro: GitHub-hosted runners, 4 vCPU, 16 GB RAM, one runner per chunk.
 RUNNER = {"vcpu": 4, "ram_gb": 16}
-# docs/TIER4.md, E6: the arm is chr21:15-46 Mb (31 Mb); chunks start at 15 Mb.
+# docs/tiers/TIER4.md, E6: the arm is chr21:15-46 Mb (31 Mb); chunks start at 15 Mb.
 ARM = {"chrom": "chr21", "start": 15_000_000, "end": 46_000_000, "mb": 31}
-# docs/TIER4.md, Summary and E6 table: what happened to the monolithic arm builds
+# docs/tiers/TIER4.md, Summary and E6 table: what happened to the monolithic arm builds
 # that did not finish (the run JSONs only list the build as missing).
 MONO_DNF = {
     20: {"status": "killed", "after_min": 63,
@@ -33,20 +33,20 @@ MONO_DNF = {
     40: {"status": "lost", "after_min": 300,
          "why": "runner stopped responding inside PGGB; GitHub kept no log"},
 }
-# docs/TIER4.md, E6: arm truth set has 1,700 truth SVs at 6 haplotypes; the SV
+# docs/tiers/TIER4.md, E6: arm truth set has 1,700 truth SVs at 6 haplotypes; the SV
 # differences between graphs are 25 to 40 calls; chunk builds ran up to 20 at a time.
 ARM_TRUTH_SVS = 1700
 ARM_SV_DIFF_CALLS = [25, 40]
 MAX_CONCURRENT_JOBS = 20
-# docs/TIER3.md, "Truth set" table and docs/TIER4.md, E7: region coordinates.
+# docs/tiers/TIER3.md, "Truth set" table and docs/tiers/TIER4.md, E7: region coordinates.
 REGIONS = {
     "r21": {"name": "chr21 pilot", "locus": "chr21:20,000,000-21,000,000"},
     "r17": {"name": "17q21.31", "locus": "chr17:45,400,000-46,600,000"},
     "r22": {"name": "22q11.2", "locus": "chr22:18,600,000-21,500,000"},
 }
-# docs/TIER3.md, E1 table: 17q21.31 has 9 truth SVs ("0.900 (9)").
+# docs/tiers/TIER3.md, E1 table: 17q21.31 has 9 truth SVs ("0.900 (9)").
 T3_R17_TRUTH_SVS = 9
-# docs/TIER4.md, E7: GIAB v5.0q has benchmark regions over about 70% of 22q11.2
+# docs/tiers/TIER4.md, E7: GIAB v5.0q has benchmark regions over about 70% of 22q11.2
 # and none in 17q21.31.
 GIAB_22Q_COVERAGE_PCT = 70
 
@@ -214,7 +214,7 @@ def where_to_cut():
     out = {"pilot": {
         "windows_extra_bp": pilot["windows"]["total_bp"] - mono_bp,
         "hotspots_extra_bp": pilot["hotspots300k"]["total_bp"] - mono_bp,
-        "overlap_kb": 50,  # docs/RECOMBINATION_CHUNKS.md, Question: 400 kb windows, 50 kb overlap
+        "overlap_kb": 50,  # docs/tiers/RECOMBINATION_CHUNKS.md, Question: 400 kb windows, 50 kb overlap
     }}
 
     t1 = load("tier1_controls.json")

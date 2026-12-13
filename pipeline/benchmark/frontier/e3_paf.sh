@@ -1,5 +1,5 @@
 #!/bin/bash
-# Frontier E3 (docs/FRONTIER_E3.md): the shared wfmash alignment PAF of one monolithic input and its filtered arms.
+# Frontier E3 (docs/frontier/FRONTIER_E3.md): the shared wfmash alignment PAF of one monolithic input and its filtered arms.
 #   e3_paf.sh IN.fa P OUTDIR [ARMS]       P = 95 or 98; ARMS default "F R" (F25k F400k add the D-sensitivity arms)
 # Writes OUTDIR/M.paf (pggb 4225c6c's own two wfmash passes at -p P -s 10000: -l 50000 -n 1 -k 19 -H 0.001 -Y '#'
 # --hg-filter-ani-diff 30; one all-vs-all mapping since there are fewer than 50 sequences), OUTDIR/proj/ (each

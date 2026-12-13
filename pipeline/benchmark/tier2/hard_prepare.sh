@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 2 hard regions, as run on 2026-11-24 (paths are that machine's; see docs/TIER2.md)
+# Tier 2 hard regions, as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER2.md)
 # 17q21.31 (chr17:45.4-46.6 Mb) and 22q11.2 (chr22:18.6-21.5 Mb), HG00673 + HG00733, both haplotypes.
 set -euo pipefail
 cd /home/user/work/hard

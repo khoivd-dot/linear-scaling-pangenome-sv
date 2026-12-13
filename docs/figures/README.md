@@ -22,8 +22,8 @@ build at N = 6 used 12.1 GB and 48.8 min; at N =
 20 and 40 it gave no result on a 16 GB GitHub runner (killed, then runner
 lost; crosses drawn at the limit). hotspots1m peaked at
 0.97 GB, 1.50 GB, 2.96 GB for N = 6, 20, 40.
-Data: `docs/tier1_controls.json`, `docs/tier4_runs/tier4_arm_n*_p90_rep1.json`. Write-ups:
-[TIER1_CONTROLS.md](../TIER1_CONTROLS.md), [TIER4.md](../TIER4.md).
+Data: `docs/results/tier1_controls.json`, `docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json`. Write-ups:
+[TIER1_CONTROLS.md](../tiers/TIER1_CONTROLS.md), [TIER4.md](../tiers/TIER4.md).
 
 ## Figure 2. Accuracy inside segmental duplications
 
@@ -44,6 +44,6 @@ is each person's assembly-based diploid calls (winnowmap alignments of the HPRC 
 NA12878 (orange), scored against GIAB HG001 v4.2.1. Lines join one person's two panels. **d**, The paired gain per person, sorted. 11 of 11 gains are above zero; median
 +0.0595, mean +0.0588, 95% bootstrap CI of the mean +0.0382 to +0.0797
 (10,000 resamples). The test was pre-registered with three kill rules; none fired.
-Data: `docs/tier4_runs/tier4_cuts_n6_*_rep{1,2}.json`, `docs/tier4_runs/tier4_hard_n6_*_repe1.json`,
-`docs/frontier_runs/frontier_realistic_rept2.json`. Write-ups: [TIER5.md](../TIER5.md),
-[FRONTIER_E1.md](../FRONTIER_E1.md), [FRONTIER_REALISTIC2.md](../FRONTIER_REALISTIC2.md).
+Data: `docs/results/tier4_runs/tier4_cuts_n6_*_rep{1,2}.json`, `docs/results/tier4_runs/tier4_hard_n6_*_repe1.json`,
+`docs/results/frontier_runs/frontier_realistic_rept2.json`. Write-ups: [TIER5.md](../tiers/TIER5.md),
+[FRONTIER_E1.md](../frontier/FRONTIER_E1.md), [FRONTIER_REALISTIC2.md](../frontier/FRONTIER_REALISTIC2.md).

@@ -1,7 +1,7 @@
 #!/bin/bash
 # Tier 3 E5: the same comparison with PGGB's recommended human settings (-p 98 -s 10k -k 47, pggb README)
 # instead of the project's -p 90 -s 5k -k 29, on chr21, 17q21.31 and 22q11.2. Monolithic vs windows0.
-# As run on 2026-11-25 (paths are that machine's; see docs/TIER3.md). Resumable.
+# As run on 2026-11-25 (paths are that machine's; see docs/tiers/TIER3.md). Resumable.
 set -euo pipefail
 R=/home/user/linear-scaling-pangenome-sv; T=$R/pipeline/benchmark/tier3; W=/home/user/work/t3; cd $W
 sed -e 's/minimum_identity: 90/minimum_identity: 98/' -e 's/segment_length: 5000/segment_length: 10000/' \

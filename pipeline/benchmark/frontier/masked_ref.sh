@@ -1,6 +1,6 @@
 #!/bin/bash
 # masked_ref.sh CHR22.fa PARTNERS.fa ELSEWHERE.fa OUT.fa
-# The realistic test 2 PanGenie-index reference (docs/FRONTIER_REALISTIC2.md): chr22 masked with N outside
+# The realistic test 2 PanGenie-index reference (docs/frontier/FRONTIER_REALISTIC2.md): chr22 masked with N outside
 # chr22:18,400,001-21,700,000 (coordinates kept), the 60 SD-partner intervals, and one record per candidate panel
 # k-mer seen elsewhere in GRCh38. Graph k-mers elsewhere on chr22 then cannot collect stray recruited reads, which had
 # put PanGenie's coverage estimate at 1 (FRONTIER_GENOTYPING_NEXT.md).

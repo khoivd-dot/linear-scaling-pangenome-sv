@@ -122,10 +122,10 @@ dx run applet-JB88PZ00ZQv43jJPQ11v2pVp \
 ## D1-D4 — Alexander: Documentation & Presentation
 
 ### D1: Architecture Document
-**File:** `docs/ARCHITECTURE.md` (update existing)
+**File:** `docs/methods/ARCHITECTURE.md` (update existing)
 
 ### D2: DNAnexus Operations Guide
-**File:** `docs/DNANEXUS.md` (update existing)
+**File:** `docs/methods/DNANEXUS.md` (update existing)
 
 ### D3: Web Visualization Guide
 **File:** `docs/web-visualization.md` (new)

@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 3 inputs, as run on 2026-11-24 (paths are that machine's; see docs/TIER3.md)
+# Tier 3 inputs, as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER3.md)
 # Region FASTAs from Ensembl GRCh38, each haplotype's spanning contig fetched remotely, region aligned to it.
 # minimap2 here is a mappy (minimap2 2.31 Python binding) stand-in with the same -x asm5 -c --eqx output.
 set -euo pipefail

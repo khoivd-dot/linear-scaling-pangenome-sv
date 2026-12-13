@@ -74,7 +74,7 @@ def main():
     elif not transclose_batch.isdigit():
         sys.exit("FATAL: transclose batch must be a plain number of bp (no K/M suffix)")
 
-    # Frontier E3 (docs/FRONTIER_E3.md): PGGB_INPUT_PAF hands pggb a ready alignment PAF (-a), so wfmash is
+    # Frontier E3 (docs/frontier/FRONTIER_E3.md): PGGB_INPUT_PAF hands pggb a ready alignment PAF (-a), so wfmash is
     # skipped and every arm of one locus shares the same alignments; PGGB_MATCH_LENGTH overrides -k.
     input_paf = os.environ.get("PGGB_INPUT_PAF", "")
     if os.environ.get("PGGB_MATCH_LENGTH"):

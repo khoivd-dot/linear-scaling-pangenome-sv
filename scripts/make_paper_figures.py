@@ -17,6 +17,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 OUT = DOCS / "paper" / "figures"
+RES = DOCS / "results"
 OUT.mkdir(parents=True, exist_ok=True)
 
 # Okabe-Ito colour-blind-safe palette, fixed entity -> colour
@@ -39,7 +40,7 @@ plt.rcParams.update({
 
 
 def load(name):
-    return json.load(open(DOCS / name))
+    return json.load(open(RES / name))
 
 
 T1, T2, T3 = load("tier1_controls.json"), load("tier2.json"), load("tier3.json")
@@ -61,7 +62,7 @@ def revisit_shares():
     out = {}
     for f in ["rep1", "rep2", "p98"]:
         num, den = {}, {}
-        with open(DOCS / f"tier3_path_revisits_{f}.tsv") as fh:
+        with open(RES / f"tier3_path_revisits_{f}.tsv") as fh:
             for r in csv.DictReader(fh, delimiter="\t"):
                 num[r["gfa"]] = num.get(r["gfa"], 0) + int(r["revisit_bp"])
                 den[r["gfa"]] = den.get(r["gfa"], 0) + int(r["path_bp"])
@@ -372,7 +373,7 @@ def fig4():
 # ---------------------------------------------------------------- Figure 5
 def fig5():
     runs = {}
-    for f in glob.glob(str(DOCS / "tier4_runs" / "tier4_arm_n*_p90_rep1.json")):
+    for f in glob.glob(str(RES / "tier4_runs" / "tier4_arm_n*_p90_rep1.json")):
         d = json.load(open(f))
         runs[d["n_haplotypes"]] = d
     Ns = sorted(runs)
