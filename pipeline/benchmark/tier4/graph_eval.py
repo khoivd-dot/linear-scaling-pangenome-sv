@@ -13,6 +13,7 @@ import argparse
 import csv
 import json
 import os
+import resource
 import sys
 import time
 
@@ -85,6 +86,8 @@ def main(argv=None):
             res["boundaries"] = len(bounds)
             res["boundaries_pass"] = sum(b["status"] == "PASS" for b in bounds)
         res["stitch_s"] = round(time.time() - t0, 1)
+        # peak RSS of this process up to the end of the stitch (chunk parsing included); frontier E6
+        res["peak_rss_mb_after_stitch"] = round(resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 1024, 1)
         res["stats"] = compute_stats(g, f"{a.region}.{a.strategy}")
         res["path_revisit_share"] = revisits(g)
         if a.mono_gfa and a.strategy != "mono" and os.path.exists(a.mono_gfa):

@@ -50,7 +50,7 @@ def main(argv=None):
         st = g.get("stats", {})
         run["graphs"][os.path.basename(d)] = {
             "chunks": g["chunks"], "missing": g["missing"], "cost": g["cost"],
-            "chunk": g["chunk"], "stitch_s": g.get("stitch_s"),
+            "chunk": g["chunk"], "stitch_s": g.get("stitch_s"), "peak_rss_mb_after_stitch": g.get("peak_rss_mb_after_stitch"),
             "boundaries_pass": g.get("boundaries_pass"), "boundaries": g.get("boundaries"),
             "haplotypes_identical_to_monolithic": g.get("haplotypes_identical_to_monolithic"),
             "haplotypes": g.get("haplotypes"),
