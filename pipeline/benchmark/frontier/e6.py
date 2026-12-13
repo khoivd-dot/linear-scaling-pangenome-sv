@@ -103,8 +103,20 @@ def sd_f1(g, key):
     if not t:
         return None
     per = [h["all"]["f1_sd"] for h in t.get("per_hap", {}).values() if h["all"].get("n_sd")]
+    sd = t["all"]["sd"]
+    if not sd.get("tp_comp") and not sd.get("fp"):   # 0 TP and 0 FP: a pipeline fault, not a score (E3 Deviation 1)
+        return {"invalid": "no calls scored (0 TP, 0 FP)"}
     return {"pooled": t["all"]["sd"]["f1"], "median_per_hap": round(statistics.median(per), 4) if per else None,
             "haplotypes": len(per)}
+
+
+def revisit_summary(rv):
+    """Reference path's revisit share and the median over haplotype paths (graph_eval.revisits gives one per path)."""
+    if not isinstance(rv, dict) or not rv:
+        return rv
+    ref = [v for k, v in rv.items() if k.startswith("GRCh38#")]
+    haps = [v for k, v in rv.items() if not k.startswith("GRCh38#")]
+    return {"reference": ref[0] if ref else None, "median_haplotype": round(statistics.median(haps), 4) if haps else None}
 
 
 def graph_row(g):
@@ -116,7 +128,7 @@ def graph_row(g):
             "stitch_s": g.get("stitch_s"), "peak_rss_mb_after_stitch": g.get("peak_rss_mb_after_stitch"),
             "nodes": g.get("stats", {}).get("nodes"), "total_bp": g.get("stats", {}).get("total_bp"),
             "haplotypes_identical_to_monolithic": g.get("haplotypes_identical_to_monolithic"),
-            "path_revisit_share": g.get("path_revisit_share"),
+            "path_revisit_share": revisit_summary(g.get("path_revisit_share")),
             "in_sd_f1_deconstruct_a10k": sd_f1(g, "truth_a10k"),
             "in_sd_f1_pathwalk_refill": sd_f1(g, "truth_pathwalk_refill")}
 

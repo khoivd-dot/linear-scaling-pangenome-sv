@@ -84,7 +84,10 @@ def t4(rep, f1):
     hap = {"all": {"f1_sd": f1, "n_sd": 10}}
     g = {"cost": {"cpu_s": 1, "sum_wall_s": 2, "max_wall_s": 2, "max_peak_rss_mb": 3}, "chunks": 1,
          "stats": {"nodes": 5, "total_bp": 6},
-         "truth_a10k": {"all": {"sd": {"f1": f1}}, "per_hap": {"A#1": hap, "A#2": {"all": {"f1_sd": 0, "n_sd": 0}}}}}
+         "path_revisit_share": {"GRCh38#0#chr17:1-2": 0.1, "A#1#c": 0.2, "A#2#c": 0.4},
+         "truth_a10k": {"all": {"sd": {"f1": f1, "tp_comp": 5, "fp": 1}},
+                        "per_hap": {"A#1": hap, "A#2": {"all": {"f1_sd": 0, "n_sd": 0}}}},
+         "truth_pathwalk_refill": {"all": {"sd": {"f1": 0.0, "tp_comp": 0, "fp": 0}}, "per_hap": {"A#1": hap}}}
     return {"n_haplotypes": 100, "pggb": "p98k311", "rep": rep,
             "graphs": {"r17.mono": g, "r17.monox": g, "r17.windows0": dict(g, chunks=3, peak_rss_mb_after_stitch=9)}}
 
@@ -98,6 +101,7 @@ def test_summary(tmp_path):
     assert out["x_auto_fraction"] == pytest.approx(0.457, abs=1e-3)
     m = out["graphs"]["rep1"]["mono"]
     assert m["in_sd_f1_deconstruct_a10k"] == {"pooled": 0.9, "median_per_hap": 0.9, "haplotypes": 1}
-    assert m["in_sd_f1_pathwalk_refill"] is None
+    assert m["in_sd_f1_pathwalk_refill"] == {"invalid": "no calls scored (0 TP, 0 FP)"}   # silent zero flagged
+    assert m["path_revisit_share"] == {"reference": 0.1, "median_haplotype": 0.3}
     assert out["graphs"]["rep2"]["windows0"]["peak_rss_mb_after_stitch"] == 9
     assert out["edit_distance"] == {"mono_rep1_vs_rep2": {"D": 3}}

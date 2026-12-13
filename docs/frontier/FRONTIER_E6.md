@@ -1,6 +1,6 @@
 # Frontier E6: cost at 100 haplotypes and the reproducibility floor
 
-Status: analysis plan written 2026-12-13, before any E6 build ran. E6 is descriptive: it has no pass or fail rule,
+Status: analysis plan written 2026-12-13, before any E6 build ran; results in section 6 (run 2026-12-13). E6 is descriptive: it has no pass or fail rule,
 but the comparisons and the way they are read are fixed here so the results cannot choose them.
 
 Plan source: [FRONTIER_PLAN.md](FRONTIER_PLAN.md), E6 ("two small additions"). Khoa started it on 2026-12-13.
@@ -71,6 +71,79 @@ Plan source: [FRONTIER_PLAN.md](FRONTIER_PLAN.md), E6 ("two small additions"). K
    The only surviving replicate pair is E3's `-p 95 -k 79` 17q21.31 mono rep 1 and spot-check build, kept to March
    2027. E6 builds its own replicate pairs instead.
 
-## 6. Results
+## 6. Results (runs 49151946815 and 49151953647, edit distance run 49164149181; `docs/results/frontier_runs/frontier_e6.json`)
 
-Not yet run.
+**Short answer.** At 100 haplotypes, `-x auto` cut CPU time to 0.48-0.70 of the monolithic build and did not lower
+peak memory (7.6 GB against 7.7 GB). Its in-SD F1 change on E3's 40 truth haplotypes stayed within replicate noise
+under both callers. The chunked build used 0.39 of the monolithic peak memory, and its longest chunk took 0.36-0.39 of
+the monolithic wall time. The stitch took about 3 s and its process peaked at 650 MB, chunk parsing included. Two
+builds of the same input are far from identical: graph edit distance between replicates is 880 per Mb for the
+monolithic build and 300 per Mb for the chunked one. The monolithic and chunked layouts differ by 6,400 per Mb,
+about seven times the monolithic floor.
+
+### Cost (17q21.31, 100 haplotypes plus GRCh38, `-p 98 -k 311`, 4 threads)
+
+| Layout | Rep | CPU (s) | Wall, sum / longest job (s) | Peak RSS (MB) | Nodes | Graph bp |
+|---|---|---|---|---|---|---|
+| mono | 1 | 15,869 | 4,267 | 7,737 | 34,576 | 1,751,530 |
+| mono | 2 | 13,675 | 3,721 | 7,653 | 34,781 | 1,748,290 |
+| monox (`-x auto`) | 1 | 7,644 | 2,108 | 7,583 | 34,910 | 1,863,329 |
+| monox (`-x auto`) | 2 | 9,516 | 2,660 | 7,626 | 34,885 | 1,864,677 |
+| windows0 (3 chunks) | 1 | 11,193 | 3,068 / 1,673 | 3,003 | 37,747 | 2,635,130 |
+| windows0 (3 chunks) | 2 | 10,199 | 2,827 / 1,336 | 2,968 | 37,674 | 2,636,825 |
+| E3 mono, 40 haplotypes | 1 | 1,988 | 607 | 2,971 | 24,319 | 1,838,969 |
+| E3 windows0, 40 haplotypes | 1 | 3,424 | 989 / 441 | 1,151 | 25,701 | 2,630,660 |
+
+- **Ratios to mono, both reps in the same direction:** monox CPU 0.48 and 0.70, wall 0.49 and 0.71, peak RSS 0.98
+  and 1.00. windows0 CPU 0.71 and 0.75, longest chunk's wall 0.39 and 0.36, peak RSS 0.39 and 0.39.
+- **Stitch:** 2.9 and 2.8 s. The process that parses three chunk graphs and stitches them peaked at 650 and 649 MB,
+  against 219 MB for the process that only parses a monolithic graph.
+- **40 to 100 haplotypes (2.5 times as many):** monolithic wall time grew 6.1-7.0 times and peak memory 2.6 times;
+  windows0's longest chunk grew 3.0-3.8 times in wall time and 2.6 times in memory. These ratios also include the
+  change of mapping mode at 50 sequences (section 4) and different runner jobs.
+- All 101 paths of monox and windows0 spell the same sequences as the monolithic graph of their run.
+
+### `-x auto` and chunking: in-SD F1 on E3's 40 haplotypes (median per haplotype)
+
+| Caller | Layout | Rep 1 | Rep 2 | Difference from mono (rep 1, rep 2) | Reading |
+|---|---|---|---|---|---|
+| `vg deconstruct`, `vcfbub -l 0 -a 10000` | mono | 0.815 | 0.793 | noise band 0.022 | |
+| | monox | 0.818 | 0.820 | +0.003, +0.027 | within replicate noise (needs > 0.045 in both) |
+| | windows0 | 0.910 | 0.924 | +0.095, +0.132 | chunked higher |
+| path-walk `--refill-ends` | mono | 0.957 | 0.951 | noise band 0.005 | |
+| | monox | 0.954 | 0.960 | −0.002, +0.009 | within replicate noise (signs differ) |
+| | windows0 | 0.966 | 0.965 | +0.010, +0.014 | within replicate noise (needs > 0.011 in both; rep 1 is 0.010) |
+
+The noise band comes from a single replicate pair, so it is itself rough. Panel size, descriptive only: the same 40
+haplotypes scored 0.852 (`vg deconstruct`) and 0.965 (path-walk) in E3's 40-haplotype mono build, against
+0.793-0.815 and 0.951-0.957 at 100 haplotypes. E3's windows0 path-walk score in its rep 1 summary is invalid (no calls
+scored, the bug fixed in FRONTIER_E3.md Deviation 1) and is not used.
+
+### Reproducibility floor and layout distances (graph edit distance per Mb of compared path sequence)
+
+| Pair | Shared paths | D per Mb, rep 1 | D per Mb, rep 2 | Reading |
+|---|---|---|---|---|
+| mono rep 1 vs rep 2 (floor) | 101 | 880 | | |
+| monox rep 1 vs rep 2 (floor) | 101 | 913 | | |
+| windows0 rep 1 vs rep 2 (floor) | 101 | 300 | | |
+| E3 mono `-p 95 -k 79` rep 1 vs spot check, 40 haplotypes (floor) | 41 | 2,823 | | |
+| mono vs monox | 101 | 2,265 | 2,205 | above the floor (2.4-2.5 times the larger floor, 913) |
+| mono vs windows0 | 101 | 6,368 | 6,412 | above the floor (7.2-7.3 times 880) |
+| monox vs windows0 | 101 | 6,090 | 6,069 | above the floor (6.6-6.7 times 913) |
+| E3 mono 40 haplotypes vs E6 mono 100 haplotypes, rep 1 | 41 | 6,967 | | descriptive |
+
+D counts splits and merges needed to turn one graph's node boundaries along each haplotype into the other's
+(143.5 Mb of path sequence for the 101-path pairs). Every comparison passed the checks in section 2 (no length
+mismatch, all expected paths shared, shared breakpoints present), and a graph compared with itself gave 0. Each
+comparison took under 3 s and 13 MB.
+
+**Reading.**
+- **Replicate builds differ at 100 haplotypes.** The monolithic replicates differ by 205 nodes and 3.2 kb of graph
+  sequence, far more than the "up to 9 nodes and 47 bp" seen in earlier, smaller replicate pairs (AGENTS.md rule 4).
+  The chunked replicates are about three times closer to each other than the monolithic ones.
+- **Layout changes the graph more than chance does.** Chunked and monolithic graphs differ about seven times as much
+  as two monolithic builds. With `-x auto` the graph moves 2.4-2.5 times the floor, while F1 stays within noise.
+- **For cost,** `-x auto` saves time but not memory here, so it does not help a build that runs out of memory. Peak
+  memory did not move when about half the mappings were dropped; the run records one peak per build, not per stage,
+  so which stage sets it is not known. Chunking cut peak memory to about 0.39 and the stitch added little.
+- E6 covers one locus at one setting, and the 40 vs 100 comparisons mix panel size with mapping mode.
