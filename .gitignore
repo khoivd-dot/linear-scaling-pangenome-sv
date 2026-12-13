@@ -55,6 +55,7 @@ out/
 # Pipeline working / results (except small fixtures)
 work/
 results/
+!docs/results/
 !tests/fixtures/
 !tests/fixtures/**/*
 !web/public/data/

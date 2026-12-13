@@ -147,8 +147,9 @@ contig offset is projected to GRCh38 by a CIGAR walk; traversals that cannot be 
 
 **Locus consistency L(n):** sort a node's projected positions, start a new cluster at any gap over 10 kb, and count
 clusters that hold traversals from at least 2 haplotypes (so one misassembly cannot raise L). Report per 10 kb GRCh38
-window the bp-weighted share of nodes with L ≥ 2, inside and outside SDs, and its Spearman correlation with *A(w)*
-and with E2a's per-window misses. The correlation with *A* is partly mechanical (both come from the same PAF's
+window the bp-weighted share of nodes with L ≥ 2, inside and outside SDs, and its Spearman correlation with *A(w)*.
+(The plan also asked for a correlation with E2a's per-window misses; E2a kept only locus totals, and its working
+files have expired, so that comparison is not made.) The correlation with *A* is partly mechanical (both come from the same PAF's
 placement of extra copies) and is not independent support.
 
 Dropped from the plan: comparing traversal copy number with assembly k-mer copy number. A haplotype path spells its
@@ -156,19 +157,24 @@ assembly, so the two agree by construction; whether the copies come from differe
 
 ## 4. E2c: does HPRC's partitioning put paralog copies together?
 
-Descriptive, no kill rule. A **reconstruction** of HPRC's partitioning for the five locus chromosomes, not a copy of
-its genome-wide run: `impg partition` is greedy and order-dependent. Inputs: the 466 release 2 tracepoint alignment
-files (`impg/tpas/*.tpa`, one per assembly, whole genome each, 25.1 GB in total) and impg 0.4.1 from the pinned image,
-the version the HPRC release 2 paper names. Flags from the HPRCv2 README (commit recorded in the run JSON):
-`-w 1000000 -m 5 --min-missing-size 10000 -d 1000000 --min-transitive-len 1000 --selection-mode total`, starting from
-the CHM13 chromosome of each locus.
+Descriptive, no kill rule. Inputs: the 466 release 2 tracepoint alignment files (`impg/tpas/*.tpa`, one per
+assembly, whole genome each, 25.1 GB in total) and impg 0.4.1 from the pinned image, the version the HPRC release 2
+paper names. Flags from the HPRCv2 README (commit recorded in the write-up): `-w 1000000 -m 5 --min-missing-size 10000
+-d 1000000 --min-transitive-len 1000 --selection-mode total`, seeded from CHM13's chromosomes in order (chr1-22, X,
+Y, M). `impg partition` keeps going until every sequence is covered (a test on one tracepoint file covered 100 % of
+its 127 Gb), so this is one genome-wide run, as HPRC's was.
+
+Two departures, both forced: (1) impg needs every assembly's sequence to turn tracepoints into exact alignments, so
+the run uses `--approximate` (bed output, coordinates at tracepoint resolution), which is fine for membership in
+1 Mb partitions; (2) the greedy, order-dependent partition is reproduced with HPRC's flags and seed order but cannot
+be checked against HPRC's own lists, which release 2 does not publish (bucket listing of
+`pangenomes/freeze/release2/`, 2026-12-13). So the result is called a *reconstruction* of HPRC's partitioning.
 
 Run rule: one job. It frees runner disk, and stops unless at least 60 GB of disk (root plus `/mnt`) and 14 GB of
-memory are available. It downloads the TPAs once, builds the index, and times one partition of CHM13 chr22. If the
-extrapolated time for the five chromosomes exceeds 5 h, it falls back to `impg query -x -m 5 --min-transitive-len
-1000 -d 1000000` from the CHM13 1 Mb windows holding the five loci. If a gate fails, E2c is reported as not run, with
-the measured numbers. Release 2 does not publish its partition lists (bucket listing of `pangenomes/freeze/release2/`,
-2026-12-13).
+memory are available. It downloads the TPAs once, builds the index and runs the partition with a 5.3 h limit. If the
+partition does not finish, it falls back to `impg query -x -m 5 --min-transitive-len 1000 -d 1000000 --approximate`
+from the five GRCh38 locus intervals (GRCh38 is one of the aligned assemblies), and the write-up says so. If a gate
+fails, E2c is reported as not run, with the measured numbers.
 
 Report, for each locus: the partition(s) holding its GRCh38 intervals; every GRCh38 interval of at least 10 kb in
 those partitions, flagged as SD or not; and per haplotype, how many copies of each SD block fall in one partition. A
@@ -180,12 +186,12 @@ demonstrated cause of error.
 
 Workflow stage `frontier-e4`, from a pushed commit:
 
-- **Pilot, before the freeze** (`rep=pilot`): the callable-BED dry run (section 2.4, check 1) and the E2c disk,
-  memory and timing gates. It computes no map and no error label.
-- **Full run, after the freeze:** `e4-map` (one PAF stream: *A(w)* for both panels, MAPQ baseline, and the E2b
-  contig records), `e4-labels` (per setting: download `keep-<run>`, call and score both monolithic graphs, per-window
-  counts), `e2b-locus` (per locus), `e2c-partition` (one job), `e4-summary` (tests; commits
-  `docs/results/frontier_runs/frontier_e4_rep1.json`).
+- **Pilot, before the freeze** (`rep=pilot`): the callable-BED dry run (section 2.4, check 1) and the whole of E2c,
+  which is descriptive and has no rule to freeze. It computes no map and no error label.
+- **Full run, after the freeze** (`rep=1`): `e4-map` (one PAF stream: *A(w)* for both panels and three window
+  sizes, MAPQ baseline), `e4-labels` (per setting and locus: download `keep-<run>`, call and score the monolithic
+  graph, per-window counts, revisit baseline), `e2b-locus` (per locus: two GFA passes, one PAF pass), `e4-summary`
+  (`e4_analyse.py`; commits `docs/results/frontier_runs/frontier_e4_rep1.json`).
 
 Runner budget: E4 about 3 h, E2b about 3 h, E2c at most 6 h.
 
