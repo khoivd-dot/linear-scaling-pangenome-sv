@@ -148,3 +148,29 @@ def test_pick_small_two_per_superpop_seeded():
     assert p1 == e4.pick_small(full, pop)          # seeded
     assert "Z1" not in p1                          # one haplotype only
     assert sum(s.startswith("Y") for s in p1) == 2 and {"C1", "C2", "G1", "G2", "M1"} <= set(p1)
+
+
+def test_direct_tandem_duplication_counts_two():
+    # head-to-tail: query runs on, target steps back to the start of the previous record
+    lines = [rec("A#1#c", 0, 20_000, 1_000_000, 1_020_000), rec("A#1#c", 20_000, 40_000, 1_000_000, 1_020_000)]
+    assert copies(lines)["A#1"][("chr22", 101)] == 2
+
+
+def test_reverse_strand_split_chain_merges():
+    lines = [rec("A#1#c", 0, 20_000, 1_030_000, 1_050_000, "-"), rec("A#1#c", 22_000, 42_000, 1_005_000, 1_028_000, "-")]
+    assert len(e4.merge_copies(e4.parse_paf(lines)["A#1"])) == 1
+
+
+def test_small_overlap_still_collinear():
+    lines = [rec("A#1#c", 0, 20_000, 1_000_000, 1_020_000), rec("A#1#c", 20_500, 40_000, 1_019_500, 1_039_000)]
+    assert len(e4.merge_copies(e4.parse_paf(lines)["A#1"])) == 1
+
+
+def test_map_refuses_a_short_paf(tmp_path):
+    paf = tmp_path / "p.paf"; paf.write_text(rec("A#1#c", 0, 20_000, 1_000_000, 1_020_000))
+    try:
+        e4.main(["map", str(paf), str(tmp_path / "m"), "--min-paf-haps", "460"])
+    except SystemExit as e:
+        assert "FATAL" in str(e)
+    else:
+        raise AssertionError("expected a refusal")

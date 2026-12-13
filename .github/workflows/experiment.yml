@@ -1724,10 +1724,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Excess-copy map (section 2.1) from HPRC release 2's GRCh38 PAF
         run: |
-          sudo apt-get install -y -qq tabix >/dev/null 2>&1 || true
+          set -o pipefail
           mkdir -p map
           curl -sS -f --retry 6 --retry-all-errors https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/impg/pafs/hprc465vsgrch38.aln.paf.gz \
-            | gzip -dc | python3 pipeline/benchmark/frontier/e4.py map - map/e4 --exclude-tsv pipeline/benchmark/tier4/haps_e3.tsv --small-panel auto
+            | gzip -dc | python3 pipeline/benchmark/frontier/e4.py map - map/e4 --exclude-tsv pipeline/benchmark/tier4/haps_e3.tsv --small-panel auto \\
+              --min-paf-haps 460 --min-panel 400
           ls -l map
       - uses: actions/upload-artifact@v4
         with: { name: e4-map, path: map/, retention-days: 90 }
@@ -1800,7 +1801,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Locus consistency of released graph nodes (section 3)
         run: |
+          set -o pipefail
           mkdir -p e2b && cd e2b
+          U=https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/pggb/gfas/by-chromosome/20251014_hprc25272.p98-k311.${{ matrix.chrom }}.gfa.zst
+          SIZE=$(curl -sSI $U | tr -d '\r' | awk 'tolower($1)=="content-length:" {print $2}')
+          echo "GFA size $SIZE"; [ "$SIZE" -lt 6000000000 ] || { echo "GFA over 6 GB: not run (section 3)"; exit 0; }
           curl -sS -f --retry 6 --retry-all-errors -o g.gfa.zst https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/pggb/gfas/by-chromosome/20251014_hprc25272.p98-k311.${{ matrix.chrom }}.gfa.zst
           python3 ../pipeline/benchmark/frontier/e2b.py nodes ${{ matrix.locus }} "zstd -dc g.gfa.zst" ${{ matrix.locus }}
           rm -f g.gfa.zst

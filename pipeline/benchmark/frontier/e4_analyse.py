@@ -19,7 +19,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tier4"))
-from e4 import load_intervals  # noqa: E402
+from e4 import bed_cover  # noqa: E402
 from sets import REGIONS  # noqa: E402
 
 LOCI = ("r22", "r17")
@@ -27,6 +27,9 @@ DRAWS = 2000
 BLOCK_BP = 500_000
 MIN_SHIFT_BP = 500_000
 PASS_AUC = 0.70
+MIN_CLASS = 15                     # rule 2: windows per class per locus
+MIN_BLOCKS = {"r22": 3, "r17": 2}  # rule 2: fixed 500 kb blocks holding each class (of 6 at r22, 3 at r17)
+SD_GAP_WINDOWS = 2                 # duplication blocks: runs of windows with segdup fraction >= 0.5, gaps <= 2 windows
 
 
 # ---------------------------------------------------------------- inputs
@@ -50,10 +53,14 @@ def locus_grid(region, win):
     return chrom, [w * win for w in range(s // win, (e - 1) // win + 1)]
 
 
-def labels(path, n_min=20, truth_min=50):
+def labels(path, n_min=20, truth_min=None):
     """{start: dict(n_haps, truth, e, scorable)} from an `e4.py labels` file (section 2.2)."""
     out = {}
-    for r in read_tsv(path):
+    rows = read_tsv(path)
+    if truth_min is None:   # 50 truth records per 10 kb, scaled with the window size
+        win = int(rows[1]["start"]) - int(rows[0]["start"]) if len(rows) > 1 else 10_000
+        truth_min = 50 * win // 10_000
+    for r in rows:
         tpb, fn, fp, n = int(r["tp_base"]), int(r["fn"]), int(r["fp"]), int(r["n_haps"])
         den = tpb + fn + fp
         out[int(r["start"])] = {"n_haps": n, "truth": tpb + fn, "e": (fn + fp) / den if den else 0.0,
@@ -72,15 +79,8 @@ def top_quartile(lab):
 
 
 def sd_fraction(bed, chrom, starts, win):
-    b = load_intervals(bed, chrom)
-    out = {}
-    for s in starts:
-        cov = 0
-        for x, y in zip(*b):
-            if y > s and x < s + win:
-                cov += min(y, s + win) - max(x, s)
-        out[s] = cov / win
-    return out
+    cov = bed_cover(bed, chrom, win)
+    return {s: cov.get(s // win, 0) / win for s in starts}
 
 
 # ---------------------------------------------------------------- statistics
@@ -137,23 +137,30 @@ def circular_shift(per_locus_grid, per_locus_labs, win, rng, draws=DRAWS):
 
 
 def blocks(starts, win):
+    """Fixed 500 kb grid blocks of a locus (rule 2 counts)."""
     per = max(1, BLOCK_BP // win)
     return [starts[i:i + per] for i in range(0, len(starts), per)]
 
 
+def moving_blocks(starts, win, rng):
+    """One circular moving-block resample of a locus: ceil(n / per) blocks of `per` consecutive windows, each
+    starting at a uniform random window and wrapping at the locus end."""
+    per = max(1, BLOCK_BP // win)
+    n = len(starts)
+    return [[starts[(s0 + j) % n] for j in range(per)] for s0 in (rng.randrange(n) for _ in range(-(-n // per)))]
+
+
 def block_bootstrap(per_locus, starts_of, win, rng, draws=DRAWS, other=None):
-    """Percentile 95 % interval of the stratified AUC (or of AUC(score) - AUC(other) when other is given)."""
+    """Percentile 95 % interval of the stratified AUC (or of AUC(score) - AUC(other) when other is given), circular
+    moving-block bootstrap within each locus."""
     vals = []
     for _ in range(draws):
         pl, po = {}, {}
         for loc, (sc, lb) in per_locus.items():
-            bl = blocks(starts_of[loc], win)
-            pick = [bl[rng.randrange(len(bl))] for _ in bl]
-            # resampled windows get a draw-unique key so repeated blocks count twice
             s2, l2, o2 = {}, {}, {}
-            for bi, b in enumerate(pick):
+            for bi, b in enumerate(moving_blocks(starts_of[loc], win, rng)):
                 for w in b:
-                    if w in lb:
+                    if w in lb:   # resampled windows get a draw-unique key so repeated blocks count twice
                         s2[(bi, w)], l2[(bi, w)] = sc[w], lb[w]
                         if other is not None:
                             o2[(bi, w)] = other[loc][w]
@@ -245,7 +252,7 @@ def evaluate(scores_of, labs_of, starts_of, win, rng, other=None, shift=True):
     res["ci95_block500k"] = block_bootstrap(pl, starts_of, win, rng)
     if shift:
         null = circular_shift({loc: (starts_of[loc], scores_of[loc]) for loc in labs_of}, labs_of, win, rng)
-        res["shift_p"] = round(sum(x >= auc for x in null) / len(null), 4) if null else None
+        res["shift_p"] = round((1 + sum(x >= auc for x in null)) / (1 + len(null)), 4) if null else None
     if other is not None:
         po = {loc: restrict(other[loc], labs_of[loc]) for loc in labs_of}
         common = {loc: ({w: pl[loc][0][w] for w in pl[loc][1] if w in po[loc][1]},
@@ -259,12 +266,26 @@ def evaluate(scores_of, labs_of, starts_of, win, rng, other=None, shift=True):
     return res
 
 
+def dup_blocks(starts, sdf, win, gap=SD_GAP_WINDOWS):
+    """Duplication blocks (section 2.3): maximal runs of windows with segdup fraction >= 0.5, bridging gaps of at
+    most `gap` windows; each block is the list of its SD windows."""
+    out, last = [], None
+    for i, s in enumerate(starts):
+        if sdf.get(s, 0) >= 0.5:
+            if out and i - last <= gap + 1:
+                out[-1].append(s)
+            else:
+                out.append([s])
+            last = i
+    return out
+
+
 def verdict(qc_ok, prim, cons):
     """Rules 1-5 of section 2.5, in order."""
     if not qc_ok:
         return {"rule": 1, "verdict": "map QC failed: not scored"}
-    small = [loc for loc, c in prim["n"].items() if min(c.values()) < 20] + \
-            [loc for loc, c in prim["blocks"].items() if min(c.values()) < 3]
+    small = [loc for loc, c in prim["n"].items() if min(c.values()) < MIN_CLASS] + \
+            [loc for loc, c in prim["blocks"].items() if min(c.values()) < MIN_BLOCKS.get(loc, 3)]
     if small or prim["auc"] is None:
         return {"rule": 2, "verdict": "uninformative", "loci": sorted(set(small))}
     a = prim["auc"]
@@ -275,8 +296,8 @@ def verdict(qc_ok, prim, cons):
     if not ok:
         return {"rule": 3, "verdict": "inconclusive"}
     out = {"rule": 3, "verdict": "pass",
-           "rule4": "consistent across settings" if cons and cons["auc"] is not None and cons["auc"] >= PASS_AUC
-           else "setting-dependent"}
+           "rule4": "not run" if not cons or cons["auc"] is None else
+           "consistent across settings" if cons["auc"] >= PASS_AUC else "setting-dependent"}
     ci = prim.get("diff_ci95_block500k")
     out["rule5"] = ("adds beyond the SD annotation" if ci and ci[0] > 0 else
                     "worse than the SD annotation" if ci and ci[1] < 0 else "does not separate from the SD annotation")
@@ -308,17 +329,21 @@ def main(argv=None):
         SDF[loc] = sd_fraction(a.segdups, chrom, st, W)
 
     # map QC (section 2.1): windows with segdup fraction 0 on whole chr17 and chr22
-    qc_n = qc_low = 0
+    qc_n = qc_low = sd_n = sd_hi = 0
     for chrom in ("chr17", "chr22"):
-        b = load_intervals(a.segdups, chrom)
+        sdf = sd_fraction(a.segdups, chrom, [s for (c, s) in full if c == chrom], W)
         for (c, s), (av, _) in full.items():
             if c != chrom or av is None:
                 continue
-            if not any(y > s and x < s + W for x, y in zip(*b)):
+            if sdf[s] == 0:
                 qc_n += 1
                 qc_low += av <= 0.05
-    out["map_qc"] = {"windows_sd0": qc_n, "share_A_le_0.05": round(qc_low / qc_n, 4) if qc_n else None}
-    qc_ok = bool(qc_n) and qc_low / qc_n >= 0.95
+            elif sdf[s] >= 0.5:
+                sd_n += 1
+                sd_hi += av > 0.05
+    out["map_qc"] = {"windows_sd0": qc_n, "share_A_le_0.05": round(qc_low / qc_n, 4) if qc_n else None,
+                     "windows_sd_ge_half": sd_n, "share_A_gt_0.05": round(sd_hi / sd_n, 4) if sd_n else None}
+    qc_ok = bool(qc_n) and qc_low / qc_n >= 0.95 and bool(sd_n) and sd_hi / sd_n >= 0.05
     out["map_qc"]["pass"] = qc_ok
 
     def lab(setting, caller, loc, win=W):
@@ -343,8 +368,13 @@ def main(argv=None):
         starts_of, W, random.Random(1), shift=False)
     sd_labs = {loc: {w: l for w, l in prim_labs[loc].items() if SDF[loc][w] >= 0.5} for loc in LOCI}
     r = evaluate(A, sd_labs, starts_of, W, random.Random(1), shift=False)
-    sd_blocks = sum(min(v.values()) for v in r["blocks"].values())
-    r["reportable"] = sum(1 for v in r["blocks"].values() if min(v.values()) >= 1) and sd_blocks >= 3
+    dblocks = {loc: dup_blocks(starts_of[loc], SDF[loc], W) for loc in LOCI}
+    both = [(loc, b[0], b[-1] + W) for loc in LOCI for b in dblocks[loc]
+            if any(sd_labs[loc].get(w) is True and A[loc].get(w) is not None for w in b)
+            and any(sd_labs[loc].get(w) is False and A[loc].get(w) is not None for w in b)]
+    r["duplication_blocks"] = {loc: [[b[0], b[-1] + W] for b in v] for loc, v in dblocks.items()}
+    r["blocks_with_both_classes"] = both
+    r["reportable"] = len(both) >= 3
     sec["inside_sd"] = r
     pw = {loc: lab("p98k311", "pathwalk", loc) for loc in LOCI}
     if all(pw.values()):

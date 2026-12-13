@@ -150,6 +150,36 @@ def project(rec, offsets):
     return out
 
 
+HAPBITS, POSBITS = 10, 32
+
+
+def encode(ci, pos, hap):
+    return (ci << (POSBITS + HAPBITS)) | (pos << HAPBITS) | hap
+
+
+def decode(x):
+    return x >> (POSBITS + HAPBITS), (x >> HAPBITS) & ((1 << POSBITS) - 1), x & ((1 << HAPBITS) - 1)
+
+
+def contig_groups(trav_gz):
+    """(contig, [(offset, node)]) one contig at a time: the traversal file sorted by contig on disk first, so memory
+    holds one contig's traversals, not the locus's tens of millions."""
+    p = subprocess.Popen(f"zcat {trav_gz} | tail -n +2 | LC_ALL=C sort -t$'\\t' -k1,1 -S 1G", shell=True,
+                         stdout=subprocess.PIPE, text=True, executable="/bin/bash")
+    cur, items = None, []
+    for line in p.stdout:
+        c, o, n = line.rstrip("\n").split("\t")
+        if c != cur:
+            if cur is not None:
+                yield cur, items
+            cur, items = c, []
+        items.append((int(o), int(n)))
+    if cur is not None:
+        yield cur, items
+    if p.wait():
+        raise SystemExit("FATAL: sorting the traversal file failed")
+
+
 def read_paf(path):
     """{contig: sorted [(qs, qe, strand, tname, ts, te, cigar)]}."""
     out = collections.defaultdict(list)
@@ -197,16 +227,15 @@ def cmd_consistency(a):
             n, L, p = map(int, line.split("\t"))
             nodes[n] = (L, p)
     paf = read_paf(a.paf)
-    by_contig = collections.defaultdict(list)
-    for c, o, n in read_trav(a.prefix + ".trav.tsv.gz"):
-        by_contig[c].append((o, n))
-    pos = collections.defaultdict(list)   # node -> [(GRCh38 pos, haplotype)]
+    pos = collections.defaultdict(lambda: array.array("q"))   # node -> encoded (chrom, GRCh38 pos, haplotype)
+    chroms, haps = {}, {}
     stats = collections.Counter()
-    for c, tr in by_contig.items():
-        hap = "#".join(c.split("#")[:2])
+    for c, tr in contig_groups(a.prefix + ".trav.tsv.gz"):
+        hap = haps.setdefault("#".join(c.split("#")[:2]), len(haps))
         recs = paf.get(c, [])
         starts = [r[0] for r in recs]
         per_rec = collections.defaultdict(list)
+        stats["contigs"] += 1
         for o, n in tr:
             i = holder(recs, starts, o)
             if i is None:
@@ -216,16 +245,17 @@ def cmd_consistency(a):
         for i, items in per_rec.items():
             r = recs[i]
             got = project(r, [o for o, _ in items])
+            ci = chroms.setdefault(r[3], len(chroms))
             for (o, n), g in zip(items, got):
                 if g is None:
                     stats["unprojected_insertion"] += 1
                 else:
                     stats["projected" if r[3] == f"GRCh38#0#{chrom}" else "projected_other_chrom"] += 1
-                    pos[n].append((r[3], g, hap))
+                    pos[n].append(encode(ci, g, hap))
     win = collections.defaultdict(lambda: collections.Counter())
     for n, (L, p) in nodes.items():
         w = p // WIN
-        Ln = clusters(pos.get(n, []))
+        Ln = clusters([decode(x) for x in pos.get(n, ())])
         win[w]["nodes"] += 1
         win[w]["bp"] += L
         win[w]["bp_L2"] += L if Ln >= 2 else 0
@@ -237,7 +267,7 @@ def cmd_consistency(a):
             c = win[w]
             fh.write(f"{chrom}\t{w * WIN}\t{c['nodes']}\t{c['bp']}\t{c['bp_L2']}\t"
                      f"{c['bp_L2'] / c['bp']:.4f}\t{c['nodes_L2']}\t{c['traversals']}\n")
-    json.dump({"locus": a.locus, "nodes": len(nodes), "contigs": len(by_contig), **stats},
+    json.dump({"locus": a.locus, "nodes": len(nodes), "haplotypes": len(haps), **stats},
               open(os.path.splitext(a.out_tsv)[0] + ".json", "w"), indent=1)
     print(a.locus, dict(stats))
 

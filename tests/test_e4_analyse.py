@@ -107,3 +107,29 @@ def test_main_end_to_end(tmp_path):
     assert d["map_qc"]["pass"] is True
     assert d["verdict"]["verdict"] == "pass"
     assert d["label_checks"]["windows_A_ge_0.9"]["r22"] > 0
+
+
+def test_dup_blocks_bridge_small_gaps():
+    st = [i * 10_000 for i in range(12)]
+    sdf = {s: (1.0 if i in (0, 1, 3, 4, 9, 10) else 0.0) for i, s in enumerate(st)}
+    assert ea.dup_blocks(st, sdf, 10_000) == [[0, 10_000, 30_000, 40_000], [90_000, 100_000]]
+
+
+def test_moving_blocks_wrap_and_cover_n():
+    st = [i * 10_000 for i in range(120)]
+    b = ea.moving_blocks(st, 10_000, random.Random(2))
+    assert len(b) == 3 and all(len(x) == 50 for x in b)
+    assert all((x[1] - x[0]) % (120 * 10_000) == 10_000 or x[1] == 0 for x in b)
+
+
+def test_rule4_not_run_when_setting_missing():
+    starts, A, labs = _world(True)
+    res = ea.evaluate(A, labs, starts, 10_000, random.Random(1))
+    assert ea.verdict(True, res, None)["rule4"] == "not run"
+
+
+def test_labels_truth_minimum_scales_with_window(tmp_path):
+    p = tmp_path / "l.tsv"
+    p.write_text("chrom\tstart\tn_haps\ttp_base\tfn\ttp_comp\tfp\nchr22\t0\t40\t20\t5\t20\t0\nchr22\t5000\t40\t30\t0\t30\t0\n")
+    lab = ea.labels(str(p))   # 5 kb windows: minimum 25 truth records
+    assert lab[0]["scorable"] is True and lab[5000]["scorable"] is True

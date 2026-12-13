@@ -27,6 +27,7 @@ from sets import REGIONS  # noqa: E402
 WIN = 10_000
 CHROMS = ("chr17", "chr22")
 MERGE = 10_000        # query gap and target gap for merging records into one copy
+TOL = 1_000           # target overlap allowed between collinear records
 MIN_COVER_BP = 1_000  # a haplotype covers a window if >= 1 kb of it has target depth >= 1
 MIN_HAPS = 50         # windows covered by fewer panel haplotypes get no score
 SIZES = (5_000, 10_000, 20_000)
@@ -49,24 +50,33 @@ def parse_paf(lines, chroms=CHROMS):
     return out
 
 
-def merge_copies(recs, gap=MERGE):
-    """Merge records of one haplotype into copies: same contig, strand and target chromosome, query gap < gap and
-    target intervals overlapping or within gap. Returns [(chrom, ts, te)] target spans, one per copy."""
-    out = []
-    key = lambda r: (r[0], r[1], r[4], r[2])  # noqa: E731
-    cur = None
-    for r in sorted(recs, key=key):
+def merge_copies(recs, gap=MERGE, overlap=TOL):
+    """Merge records of one haplotype into copies. Two records consecutive along the same query contig, strand and
+    target chromosome merge when the query gap is < gap and they are collinear on the target: for '+' the next
+    record starts at most `overlap` bp before the previous one ends and at most `gap` bp after it (for '-' the same,
+    target running backwards). A tandem duplication (the next record steps back on the target) stays two copies.
+    Returns [(chrom, ts, te)] target spans, one per copy."""
+    out, cur = [], None
+    for r in sorted(recs, key=lambda r: (r[0], r[1], r[4], r[2])):
         contig, strand, qs, qe, chrom, ts, te, _ = r
-        if (cur and (contig, strand, chrom) == cur[0] and qs - cur[2] < gap
-                and ts <= cur[4] + gap and te >= cur[3] - gap):
-            cur = [cur[0], cur[1], max(cur[2], qe), min(cur[3], ts), max(cur[4], te)]
+        ok = False
+        if cur and (contig, strand, chrom) == cur["key"] and qs - cur["qe"] < gap:
+            lts, lte = cur["last"]
+            ok = (lte - overlap <= ts <= lte + gap) if strand == "+" else (lts - gap <= te <= lts + overlap)
+        if ok:
+            cur["qe"], cur["last"] = max(cur["qe"], qe), (ts, te)
+            cur["ts"], cur["te"] = min(cur["ts"], ts), max(cur["te"], te)
         else:
             if cur:
-                out.append((cur[0][2], cur[3], cur[4]))
-            cur = [(contig, strand, chrom), qs, qe, ts, te]
+                out.append((chrom_of(cur), cur["ts"], cur["te"]))
+            cur = {"key": (contig, strand, chrom), "qe": qe, "last": (ts, te), "ts": ts, "te": te}
     if cur:
-        out.append((cur[0][2], cur[3], cur[4]))
+        out.append((chrom_of(cur), cur["ts"], cur["te"]))
     return out
+
+
+def chrom_of(c):
+    return c["key"][2]
 
 
 def window_copies(spans, win):
@@ -124,13 +134,13 @@ def panel(by_hap, exclude):
     return sorted(h for h in by_hap if h.split("#")[0] not in drop)
 
 
-def write_map(path, acc, mq, win):
+def write_map(path, acc, mq, win, min_haps=MIN_HAPS):
     with open(path, "w") as fh:
         fh.write("chrom\tstart\tend\tn_cover\tn_excess\tA\tmapq_mean\n")
         for (chrom, w) in sorted(acc, key=lambda k: (k[0], k[1])):
             n, x = acc[(chrom, w)]
             m = mq.get((chrom, w))
-            a = f"{x / n:.4f}" if n >= MIN_HAPS else "NA"
+            a = f"{x / n:.4f}" if n >= min_haps else "NA"
             fh.write(f"{chrom}\t{w * win}\t{(w + 1) * win}\t{n}\t{x}\t{a}\t{m[0] / m[1]:.2f}\n" if m else
                      f"{chrom}\t{w * win}\t{(w + 1) * win}\t{n}\t{x}\t{a}\tNA\n")
 
@@ -169,8 +179,11 @@ def cmd_map(a):
         mq = mapq_map(by_hap, full, win)
         write_map(f"{a.out_prefix}.full.w{win}.tsv", excess_map(by_hap, full, win), mq, win)
         if small:
-            write_map(f"{a.out_prefix}.small.w{win}.tsv", excess_map(by_hap, small, win), mq, win)
+            write_map(f"{a.out_prefix}.small.w{win}.tsv", excess_map(by_hap, small, win), mq, win, len(small) // 2)
     json.dump(info, open(f"{a.out_prefix}.info.json", "w"), indent=1)
+    if len(by_hap) < a.min_paf_haps or len(full) < a.min_panel:   # a cut-off download must not pass silently
+        raise SystemExit(f"FATAL: {len(by_hap)} haplotypes in the PAF (need {a.min_paf_haps}), panel {len(full)} "
+                         f"(need {a.min_panel})")
     print(json.dumps({k: v for k, v in info.items() if k != "excluded_people"}))
 
 
@@ -318,6 +331,7 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     m = sub.add_parser("map"); m.add_argument("paf"); m.add_argument("out_prefix")
     m.add_argument("--exclude-tsv"); m.add_argument("--small-panel", default="")
+    m.add_argument("--min-paf-haps", type=int, default=0); m.add_argument("--min-panel", type=int, default=0)
     d = sub.add_parser("dryrun"); d.add_argument("truth_dir"); d.add_argument("region"); d.add_argument("out_json")
     d.add_argument("--haps", nargs="+", required=True); d.add_argument("--segdups", required=True)
     lb = sub.add_parser("labels"); lb.add_argument("work_dir"); lb.add_argument("truth_dir"); lb.add_argument("region")
