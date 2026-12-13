@@ -1727,7 +1727,7 @@ jobs:
           set -o pipefail
           mkdir -p map
           curl -sS -f --retry 6 --retry-all-errors https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/impg/pafs/hprc465vsgrch38.aln.paf.gz \
-            | gzip -dc | python3 pipeline/benchmark/frontier/e4.py map - map/e4 --exclude-tsv pipeline/benchmark/tier4/haps_e3.tsv --small-panel auto \\
+            | gzip -dc | python3 pipeline/benchmark/frontier/e4.py map - map/e4 --exclude-tsv pipeline/benchmark/tier4/haps_e3.tsv --small-panel auto \
               --min-paf-haps 460 --min-panel 400
           ls -l map
       - uses: actions/upload-artifact@v4
