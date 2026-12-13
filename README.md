@@ -84,9 +84,11 @@ flowchart LR
     H --> R1["Realistic test 1<br/>whole-genome reads"]
     R1 -->|"claim dropped;<br/>coverage bug found"| R2["Realistic test 2<br/>region-masked index"]
     E1 --> E3["E3: orthology filter on<br/>wfmash alignments"]
+    E3 --> E4["E4: excess-copy map<br/>E2b: released-graph audit"]
     R2:::pass
     R1:::fail
     E3:::fail
+    E4:::pass
     classDef pass fill:#d9f2e6,stroke:#009E73
     classDef fail fill:#fbe3d6,stroke:#D55E00
     classDef running fill:#e8eef7,stroke:#0072B2
@@ -98,6 +100,7 @@ flowchart LR
 | Realistic test 1 (pre-registered, 2026-12-11) | With whole-genome 30x reads, 10 new held-out people plus HG002, and vcfeval genotype-match scoring, do path-walk panels genotype SDs better than the standard panel? | **No; claim dropped.** Two of three kill rules fired. A setup fault was found afterwards. | [FRONTIER_REALISTIC.md](docs/frontier/FRONTIER_REALISTIC.md), [FRONTIER_GENOTYPING_NEXT.md](docs/frontier/FRONTIER_GENOTYPING_NEXT.md) |
 | Realistic test 2 (pre-registered, 2026-12-11) | Same question with a region-masked PanGenie index, on 10 new held-out people plus NA12878. | **Yes; claim survives.** Path-walk wins inside SDs for all 11 people (Figure 2c-d). | [FRONTIER_REALISTIC2.md](docs/frontier/FRONTIER_REALISTIC2.md) |
 | E3 (pre-registered, frozen and run 2026-12-12) | Can a filter on the wfmash alignments reduce paralog merging in a monolithic graph, without chunking? | **Claim dropped.** At 17q21.31 (`-p 95 -k 79`, 40 haplotypes) the positional filter raised in-SD path-walk F1 by a median 0.004 (rule: 0.05). It removed cross-copy alignments and lowered self-revisits in all 40 haplotypes, but 13 H1 haplotypes stay collapsed (F1 0.60-0.68) in every monolithic `-p 95` arm, and 12 of 13 recover at `-p 98`. | [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) |
+| E4 and E2b (pre-registered, frozen and run 2026-12-13) | Does a map of excess copies, built only from HPRC release 2's GRCh38 alignments, mark the windows where graph calls go wrong? And does the released graph keep paralog copies apart? | **E4 passes, narrowly, but adds nothing over the SD annotation.** Stratified AUC 0.710 (bar 0.70, interval 0.511-0.823); SD fraction alone scores 0.741. No sign it predicts path-walk errors (0.547, reported only). E2b (descriptive): SD windows have about two thirds of their node sequence on nodes whose traversals the release's own alignments place at two or more GRCh38 loci, against under 1% outside SDs. E2c could not run. | [FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md) |
 
 **Validation.**
 - Released calls omit about half of the alignment-detectable variants inside the 22q11.2 and SMN1/SMN2 SDs: in-SD F1 0.65 and 0.64, against 0.94-0.97 outside (3 samples).
@@ -125,6 +128,11 @@ flowchart LR
 - The 17q21.31 haplotypes are labelled 36 H1 / 4 H2 (MAPT strand), and the four H2 haplotypes sit in 19 of the 20 largest cross-copy pairs.
 - Full run: stage `tier4-e3`, three dispatches started 2026-12-12. A second advisor review replaced a QC gate that could not fail with an independent minigraph-cactus re-projection, fixed the off-diagonal test to use CIGAR-aligned positions, and added an alignment-free revisit rule.
 - Result (runs 49022966323, 49022976420, 49022986734): **claim dropped**. Median in-SD F1 gain F minus M +0.004 (rule 0.05), spot check +0.006; QC gate, planted variants (1 wrong copy in each arm), no-cost and revisit rules all held. 13 of 40 haplotypes (all H1, in-SD F1 0.60-0.68) are collapsed in every monolithic `-p 95` arm, `-k 311` included, and only 1 is at `-p 98`: a post hoc pattern; the pre-registered diagnostic is mixed, so no mechanism is claimed. The +0.004 is about the size of build noise. Path-walk first scored no calls on the chunked graphs because the stitched reference path carries no start coordinate; fixed 2026-12-13 (`--region-start`), and re-called post hoc (stage `tier4-e3c`), path-walk on chunked graphs differs from path-walk on monolithic ones by a median of at most 0.0023 in-SD F1 at both loci and settings, and the 13 collapsed haplotypes stay collapsed ([Deviation 1 addendum](docs/frontier/FRONTIER_E3.md#deviations)).
+**E4, E2b, E2c.**
+- E4 asks whether an excess-copy map *A* (share of 424 HPRC release 2 haplotypes with two or more copies of a 10 kb GRCh38 window, from `hprc465vsgrch38.aln.paf.gz`) ranks the windows where `vg deconstruct` calls on the E3 graphs disagree most with the truth. Two Opus advisor passes before freezing; frozen at commit c98886c with Khoa's approval.
+- Result (run 49134138011): rules 1-4 pass (map QC, informative, primary AUC 0.710 with circular-shift p = 0.0005, `-p 95 -k 79` 0.708), rule 5 fails to separate the map from the SD annotation (difference −0.030, interval −0.106 to 0.034). Half of the copy-gain windows have no usable truth, so the test covers single-copy windows only.
+- E2b: each traversal of a locus node in the released `p98-k311` graph is placed on GRCh38 through its contig's alignment. In SD windows about two thirds of node sequence sits on nodes placed at two or more loci; merged paralogs and misplaced alignments would both give this, and E2b cannot tell them apart.
+- E2c (genome-wide `impg partition` reconstruction): `impg index` over 466 tracepoint files did not finish within a 6-hour runner job; not run.
 - Draft upstream reports (not posted): [pggb `-B 10M`](docs/upstream/pggb-transclose-batch.md), [vcfbub nested sites](docs/upstream/vcfbub-nested-span.md).
 
 ## Quick start
@@ -227,7 +235,7 @@ flowchart LR
 | Realistic test 1 | [FRONTIER_REALISTIC.md](docs/frontier/FRONTIER_REALISTIC.md); diagnosis [FRONTIER_GENOTYPING_NEXT.md](docs/frontier/FRONTIER_GENOTYPING_NEXT.md) | `pipeline/benchmark/frontier/realistic.py`, `realistic_shard.sh`; stages `frontier-realistic`, `frontier-diagnose` | `docs/results/frontier_runs/frontier_realistic_{rep1,rep2,combined}.json` |
 | Realistic test 2 | [FRONTIER_REALISTIC2.md](docs/frontier/FRONTIER_REALISTIC2.md) | `pipeline/benchmark/frontier/masked_ref.sh`, `select_realistic2.py`, `tier4/haps_realistic2.tsv`; stage `frontier-realistic` with `masked_index=true` | `docs/results/frontier_runs/frontier_realistic_rept2.json` |
 | E3 | [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) | `pipeline/benchmark/frontier/select_e3.py`, `e3_offdiag.py`, `e3_paf.sh`, `e3_paf_filter.py`, `e3_labels.py`, `e3_mcproj.py`, `e3_analyse.py`, `e3c_compare.py`, `tier4/haps_e3.tsv`, `tier4/haps_e3_labels.tsv`; stages `frontier-e3-gonogo`, `tier4-e3`, `tier4-e3c` | `docs/results/frontier_runs/frontier_e3_gonogo_rep1.json`, `frontier_e3_p95k79_rep1.json`, `frontier_e3_p98k311_rep1.json`, `frontier_e3_p95k79_repspot1.json`, `frontier_e3_plant_rep1.json`, `frontier_e3c_pathwalk_*.json`; `docs/results/tier4_runs/tier4_e3_n40_*.json` |
-| E4, E2b, E2c | [FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md) (pre-registered, frozen 2026-12-13) | `pipeline/benchmark/frontier/e4.py`, `e4_analyse.py`, `e2b.py`, `e2c.sh`; stages `keep-artifacts`, `frontier-e4` | `docs/results/frontier_runs/frontier_e4_dryrun.json` (pre-freeze dry run) |
+| E4, E2b, E2c | [FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md) (pre-registered, frozen 2026-12-13) | `pipeline/benchmark/frontier/e4.py`, `e4_analyse.py`, `e2b.py`, `e2c.sh`; stages `keep-artifacts`, `frontier-e4` | `docs/results/frontier_runs/frontier_e4_rep1.json` (result), `frontier_e4_dryrun.json` (pre-freeze dry run) |
 | README figures | [docs/figures/README.md](docs/figures/README.md) | `scripts/make_readme_figures.py` | [docs/figures/source-data/](docs/figures/source-data/) |
 | Paper figures | [docs/paper/manuscript.md](docs/paper/manuscript.md) | `scripts/make_paper_figures.py` | [docs/paper/figures/](docs/paper/figures/) |
 
@@ -382,7 +390,7 @@ flowchart LR
 | `pipeline/linear/` | dipcall and SVIM-asm linear-reference SV calls |
 | `pipeline/benchmark/` | Stats, path comparison and reports; `compare_chunking.py` (topology, paths, variants), `seam_metrics.py` (extra sequence and errors by distance to a cut) |
 | `pipeline/benchmark/tier2/` … `tier5/` | Per-tier kits: scaling and hard regions (tier2); truth set, scoring, SD groups, 10 Mb and replicates (tier3); chr21 arm and HG002/GIAB kit with manifests, projection, fan-out build and scoring (tier4); paralog-split cuts (tier5) |
-| `pipeline/benchmark/frontier/` | Path-walk caller, planted variants, held-out and realistic PanGenie tests, E3 filters and analysis |
+| `pipeline/benchmark/frontier/` | Path-walk caller, planted variants, held-out and realistic PanGenie tests, E3 filters and analysis, E4 map and analysis, E2b locus consistency, E2c partition script |
 | `pipeline/export/` | `build_web_dataset.py` (GFA → bounded web JSON) and web-data helpers |
 | `pipeline/haploblocks/prepare_block.py` | haploblocks.org block → PanSN FASTA, optional dedupe |
 | `scripts/` | `run_pggb.py` (canonical PGGB runner, reads config), `fetch_hprc_index.py` (official HPRC release 2 index), `download_hprc.py` (download with gzip validation), `prepare_reference.sh` (GRCh38 chr21 from DNAnexus/NCBI), `setup_demo.py` (synthetic end-to-end demo), `check_environment.sh` (tiered environment checker), `build_site_results.py`, `make_readme_figures.py`, `make_paper_figures.py` |
@@ -428,7 +436,7 @@ flowchart LR
 | Variant comparison | ✅ | `vg deconstruct` + truvari; F1 ≈ 0.998 vs monolithic ([Tier 1](docs/tiers/TIER1_CONTROLS.md), [Tier 2](docs/tiers/TIER2.md)); truth-set scoring in [Tier 3](docs/tiers/TIER3.md) and [Tier 4](docs/tiers/TIER4.md) |
 | Results figures | ✅ | `scripts/make_readme_figures.py` → `docs/figures/` (Figures 1-2, legends, source data) |
 | E3 | ✅ Done (negative) | Claim dropped; results and two deviations in [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) |
-| E4, E2b, E2c | 🟡 Frozen 2026-12-13, running | Excess-copy map from HPRC release 2's GRCh38 alignments, tested against per-window errors of the E3 graphs; released-graph locus consistency; genome-wide `impg partition` reconstruction ([FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md)) |
+| E4, E2b, E2c | ✅ Done | E4 passes narrowly (AUC 0.710) but does not separate from the SD annotation; E2b finds two thirds of SD node sequence placed at two or more GRCh38 loci; E2c not run ([FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md)) |
 
 ## Team
 

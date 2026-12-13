@@ -224,11 +224,13 @@ written.
 
 ## 7. Results (run 49134138011, 2026-12-13; `docs/results/frontier_runs/frontier_e4_rep1.json`)
 
-**Short answer.** The map passes its pre-registered test, just: stratified AUC 0.710 against a bar of 0.70. But it
-does no better than the SD annotation the scorer already uses (AUC 0.741), and it does not predict where path-walk
-calls go wrong (AUC 0.547). So it marks where the `vg deconstruct` VCF is unreliable, which the SD BED already marks,
-and it adds no new information. E2b is the clearer finding: in the released HPRC graph, about two thirds of node
-sequence inside these SDs is shared by copies from different GRCh38 loci.
+**Short answer.** By its frozen rules the map passes: stratified AUC 0.710 against a bar of 0.70. It marks where
+`vg deconstruct` calls disagree with the alignment-based truth (this test cannot say which of the two is wrong). But it
+does not separate from the SD annotation the scorer already uses (SD fraction alone: AUC 0.741; difference −0.030,
+interval −0.106 to 0.034). In a reported-only comparison it shows no sign of predicting where path-walk calls
+disagree with the truth (AUC 0.547). E2b, descriptive with no rule: in the released HPRC graph, SD windows have on
+average 0.69 (22q11.2) and 0.64 (17q21.31) of their node bp on nodes whose traversals the release's own alignments
+place at two or more GRCh38 loci, against 0.007 and 0.0005 outside SDs.
 
 ### E4, the frozen rules in order
 
@@ -236,48 +238,61 @@ sequence inside these SDs is shared by copies from different GRCh38 loci.
 |---|---|---|
 | 1. Map QC | Negative control: 96.8 % of 10,187 non-SD windows on chr17 and chr22 have *A* ≤ 0.05 (needs 95 %). Positive control: 38.9 % of 1,333 SD windows have *A* > 0.05 (needs 5 %). PAF: 465 haplotypes, panel 424 | pass |
 | 2. Uninformative? | 22q11.2: 64 error / 192 non-error windows, both classes in 6 of 6 blocks; 17q21.31: 25 / 77, 3 of 3 blocks | informative |
-| 3. Primary (`-p 98 -k 311`) | Stratified AUC **0.710**; per locus 0.714 (22q11.2) and 0.686 (17q21.31); moving-block 95 % interval 0.511-0.823; circular-shift p = 0.0005 | **pass** (marginal) |
+| 3. Primary (`-p 98 -k 311`) | Stratified AUC **0.710**; per locus 0.714 (22q11.2) and 0.686 (17q21.31); moving-block 95 % interval 0.511-0.823 (100 kb blocks: 0.573-0.812); circular-shift p = 0.0005; PR AUC 0.601 and 0.435 (base rate 0.25) | **pass** (see note) |
 | 4. Across settings (`-p 95 -k 79`) | AUC 0.708 (0.706 and 0.720 per locus), interval 0.531-0.816, shift p = 0.0005 | consistent |
 | 5. Beyond the SD annotation | SD fraction alone: AUC 0.741. Difference −0.030, interval −0.106 to 0.034 | does not separate from it |
+
+Note on rule 3: the pass is narrow. The AUC is 0.010 above the bar, the interval's lower bound is 0.511 against 0.5
+and it includes values below 0.70, and 17q21.31 alone is 0.686. The 0.70 bar applies to the primary test only.
 
 ### Reported, never the claim (rule 6)
 
 | Analysis | AUC | Note |
 |---|---|---|
-| Path-walk label | 0.547 (interval 0.432-0.611) | The map does not predict path-walk errors: what it predicts is caller error, as E1 found |
-| Inside SDs only (6 duplication blocks hold both classes) | 0.727 (interval 0.411-0.891) | 0.863 at 22q11.2 but 0.444 at 17q21.31 |
-| Small panel (20 haplotypes, 2 people per superpopulation) | 0.698 | A 20-haplotype panel does almost as well as 424 |
-| Secondary label *e(w)* ≥ 0.15 | 0.747 | |
+| Path-walk label | 0.547 (interval 0.432-0.611); per locus 0.574 / 0.377 | No evidence the map predicts path-walk error windows. This fits caller error rather than graph or truth error, but it is a different label set. E1 measured F1, not where errors fall |
+| Inside SDs only | 0.727 (interval 0.411-0.891) | 0.863 at 22q11.2 but 0.444 at 17q21.31 |
+| Small panel (20 haplotypes, 2 people per superpopulation) | 0.698 (interval 0.511-0.806) | A 20-haplotype panel does almost as well as 424 |
+| Secondary label *e(w)* ≥ 0.15 | 0.747 (interval 0.479-0.846) | Interval includes 0.5 |
 | 5 kb / 20 kb windows | 0.735 / 0.724 | |
-| Without the 3 windows with *A* ≥ 0.9 | 0.698 | Just under the bar |
-| Baselines: graph revisits / −MAPQ / truth density | 0.694 / 0.543 / 0.624 | MAPQ works at 17q21.31 (0.845) but not at 22q11.2 (0.495) |
-| Unscored windows set to *A* = 1 or 0 | 0.710 | No locus window lacked a map score |
-| Label noise, 17q21.31 spot build vs rep 1 | Cohen's κ = 0.947 | Labels are stable across builds |
+| Without the 3 windows with *A* ≥ 0.9 | 0.698 (interval 0.510-0.814) | All 3 were 22q11.2 error windows (64 → 61 errors) |
+| Baselines: graph revisits / −MAPQ / truth density | 0.694 / 0.543 / 0.624 (truth density interval 0.497-0.692) | −MAPQ: 0.845 at 17q21.31 (25 error windows, 3 blocks) but 0.495 at 22q11.2 |
+| Unscored windows set to *A* = 1 or 0 | 0.710 | No scorable window lacked a map score |
+| Label noise, 17q21.31 spot build vs rep 1 | Cohen's κ = 0.947 | Applies to the 17q21.31 `-p 95 -k 79` labels only |
+
+**Duplication blocks (section 2.3).** SD runs of the 10 kb windows: 22q11.2 chr22:18.60-18.66, 18.71-19.04,
+20.14-20.17, 20.26-20.38, 20.68-20.74, 21.01-21.05 and 21.11-21.50 Mb; 17q21.31 chr17:45.41-45.63, 46.09-46.11 and
+46.20-46.60 Mb. Six hold both classes (22q11.2: 18.71-19.04, 20.14-20.17, 20.26-20.38, 21.11-21.50; 17q21.31:
+45.41-45.63, 46.20-46.60).
 
 **Label checks (section 2.4).** *A* is strongly tied to callability: Spearman(*A*, share of label haplotypes
 callable) = −0.858, and *A* separates unscorable from scorable windows with AUC 0.934. Half of the windows with
 *A* ≥ 0.2 (the copy-gain windows) are unscorable. So, as pre-registered, the test is restricted to windows where most
-label people carry a single copy: the truth itself drops out exactly where the map says copies are gained, and the
-test cannot say how the VCF fares there.
+label people carry a single copy: the truth drops out largely where the map says copies are gained, and the test
+cannot say how the VCF fares there.
 
 **Reading.** By its frozen rules E4 passes, and the map is consistent across PGGB settings. But the pass is narrow,
-drops below 0.70 without three windows, and the map is no better than knowing which windows are in annotated SDs.
-Its one possible use is that it comes from released alignments alone and so could flag SDs the GIAB annotation
+drops below 0.70 without three windows, and the map does not separate from knowing which windows are in annotated
+SDs. Its one possible use is that it comes from released alignments alone and so could flag SDs the GIAB annotation
 misses; this test does not show that.
 
-### E2b: released-graph locus consistency (descriptive)
+### E2b: released-graph locus consistency (descriptive, no rule)
 
-| Locus | Nodes | Haplotypes | Traversals projected (same chromosome / other) | Unprojected | Mean share of node bp with L ≥ 2, in SDs / outside | Spearman with *A* |
+| Locus | Nodes | Haplotypes | Traversals projected (same chromosome / other) | Unprojected | Mean per-window share of node bp with L ≥ 2, SD windows / outside | Spearman with *A* |
 |---|---|---|---|---|---|---|
 | 22q11.2 | 107,905 | 464 | 103.2 M / 16.1 M | 6.8 M | 0.686 / 0.007 | 0.818 |
-| 17q21.31 | 40,014 | 464 | 31.4 M / 0 | 0.4 M | 0.638 / 0.001 | 0.803 |
+| 17q21.31 | 40,014 | 464 | 31.4 M / none recorded | 0.4 M | 0.638 / 0.0005 | 0.803 |
 
-In the released `p98-k311` graph, about two thirds of the node sequence inside the SDs of both loci is traversed by
-copies that project to at least two GRCh38 loci, each seen in at least two haplotypes; outside SDs almost none is.
-At 22q11.2, 16 M traversals project to other chromosomes, which fits the LCR22 paralogs elsewhere in the genome. This
-is direct evidence that the released graph merges paralogous copies in these loci, the collapse E1 worked around by
-walking haplotype paths. The correlation with *A* is partly mechanical (both come from the same PAF) and is not
-independent support. Traversal counts include every step through a locus node, so one haplotype contributes many.
+In the released `p98-k311` graph, SD windows (segdup fraction ≥ 0.5) have on average about two thirds of their node
+bp on nodes whose traversals the release's own wfmash alignments place at two or more GRCh38 loci (more than 10 kb
+apart or on another chromosome), each in at least two haplotypes; outside SDs almost none is. Each traversal is placed
+through its contig's one-to-one PAF record, so L ≥ 2 shows that the graph and the alignments disagree, not which is
+wrong: paralog copies merged on the same nodes and alignments that put some haplotypes' copies on a paralog would both
+produce it, and E2b cannot tell them apart. It is consistent with the collapse E1 worked around by walking haplotype
+paths, but does not show it. At 22q11.2, 16.1 M traversals project to other chromosomes (the run did not record
+which). At 17q21.31 the other-chromosome counter was zero, so the JSON has no key for it. The correlation with *A* is
+partly mechanical (both come from the same PAF) and is not independent support. Traversal counts include every step
+through a locus node, so one haplotype contributes many. E2b used 287 and 121 windows against the loci's 290 and 120,
+so one window just outside 17q21.31 is in its mean.
 
 ### E2c
 
