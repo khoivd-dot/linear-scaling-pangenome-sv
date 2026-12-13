@@ -189,6 +189,14 @@ partition does not finish, it falls back to `impg query -x -m 5 --min-transitive
 from the five GRCh38 locus intervals (GRCh38 is one of the aligned assemblies), and the write-up says so. If a gate
 fails, E2c is reported as not run, with the measured numbers.
 
+**Pilot result (run 49066043419, 2026-12-13): not run.** The job passed its disk and memory gates, downloaded the
+466 TPA files in about 17 minutes (04:19-04:36 UTC), then spent the rest of the 355-minute job limit inside
+`impg index` and was cancelled at 10:15 UTC without reaching the partition or the fallback query, which needs the
+same index. A single TPA file indexes in about a second on the cloud machine, so the stall is in the combined
+466-file index, not in one file; its log stayed on the runner (only a 10 kB artifact survived). E2c is reported as
+not run under the rule above. Making it run would need a separate index investigation (per-file index mode, a timed
+index of 50 files, or a larger machine), which is not part of this pre-registration.
+
 Report, for each locus: the partition(s) holding its GRCh38 intervals; every GRCh38 interval of at least 10 kb in
 those partitions, flagged as SD or not; and per haplotype, how many copies of each SD block fall in one partition. A
 pair of paralog copies in one partition means the per-partition PGGB build *could* merge them. The E3c addendum found
