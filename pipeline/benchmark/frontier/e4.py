@@ -2,7 +2,7 @@
 
 docs/frontier/FRONTIER_E4.md is the pre-registration; section numbers below refer to it.
 
-    e4.py map PAF|- OUT_PREFIX [--exclude-tsv tier4/haps_e3.tsv] [--small-panel S1,S2,...]   (section 2.1)
+    e4.py map PAF|- OUT_PREFIX [--exclude-tsv tier4/haps_e3.tsv] [--small-panel S1,S2,...|auto]   (section 2.1)
     e4.py dryrun TRUTH_DIR REGION OUT_JSON --haps H#1 H#2 ... --segdups segdups.bed            (section 2.4 check 1)
     e4.py labels WORK_DIR TRUTH_DIR REGION OUT_TSV --haps H#1 ...                               (section 2.2)
 
@@ -16,9 +16,11 @@ import csv
 import gzip
 import json
 import os
+import random
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(HERE, "..", "tier4"))
 from sets import REGIONS  # noqa: E402
 
@@ -137,12 +139,30 @@ def read_people(tsv):
     return {r["sample"] for r in csv.DictReader((l for l in open(tsv) if not l.startswith("#")), delimiter="\t")}
 
 
+def pick_small(full, pop, per=2, seed=1):
+    """Small panel (section 2.3): people with both haplotypes in the panel, 2 per 1000 Genomes superpopulation,
+    each superpopulation's people sorted by name then shuffled with random.Random(seed)."""
+    from select_realistic2 import ORDER, POP2SUPER
+    have = collections.Counter(h.split("#")[0] for h in full)
+    both = sorted(s for s, n in have.items() if n >= 2)
+    rng, out = random.Random(seed), []
+    for sp in ORDER:
+        c = [s for s in both if POP2SUPER.get(pop.get(s, "")) == sp]
+        rng.shuffle(c)
+        out += c[:per]
+    return out
+
+
 def cmd_map(a):
     src = sys.stdin if a.paf == "-" else (gzip.open(a.paf, "rt") if a.paf.endswith(".gz") else open(a.paf))
     by_hap = parse_paf(src)
     exclude = read_people(a.exclude_tsv) if a.exclude_tsv else set()
     full = panel(by_hap, exclude)
-    small = [h for h in full if h.split("#")[0] in set(filter(None, a.small_panel.split(",")))]
+    people = set(filter(None, a.small_panel.split(",")))
+    if a.small_panel == "auto":
+        from select_realistic2 import pedigree
+        people = set(pick_small(full, pedigree()[0]))
+    small = [h for h in full if h.split("#")[0] in people]
     info = {"records": sum(len(v) for v in by_hap.values()), "haplotypes_in_paf": len(by_hap),
             "panel_full": len(full), "panel_small": small, "excluded_people": sorted(exclude)}
     for win in SIZES:
@@ -233,16 +253,17 @@ def inside(bed, pos0):
 
 
 def cmd_labels(a):
-    chrom, ws = region_windows(a.region)
+    WIN = a.win
+    chrom, ws = region_windows(a.region, WIN)
     wset = set(ws)
     tot = {w: collections.Counter() for w in ws}
     for h in a.haps:
         s, hp = h.split("#")
-        cov = bed_cover(os.path.join(a.truth_dir, f"{a.region}_{s}_{hp}.bed"), chrom)
+        cov = bed_cover(os.path.join(a.truth_dir, f"{a.region}_{s}_{hp}.bed"), chrom, WIN)
         d = os.path.join(a.work_dir, f"truvari_all_{s}_{hp}")
         if not os.path.isdir(d):
             raise SystemExit(f"missing {d}: score_vs_truth.py work dir must be kept")
-        keep = {w for w in ws if counted(cov, w)}
+        keep = {w for w in ws if counted(cov, w, WIN)}
         for w in keep:
             tot[w]["n_haps"] += 1
         for kind in ("tp-base", "fn", "tp-comp", "fp"):
@@ -258,6 +279,40 @@ def cmd_labels(a):
     print(a.out_tsv, len(ws), "windows")
 
 
+def cmd_revisits(a):
+    """Baseline (section 2.3): per window, the share of GRCh38-path bp on nodes the GRCh38 path visits more than
+    once, in a Tier 4 graph whose reference path is GRCh38#0#CHROM[:START-END] (no subrange = offset REGION start)."""
+    chrom, start, _ = REGIONS[a.region]
+    seglen, ref = {}, None
+    for line in open(a.gfa):
+        if line.startswith("S\t"):
+            f = line.split("\t", 3)
+            seglen[int(f[1])] = len(f[2].rstrip("\n"))
+        elif line.startswith("P\t") and line.split("\t", 2)[1].startswith(f"GRCh38#0#{chrom}"):
+            f = line.split("\t")
+            name = f[1]
+            off = int(name.rsplit(":", 1)[1].split("-")[0]) if ":" in name else start
+            ref = (off, [int(x[:-1]) for x in f[2].split(",")])
+    if ref is None:
+        raise SystemExit(f"FATAL: no GRCh38#0#{chrom} path in {a.gfa}")
+    off, steps = ref
+    visits = collections.Counter(steps)
+    acc = collections.defaultdict(lambda: [0, 0])
+    pos = off
+    for n in steps:
+        L = seglen[n]
+        for w in range(pos // WIN, (pos + L - 1) // WIN + 1):
+            bp = min(pos + L, (w + 1) * WIN) - max(pos, w * WIN)
+            acc[w][0] += bp
+            acc[w][1] += bp if visits[n] > 1 else 0
+        pos += L
+    with open(a.out_tsv, "w") as fh:
+        fh.write("chrom\tstart\tbp\trevisit_share\n")
+        for w in sorted(acc):
+            fh.write(f"{chrom}\t{w * WIN}\t{acc[w][0]}\t{acc[w][1] / acc[w][0]:.4f}\n")
+    print(a.out_tsv, len(acc), "windows")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -267,8 +322,10 @@ def main(argv=None):
     d.add_argument("--haps", nargs="+", required=True); d.add_argument("--segdups", required=True)
     lb = sub.add_parser("labels"); lb.add_argument("work_dir"); lb.add_argument("truth_dir"); lb.add_argument("region")
     lb.add_argument("out_tsv"); lb.add_argument("--haps", nargs="+", required=True)
+    lb.add_argument("--win", type=int, default=WIN)
+    rv = sub.add_parser("revisits"); rv.add_argument("gfa"); rv.add_argument("region"); rv.add_argument("out_tsv")
     a = ap.parse_args(argv)
-    {"map": cmd_map, "dryrun": cmd_dryrun, "labels": cmd_labels}[a.cmd](a)
+    {"map": cmd_map, "dryrun": cmd_dryrun, "labels": cmd_labels, "revisits": cmd_revisits}[a.cmd](a)
 
 
 if __name__ == "__main__":

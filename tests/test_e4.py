@@ -138,3 +138,13 @@ def test_dryrun_scorable_needs_haps_and_truth(tmp_path):
     assert (w0["n_haps"], w0["truth_records"], w0["segdup_fraction"], w0["scorable"]) == (20, 60, 0.5, True)
     assert d["windows"][1]["scorable"] is False
     assert d["summary"]["sd_ge_half"] == {"windows": 1, "scorable": 1}
+
+
+def test_pick_small_two_per_superpop_seeded():
+    full = [f"{s}#{h}" for s in ("Y1", "Y2", "Y3", "C1", "C2", "G1", "G2", "M1") for h in (1, 2)] + ["Z1#1"]
+    pop = {"Y1": "YRI", "Y2": "YRI", "Y3": "LWK", "C1": "CHB", "C2": "JPT", "G1": "GBR", "G2": "FIN",
+           "M1": "MXL", "Z1": "YRI"}
+    p1 = e4.pick_small(full, pop)
+    assert p1 == e4.pick_small(full, pop)          # seeded
+    assert "Z1" not in p1                          # one haplotype only
+    assert sum(s.startswith("Y") for s in p1) == 2 and {"C1", "C2", "G1", "G2", "M1"} <= set(p1)
