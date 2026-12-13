@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 2 scaling, as run on 2026-11-24 (paths are that machine's; see docs/TIER2.md)
+# Tier 2 scaling, as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER2.md)
 # project every chunking for N = 10, 20, 40 haplotypes (nested sample sets, order from haps.tsv)
 set -euo pipefail
 cd /home/user/work/scale

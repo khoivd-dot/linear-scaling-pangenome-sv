@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier E3 arms F and R (docs/FRONTIER_E3.md section 3): filter a wfmash alignment PAF before seqwish.
+"""Frontier E3 arms F and R (docs/frontier/FRONTIER_E3.md section 3): filter a wfmash alignment PAF before seqwish.
 
     e3_paf_filter.py positional ALN.paf PROJ_DIR OUT.paf STATS.json [--d 100000] [--max-gap 1000]
         Arm F. Drop a record when the GRCh38 offsets of its query midpoint and of the target base aligned to it

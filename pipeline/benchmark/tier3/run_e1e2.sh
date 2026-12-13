@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 3 E1 (truth) + E2 (duplication-aware groups), as run on 2026-11-24 (paths are that machine's; see docs/TIER3.md)
+# Tier 3 E1 (truth) + E2 (duplication-aware groups), as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER3.md)
 # Resumable: finished builds are skipped, interrupted build dirs (no final.gfa) are removed.
 set -euo pipefail
 export PIPELINE_CONFIG=/home/user/linear-scaling-pangenome-sv/config/pipeline.yaml   # seqwish -B 100000000

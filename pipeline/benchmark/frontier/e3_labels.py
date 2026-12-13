@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier E3: label each 17q21.31 haplotype of tier4/haps_e3.tsv H1 or H2 (docs/FRONTIER_E3.md, Panel).
+"""Frontier E3: label each 17q21.31 haplotype of tier4/haps_e3.tsv H1 or H2 (docs/frontier/FRONTIER_E3.md, Panel).
 
 GRCh38 carries H1 at 17q21.31. In the minigraph-cactus chain of an assembly against GRCh38
 (<assembly>_vs_GRCh38.chain.gz; the assembly is the chain's target, GRCh38 its query), an H2 haplotype has

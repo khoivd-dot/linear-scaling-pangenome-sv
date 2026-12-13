@@ -2,11 +2,11 @@
 """Build the two summary figures shown in README.md, with source data and legends.
 
 Every plotted number is read from the committed result files:
-  docs/tier1_controls.json                         Fig. 1a-b
-  docs/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
-  docs/tier4_runs/tier4_cuts_n6_*_rep{1,2}.json    Fig. 2a
-  docs/tier4_runs/tier4_hard_n6_*_repe1.json       Fig. 2b
-  docs/frontier_runs/frontier_realistic_rept2.json Fig. 2c-d
+  docs/results/tier1_controls.json                         Fig. 1a-b
+  docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
+  docs/results/tier4_runs/tier4_cuts_n6_*_rep{1,2}.json    Fig. 2a
+  docs/results/tier4_runs/tier4_hard_n6_*_repe1.json       Fig. 2b
+  docs/results/frontier_runs/frontier_realistic_rept2.json Fig. 2c-d
 
 Outputs go to docs/figures/: figure-N.{png,svg}, source-data/figN<panel>.csv and
 README.md (the generated legends). Output is byte-stable across runs.
@@ -27,6 +27,7 @@ from matplotlib.patches import Patch  # noqa: E402
 ROOT = Path(__file__).resolve().parent.parent
 DOCS = ROOT / "docs"
 OUT = DOCS / "figures"
+RES = DOCS / "results"
 SRC = OUT / "source-data"
 
 MM = 1 / 25.4
@@ -41,7 +42,7 @@ C = {
     "refill": "#56B4E9", "limit": "#B22222",
 }
 
-ARM_MB = 31.0  # chr21:15-46 Mb, the Tier 4 arm (docs/TIER4.md)
+ARM_MB = 31.0  # chr21:15-46 Mb, the Tier 4 arm (docs/tiers/TIER4.md)
 RUNNER_GB = 16  # memory of a standard GitHub runner
 
 
@@ -61,7 +62,7 @@ def theme():
 
 
 def load(rel):
-    return json.load(open(DOCS / rel))
+    return json.load(open(RES / rel))
 
 
 def letter(ax, s, x=-0.16):
@@ -115,7 +116,7 @@ def figure1():
               ["layout", "replicate", "cuts", "extra_node_bp_vs_monolithic", "truvari_f1_vs_monolithic"], rows_a)
 
     arms = {}
-    for f in sorted((DOCS / "tier4_runs").glob("tier4_arm_n*_p90_rep1.json")):
+    for f in sorted((RES / "tier4_runs").glob("tier4_arm_n*_p90_rep1.json")):
         d = json.load(open(f))
         arms[d["n_haplotypes"]] = d
     ns = sorted(arms)
@@ -384,8 +385,8 @@ build at N = 6 used {mono6["max_peak_rss_mb"] / 1000:.1f} GB and {mono6["max_wal
 {" and ".join(str(n) for n in f1["failed"])} it gave no result on a {RUNNER_GB} GB GitHub runner (killed, then runner
 lost; crosses drawn at the limit). hotspots1m peaked at
 {", ".join(f"{hs[n]['max_peak_rss_mb'] / 1000:.2f} GB" for n in sorted(hs))} for N = {", ".join(str(n) for n in sorted(hs))}.
-Data: `docs/tier1_controls.json`, `docs/tier4_runs/tier4_arm_n*_p90_rep1.json`. Write-ups:
-[TIER1_CONTROLS.md](../TIER1_CONTROLS.md), [TIER4.md](../TIER4.md).
+Data: `docs/results/tier1_controls.json`, `docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json`. Write-ups:
+[TIER1_CONTROLS.md](../tiers/TIER1_CONTROLS.md), [TIER4.md](../tiers/TIER4.md).
 
 ## Figure 2. Accuracy inside segmental duplications
 
@@ -406,9 +407,9 @@ is each person's assembly-based diploid calls (winnowmap alignments of the HPRC 
 {f2["p0"]} (orange), scored against GIAB HG001 v4.2.1. Lines join one person's two panels. **d**, The paired gain per person, sorted. {f2["pos"]} of {f2["n"]} gains are above zero; median
 {an["median_gain"]:+.4f}, mean {an["mean_gain"]:+.4f}, 95% bootstrap CI of the mean {lo:+.4f} to {hi:+.4f}
 ({an["bootstrap"]["resamples"]:,} resamples). The test was pre-registered with three kill rules; none fired.
-Data: `docs/tier4_runs/tier4_cuts_n6_*_rep{{1,2}}.json`, `docs/tier4_runs/tier4_hard_n6_*_repe1.json`,
-`docs/frontier_runs/frontier_realistic_rept2.json`. Write-ups: [TIER5.md](../TIER5.md),
-[FRONTIER_E1.md](../FRONTIER_E1.md), [FRONTIER_REALISTIC2.md](../FRONTIER_REALISTIC2.md).
+Data: `docs/results/tier4_runs/tier4_cuts_n6_*_rep{{1,2}}.json`, `docs/results/tier4_runs/tier4_hard_n6_*_repe1.json`,
+`docs/results/frontier_runs/frontier_realistic_rept2.json`. Write-ups: [TIER5.md](../tiers/TIER5.md),
+[FRONTIER_E1.md](../frontier/FRONTIER_E1.md), [FRONTIER_REALISTIC2.md](../frontier/FRONTIER_REALISTIC2.md).
 """
 
 

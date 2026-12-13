@@ -15,7 +15,7 @@ def test_results_json_is_up_to_date():
 
 
 def test_headline_numbers_match_the_write_ups():
-    # Expected values copied from docs/TIER4.md (E6 tables) and docs/TIER3.md (E1), not recomputed.
+    # Expected values copied from docs/tiers/TIER4.md (E6 tables) and docs/tiers/TIER3.md (E1), not recomputed.
     d = json.load(open(RESULTS))
     n6, n20, n40 = d["tier4"]["scaling"]
     hot = n6["hotspots1m"]

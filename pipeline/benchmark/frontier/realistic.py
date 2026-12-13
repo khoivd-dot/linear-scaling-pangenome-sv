@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier realistic held-out test (docs/FRONTIER_REALISTIC.md): whole-genome reads, rtg vcfeval scoring and the
+"""Frontier realistic held-out test (docs/frontier/FRONTIER_REALISTIC.md): whole-genome reads, rtg vcfeval scoring and the
 pre-registered kill criteria. The panels and PanGenie steps are heldout.py's; this adds what the pre-registration asks for.
 
     realistic.py samples [--only S1,S2]      JSON list of the held-out people (tier4/haps_realistic.tsv)
@@ -46,16 +46,16 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-# REALISTIC_TABLE=haps_realistic2.tsv selects realistic test 2 (docs/FRONTIER_REALISTIC2.md)
+# REALISTIC_TABLE=haps_realistic2.tsv selects realistic test 2 (docs/frontier/FRONTIER_REALISTIC2.md)
 TABLE = os.path.join(HERE, "..", "tier4", os.environ.get("REALISTIC_TABLE") or "haps_realistic.tsv")
 PANELS = ("deconstruct", "pathwalk")
 K = 31                                    # PanGenie's k-mer size
 FLANKED = ("chr22", 18_500_000, 21_600_000)   # 22q11.2 (chr22:18.6-21.5 Mb) with 100 kb flanks
 UNPLACED_WEIGHT = 0.05                    # '*' (reads with no position) counted as 5% of the genome when sharding
 BOOT_N, BOOT_SEED = 10_000, 20261130
-# docs/FRONTIER_REALISTIC.md, "Kill criteria"
+# docs/frontier/FRONTIER_REALISTIC.md, "Kill criteria"
 MEDIAN_MIN, HG002_MIN, TRANSFER_DROP = 0.01, 0.005, 0.05
-MIN_NEW = 8   # docs/FRONTIER_REALISTIC2.md: no verdict if fewer than 8 of the 10 new people complete (test 2 only)
+MIN_NEW = 8   # docs/frontier/FRONTIER_REALISTIC2.md: no verdict if fewer than 8 of the 10 new people complete (test 2 only)
 
 
 def load_table(path=TABLE):

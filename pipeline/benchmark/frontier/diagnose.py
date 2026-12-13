@@ -1,6 +1,6 @@
-"""Frontier diagnosis step 1a summary (docs/FRONTIER_GENOTYPING_NEXT.md).
+"""Frontier diagnosis step 1a summary (docs/frontier/FRONTIER_GENOTYPING_NEXT.md).
 
-    diagnose.py summarize RES_DIR OUT.json [--realistic docs/frontier_runs/frontier_realistic_combined.json]
+    diagnose.py summarize RES_DIR OUT.json [--realistic docs/results/frontier_runs/frontier_realistic_combined.json]
 
 RES_DIR holds diagnose.sh outputs for every person: score_<S>_<arm>_<panel>.json (truvari, heldout.py score),
 vcfeval_<S>_<arm>_<panel>.json, pangenie_<S>_<arm>_<panel>.log, vcfeval_<S>_nygc.json, diag_<S>.json.

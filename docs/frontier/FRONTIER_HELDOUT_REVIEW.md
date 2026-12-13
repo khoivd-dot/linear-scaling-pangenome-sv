@@ -1,6 +1,6 @@
 # Advisor review of the held-out test (2026-11-30)
 
-Reviewer: Claude Opus 5.5 acting as a skeptical pangenome/GIAB reviewer, given `FRONTIER_HELDOUT.md`, `FRONTIER_GATE1_REVIEW.md`, `FRONTIER_VALIDATION.md`, the run JSONs and the code. The genotype-correct counts below were checked against `docs/frontier_runs/`. Changes made in response are in the last section of `FRONTIER_HELDOUT.md`.
+Reviewer: Claude Opus 5.5 acting as a skeptical pangenome/GIAB reviewer, given `FRONTIER_HELDOUT.md`, `FRONTIER_GATE1_REVIEW.md`, `FRONTIER_VALIDATION.md`, the run JSONs and the code. The genotype-correct counts below were checked against `docs/results/frontier_runs/`. Changes made in response are in the last section of `FRONTIER_HELDOUT.md`.
 
 ## 1. Is the claim supported?
 

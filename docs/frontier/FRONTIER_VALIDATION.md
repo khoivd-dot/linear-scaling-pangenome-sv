@@ -135,7 +135,7 @@ Tier 4 cuts them) and writes 500 variants into the haplotypes: 400 SNVs, 80 inde
   position with the same SNV base, the same indel length change within 10 bp, or an SV of the same type with
   >= 70% size similarity within 500 bp. Wrong copy: no such call at the true position, but one at a paralog's
   matching site. Missed: neither. All 500 planted variants are inside SDs. Summary:
-  [`docs/frontier_runs/frontier_plant_rep1.json`](frontier_runs/frontier_plant_rep1.json) (seed 1).
+  [`docs/results/frontier_runs/frontier_plant_rep1.json`](../results/frontier_runs/frontier_plant_rep1.json) (seed 1).
 
 ### Results
 

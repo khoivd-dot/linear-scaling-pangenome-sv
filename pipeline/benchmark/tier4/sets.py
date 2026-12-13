@@ -12,10 +12,10 @@ SET hard  17q21.31 and 22q11.2 (Tier 3 regions), HG00673, HG00733, HG002 (N = 6)
 SET cuts  the same regions and haplotypes; mono + windows0 + sdsplit (extra cuts between paralogous copies
           that share a chunk) + ctrl (the same number of extra cuts where they separate nothing); Tier 5
 SET heldout  22q11.2, the first N haplotypes of haps_heldout.tsv (20 release 2 samples, HG00673 first, then
-          select_samples.py's seeded draw; HG00733 left out); mono only (frontier-heldout, docs/FRONTIER_HELDOUT.md).
+          select_samples.py's seeded draw; HG00733 left out); mono only (frontier-heldout, docs/frontier/FRONTIER_HELDOUT.md).
           Samples named in $HELDOUT_LEAVE_OUT (comma-separated) are also left out.
 SET e3    17q21.31 and 22q11.2, the first N rows per region of haps_e3.tsv (the 20 heldout people, N = 40);
-          frontier E3 arms (docs/FRONTIER_E3.md): mono, F, R, windows0, plus per-setting extras ($E3_SETTING);
+          frontier E3 arms (docs/frontier/FRONTIER_E3.md): mono, F, R, windows0, plus per-setting extras ($E3_SETTING);
           $E3_SPOT=1: the spot-check replicate (r17 mono and F only)
     sets.py scored SET N REGION   haplotypes scored against truth
     sets.py truth-samples SET N   TRUTH_SAMPLES for tier4/truth.sh
@@ -30,7 +30,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 REGIONS = {"arm": ("chr21", 15_000_000, 46_000_000), "r17": ("chr17", 45_400_000, 46_600_000),
            "r22": ("chr22", 18_600_000, 21_500_000),
-           # Frontier E2 (docs/FRONTIER_E2.md): ends in unique sequence outside the GIAB v3.3 segdups
+           # Frontier E2 (docs/frontier/FRONTIER_E2.md): ends in unique sequence outside the GIAB v3.3 segdups
            "r5": ("chr5", 69_400_000, 71_500_000),     # SMN1/SMN2, NAIP
            "r16": ("chr16", 28_200_000, 30_500_000),   # 16p11.2 BP1-BP5
            "r7": ("chr7", 72_300_000, 74_925_000)}     # 7q11.23 Williams-Beuren with both LCR blocks
@@ -63,7 +63,7 @@ def strategies(set_, n):
     return [(r, s) for r in ("r17", "r22") for s in ("mono", "windows0")]
 
 
-# Frontier E3 arms (docs/FRONTIER_E3.md). Single-chunk strategies other than mono are monolithic builds from the
+# Frontier E3 arms (docs/frontier/FRONTIER_E3.md). Single-chunk strategies other than mono are monolithic builds from the
 # shared wfmash PAF of their region: F = positional filter (D = 100 kb; F25k, F400k sensitivity), R = reciprocal-best,
 # Mk311 / Mk79 = the unfiltered PAF with the other -k (diagnostic). Their manifests are copies of <region>.mono.tsv.
 E3_PAF_ARMS = {"mono": "M", "F": "F", "F25k": "F25k", "F400k": "F400k", "R": "R", "Mk311": "M", "Mk79": "M"}

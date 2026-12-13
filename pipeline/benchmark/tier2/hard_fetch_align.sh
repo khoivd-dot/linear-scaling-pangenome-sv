@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 2 hard regions, as run on 2026-11-24 (paths are that machine's; see docs/TIER2.md)
+# Tier 2 hard regions, as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER2.md)
 set -euo pipefail
 cd /home/user/work/hard
 IMG=ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474

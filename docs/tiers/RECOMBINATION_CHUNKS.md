@@ -112,4 +112,4 @@ python3 pipeline/benchmark/compare_chunking.py run/ --mono mono/_mono.fa \
     --strategy windows=windows.tsv=windows --strategy hotspots=hotspots.tsv=hotspots --threads 4
 ```
 
-Raw output: [`recombination_chunks_comparison.json`](recombination_chunks_comparison.json).
+Raw output: [`recombination_chunks_comparison.json`](../results/recombination_chunks_comparison.json).

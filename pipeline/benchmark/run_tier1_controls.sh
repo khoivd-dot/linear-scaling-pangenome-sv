@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 1 driver as run on 2026-11-24 (paths are that machine's; see docs/TIER1_CONTROLS.md)
+# Tier 1 driver as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER1_CONTROLS.md)
 set -euo pipefail
 export PIPELINE_CONFIG=/home/user/linear-scaling-pangenome-sv/config/pipeline.yaml
 cd /home/user/work

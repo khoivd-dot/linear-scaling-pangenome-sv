@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier E3 panel (docs/FRONTIER_E3.md): tier4/haps_e3.tsv, the 20 people of tier4/haps_heldout.tsv at
+"""Frontier E3 panel (docs/frontier/FRONTIER_E3.md): tier4/haps_e3.tsv, the 20 people of tier4/haps_heldout.tsv at
 17q21.31 (r17) and 22q11.2 (r22).
 
 r22 rows are copied from haps_heldout.tsv. r17 rows use the minigraph-cactus GRCh38 chain that covers
