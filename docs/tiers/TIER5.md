@@ -11,14 +11,14 @@
   - Paralog pairs come from self-alignment of the GRCh38 region (20 kb tiles every 10 kb, minimap2 asm20 through mappy).
   - For each pair whose two copies sit in the same chunk, one cut goes between them, in sequence outside every self-alignment hit. No cut is placed closer than 50 kb to another.
   - 22q11.2 has 61 pairs: 53 already split by windows0, 6 with no unmasked gap between the copies, and 2 needing a new cut (18,684,562 and 21,150,815).
-  - 17q21.31 has 24 pairs: 23 already split, and 1 needing a new cut (46,436,202), between copies at 46.29-46.31 and 46.51-46.53 Mb. The pair lists are in `docs/tier5/`.
+  - 17q21.31 has 24 pairs: 23 already split, and 1 needing a new cut (46,436,202), between copies at 46.29-46.31 and 46.51-46.53 Mb. The pair lists are in `docs/results/tier5/`.
 - **`ctrl`:** the same number of cuts, in chunks that hold no paralog pair, each at the same distance from the nearest original boundary as its `sdsplit` counterpart. Chunk count and sizes change the same way, but no copies are separated.
 - **Everything else as in Tier 4:**
   - HG00673, HG00733 and HG002 (6 haplotypes) plus GRCh38.
   - PGGB at `-p 90` and at `-p 98 -s 10000 -k 47`, from the pinned image (pggb commit 4225c6c).
   - Two replicates each; stage `tier4-cuts`.
   - Truth calls and truvari as in Tier 4, using `vcfbub -a 10000`. `-a 100000` changes in-SD recall by about 0.005 at most.
-- **Results:** `docs/tier4_runs/tier4_cuts_n6_{p90,p98}_rep{1,2}.json`.
+- **Results:** `docs/results/tier4_runs/tier4_cuts_n6_{p90,p98}_rep{1,2}.json`.
 
 ## Results
 

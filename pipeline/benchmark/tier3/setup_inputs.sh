@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 3 shared inputs, as run on 2026-11-24 (paths are that machine's; see docs/TIER3.md):
+# Tier 3 shared inputs, as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER3.md):
 # minigraph-cactus GRCh38 chains for the two pilot samples, Ensembl GRCh38 chr17/21/22, GIAB v3.3 segdups,
 # contig choice per region, and chunk manifests (zero-overlap windows, duplication-aware groups).
 set -euo pipefail

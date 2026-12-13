@@ -2,7 +2,7 @@
 
 Status: **fixed.** Khoa approved this document as written on 2026-12-11 at 17:15 UTC, after two advisor reviews and before any new person was run. From this commit on, the "What is not changed after seeing results" rule applies; any change goes in a Deviations section. The first realistic test (`FRONTIER_REALISTIC.md`) dropped the claim, and its verdict stands. This is a new test with new people, not a rerun.
 
-Run: stage `frontier-realistic`, `masked_index=true`, `from_run=46495187304`, `rep=t2`, from branch `claude/project-thread-cccjtl`. Summary: `docs/frontier_runs/frontier_realistic_rept2.json`.
+Run: stage `frontier-realistic`, `masked_index=true`, `from_run=46495187304`, `rep=t2`, from branch `claude/project-thread-cccjtl`. Summary: `docs/results/frontier_runs/frontier_realistic_rept2.json`.
 
 ## Why a second test
 

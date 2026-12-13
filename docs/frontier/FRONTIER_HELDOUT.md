@@ -11,15 +11,15 @@ genotypes against HG00733's assembly truth.
 Question: inside the 22q11.2 segmental duplications (chr22:18.6-21.5 Mb, `sets.py` r22), does a panel
 made by path-walk calling give better genotypes for a held-out sample than a panel made by vg deconstruct?
 
-Run summary: [`frontier_runs/frontier_heldout_rep1.json`](frontier_runs/frontier_heldout_rep1.json)
+Run summary: [`frontier_runs/frontier_heldout_rep1.json`](../results/frontier_runs/frontier_heldout_rep1.json)
 (workflow stage `frontier-heldout`, run 46289852817). Every number below is from that file.
 
 ## Design
 
-**Panel samples.** [`tier4/haps_heldout.tsv`](../pipeline/benchmark/tier4/haps_heldout.tsv): 20 HPRC
+**Panel samples.** [`tier4/haps_heldout.tsv`](../../pipeline/benchmark/tier4/haps_heldout.tsv): 20 HPRC
 release 2 samples (40 haplotypes) whose two haplotypes each cover chr22:18.55-21.55 Mb with one
 minigraph-cactus GRCh38 chain. The selection is Tier 2's
-[`select_samples.py`](../pipeline/benchmark/tier2/select_samples.py) run on r22 (default 50 kb pad):
+[`select_samples.py`](../../pipeline/benchmark/tier2/select_samples.py) run on r22 (default 50 kb pad):
 213 of the 217 release 2 samples listed in the HPRC bucket on 2026-11-29 were eligible. The order is
 HG00733, HG00673, then the seeded draw (seed 1); HG00733 was then removed, leaving HG00673 and 19 drawn
 samples. HG00733's parents (HG00731, HG00732) are not in the panel. HG002 is not in it.
@@ -36,12 +36,12 @@ no smaller panel was needed: 41 paths, 4,440.8 s wall, 16,541.3 CPU s, peak RSS 
 **Two panels from the same graph.**
 - *deconstruct*: `vg deconstruct -P GRCh38 -a`, `vcfbub -l 0 -a 10000`, `vcfwave -I 1000`
   (`score_vs_truth.graph_vcf`, as in every earlier deconstruct score).
-- *path-walk*: [`pathwalk_call.py`](../pipeline/benchmark/frontier/pathwalk_call.py) on every panel
+- *path-walk*: [`pathwalk_call.py`](../../pipeline/benchmark/frontier/pathwalk_call.py) on every panel
   haplotype (with the inversion fix from [FRONTIER_VALIDATION.md](FRONTIER_VALIDATION.md)).
 
 Both are phased per-haplotype records that can overlap. PanGenie needs non-overlapping multi-allelic
 bubbles, so both go through the same converter,
-[`heldout.py bubbles`](../pipeline/benchmark/frontier/heldout.py): records that overlap or lie closer
+[`heldout.py bubbles`](../../pipeline/benchmark/frontier/heldout.py): records that overlap or lie closer
 than 31 bp (PanGenie's k-mer size) form one bubble; each haplotype's allele is GRCh38 over the bubble with
 that haplotype's own records applied; the distinct sequences are the ALT alleles; one GRCh38 base anchors
 each bubble. A haplotype that is `.` at any merged record is `.` in the bubble, and bubbles with more than
@@ -203,7 +203,7 @@ Limits:
 
 ## Fairness rerun without the missing-haplotype filter (run 46350486301)
 
-The first run dropped bubbles with more than 20% of panel haplotypes missing. That filter removed 795 deconstruct bubbles and none of the path-walk records, so it may have handicapped the standard panel. The rerun keeps every bubble (`max_missing = 1`, `docs/frontier_runs/frontier_heldout_repmm1.json`):
+The first run dropped bubbles with more than 20% of panel haplotypes missing. That filter removed 795 deconstruct bubbles and none of the path-walk records, so it may have handicapped the standard panel. The rerun keeps every bubble (`max_missing = 1`, `docs/results/frontier_runs/frontier_heldout_repmm1.json`):
 
 | HG00733 (held out) | deconstruct, filtered | deconstruct, unfiltered | path-walk, unfiltered |
 |---|---|---|---|
@@ -217,7 +217,7 @@ The filter explained about two thirds of the original gap. Inside the SDs, path-
 
 ## Three samples held out (run 46365370981)
 
-`leave_out = HG00673`, `max_missing = 1`; panel of 19 release 2 samples (38 haplotypes), a fresh PGGB build of the same 22q11.2 region. HG00733 and HG00673 are scored against their assembly truth; HG002 is scored against GIAB Q100 v5.0q, which does not come from our pipeline. `docs/frontier_runs/frontier_heldout_reploo3.json`.
+`leave_out = HG00673`, `max_missing = 1`; panel of 19 release 2 samples (38 haplotypes), a fresh PGGB build of the same 22q11.2 region. HG00733 and HG00673 are scored against their assembly truth; HG002 is scored against GIAB Q100 v5.0q, which does not come from our pipeline. `docs/results/frontier_runs/frontier_heldout_reploo3.json`.
 
 | Held out | Panel | F1, all | F1, inside SDs | GT concordance, SDs | Panel ceiling, SDs | SV F1 |
 |---|---|---|---|---|---|---|
@@ -235,7 +235,7 @@ The filter explained about two thirds of the original gap. Inside the SDs, path-
 
 ## Replicate with HG002 at matched read depth (run 46382662330)
 
-Same design, a third PGGB build; HG002 subsampled at 0.72, which gave 899,154 region reads (HG00673 883,452, HG00733 922,123). `docs/frontier_runs/frontier_heldout_reploo3b.json`.
+Same design, a third PGGB build; HG002 subsampled at 0.72, which gave 899,154 region reads (HG00673 883,452, HG00733 922,123). `docs/results/frontier_runs/frontier_heldout_reploo3b.json`.
 
 | Held out | Panel | F1, all | F1, inside SDs | GT concordance, SDs | Panel ceiling, SDs | SV F1 |
 |---|---|---|---|---|---|---|
@@ -252,7 +252,7 @@ Same design, a third PGGB build; HG002 subsampled at 0.72, which gave 899,154 re
 
 ## HG002 with region reads only (run 46403695658)
 
-The unplaced bin was the cause. With HG002's 55.6 million unplaced reads dropped (region reads only, 899,154), HG002's recall against GIAB rose from 0.76 to 0.93-0.94, and the path-walk advantage appears on the independent truth too. `docs/frontier_runs/frontier_heldout_reploo3c.json`; HG00733 and HG00673 are a fourth and third graph replicate.
+The unplaced bin was the cause. With HG002's 55.6 million unplaced reads dropped (region reads only, 899,154), HG002's recall against GIAB rose from 0.76 to 0.93-0.94, and the path-walk advantage appears on the independent truth too. `docs/results/frontier_runs/frontier_heldout_reploo3c.json`; HG00733 and HG00673 are a fourth and third graph replicate.
 
 | Held out | Panel | F1, all | F1, inside SDs | GT concordance, SDs | Panel ceiling, SDs | SV F1 |
 |---|---|---|---|---|---|---|
@@ -268,7 +268,7 @@ The unplaced bin was the cause. With HG002's 55.6 million unplaced reads dropped
 - **SV F1 rises with path-walk for all three** (HG002 0.618 to 0.745), but the counts are 34 to 47 truth SVs per sample.
 - **Disclosure:** the HG002 read handling was changed twice after seeing results (depth, then the unplaced bin). Both changes bring HG002's read set into line with the 1000 Genomes samples' and apply to both panels equally, and neither touches the callers.
 
-### Where this leaves the held-out test (revised after the advisor review, `docs/FRONTIER_HELDOUT_REVIEW.md`)
+### Where this leaves the held-out test (revised after the advisor review, `docs/frontier/FRONTIER_HELDOUT_REVIEW.md`)
 
 **Supported claim, worded narrowly:** with reads restricted to the region, PanGenie calls from a path-walk panel have higher recall and precision than calls from a vg deconstruct panel in the callable SD sequence of 22q11.2, in all three held-out people. This is variant detection, not zygosity.
 

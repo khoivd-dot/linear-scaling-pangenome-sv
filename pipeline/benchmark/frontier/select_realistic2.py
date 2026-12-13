@@ -1,4 +1,4 @@
-"""Pick the new held-out people of realistic test 2 (docs/FRONTIER_REALISTIC2.md), continuing the first test's rule.
+"""Pick the new held-out people of realistic test 2 (docs/frontier/FRONTIER_REALISTIC2.md), continuing the first test's rule.
 
     select_realistic2.py OUT.tsv [--per-superpop 2] [--check-first-test]
 
@@ -152,7 +152,7 @@ def main(argv=None):
                 rows.append((s, pop[s], sp, hprc[s], cram[s], ""))
     na = cram.get(RULE3)
     with open(a.out, "w") as fh:
-        fh.write("# Held-out people for realistic test 2 (docs/FRONTIER_REALISTIC2.md), written by "
+        fh.write("# Held-out people for realistic test 2 (docs/frontier/FRONTIER_REALISTIC2.md), written by "
                  "frontier/select_realistic2.py; the rule is in its docstring.\n")
         fh.write("# NA12878: rule-3 person (GIAB HG001 v4.2.1 truth), chosen by Khoa on 2026-12-11 in place of HG002.\n")
         fh.write("sample\tpopulation\tsuperpopulation\ttruth\treads_url\tsubsample\n")

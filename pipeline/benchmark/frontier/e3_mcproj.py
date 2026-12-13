@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier E3 QC gate (docs/FRONTIER_E3.md section 4): an independent projection to check arm F's drops.
+"""Frontier E3 QC gate (docs/frontier/FRONTIER_E3.md section 4): an independent projection to check arm F's drops.
 
 Arm F decides "off-diagonal" from each haplotype's minimap2 asm5 chain to the GRCh38 slice. This projects the
 same positions through a different alignment, HPRC release 2's minigraph-cactus chains of each assembly against

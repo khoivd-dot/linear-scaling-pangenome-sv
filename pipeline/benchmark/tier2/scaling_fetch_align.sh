@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 2 scaling, as run on 2026-11-24 (paths are that machine's; see docs/TIER2.md)
+# Tier 2 scaling, as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER2.md)
 # fetch one haplotype's chr21 contig remotely and align the GRCh38 region to it
 set -euo pipefail
 cd /home/user/work/scale/data

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frontier held-out test (docs/FRONTIER_HELDOUT.md): PanGenie panels from one graph, scored on a sample not in it.
+"""Frontier held-out test (docs/frontier/FRONTIER_HELDOUT.md): PanGenie panels from one graph, scored on a sample not in it.
 
     heldout.py bubbles IN.vcf REF.fa OUT.vcf OUT.alleles.tsv [--gap 31] [--max-missing 0.2]
         Phased per-haplotype calls (vg deconstruct + vcfbub + vcfwave, or pathwalk_call.py; records may overlap)

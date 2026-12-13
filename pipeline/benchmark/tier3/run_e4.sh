@@ -1,6 +1,6 @@
 #!/bin/bash
 # Tier 3 E4: 10 Mb of chr21 (20-30 Mb), 4 haplotypes + GRCh38, monolithic vs 400 kb / 1 Mb / 2.5 Mb zero-overlap chunks.
-# As run on 2026-11-24 (paths are that machine's; see docs/TIER3.md). Resumable.
+# As run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER3.md). Resumable.
 set -euo pipefail
 export PIPELINE_CONFIG=/home/user/linear-scaling-pangenome-sv/config/pipeline.yaml   # seqwish -B 100000000
 export PATH=/home/user/work/bin:$PATH

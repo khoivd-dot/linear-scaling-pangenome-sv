@@ -1,5 +1,5 @@
 #!/bin/bash
-# Tier 2 as run on 2026-11-24 (paths are that machine's; see docs/TIER2.md)
+# Tier 2 as run on 2026-11-24 (paths are that machine's; see docs/tiers/TIER2.md)
 # Rerun with an explicit numeric seqwish batch (-B) so transitive closure runs in one batch
 set -euo pipefail
 export PIPELINE_CONFIG=/home/user/linear-scaling-pangenome-sv/config/pipeline.yaml

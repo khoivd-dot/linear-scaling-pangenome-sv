@@ -9,8 +9,8 @@
 
 HPRC release 2 publishes whole-genome VCFs called from its PGGB pangenome
 (233 samples). Our own graphs lost accuracy inside segmental duplications
-(SDs), where PGGB can merge paralogous copies ([TIER3.md](TIER3.md),
-[TIER4.md](TIER4.md)). E2 asks whether the released calls have the same
+(SDs), where PGGB can merge paralogous copies ([TIER3.md](../tiers/TIER3.md),
+[TIER4.md](../tiers/TIER4.md)). E2 asks whether the released calls have the same
 problem in five clinically important SD loci, scored against assembly-based
 truth exactly as Tier 3 and Tier 4 scored our graphs. As far as we know this
 is the first accuracy check of the release 2 calls in these regions.
@@ -98,7 +98,7 @@ So the release's first HG002 haplotype is GIAB's hap 1 (paternal), and all
 HG002 numbers below use that order.
 
 Run: GitHub Actions run 46223357278 (stage `frontier-e2`), summary in
-[`docs/frontier_runs/frontier_e2_rep1.json`](frontier_runs/frontier_e2_rep1.json).
+[`docs/results/frontier_runs/frontier_e2_rep1.json`](../results/frontier_runs/frontier_e2_rep1.json).
 All numbers below come from that file, rounded to three decimals.
 
 ## Results
@@ -125,7 +125,7 @@ SVs and should not be ranked.
 
 Our Tier 4 graphs of the same two loci, same truth and same haplotypes, at
 `-p 98 -s 10000 -k 47`, `vcfbub -a 10000`, replicates 1 / 2
-(`docs/tier4_runs/tier4_hard_n6_p98_rep{1,2}.json`):
+(`docs/results/tier4_runs/tier4_hard_n6_p98_rep{1,2}.json`):
 
 | Locus | Graph | F1 all | F1 in SDs | Recall / precision in SDs (rep 1) | F1 outside SDs (rep 1) | HG002 hap 1 / hap 2 (rep 1) |
 |---|---|---|---|---|---|---|
@@ -253,5 +253,5 @@ Dispatch `.github/workflows/experiment.yml` with stage `frontier-e2` on this
 branch. Jobs: `e2-truth` (truth for the five loci), `e2-score` (one job per
 build and locus: subset, no-calls, scoring), `e2-gfa` (path revisits in the
 chr22 graph) and `e2-summary`, which commits
-`docs/frontier_runs/frontier_e2_rep<rep>.json`. `from_run` re-summarizes an
+`docs/results/frontier_runs/frontier_e2_rep<rep>.json`. `from_run` re-summarizes an
 earlier run's scores without recomputing them.

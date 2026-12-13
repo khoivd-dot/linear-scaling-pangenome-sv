@@ -164,7 +164,7 @@ scored against the assembly-based truth calls, HG002 against GIAB v5.0q.
 Every run is a dispatch of `.github/workflows/experiment.yml` on this branch:
 stage `tier4-arm` with `n` = 6, 20 or 40, and stage `tier4-hard` with
 `pggb` = `p90` or `p98` and `rep` = 1 or 2. Each run commits its summary to
-[`docs/tier4_runs/`](tier4_runs/) (one JSON per run, the data behind every
+[`docs/results/tier4_runs/`](../results/tier4_runs/) (one JSON per run, the data behind every
 table here).
 The `from_run` input re-summarizes an earlier run's results without
 rebuilding, which is how the three hard-region summaries lost to a commit
@@ -178,15 +178,15 @@ chunk manifests are in `pipeline/benchmark/tier4/manifests/`.
 each cover chr21:14.95-46.05 Mb with one minigraph-cactus GRCh38 chain is
 eligible (212 samples). The order is HG00673, HG00733, HG002, then a random
 draw (seed 1, as in Tier 2) from the rest
-([`haps_arm.tsv`](../pipeline/benchmark/tier4/haps_arm.tsv)). N = 6, 20 and 40
+([`haps_arm.tsv`](../../pipeline/benchmark/tier4/haps_arm.tsv)). N = 6, 20 and 40
 take the first 3, 10 and 20 samples, so the sets are nested and the three
 truth samples are in every graph. HG002 is the Q100 v1.1 assembly in PanSN form
 from the HPRC bucket (`working/HPRC_PLUS/HG002/assemblies/Q100/pansn/`,
 `HG002#1` paternal). The hard regions use HG00673, HG00733 and HG002 (6
 haplotypes) with the Tier 3 coordinates
-([`haps_hard.tsv`](../pipeline/benchmark/tier4/haps_hard.tsv)).
+([`haps_hard.tsv`](../../pipeline/benchmark/tier4/haps_hard.tsv)).
 
-**Chunks.** [`make_manifests.py`](../pipeline/benchmark/tier4/make_manifests.py)
+**Chunks.** [`make_manifests.py`](../../pipeline/benchmark/tier4/make_manifests.py)
 writes the manifests. On the arm, `hotspots1m` walks the haploblocks.org block
 boundaries (`block_stats.tsv`, which covers chr21:14.22-46.16 Mb without gaps)
 and cuts at the first boundary at least 1 Mb past the previous cut: 29 chunks
@@ -198,7 +198,7 @@ from the HPRC bucket, aligns the GRCh38 region to it with minimap2 2.28
 (`-x asm5 -c --eqx`) and projects every chunk boundary onto it with the same
 longest-colinear-chain projection as `project_chunks.py`, writing coordinates
 only. Each build job then fetches just its own slice of every haplotype over
-HTTPS ([`chunk_fasta.py`](../pipeline/benchmark/tier4/chunk_fasta.py)); its
+HTTPS ([`chunk_fasta.py`](../../pipeline/benchmark/tier4/chunk_fasta.py)); its
 output is byte-identical to `project_chunks.py` on a tested 17q21.31 chunk.
 
 **PGGB.** The pinned image (pggb commit 4225c6c) with the project's settings (`-p 90 -s 5000
@@ -207,13 +207,13 @@ marked, 4 threads, one build per runner. CPU time and peak memory come from GNU
 `time -v` around `pggb`, as in Tiers 1 to 3.
 
 **Truth.** HG00673 and HG00733: the Tier 3 dipcall-style calls from HPRC's
-winnowmap GRCh38 alignments ([`truth_calls.py`](../pipeline/benchmark/tier3/truth_calls.py)).
+winnowmap GRCh38 alignments ([`truth_calls.py`](../../pipeline/benchmark/tier3/truth_calls.py)).
 HG002: the GIAB v5.0q GRCh38 benchmark (small variants and structural
 variants, PASS records only), split into haplotypes by the phased genotype.
 GIAB built v5.0q with dipcall from the same Q100 assembly; its `hap1` is the
 paternal assembly (read names `chr*_PATERNAL` in GIAB's dipcall BAM), so
 `HG002#1` takes the first allele
-([`giab_truth.py`](../pipeline/benchmark/tier4/giab_truth.py)). All-size scores
+([`giab_truth.py`](../../pipeline/benchmark/tier4/giab_truth.py)). All-size scores
 use the small-variant benchmark regions and SV scores (50 bp or more) use the
 SV benchmark regions (`score_vs_truth.py --truth-sv`). Because the benchmark
 comes from the same assembly that went into the graph, an HG002 error is a

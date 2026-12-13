@@ -1,5 +1,5 @@
 #!/bin/bash
-# Frontier diagnosis step 1a (docs/FRONTIER_GENOTYPING_NEXT.md): why most realistic-test people genotype badly outside SDs.
+# Frontier diagnosis step 1a (docs/frontier/FRONTIER_GENOTYPING_NEXT.md): why most realistic-test people genotype badly outside SDs.
 #   diagnose.sh SAMPLE
 # Expects in $W: ref/chr22.fa, sdf/, panels/ (ho-panels), idx/ (re-index-* of the realistic run: chr22 + SD partners),
 # truth/ and truthsv/ (re-truth), nygc/ (the NYGC GRCh38 FASTA, CRAMs only), and optionally shards/ (re-shard-SAMPLE-*).

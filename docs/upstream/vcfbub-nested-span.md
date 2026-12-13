@@ -44,5 +44,5 @@ A note in the README next to `-l 0` would also help: on graphs whose reference p
 record count against an unfiltered run.
 
 Full write-ups:
-https://github.com/khoivd-dot/linear-scaling-pangenome-sv/blob/main/docs/TIER3.md (calling trap) and
-https://github.com/khoivd-dot/linear-scaling-pangenome-sv/blob/main/docs/FRONTIER_E2.md (released calls).
+https://github.com/khoivd-dot/linear-scaling-pangenome-sv/blob/main/docs/tiers/TIER3.md (calling trap) and
+https://github.com/khoivd-dot/linear-scaling-pangenome-sv/blob/main/docs/frontier/FRONTIER_E2.md (released calls).
