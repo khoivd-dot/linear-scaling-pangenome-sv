@@ -11,7 +11,7 @@ on:
       stage:
         description: "What to run"
         type: choice
-        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3, tier4-e3c, keep-artifacts]
+        options: [tier3-e1e2, tier3-e4, tier3-scaling, tier4-arm, tier4-hard, tier4-cuts, frontier-e2, frontier-e1b, frontier-plant, frontier-heldout, frontier-realistic, frontier-diagnose, frontier-e3-gonogo, tier4-e3, tier4-e3c, keep-artifacts, frontier-e4]
         default: tier4-hard
       reps:
         description: "Replicates (tier3-e1e2 only)"
@@ -25,7 +25,7 @@ on:
         options: [p90, p98, p95k79, p98k311]
         default: p90
       rep:
-        description: "Replicate label (tier4, frontier-e2, frontier-e1b; frontier-plant: also the planting seed)"
+        description: "Replicate label (tier4, frontier-e2, frontier-e1b; frontier-plant: also the planting seed; frontier-e4: pilot = pre-freeze dry run + E2c only)"
         default: "1"
       from_run:
         description: "Tier 4: re-summarize the res-* artifacts of this earlier run ID instead of building (tier4-e3c: the tier4-e3 run whose builds to call; keep-artifacts: the run whose builds and truth to keep for 90 days); frontier-realistic: reuse its ho-panels instead of building"
@@ -1661,3 +1661,55 @@ jobs:
       - run: find keep -maxdepth 2 | sort | head -40 && du -sh keep && find keep -name final.gfa | sort
       - uses: actions/upload-artifact@v4
         with: { name: "keep-${{ inputs.from_run }}", path: keep/, retention-days: 90 }
+
+  # ---------------------------------------------------------------- Frontier E4, E2b, E2c (docs/frontier/FRONTIER_E4.md)
+  # rep=pilot: callable-BED dry run (no error labels, no map) and E2c's genome-wide impg partition with its gates.
+  e4-dryrun:
+    if: inputs.stage == 'frontier-e4' && inputs.rep == 'pilot'
+    runs-on: ubuntu-latest
+    env: { W: /home/runner/work4 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { name: keep-49022976420, path: /home/runner/work4/keep, run-id: "49022976420", github-token: "${{ github.token }}" }
+      - name: Dry run (section 2.4 check 1)
+        run: |
+          TD=$(dirname "$(find $W/keep -name 'r22_*_1.bed' | head -1)"); SD=$(find $W/keep -name segdups.bed | head -1)
+          echo "truth: $TD segdups: $SD"
+          mkdir -p out
+          for r in r22 r17; do
+            python3 pipeline/benchmark/frontier/e4.py dryrun $TD $r out/dry_$r.json \
+              --haps $(python3 pipeline/benchmark/tier4/sets.py scored e3 40 $r) --segdups $SD
+          done
+          python3 - <<'PY'
+          import json
+          out = {"stage": "frontier-e4 pilot", "truth_from": "keep-49022976420 (E3 run 49022976420)",
+                 "dryrun": {r: json.load(open(f"out/dry_{r}.json")) for r in ("r22", "r17")}}
+          json.dump(out, open("frontier_e4_dryrun.json", "w"), indent=1)
+          print({r: v["summary"] for r, v in out["dryrun"].items()})
+          PY
+      - uses: actions/upload-artifact@v4
+        with: { name: e4-dryrun, path: frontier_e4_dryrun.json, retention-days: 90 }
+      - name: Commit the dry run to the branch (docs/results/frontier_runs/)
+        if: startsWith(github.ref, 'refs/heads/claude/')
+        run: |
+          git config user.name "github-actions[bot]"; git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          BR=${GITHUB_REF#refs/heads/}
+          for i in 1 2 3 4 5; do
+            git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp frontier_e4_dryrun.json docs/results/frontier_runs/
+            git add docs/results/frontier_runs/frontier_e4_dryrun.json
+            git diff --cached --quiet || git commit -q -m "Frontier E4 pre-freeze dry run (callable BEDs only)"
+            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+          done
+
+  e2c-partition:
+    if: inputs.stage == 'frontier-e4' && inputs.rep == 'pilot'
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: E2c genome-wide impg partition (gates, download, index, partition)
+        run: bash pipeline/benchmark/frontier/e2c.sh /home/runner/e2c_out
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: e2c, path: /home/runner/e2c_out/, retention-days: 90 }
