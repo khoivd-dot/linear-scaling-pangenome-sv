@@ -221,3 +221,71 @@ Runner budget: E4 about 3 h, E2b about 3 h, E2c at most 6 h.
 A published excess-copy, orthology-ambiguity or "distrust" track for HPRC release 2; an impg release that changes
 partition semantics; a release 3 or new alignment set that changes the GRCh38 PAF. None was found when this was
 written.
+
+## 7. Results (run 49134138011, 2026-12-13; `docs/results/frontier_runs/frontier_e4_rep1.json`)
+
+**Short answer.** The map passes its pre-registered test, just: stratified AUC 0.710 against a bar of 0.70. But it
+does no better than the SD annotation the scorer already uses (AUC 0.741), and it does not predict where path-walk
+calls go wrong (AUC 0.547). So it marks where the `vg deconstruct` VCF is unreliable, which the SD BED already marks,
+and it adds no new information. E2b is the clearer finding: in the released HPRC graph, about two thirds of node
+sequence inside these SDs is shared by copies from different GRCh38 loci.
+
+### E4, the frozen rules in order
+
+| Rule | Result | Outcome |
+|---|---|---|
+| 1. Map QC | Negative control: 96.8 % of 10,187 non-SD windows on chr17 and chr22 have *A* ≤ 0.05 (needs 95 %). Positive control: 38.9 % of 1,333 SD windows have *A* > 0.05 (needs 5 %). PAF: 465 haplotypes, panel 424 | pass |
+| 2. Uninformative? | 22q11.2: 64 error / 192 non-error windows, both classes in 6 of 6 blocks; 17q21.31: 25 / 77, 3 of 3 blocks | informative |
+| 3. Primary (`-p 98 -k 311`) | Stratified AUC **0.710**; per locus 0.714 (22q11.2) and 0.686 (17q21.31); moving-block 95 % interval 0.511-0.823; circular-shift p = 0.0005 | **pass** (marginal) |
+| 4. Across settings (`-p 95 -k 79`) | AUC 0.708 (0.706 and 0.720 per locus), interval 0.531-0.816, shift p = 0.0005 | consistent |
+| 5. Beyond the SD annotation | SD fraction alone: AUC 0.741. Difference −0.030, interval −0.106 to 0.034 | does not separate from it |
+
+### Reported, never the claim (rule 6)
+
+| Analysis | AUC | Note |
+|---|---|---|
+| Path-walk label | 0.547 (interval 0.432-0.611) | The map does not predict path-walk errors: what it predicts is caller error, as E1 found |
+| Inside SDs only (6 duplication blocks hold both classes) | 0.727 (interval 0.411-0.891) | 0.863 at 22q11.2 but 0.444 at 17q21.31 |
+| Small panel (20 haplotypes, 2 people per superpopulation) | 0.698 | A 20-haplotype panel does almost as well as 424 |
+| Secondary label *e(w)* ≥ 0.15 | 0.747 | |
+| 5 kb / 20 kb windows | 0.735 / 0.724 | |
+| Without the 3 windows with *A* ≥ 0.9 | 0.698 | Just under the bar |
+| Baselines: graph revisits / −MAPQ / truth density | 0.694 / 0.543 / 0.624 | MAPQ works at 17q21.31 (0.845) but not at 22q11.2 (0.495) |
+| Unscored windows set to *A* = 1 or 0 | 0.710 | No locus window lacked a map score |
+| Label noise, 17q21.31 spot build vs rep 1 | Cohen's κ = 0.947 | Labels are stable across builds |
+
+**Label checks (section 2.4).** *A* is strongly tied to callability: Spearman(*A*, share of label haplotypes
+callable) = −0.858, and *A* separates unscorable from scorable windows with AUC 0.934. Half of the windows with
+*A* ≥ 0.2 (the copy-gain windows) are unscorable. So, as pre-registered, the test is restricted to windows where most
+label people carry a single copy: the truth itself drops out exactly where the map says copies are gained, and the
+test cannot say how the VCF fares there.
+
+**Reading.** By its frozen rules E4 passes, and the map is consistent across PGGB settings. But the pass is narrow,
+drops below 0.70 without three windows, and the map is no better than knowing which windows are in annotated SDs.
+Its one possible use is that it comes from released alignments alone and so could flag SDs the GIAB annotation
+misses; this test does not show that.
+
+### E2b: released-graph locus consistency (descriptive)
+
+| Locus | Nodes | Haplotypes | Traversals projected (same chromosome / other) | Unprojected | Mean share of node bp with L ≥ 2, in SDs / outside | Spearman with *A* |
+|---|---|---|---|---|---|---|
+| 22q11.2 | 107,905 | 464 | 103.2 M / 16.1 M | 6.8 M | 0.686 / 0.007 | 0.818 |
+| 17q21.31 | 40,014 | 464 | 31.4 M / 0 | 0.4 M | 0.638 / 0.001 | 0.803 |
+
+In the released `p98-k311` graph, about two thirds of the node sequence inside the SDs of both loci is traversed by
+copies that project to at least two GRCh38 loci, each seen in at least two haplotypes; outside SDs almost none is.
+At 22q11.2, 16 M traversals project to other chromosomes, which fits the LCR22 paralogs elsewhere in the genome. This
+is direct evidence that the released graph merges paralogous copies in these loci, the collapse E1 worked around by
+walking haplotype paths. The correlation with *A* is partly mechanical (both come from the same PAF) and is not
+independent support. Traversal counts include every step through a locus node, so one haplotype contributes many.
+
+### E2c
+
+Not run (section 4, pilot result).
+
+## Deviations
+
+1. **First full dispatch (run 49133899997) failed** in `e4-map` because a doubled backslash in the workflow's line
+   continuation reached `e4.py` as an argument. It was cancelled after 4 minutes, before any label or map was written;
+   the fix (commit 355e8e1) touches only that shell line. Run 49134138011 is the run reported.
+2. **E2c not run** (section 4): `impg index` over the 466 tracepoint files did not finish within one runner job.
