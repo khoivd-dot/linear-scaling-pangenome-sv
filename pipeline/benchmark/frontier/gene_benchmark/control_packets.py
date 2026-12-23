@@ -132,9 +132,9 @@ def state(facts, n):
         return "few"
     here = facts["copies"][n - 1]["base"]
     count = Counter(m["base"] for m in mine)
-    wrong = len(mine) - count[here]
-    second = max((k for b, k in count.items() if b != here), default=0)
-    by_strand = [[m["base"] != here for m in mine if m["strand"] == s] for s in "+-"]
+    wrong = len(mine) - count.pop(here, 0)
+    other, second = count.most_common(1)[0] if count else (None, 0)
+    by_strand = [[m["base"] == other for m in mine if m["strand"] == s] for s in "+-"]
     if all(len(b) >= review.MIN_MOLECULES for b in by_strand):
         low, high = sorted(sum(b) / len(b) for b in by_strand)
         if high >= STRAND[0] and low <= STRAND[1]:
@@ -158,8 +158,9 @@ def solve(facts):
     if {"mixed", "strand"} & set(states):
         return "cannot_tell", None
     needed = carriers or range(len(states))
-    if any(states[n] == "few" or facts["copies"][n]["flag"] for n in needed):
-        return "cannot_tell", None
+    bad = [states[n] == "few" or bool(facts["copies"][n]["flag"]) for n in needed]
+    if any(bad):                   # with one good carrier left, "present" can be defended too
+        return ("cannot_tell", None) if all(bad) or not carriers else None
     if not carriers:
         return "absent", None
     names = {review.name(facts["locus"], facts["copies"][n]) for n in carriers}
@@ -176,7 +177,8 @@ def undecided(like, rng):
 def make(kind, pools, rng):
     """(facts, answer) of one case, or None if no position allows it. pools: {sort: [facts]}."""
     changed = {"absent": "clean", "missing_copy": "clean", "few_molecules": "clean", "stray_molecule": "stray",
-               "one_strand": "strand", "uncertain_place": "uncertain"}.get(kind, "differs")
+               "one_strand": "clean", "uncertain_place": "uncertain" if pools["uncertain"] else "clean"}
+    changed = changed.get(kind, "differs")
     for source in rng.sample(pools[changed], len(pools[changed])):
         f = copy.deepcopy(source)
         genes = schema.COPY_KEYS[f["locus"]][:2]
@@ -202,6 +204,14 @@ def make(kind, pools, rng):
             sure = [id(m) for m in mine if m["certain"]]
             stay = rng.sample(sure, min(review.MIN_MOLECULES - 1, len(sure)))
             f["molecules"] = [m for m in f["molecules"] if m["copy"] != n or id(m) in stay]
+        elif kind == "uncertain_place" and changed == "clean":
+            for m in rng.sample(mine, len(mine) - 2):
+                m["certain"] = False
+        elif kind == "one_strand":
+            side = rng.choice("+-")
+            hit = [m for m in mine if m["certain"] and m["strand"] == side]
+            for m in rng.sample(hit, round(0.8 * len(hit))):
+                m["base"] = f["alt"]
         elif kind in ("missing_copy", "merged_copies"):
             gone = rng.choice([k for k in range(1, len(f["copies"]) + 1) if k != n])
             if kind == "missing_copy":
@@ -234,7 +244,7 @@ def make(kind, pools, rng):
 
 
 def cases(found, name, rng):
-    """[(kind, facts, answer)]. A kind that HG002 does not offer becomes a second "stray_molecule" or "absent"."""
+    """[(kind, facts, answer)]. A kind that cannot be made becomes another "stray_molecule" or "absent"."""
     out, used = [], set()
     for n, kind in enumerate(KINDS[name]):
         techs = list(READS) if n % 2 else list(READS)[::-1]
