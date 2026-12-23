@@ -1,12 +1,14 @@
 #!/usr/bin/env bash
 # B04: reproduce SMNCopyNumberCaller's own checks and its bundled example. For Kaggle or Google Cloud, not GitHub Actions.
 #
-#   smn_example.sh WORK            the caller's unit tests and its chart from the bundled JSON (clone and pip only)
+#   smn_example.sh WORK            the caller's own unit tests (clone and pip only)
 #   smn_example.sh WORK HG03458    also the caller on that public 1000 Genomes CRAM, compared with the bundled JSON
 #                                  (downloads 14.9 GB of CRAM and 3.3 GB of reference; nothing is cropped)
 #
 # HG03458 is one of the two samples in the caller's example file, so its published answer is known here: use it for this
 # software check only, never for an accuracy claim. WORK/results holds individual calls and stays out of Git.
+# The caller's chart script is left out because it loads SMN_1kGP_results.tsv, that caller's results for samples that may
+# end up in the final set. The file is deleted from the clone before anything runs.
 set -euo pipefail
 WORK=$(mkdir -p "${1:?usage: smn_example.sh WORK [HG03458]}" && cd "$1" && pwd)
 SAMPLE=${2:-}
@@ -18,14 +20,12 @@ mkdir -p "$OUT"
 [ -d "$CALLER/.git" ] || git clone -q https://github.com/Illumina/SMNCopyNumberCaller "$CALLER"
 git -C "$CALLER" checkout -q "$PIN"
 test "$(git -C "$CALLER" rev-parse HEAD)" = "$PIN"
-python3 -m pip install -q --target "$WORK/py" "numpy>=1.16" "scipy>=1.2" "pysam>=0.15.3" "statsmodels>=0.9" reportlab pytest
+rm -f "$CALLER/charts/data/SMN_1kGP_results.tsv"
+python3 -m pip install -q --target "$WORK/py" "numpy>=1.16" "scipy>=1.2" "pysam>=0.15.3" "statsmodels>=0.9" pytest
 export PYTHONPATH=$WORK/py
 python3 -m pip freeze --path "$WORK/py" > "$OUT/packages.txt"
 
 (cd "$CALLER" && python3 -m pytest -q -rs depth_calling caller) 2>&1 | tee "$OUT/unit_tests.txt"
-mkdir -p "$OUT/charts_bundled"
-python3 "$CALLER/smn_charts.py" -s "$CALLER/charts/data/example_smn.json" -o "$OUT/charts_bundled"
-ls -l "$OUT/charts_bundled"
 [ -n "$SAMPLE" ] || exit 0
 
 # Run accession and MD5 from the 1000 Genomes high-coverage sequence index
