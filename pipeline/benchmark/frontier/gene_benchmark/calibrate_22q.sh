@@ -17,15 +17,5 @@ for S in $(ls "$R" | sed -n 's/.*\.re-res-\(\(HG\|NA\)[0-9]*\)\.zip/\1/p' | sort
       "deconstruct=$W/res/calls_${S}_deconstruct.vcf" "pathwalk=$W/res/calls_${S}_pathwalk.vcf")
 done
 [ ${#P[@]} = 50 ] || { echo "expected 10 people, got $((${#P[@]} / 5))"; exit 1; }
-python3 "$HERE/calibrate.py" constants "$FA" chr22 "$O/constants_22q.json" "${P[@]}"
-# truth records found in segmental duplications per person: standard panel (a) against path-walk (b)
-python3 - "$HERE/../../../../docs/results/frontier_runs/frontier_realistic_rept2.json" "$W/donors.json" <<'PY'
-import json, sys
-d, out = json.load(open(sys.argv[1]))["samples"], []
-for s in sorted(set(d) - {"NA12878"}):
-    n = {p: d[s][p]["vcfeval"]["sd"] for p in ("deconstruct", "pathwalk")}
-    a, b = ([v["tp_base"], v["tp_base"] + v["fn"]] for v in (n["deconstruct"], n["pathwalk"]))
-    out.append({"a": a, "b": b})
-json.dump({"effect": out}, open(sys.argv[2], "w"))
-PY
-python3 "$HERE/calibrate.py" families "$W/donors.json" "$O/families_22q.json" --events 1 3 10
+python3 "$HERE/calibrate.py" constants "$FA" chr22 "$O/constants_22q.json" --donors "$W/donors.json" "${P[@]}"
+python3 "$HERE/calibrate.py" families "$W/donors.json" "$O/families_22q.json" --events 1 3 10 30 100

@@ -54,15 +54,17 @@ def test_rows_are_read_as_changes_with_dose_and_haplotypes(person):
 
 
 def test_constants_change_one_at_a_time_and_are_restored(person):
+    rows = []
     out = calibrate.constants(str(person / "ref.fa"), "c", [
-        (str(person / "t"), str(person / "sd.bed"), {"x": str(person / "x.vcf"), "y": str(person / "y.vcf")})])
+        (str(person / "t"), str(person / "sd.bed"), {"x": str(person / "x.vcf"), "y": str(person / "y.vcf")})], rows)
+    assert rows == [{"pairs": [2, 0, 0, 0]}]                   # both arms found both units in the duplication
     assert {k: getattr(match, k) for k in calibrate.GRID} == out["base"] == \
-        {"CLUSTER_GAP": 50, "MAX_ITEMS": 10, "JOIN_GAP": 10}
-    base, narrow = out["settings"][0]["arms"], out["settings"][1]
+        {"CLUSTER_GAP": 10, "MAX_ITEMS": 8, "JOIN_GAP": 10}
+    base, wide = out["settings"][0]["arms"], out["settings"][1]
     assert base["x"] == {"sd": {"correct_copy": 2},
                          "other": {"correct_copy": 2, "false_call": 1, "unverified_call": 1}}   # 35000 is outside the mask
     assert base["y"]["sd"] == {"correct_copy": 2} and base["y"]["other"] == {"missed.no_record": 2}
-    assert (narrow["changed"], narrow["CLUSTER_GAP"]) == ("CLUSTER_GAP", 10)
+    assert (wide["changed"], wide["CLUSTER_GAP"]) == ("CLUSTER_GAP", 20)
     assert len(out["settings"]) == 1 + 4 + 3 + 3
 
 
@@ -79,7 +81,7 @@ def test_choice_follows_the_written_rule():
 
 
 def test_family_simulation_covers_more_with_more_families(tmp_path):
-    donors = [{"a": [50 + i, 100], "b": [60 + 2 * i, 100]} for i in range(8)]
+    donors = [{"pairs": [40, 10, 20 + i, 30 - i]} for i in range(8)]
     out = calibrate.families(donors, events=(None, 2), studies=150, reps=200, sizes=(5, 30))
     assert out["true_mean"] == pytest.approx(0.5 * (0.10 + 0.035))
     cell = {(c["events"], c["families"]): c for c in out["cells"]}
@@ -89,6 +91,12 @@ def test_family_simulation_covers_more_with_more_families(tmp_path):
     (tmp_path / "d.json").write_text(json.dumps({"effect": donors[:3]}))
     calibrate.main(["families", str(tmp_path / "d.json"), str(tmp_path / "o.json"), "--studies", "3", "--reps", "20"])
     assert len(json.loads((tmp_path / "o.json").read_text())["cells"]) == len(calibrate.FAMILIES)
+
+
+def test_simulated_gain_keeps_the_share_of_disagreement():
+    rng, d = random.Random(3), [{"pairs": [500, 100, 300, 100]}]
+    v = list(calibrate.study(d, 4000, 1, 0.5, rng).values())       # one event each: +1, -1 or 0
+    assert v.count(1) / 4000 == pytest.approx(0.25, abs=0.02) and v.count(-1) / 4000 == pytest.approx(0.15, abs=0.02)
 
 
 def test_rare_harm_needs_many_families_before_its_interval_is_right():
@@ -129,5 +137,5 @@ def test_limits_come_from_the_change_between_two_builds():
 
 def test_donor_rows_have_no_names_and_one_person_per_family():
     out = calibrate.donors(two_builds()[1], kit.E)
-    assert out["effect"] == [{"a": [1, 2], "b": [1, 2]}, {"a": [1, 2], "b": [2, 2]}]
+    assert out["effect"] == [{"pairs": [1, 0, 0, 1]}, {"pairs": [1, 0, 1, 0]}]
     assert out["false_calls"] == [{"value": 1}, {"value": 0}]
