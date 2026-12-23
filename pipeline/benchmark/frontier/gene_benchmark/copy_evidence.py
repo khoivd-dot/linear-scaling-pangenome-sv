@@ -14,6 +14,13 @@ the copy sequences they imply. Everything else (reads, background, rule) is the 
 evidence-only rule, not a calibrated model. It finds only variants the panel represents, does not phase, and takes
 dosage from k-mer depth over a two-copy control, leaving it empty when the depth is not close to a whole number.
 A Rule has no defaults because its values must be chosen on development data and then locked.
+
+Repeats: a k-mer that stops inside a run of A, or any other tandem repeat, fits every longer run too. A variant that
+changes a repeat's length therefore counts only k-mers that cover the whole repeat and one base on each side. When
+that is longer than k, the variant gets no call with the reason repeat_longer_than_k; reads that span the repeat do
+not help unless k is raised (up to FLANK). A long allele that is not a repeat, such as a 300-base insertion, is still
+called from k-mers that cover part of it, and carries the flag allele_not_spanned: a donor allele that shares part of
+it and is not in the panel can be taken for it.
 """
 import collections
 import dataclasses
@@ -246,6 +253,36 @@ def allele_kmers(event, k, allele):
     return union(kmers(s[i:i + k], k) for i in range(first, last + 1))
 
 
+def telling_kmers(event, k):
+    """(k-mers that tell event.alt from other alleles at the same place, "spanned" | "partial" | "repeat").
+
+    spanned: they cover the whole allele. For a change of length they also cover every place it can slide to in a
+    repeat, and one base beyond. repeat: that does not fit in k, so there are none. partial: the allele itself does
+    not fit in k and is not a repeat, so they cover a part of it."""
+    left, ref, alt, right = (x.upper() for x in (event.left, event.ref, event.alt, event.right))
+    n, edge, lo, hi = abs(len(alt) - len(ref)), int(len(alt) != len(ref)), 0, 0
+    if n:
+        s = left + max(ref, alt, key=len) + right
+        a, b = len(left), len(s) - len(right)
+        while lo < a and s[a - lo - 1] == s[a - lo - 1 + n]:
+            lo += 1
+        while b + hi < len(s) and s[b + hi] == s[b + hi - n]:
+            hi += 1
+    s = left + alt + right
+    first, last = len(left) - lo - edge, len(left) + len(alt) + hi + edge
+    if first >= 0 and last <= len(s) and last - first <= k:
+        return union(kmers(s[i:i + k], k) for i in range(max(0, last - k), min(first, len(s) - k) + 1)), "spanned"
+    if len(alt) + 2 * edge <= k or n and lo + hi >= n or any(alt[u:] == alt[:-u] for u in range(1, len(alt) // 2 + 1)):
+        return set(), "repeat"
+    return allele_kmers(event, k, alt), "partial"
+
+
+def telling(events, k):
+    """telling_kmers() over several flanking sequences, as (k-mers, set of kinds)."""
+    got = [telling_kmers(e, k) for e in events]
+    return union(x for x, _ in got), {kind for _, kind in got}
+
+
 def scan(molecules, wanted, k):
     """({molecule id: its wanted k-mers}, {molecule id: evidence group}, how often each wanted k-mer was read)"""
     hits, groups, depth = collections.defaultdict(set), {}, collections.Counter()
@@ -273,8 +310,9 @@ def place(hits, own, markers, exclude):
     return out
 
 
-def decide(placed, groups, markers, rule, native=(), own=True):
-    """Turn placed molecules into an Assignment. native: genes whose normal sequence already is the variant's."""
+def decide(placed, groups, markers, rule, native=(), lacking=None):
+    """Turn placed molecules into an Assignment. native: genes whose normal sequence already is the variant's.
+    lacking: why no k-mer can show the variant, when that is so."""
     keys = sorted(markers.gene)
     votes, count = collections.Counter(), collections.Counter(with_event=len(placed), uninformative=0, conflicting=0,
                                                               on_native_gene=0)
@@ -291,8 +329,8 @@ def decide(placed, groups, markers, rule, native=(), own=True):
         return Assignment(detected, tuple(genes), copy_key, tuple(alternatives), reason, dict(sorted(votes.items())),
                           dict(count), tuple(sorted({groups[m] for m in placed})))
 
-    if not own:
-        return result("variant_has_no_own_sequence", False)
+    if lacking:
+        return result(lacking, False)
     n = sum(votes.values()) + (0 if native else count["uninformative"] + count["conflicting"])
     if n < rule.min_molecules:   # with a native gene, a molecule nobody can place may simply come from that gene
         return result("variant_not_observed" if not placed else "variant_matches_other_gene" if native
@@ -313,6 +351,10 @@ def decide(placed, groups, markers, rule, native=(), own=True):
     return result("gene_resolved", genes=winners, alternatives=possible)
 
 
+def why_lacking(own, kinds):
+    return None if own else "repeat_longer_than_k" if kinds == {"repeat"} else "variant_has_no_own_sequence"
+
+
 def assign_copy(event, copies, molecules, rule, background=(), convertible=(), native=()):
     """Assign one observed variant to a gene copy, or say why not.
 
@@ -326,9 +368,10 @@ def assign_copy(event, copies, molecules, rule, background=(), convertible=(), n
     back = union(kmers(b, k) for b in background)
     markers = Markers(copies, k, rule.marker_share, back)
     exclude = ref_k | alt_k | union(kmers(s, k) for s in convertible)
-    own = alt_k - ref_k - back
+    tell, kinds = telling(events, k)
+    own = tell - ref_k - back
     hits, groups, _ = scan(molecules, own | set(markers.copies) | set(markers.genes), k)
-    return decide(place(hits, own, markers, exclude), groups, markers, rule, native, bool(own))
+    return decide(place(hits, own, markers, exclude), groups, markers, rule, native, why_lacking(own, kinds))
 
 
 # ---- one arm's panel in one sample ----
@@ -453,10 +496,18 @@ def prepare(R, genes, export, rule, covered=None, controls=(), background=(), ba
         ref_k = union(allele_kmers(e, k, e.ref) for e in f["events"])
         alt_k = union(allele_kmers(e, k, e.alt) for e in f["events"])
         plain = [v for g, v in in_ref.items() if g not in f["native"]]
-        f["own"] = {x for x in alt_k - ref_k if x not in back and not any(x in v for v in plain)}
+        tell, f["kinds"] = telling(f["events"], k)
+        fits = {x for x in alt_k - ref_k if x not in back and not any(x in v for v in plain)}
+        f["alt_k"], f["own"], f["hint"] = alt_k, fits & tell, fits - tell   # hint: fits this allele and others
         f["ref_own"] = {x for x in ref_k - alt_k if x not in back}
         f["exclude"] = ref_k | alt_k | conv
         touched |= ref_k | alt_k
+    for f in fams:   # a part of a long allele says nothing when another panel allele at the place has it too
+        if "partial" in f["kinds"]:
+            near = [o for o in fams if o is not f and any(
+                g in o["at"] and s <= o["at"][g][1] and o["at"][g][0] <= e for g, (s, e, _) in f["at"].items())]
+            shared = f["own"] & union(o["alt_k"] for o in near)
+            f["own"] -= shared; f["hint"] |= shared
     n = collections.Counter(x for c in controls for x in kmer_list(c, k))
     ctl = {x for x, m in n.items() if m == 1 and x not in back and not any(x in v for v in in_ref.values())}
     size = collections.Counter(c.paralog for c in copies)
@@ -466,7 +517,7 @@ def prepare(R, genes, export, rule, covered=None, controls=(), background=(), ba
             fixed[g].append(x)
     return {"copies": copies, "variants": len(units), "families": fams, "stats": stats, "markers": markers,
             "controls": ctl, "fixed": fixed,
-            "wanted": union(f["own"] | f["ref_own"] for f in fams) | set(markers.copies) | set(markers.genes) | ctl}
+            "wanted": union(f["own"] | f["hint"] | f["ref_own"] for f in fams) | set(markers.copies) | set(markers.genes) | ctl}
 
 
 def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, controls=(), background=(),
@@ -503,11 +554,14 @@ def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, 
     rows = []
     reasons = collections.Counter()
     for f in fams:
-        a = decide(placed_with(f["own"], f["exclude"]), groups, markers, rule, f["native"], bool(f["own"]))
+        a = decide(placed_with(f["own"], f["exclude"]), groups, markers, rule, f["native"],
+                   why_lacking(f["own"], f["kinds"]))
         reasons[a.reason] += 1
-        refs = collections.Counter(next(iter(g)) for g, _ in placed_with(f["ref_own"], f["exclude"]).values()
-                                   if len(g) == 1)
+        refs, hints = (collections.Counter(next(iter(g)) for g, _ in placed_with(f[x], f["exclude"]).values()
+                                           if len(g) == 1) for x in ("ref_own", "hint"))
         base_flags = ["phase_not_established"] + (["background_region_only"] if background_kmers is None else [])
+        if "partial" in f["kinds"]:
+            base_flags.append("allele_not_spanned")
         if f["native"]:
             base_flags.append("other_gene_has_same_sequence")
         dose, dose_flag = None, None
@@ -530,7 +584,7 @@ def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, 
             if placed:
                 n = dosage[gene]["copies"]
                 flags += ["gene_copies_unresolved"] if n is None else ["gene_not_two_copies"] if n != 2 else []
-            small = abs(len(alt) - (e - s)) < 50
+            small = max(len(alt), e - s) < 50   # the scorer's rule (match.py)
             rows.append(dict(row, locus=locus, endpoint=f"{locus.lower()}.{'small_variant' if small else 'sv'}",
                              prediction_key=f"{gene}:{start + s}:{start + e}:{alt or '-'}", status=status, value=value,
                              alternatives=None, dose=dose, copy_key=gene if placed else None,
@@ -554,7 +608,10 @@ def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, 
                 emit(g, "called", a.reason, "present", True, flags=more, dose=dose)
         for g in sorted(f["panel"] - set(a.paralogs) - ({first} if lost else set())):
             if refs[g] >= rule.min_ref_molecules and not a.votes.get(g) and f["own"]:
-                emit(g, "called", "only_reference_molecules", "absent", True)
+                if hints[g] >= rule.min_molecules:   # part of the variant was read there, but not all of it
+                    emit(g, "no_call", "similar_allele_seen")
+                else:
+                    emit(g, "called", "only_reference_molecules", "absent", True)
             else:
                 emit(g, "no_call", "variant_on_other_gene" if a.paralogs else a.reason)
     execution = []

@@ -333,3 +333,71 @@ def test_one_kmer_list_covers_every_arm(world, tmp_path):
     cli(d, tmp_path / "o", "--background-kmers", str(tmp_path / "none.txt"))
     m = json.loads((tmp_path / "o/matched.json").read_text())
     assert {x["background"] for x in m["readout"].values()} == {"genome-wide k-mer list"}
+
+
+# ---- repeats and long alleles: a k-mer must tell the allele from its neighbours ----
+
+def repeat_world(unit, n):
+    """The two genes with `unit` n times at NEAR, as (region, gene 1, gene 2, the change by d units, a copy with it)."""
+    g1 = G1[:NEAR] + "T" + unit * n + "G" + G1[NEAR + 2 + n * len(unit):]
+    g2 = change(g1, *[i for i in PSV if not NEAR <= i < NEAR + 2 + n * len(unit)])
+    region = R[:S1] + g1 + R[S1 + L:S2] + g2 + R[S2 + L:]
+
+    def edit(d):
+        p, more, less = S1 + NEAR, unit * max(d, 0), unit * max(-d, 0)
+        return p, p + 1 + len(less), "T" + less, "T" + more
+
+    def seq(d):
+        s, e, _, alt = edit(d)
+        return g1[:s - S1] + alt + g1[e - S1:]
+    return region, g1, g2, edit, seq
+
+
+def by_size(rows):
+    return {len(r["variant"]["alt"]) - len(r["variant"]["ref"]): (r["value"], r["reason_code"]) for r in rows}
+
+
+@pytest.mark.parametrize("unit,n", [("A", 14), ("CA", 6), ("CAG", 4)])
+@pytest.mark.parametrize("have", [4, 2, 3, -2])
+def test_only_the_repeat_length_that_was_read_is_called(unit, n, have):
+    region, g1, g2, edit, seq = repeat_world(unit, n)
+    _, _, rows = run(export([edit(2)], [edit(4)]), sample([seq(have), g1], [g2, g2]), region=region)
+    got = by_size(rows)
+    for d in (2, 4):   # with 3 the donor has an allele that the panel lacks, so neither may be called present
+        assert (got[d * len(unit)][0] == "present") == (have == d)
+    if have == 4:
+        assert got[2 * len(unit)] == (None, "similar_allele_seen")
+
+
+def test_a_repeat_longer_than_k_gets_no_call():
+    region, g1, g2, edit, seq = repeat_world("A", 27)   # 27 + 2 bases and one on each side need k = 31
+    call = lambda d, **kw: by_size(run(export([edit(d)]), sample([seq(d), g1], [g2, g2]), region=region, **kw)[2])[d]  # noqa: E731
+    assert call(2) == ("present", "gene_resolved")
+    assert call(3) == (None, "repeat_longer_than_k")
+    assert call(3, rule=dataclasses.replace(RULE, k=41)) == ("present", "gene_resolved")
+
+
+def test_part_of_a_replacement_is_not_the_replacement():
+    p = S1 + NEAR
+    both = (p, p + 2, R[p:p + 2], other(R[p]) + other(R[p + 1]))
+    got, _, rows = run(export([both]), sample([change(G1, NEAR), G1], [G2, G2]))
+    assert [r["value"] for r in rows] == [None] and rows[0]["reason_code"] == "similar_allele_seen"
+
+
+def test_a_long_insertion_is_called_and_flagged_and_its_near_twin_is_not():
+    p = S1 + NEAR
+    ins = rs(300); twin = change(ins, 150)
+    calls = [[(p, p, "", x)] for x in (ins, twin)]
+    _, _, rows = run(export(*calls), sample([G1[:NEAR] + ins + G1[NEAR:], G1], [G2, G2]))
+    got = {r["variant"]["alt"]: r for r in rows}
+    assert got[ins]["value"] == "present" and got[twin]["value"] is None
+    assert all("allele_not_spanned" in r["qc_flags"] and r["endpoint"] == "smn.sv" for r in rows)
+
+
+@pytest.mark.parametrize("size,out", [(20, 20), (49, 49), (50, 50), (60, 60), (55, 5), (5, 55)])
+def test_the_longer_allele_decides_between_small_and_structural(size, out):
+    p = S1 + NEAR
+    ref, new = R[p:p + size], rs(out)
+    new = other(ref[0]) + new[1:-1] + other(ref[-1])
+    _, _, rows = run(export([(p, p + size, ref, new)]), sample([G1[:NEAR] + new + G1[NEAR + size:], G1], [G2, G2]))
+    assert [(r["value"], r["endpoint"]) for r in rows] == [("present", "smn.sv" if max(size, out) >= 50 else "smn.small_variant")]
