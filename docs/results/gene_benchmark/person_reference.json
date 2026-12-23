@@ -1,0 +1,89 @@
+{
+ "what": "Copy totals counted from short reads against the assemblies, and how much of each gene is open, in development people",
+ "date": "2026-12-23",
+ "commit": "56a4e3d41a785650adcb365c613b3e4316c17bca",
+ "where": "Google Cloud e2-standard-4, 18:28 to 19:04 UTC",
+ "script": "pipeline/benchmark/frontier/gene_benchmark/person_reference.py build",
+ "note": "Totals over people the project had already used. No candidate was read. The short reads are the ones the arms are tested on.",
+ "loci": {
+  "SMN": {
+   "people_with_both_haplotypes_anchored": 38,
+   "with_short_reads": 37,
+   "read": 37,
+   "read_correction": 1.042,
+   "copy_totals_that_agree": 37,
+   "distance_in_copies": {
+    "min": -0.24,
+    "median": 0.0,
+    "max": 0.14
+   },
+   "masks": {
+    "complete": 36,
+    "copy_number_not_checked": 1,
+    "copy_without_a_gene": 1
+   },
+   "open_bases": {
+    "SMN1": {
+     "of": 27929,
+     "people": 38,
+     "min": 0,
+     "q1": 16913.25,
+     "median": 24674.0,
+     "q3": 24674.0,
+     "max": 24674,
+     "people_with_nothing_open": 6
+    },
+    "SMN2": {
+     "of": 27927,
+     "people": 38,
+     "min": 0,
+     "q1": 25127.0,
+     "median": 25127.0,
+     "q3": 25127.0,
+     "max": 25127,
+     "people_with_nothing_open": 4
+    }
+   }
+  },
+  "CYP2D6": {
+   "people_with_both_haplotypes_anchored": 74,
+   "with_short_reads": 73,
+   "read": 73,
+   "read_correction": 1.188,
+   "copy_totals_that_agree": 69,
+   "distance_in_copies": {
+    "min": -0.51,
+    "median": 0.0,
+    "max": 0.73
+   },
+   "masks": {
+    "complete": 59,
+    "copy_without_a_gene": 10,
+    "copy_number_disagrees": 4,
+    "copy_number_not_checked": 1
+   },
+   "open_bases": {
+    "CYP2D6": {
+     "of": 4312,
+     "people": 74,
+     "min": 0,
+     "q1": 0.0,
+     "median": 4224.0,
+     "q3": 4224.0,
+     "max": 4224,
+     "people_with_nothing_open": 20
+    },
+    "CYP2D7": {
+     "of": 4908,
+     "people": 74,
+     "min": 0,
+     "q1": 0.0,
+     "median": 4858.0,
+     "q3": 4858.0,
+     "max": 4858,
+     "people_with_nothing_open": 20
+    }
+   }
+  }
+ }
+}
