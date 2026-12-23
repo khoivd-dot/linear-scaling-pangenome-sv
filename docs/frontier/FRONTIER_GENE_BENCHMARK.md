@@ -147,7 +147,7 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B05 | Report PharmVar alleles *140 and above as a separate stratum | B05 reports that Cyrius cannot return them |
 | 2026-12-23 | B05 | Pin Cyrius at v1.1.1 (commit `7c060db8`) and make no independent accuracy claim for it on GeT-RM samples | B05 reports Apache-2.0 at that tag, PolyForm Strict on master, and that these samples were used to develop it |
 | 2026-12-23 | B05 | Mark diplotypes with more than two copies as partial | The callers do not observe homolog assignment or tandem order |
-| 2026-12-23 | B05 | Defer Stargazer, and hold Aldy until Khoa decides on its licence | Stargazer's licence could not be read, because its site is outside the allowed network |
+| 2026-12-23 | B05 | Run Cyrius as the only CYP2D6 caller for now; hold Aldy and defer Stargazer | Khoa chose Cyrius only on 2026-12-23 and has not accepted Aldy's licence. Stargazer's licence could not be read, because its site is outside the allowed network |
 | 2026-12-23 | B06 | Record how many copies carry a variant, and on which haplotypes | Without dose, a homozygous variant can be counted as two events |
 | 2026-12-23 | B06 | Add one execution row per planned cell | A method that found nothing looked the same as a missing job |
 | 2026-12-23 | B06 | Give detection credit and no copy credit when a method reports a change on both paralogs and only one carries it | Calling everything on both copies would otherwise score full copy-correct recovery |
