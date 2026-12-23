@@ -1,0 +1,797 @@
+{
+ "job": "B07 job 7, 22q11.2 development graph, 2026-12-23",
+ "code": "arms_22q.sh at ab97c3d343391ae893fdb49fb4f1e52ca182c553",
+ "unit": "totals over 40 assembly haplotypes of 20 panel donors",
+ "stage_start_seconds": {
+  "input": 0,
+  "saved_exports": 15,
+  "graph": 15,
+  "export": 3329,
+  "check": 3990,
+  "done": 4148
+ },
+ "graph_build": {
+  "container": "ghcr.io/pangenome/pggb@sha256:44f3563c5c3e2032c293fe309eed178b754021b07963ca4857e4ae5efda86474",
+  "image_tag": "v0.6.0",
+  "num_paths": 41,
+  "threads": 8,
+  "wall_seconds": 3308.4,
+  "cpu_seconds": 22108.4,
+  "peak_rss_mb": 11184.1,
+  "gfa_size_bytes": 80090173,
+  "pggb_params": {
+   "minimum_identity": 98,
+   "segment_length": 10000,
+   "mash_kmer": 19,
+   "match_length": 47,
+   "path_jump_max": 0,
+   "edge_jump_max": 0,
+   "transclose_batch": 100000000
+  }
+ },
+ "graph_paths": {
+  "input_sequences": 41,
+  "graph_paths": 41,
+  "paths_that_spell_their_input": 41,
+  "passed": true
+ },
+ "exports": {
+  "schema_version": "1",
+  "source_sha256": "32960c0bac34b8530a719d79f2aeec72a4e07dda1ca85cecca46e0fca308fab3",
+  "arms": {
+   "A": {
+    "vcf": "A.vcf",
+    "vcf_sha256": "583ec5ad5f74399e0b7e014c94bd3d8d799152775fc2fb8687671bdb36e8ad13",
+    "tools": "vg deconstruct -P GRCh38 -a; vcfbub -l 0 -a 10000; vcfwave -I 1000",
+    "covered": null,
+    "covered_sha256": null,
+    "graph_sha256": "dbbba752a578820dff124b1159db6722c01471dbd8db5900f7e82e0eec769b51"
+   },
+   "B": {
+    "vcf": "B.vcf",
+    "vcf_sha256": "7ba7bf90e0b8a5a338ab41690c932eb8e305acf4c0d4ee2431b0490e0fab21fa",
+    "tools": "pathwalk_call.py",
+    "covered": "B.covered.tsv",
+    "covered_sha256": "26afd7c1c5512ec6af85c0007b50bcbf7c16750fb98ed57f9713746f4366d981",
+    "graph_sha256": "dbbba752a578820dff124b1159db6722c01471dbd8db5900f7e82e0eec769b51"
+   },
+   "C": {
+    "vcf": "C.vcf",
+    "vcf_sha256": "ed134d235d2c1ccea75d2f9b89f696b6bd5c8511ce3b04423c26e06b160a41a6",
+    "tools": "minimap2 (mappy) asm5, unique alignment >= 10 kb, called >= 50 kb, MAPQ >= 5",
+    "covered": "C.covered.tsv",
+    "covered_sha256": "bdc773d78effefebd4ca389138967b950796258109d7169e7e495525f68f7fe4",
+    "graph_sha256": null
+   },
+   "D": {
+    "vcf": "D.vcf",
+    "vcf_sha256": "cd647436ec85278e2a8549bbeaedd6f47b889d6a54e595e1f1771d74e646b77e",
+    "tools": "pathwalk_call.py --exact",
+    "covered": "D.covered.tsv",
+    "covered_sha256": "26afd7c1c5512ec6af85c0007b50bcbf7c16750fb98ed57f9713746f4366d981",
+    "graph_sha256": "dbbba752a578820dff124b1159db6722c01471dbd8db5900f7e82e0eec769b51"
+   }
+  }
+ },
+ "reconstruct_new_build": {
+  "schema_version": "1",
+  "evidence": "source_assembly",
+  "settings": {
+   "anchor": 31,
+   "step": 25
+  },
+  "totals": {
+   "haplotypes": 40,
+   "contigs_not_compared": 0,
+   "reference_bp": 116000000,
+   "anchors_inside_calls": 11195,
+   "reference_bp_compared": 112058000,
+   "source_bp_compared": 125490222,
+   "segments": 3128767,
+   "segments_source_differs": 109182
+  },
+  "arms": {
+   "A": {
+    "status": {
+     "verified": 3121625,
+     "misrepresented": 2227,
+     "unresolved": 4914,
+     "equivalent": 1
+    },
+    "segments": {
+     "matches_reference": 3017231,
+     "matches_source": 104394,
+     "false_variant": 1229,
+     "altered": 521,
+     "genotype_missing": 4882,
+     "variant_omitted": 477,
+     "source_has_n": 32,
+     "skipped_call_redundant": 1
+    },
+    "reference_bp": {
+     "matches_reference": 84474275,
+     "matches_source": 11161450,
+     "false_variant": 421225,
+     "altered": 1040050,
+     "genotype_missing": 11552250,
+     "variant_omitted": 881400,
+     "source_has_n": 2527150,
+     "skipped_call_redundant": 200
+    },
+    "calls_skipped": {
+     "skipped_call_redundant": 1
+    },
+    "disputed_segments": {
+     "equivalent": 1
+    }
+   },
+   "B": {
+    "status": {
+     "verified": 3126096,
+     "misrepresented": 2634,
+     "unresolved": 32,
+     "equivalent": 5
+    },
+    "segments": {
+     "matches_reference": 3019347,
+     "matches_source": 106749,
+     "lost_in_conversion": 1019,
+     "altered_with_skipped_calls": 1004,
+     "altered": 398,
+     "source_has_n": 32,
+     "false_variant": 212,
+     "skipped_call_redundant": 5,
+     "reference_by_default": 1
+    },
+    "reference_bp": {
+     "matches_reference": 85183300,
+     "matches_source": 15058850,
+     "lost_in_conversion": 2434950,
+     "altered_with_skipped_calls": 6262275,
+     "altered": 499975,
+     "source_has_n": 2527150,
+     "false_variant": 49875,
+     "skipped_call_redundant": 20300,
+     "reference_by_default": 21325
+    },
+    "calls_skipped": {
+     "lost_in_conversion": 1180,
+     "altered_with_skipped_calls": 2451,
+     "false_variant": 14,
+     "skipped_call_redundant": 5
+    },
+    "disputed_segments": {
+     "misrepresented": 2032,
+     "equivalent": 5
+    }
+   },
+   "C": {
+    "status": {
+     "verified": 3125398,
+     "unresolved": 3175,
+     "misrepresented": 194
+    },
+    "segments": {
+     "matches_reference": 3017742,
+     "matches_source": 107656,
+     "genotype_missing": 3143,
+     "reference_by_default": 112,
+     "altered": 41,
+     "source_has_n": 32,
+     "false_variant": 38,
+     "variant_omitted": 3
+    },
+    "reference_bp": {
+     "matches_reference": 84666075,
+     "matches_source": 17180225,
+     "genotype_missing": 7496625,
+     "reference_by_default": 70925,
+     "altered": 113325,
+     "source_has_n": 2527150,
+     "false_variant": 3400,
+     "variant_omitted": 275
+    },
+    "calls_skipped": {},
+    "disputed_segments": {}
+   },
+   "D": {
+    "status": {
+     "verified": 3128349,
+     "unresolved": 32,
+     "misrepresented": 386
+    },
+    "segments": {
+     "matches_reference": 3019380,
+     "matches_source": 108969,
+     "source_has_n": 32,
+     "altered": 180,
+     "false_variant": 205,
+     "reference_by_default": 1
+    },
+    "reference_bp": {
+     "matches_reference": 85191750,
+     "matches_source": 22710750,
+     "source_has_n": 2527150,
+     "altered": 1558025,
+     "false_variant": 49000,
+     "reference_by_default": 21325
+    },
+    "calls_skipped": {},
+    "disputed_segments": {}
+   }
+  },
+  "paired_status_where_source_or_export_differs": {
+   "A|B": {
+    "verified|verified": 103482,
+    "verified|misrepresented": 1028,
+    "misrepresented|misrepresented": 227,
+    "misrepresented|verified": 2000,
+    "unresolved|verified": 3499,
+    "unresolved|misrepresented": 1378,
+    "unresolved|unresolved": 32,
+    "unresolved|equivalent": 5,
+    "equivalent|misrepresented": 1
+   },
+   "A|C": {
+    "verified|verified": 103920,
+    "misrepresented|verified": 1295,
+    "unresolved|verified": 4054,
+    "misrepresented|unresolved": 886,
+    "unresolved|unresolved": 843,
+    "verified|misrepresented": 131,
+    "misrepresented|misrepresented": 46,
+    "verified|unresolved": 1446,
+    "unresolved|misrepresented": 17,
+    "equivalent|verified": 1
+   },
+   "A|D": {
+    "verified|verified": 104317,
+    "misrepresented|verified": 2122,
+    "unresolved|verified": 4773,
+    "unresolved|unresolved": 32,
+    "verified|misrepresented": 172,
+    "misrepresented|misrepresented": 105,
+    "unresolved|misrepresented": 109,
+    "equivalent|verified": 1
+   },
+   "B|C": {
+    "verified|verified": 105715,
+    "misrepresented|verified": 2065,
+    "misrepresented|unresolved": 554,
+    "verified|misrepresented": 179,
+    "verified|unresolved": 2588,
+    "unresolved|unresolved": 32,
+    "equivalent|verified": 4,
+    "equivalent|unresolved": 1,
+    "misrepresented|misrepresented": 15
+   },
+   "B|D": {
+    "verified|verified": 106749,
+    "misrepresented|verified": 2248,
+    "unresolved|unresolved": 32,
+    "misrepresented|misrepresented": 386,
+    "equivalent|verified": 5
+   },
+   "C|D": {
+    "verified|verified": 107585,
+    "unresolved|verified": 2935,
+    "misrepresented|verified": 185,
+    "unresolved|unresolved": 32,
+    "verified|misrepresented": 169,
+    "unresolved|misrepresented": 208,
+    "misrepresented|misrepresented": 9
+   }
+  }
+ },
+ "reconstruct_saved_exports": {
+  "schema_version": "1",
+  "evidence": "source_assembly",
+  "settings": {
+   "anchor": 31,
+   "step": 25
+  },
+  "totals": {
+   "haplotypes": 40,
+   "contigs_not_compared": 0,
+   "reference_bp": 116000000,
+   "anchors_inside_calls": 10852,
+   "reference_bp_compared": 112057800,
+   "source_bp_compared": 125490022,
+   "segments": 3129053,
+   "segments_source_differs": 109245
+  },
+  "arms": {
+   "A": {
+    "status": {
+     "verified": 3121837,
+     "misrepresented": 2248,
+     "unresolved": 4968
+    },
+    "segments": {
+     "matches_reference": 3017517,
+     "matches_source": 104320,
+     "false_variant": 1220,
+     "altered": 541,
+     "genotype_missing": 4936,
+     "variant_omitted": 487,
+     "source_has_n": 32
+    },
+    "reference_bp": {
+     "matches_reference": 84493475,
+     "matches_source": 11157175,
+     "false_variant": 405125,
+     "altered": 1131500,
+     "genotype_missing": 11403450,
+     "variant_omitted": 926925,
+     "source_has_n": 2540150
+    },
+    "calls_skipped": {},
+    "disputed_segments": {}
+   },
+   "B": {
+    "status": {
+     "verified": 3126421,
+     "misrepresented": 2596,
+     "unresolved": 32,
+     "equivalent": 4
+    },
+    "segments": {
+     "matches_reference": 3019554,
+     "matches_source": 106867,
+     "lost_in_conversion": 926,
+     "altered_with_skipped_calls": 1005,
+     "altered": 429,
+     "source_has_n": 32,
+     "false_variant": 230,
+     "variant_omitted": 6,
+     "skipped_call_redundant": 4
+    },
+    "reference_bp": {
+     "matches_reference": 85185925,
+     "matches_source": 15342850,
+     "lost_in_conversion": 2130175,
+     "altered_with_skipped_calls": 6265725,
+     "altered": 517125,
+     "source_has_n": 2540150,
+     "false_variant": 52475,
+     "variant_omitted": 22900,
+     "skipped_call_redundant": 475
+    },
+    "calls_skipped": {
+     "lost_in_conversion": 1060,
+     "altered_with_skipped_calls": 2512,
+     "false_variant": 105,
+     "skipped_call_redundant": 6
+    },
+    "disputed_segments": {
+     "misrepresented": 2026,
+     "equivalent": 4
+    }
+   }
+  },
+  "paired_status_where_source_or_export_differs": {
+   "A|B": {
+    "verified|verified": 103519,
+    "misrepresented|verified": 1982,
+    "misrepresented|misrepresented": 266,
+    "unresolved|verified": 3526,
+    "unresolved|misrepresented": 1407,
+    "verified|misrepresented": 923,
+    "unresolved|unresolved": 32,
+    "verified|equivalent": 1,
+    "unresolved|equivalent": 3
+   }
+  }
+ },
+ "panel_audit": {
+  "A": {
+   "settings": {
+    "gap": 31,
+    "max_missing": 1.0
+   },
+   "input": {
+    "missing_genotype": 409791,
+    "records": 41142,
+    "usable_alt": 214154,
+    "contigs": 1
+   },
+   "panel": {
+    "schema_version": 1,
+    "unit": "one call on one carrier haplotype",
+    "carrier_applications": 214154,
+    "dispositions": {
+     "in_alt_allele": 200896,
+     "composes_to_reference": 72,
+     "skipped_overlap": 1,
+     "haplotype_masked_missing": 13185,
+     "bubble_dropped_missing": 0
+    },
+    "skipped_by_kind": {
+     "identical_duplicate": 0,
+     "shared_padding_only": 0,
+     "same_interval": 1,
+     "nested": 0,
+     "partial_overlap": 0
+    },
+    "by": {
+     "missingness": {
+      "complete": {
+       "in_alt_allele": 171115,
+       "skipped_overlap": 1,
+       "composes_to_reference": 6
+      },
+      "with_missing": {
+       "in_alt_allele": 29781,
+       "haplotype_masked_missing": 13185,
+       "composes_to_reference": 66
+      }
+     },
+     "span_zone": {
+      "non_sd": {
+       "in_alt_allele": 99121,
+       "haplotype_masked_missing": 2762,
+       "skipped_overlap": 1,
+       "composes_to_reference": 18
+      },
+      "sd_boundary": {
+       "haplotype_masked_missing": 3,
+       "in_alt_allele": 7
+      },
+      "sd_interior": {
+       "in_alt_allele": 101768,
+       "haplotype_masked_missing": 10420,
+       "composes_to_reference": 54
+      }
+     },
+     "start_position_zone": {
+      "other": {
+       "in_alt_allele": 99128,
+       "haplotype_masked_missing": 2762,
+       "skipped_overlap": 1,
+       "composes_to_reference": 18
+      },
+      "sd": {
+       "in_alt_allele": 101768,
+       "haplotype_masked_missing": 10423,
+       "composes_to_reference": 54
+      }
+     },
+     "variant_class": {
+      "deletion": {
+       "in_alt_allele": 15485,
+       "haplotype_masked_missing": 2565,
+       "composes_to_reference": 36
+      },
+      "insertion": {
+       "in_alt_allele": 16322,
+       "haplotype_masked_missing": 1482,
+       "composes_to_reference": 36
+      },
+      "mnv": {
+       "in_alt_allele": 2397,
+       "haplotype_masked_missing": 248
+      },
+      "snv": {
+       "in_alt_allele": 165877,
+       "haplotype_masked_missing": 8484,
+       "skipped_overlap": 1
+      },
+      "sv": {
+       "in_alt_allele": 815,
+       "haplotype_masked_missing": 406
+      }
+     }
+    },
+    "denominators": {
+     "distinct_calls": 28424,
+     "distinct_calls_skipped": 1,
+     "bubbles": 15548,
+     "bubbles_with_skips": 1,
+     "bubbles_dropped_missing": 0,
+     "bubbles_without_alt": 4,
+     "haplotypes": 40,
+     "haplotypes_with_skips": 1,
+     "haplotype_bubbles_with_calls": 162168,
+     "haplotype_bubbles_with_skips": 1
+    },
+    "alt_alleles_with_several_encodings": 7
+   }
+  },
+  "B": {
+   "settings": {
+    "gap": 31,
+    "max_missing": 1.0
+   },
+   "input": {
+    "records": 29636,
+    "usable_alt": 232311,
+    "contigs": 1
+   },
+   "panel": {
+    "schema_version": 1,
+    "unit": "one call on one carrier haplotype",
+    "carrier_applications": 232311,
+    "dispositions": {
+     "in_alt_allele": 228469,
+     "composes_to_reference": 0,
+     "skipped_overlap": 3842,
+     "haplotype_masked_missing": 0,
+     "bubble_dropped_missing": 0
+    },
+    "skipped_by_kind": {
+     "identical_duplicate": 0,
+     "shared_padding_only": 2689,
+     "same_interval": 282,
+     "nested": 837,
+     "partial_overlap": 34
+    },
+    "by": {
+     "missingness": {
+      "complete": {
+       "in_alt_allele": 228469,
+       "skipped_overlap": 3842
+      }
+     },
+     "span_zone": {
+      "non_sd": {
+       "in_alt_allele": 103179,
+       "skipped_overlap": 878
+      },
+      "sd_boundary": {
+       "in_alt_allele": 16
+      },
+      "sd_interior": {
+       "in_alt_allele": 125274,
+       "skipped_overlap": 2964
+      }
+     },
+     "start_position_zone": {
+      "other": {
+       "in_alt_allele": 103168,
+       "skipped_overlap": 878
+      },
+      "sd": {
+       "in_alt_allele": 125301,
+       "skipped_overlap": 2964
+      }
+     },
+     "variant_class": {
+      "complex": {
+       "in_alt_allele": 33
+      },
+      "deletion": {
+       "in_alt_allele": 20069,
+       "skipped_overlap": 1446
+      },
+      "insertion": {
+       "in_alt_allele": 20707,
+       "skipped_overlap": 1102
+      },
+      "mnv": {
+       "in_alt_allele": 3
+      },
+      "snv": {
+       "in_alt_allele": 185682,
+       "skipped_overlap": 1157
+      },
+      "sv": {
+       "in_alt_allele": 1975,
+       "skipped_overlap": 137
+      }
+     }
+    },
+    "denominators": {
+     "distinct_calls": 29636,
+     "distinct_calls_skipped": 667,
+     "bubbles": 14868,
+     "bubbles_with_skips": 229,
+     "bubbles_dropped_missing": 0,
+     "bubbles_without_alt": 0,
+     "haplotypes": 40,
+     "haplotypes_with_skips": 40,
+     "haplotype_bubbles_with_calls": 160619,
+     "haplotype_bubbles_with_skips": 2780
+    },
+    "alt_alleles_with_several_encodings": 12
+   }
+  },
+  "C": {
+   "settings": {
+    "gap": 31,
+    "max_missing": 1.0
+   },
+   "input": {
+    "missing_genotype": 110927,
+    "records": 25226,
+    "usable_alt": 180572,
+    "contigs": 1
+   },
+   "panel": {
+    "schema_version": 1,
+    "unit": "one call on one carrier haplotype",
+    "carrier_applications": 180572,
+    "dispositions": {
+     "in_alt_allele": 179242,
+     "composes_to_reference": 0,
+     "skipped_overlap": 0,
+     "haplotype_masked_missing": 1330,
+     "bubble_dropped_missing": 0
+    },
+    "skipped_by_kind": {
+     "identical_duplicate": 0,
+     "shared_padding_only": 0,
+     "same_interval": 0,
+     "nested": 0,
+     "partial_overlap": 0
+    },
+    "by": {
+     "missingness": {
+      "complete": {
+       "in_alt_allele": 119442
+      },
+      "with_missing": {
+       "in_alt_allele": 59800,
+       "haplotype_masked_missing": 1330
+      }
+     },
+     "span_zone": {
+      "non_sd": {
+       "in_alt_allele": 99893
+      },
+      "sd_boundary": {
+       "in_alt_allele": 12
+      },
+      "sd_interior": {
+       "in_alt_allele": 79337,
+       "haplotype_masked_missing": 1330
+      }
+     },
+     "start_position_zone": {
+      "other": {
+       "in_alt_allele": 99901
+      },
+      "sd": {
+       "in_alt_allele": 79341,
+       "haplotype_masked_missing": 1330
+      }
+     },
+     "variant_class": {
+      "complex": {
+       "in_alt_allele": 468,
+       "haplotype_masked_missing": 9
+      },
+      "deletion": {
+       "in_alt_allele": 15697,
+       "haplotype_masked_missing": 229
+      },
+      "insertion": {
+       "in_alt_allele": 15735,
+       "haplotype_masked_missing": 169
+      },
+      "mnv": {
+       "in_alt_allele": 2110,
+       "haplotype_masked_missing": 25
+      },
+      "snv": {
+       "in_alt_allele": 143948,
+       "haplotype_masked_missing": 837
+      },
+      "sv": {
+       "in_alt_allele": 1284,
+       "haplotype_masked_missing": 61
+      }
+     }
+    },
+    "denominators": {
+     "distinct_calls": 25226,
+     "distinct_calls_skipped": 0,
+     "bubbles": 14530,
+     "bubbles_with_skips": 0,
+     "bubbles_dropped_missing": 0,
+     "bubbles_without_alt": 0,
+     "haplotypes": 40,
+     "haplotypes_with_skips": 0,
+     "haplotype_bubbles_with_calls": 141966,
+     "haplotype_bubbles_with_skips": 0
+    },
+    "alt_alleles_with_several_encodings": 13
+   }
+  },
+  "D": {
+   "settings": {
+    "gap": 31,
+    "max_missing": 1.0
+   },
+   "input": {
+    "records": 29409,
+    "usable_alt": 226507,
+    "contigs": 1
+   },
+   "panel": {
+    "schema_version": 1,
+    "unit": "one call on one carrier haplotype",
+    "carrier_applications": 226507,
+    "dispositions": {
+     "in_alt_allele": 226471,
+     "composes_to_reference": 36,
+     "skipped_overlap": 0,
+     "haplotype_masked_missing": 0,
+     "bubble_dropped_missing": 0
+    },
+    "skipped_by_kind": {
+     "identical_duplicate": 0,
+     "shared_padding_only": 0,
+     "same_interval": 0,
+     "nested": 0,
+     "partial_overlap": 0
+    },
+    "by": {
+     "missingness": {
+      "complete": {
+       "in_alt_allele": 226471,
+       "composes_to_reference": 36
+      }
+     },
+     "span_zone": {
+      "non_sd": {
+       "in_alt_allele": 102598,
+       "composes_to_reference": 20
+      },
+      "sd_boundary": {
+       "in_alt_allele": 16
+      },
+      "sd_interior": {
+       "in_alt_allele": 123857,
+       "composes_to_reference": 16
+      }
+     },
+     "start_position_zone": {
+      "other": {
+       "in_alt_allele": 102587,
+       "composes_to_reference": 20
+      },
+      "sd": {
+       "in_alt_allele": 123884,
+       "composes_to_reference": 16
+      }
+     },
+     "variant_class": {
+      "complex": {
+       "in_alt_allele": 1807
+      },
+      "deletion": {
+       "in_alt_allele": 20771,
+       "composes_to_reference": 18
+      },
+      "insertion": {
+       "in_alt_allele": 20952,
+       "composes_to_reference": 18
+      },
+      "mnv": {
+       "in_alt_allele": 3453
+      },
+      "snv": {
+       "in_alt_allele": 177376
+      },
+      "sv": {
+       "in_alt_allele": 2112
+      }
+     }
+    },
+    "denominators": {
+     "distinct_calls": 29409,
+     "distinct_calls_skipped": 0,
+     "bubbles": 14868,
+     "bubbles_with_skips": 0,
+     "bubbles_dropped_missing": 0,
+     "bubbles_without_alt": 0,
+     "haplotypes": 40,
+     "haplotypes_with_skips": 0,
+     "haplotype_bubbles_with_calls": 160526,
+     "haplotype_bubbles_with_skips": 0
+    },
+    "alt_alleles_with_several_encodings": 135
+   }
+  }
+ }
+}
