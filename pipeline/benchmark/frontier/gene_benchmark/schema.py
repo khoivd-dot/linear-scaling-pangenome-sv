@@ -35,7 +35,7 @@ ARMS = {
     "A+": ("A_plus", "readout", "panel A with the shared copy-evidence readout on held-out WGS"),
     "B+": ("B_plus", "readout", "panel B with the shared copy-evidence readout on held-out WGS"),
     "C+": ("C_plus", "readout", "panel C with the shared copy-evidence readout on held-out WGS"),
-    "D": ("D", "exploratory", "overlap-preserving candidate from the original plan"),
+    "D": ("D", "exploratory", "path-walk export with its two known record faults repaired (--exact)"),
     "E": ("E", "exploratory", "regional candidate from the original plan"),
     "S:smncopynumbercaller": ("S_smncopynumbercaller", "specialist", "SMNCopyNumberCaller"),
     "S:parascopy": ("S_parascopy", "specialist", "Parascopy (aggregate dosage)"),

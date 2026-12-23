@@ -31,7 +31,7 @@ GitHub deletes the panel files of run 46495187304 on 30 December 2026. All six o
 | A, B, C | Deconstruction, path-walk, and direct assembly alignment without a graph, from the same donors |
 | A+, B+, C+ | The same three panels with one shared copy-evidence readout on held-out reads |
 | S:tool | A specialist: SMNCopyNumberCaller, Parascopy, Cyrius, Aldy or Stargazer |
-| D, E | Exploratory candidates from the 14 December plan, outside the main comparison |
+| D, E | Exploratory. D is path-walk with two export faults repaired; E is the regional candidate from the 14 December plan |
 
 | Endpoint | Value | Notes |
 |---|---|---|
@@ -93,7 +93,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Jobs waiting for a connection
 
-None of these has run. Each needs one CPU machine and no graph build.
+None of these has run. Each needs one CPU machine. Job 5 also needs a graph file, which the saved archives do not hold.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -101,6 +101,8 @@ None of these has run. Each needs one CPU machine and no graph build.
 | 2 | B01: replay the roster screen in a private notebook, run by the custodian | The aggregate counts equal the kit's `roster_counts.json` |
 | 3 | B04: SMNCopyNumberCaller v1.1.2 unit tests, then one public CRAM (14.9 GB, plus 3.3 GB of reference) | The caller's tests pass and the run finishes, with its time and memory recorded |
 | 4 | B05: Cyrius v1.1.1 on one whole-genome GRCh38 CRAM of a development donor | The run finishes and its output parses, with its time and memory recorded |
+| 5 | B07: arm A's vg, vcfbub and vcfwave step through `arms.py export` | The step runs with the pinned tools and its output passes the audit |
+| 6 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
 
 ## Protocol skeleton
 
@@ -130,7 +132,9 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B03 | Take reconstruction segments from the assembly and GRCh38, never from an arm's calls | A variant that every arm misses would otherwise never appear in the table |
 | 2026-12-23 | B03 | Write out the interval over which path-walk compared each haplotype | Path-walk writes 0 for a haplotype it never compared, so an unknown site reads as reference |
 | 2026-12-23 | B03 | Check donor exclusion on the graph's input sequences and paths as well as the VCF columns | Dropping a column leaves the person in the graph |
-| 2026-12-23 | B03 | Consider for arm D a repair of two faults seen in synthetic cases | Path-walk can write one change as two records at one base, of which the panel converter drops the second, and can left-align an indel past the haplotype's own SNV. Their real frequency is unknown |
+| 2026-12-23 | B03 | Make arm D the path-walk export with two faults repaired (`--exact`, PR 23) | Path-walk can write one change as two records at one base, of which the panel converter drops the second, and can left-align an indel past the haplotype's own SNV. Shown on synthetic cases only; the real frequency is unknown |
+| 2026-12-23 | B07 | Report D against B next to B against C | B against C mixes the effect of using the graph with the effect of how B writes its records; D against B isolates the second |
+| 2026-12-23 | B07 | Check a k-mer against a genome-wide count before using it as evidence for a gene copy | A k-mer that is unique within the locus can still occur elsewhere in the genome |
 | 2026-12-23 | B01 | Record eligibility per endpoint, and leave the partition empty until the split is drawn | A person can be eligible for dosage and not for variant assignment |
 | 2026-12-23 | B01 | Use keyed digests (HMAC) for sample lists and pseudonyms | Public sample IDs can be enumerated, so a plain hash can be reversed by trying them all |
 | 2026-12-23 | B01 | Count each eligibility stage as confirmed and as possible | An ID match leaves specimen, coverage and kinship unknown |
