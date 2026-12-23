@@ -5,13 +5,18 @@
                                                  [--person ...]
         Match real calls of development people again under other matching constants (GRID) and count what changes.
         TRUTH_PREFIX_1.vcf/.bed and _2.vcf/.bed are the two haplotype truths of tier3/truth_calls.py.
-    calibrate.py families DONORS.json OUT.json [--events K ...] [--shrink X] [--margin M] [--studies N] [--reps N]
+    calibrate.py donors BUNDLE.json OUT.json [--endpoint E]
+        Per-donor results of the contrast in one development bundle, one donor per family, for the next command.
+    calibrate.py families DONORS.json OUT.json [--measure M] [--events K ...] [--shrink X] [--margin M] [--studies N] [--reps N]
         Draw studies of 5 to 60 families from real development donors and report how often score.py's interval
-        contains the true mean, and how often its lower end clears the margin.
-        DONORS.json: [{"family": ..., "a": [correct, events], "b": [correct, events]}, ...]
+        contains the true mean, and (measure "effect") how often its lower end clears the margin.
+        DONORS.json: {"effect": [{"a": [correct, events], "b": [correct, events]}, ...], "false_calls": [{"value": 1}, ...]}
+    calibrate.py limits BUNDLE.json RERUN.json OUT.json [--endpoint E]
+        The same development donors scored with two graph builds: rerun noise, and the margin and limits it gives.
 
 How each number turns into a rule is fixed in docs/frontier/FRONTIER_GENE_SCORING.md, "How the open rules are chosen".
-Outputs are totals over people and name nobody. Development people only: neither command may see a final case.
+Development people only: no command may see a final case. DONORS.json has one row per person without a name and stays
+in the private workspace. The other outputs are totals over people.
 """
 import argparse
 import collections
@@ -27,6 +32,8 @@ from gene_benchmark import match, score  # noqa: E402
 
 GRID = {"CLUSTER_GAP": (10, 20, 50, 100, 200), "MAX_ITEMS": (6, 8, 10, 12), "JOIN_GAP": (0, 10, 30, 50)}
 FAMILIES = (5, 8, 10, 12, 15, 20, 25, 30, 40, 60)
+FLOOR = {"effect": 0.01, "wrong_copy": 0.01, "lost_coverage": 0.01, "false_calls": 0.1}   # smallest margin or limit used
+CEILING = {"wrong_copy": 0.05, "lost_coverage": 0.05, "false_calls": 0.5}   # a noisier harm gets no limit
 WINDOW, EDGE = 10_000, 1_000   # bp; windows are cut only where no record lies within EDGE
 
 
@@ -167,6 +174,49 @@ def choose(out, name):
     return out["base"][name] if len({tuple(ahead(s)) for s in rows.values()}) == 1 else None
 
 
+# ---- real development bundles ----
+
+def contrast(b, e):
+    """({measure: {donor: B+ minus A+}}, {donor: classes}, {donor: family}) of one development bundle."""
+    match.must(b["protocol"]["partition"] == "development", "calibration may only read development donors")
+    scored, _ = score.check(b)
+    refs = {(r["specimen_key"], r["unit_key"]): r for r in b["reference"] if r["endpoint"] == e}
+    ledger = [r for r in score.score(b)[1] if r["endpoint"] == e]
+    return (*score.donor_differences(ledger, refs, scored, *b["protocol"]["contrast"]),
+            {s: c["family_cluster"] for s, c in scored.items()})
+
+
+def donors(b, e):
+    diffs, per, family = contrast(b, e)
+    x, y = b["protocol"]["contrast"]
+
+    def one(names):   # the first donor of each family
+        first = {family[s]: s for s in sorted(names, reverse=True)}
+        return [first[f] for f in sorted(first)]
+    return {"effect": [{k: [sum(v[arm] in score.CORRECT for v in per[s]), len(per[s])] for k, arm in (("a", y), ("b", x))}
+                       for s in one(per)], **{m: [{"value": diffs[m][s]} for s in one(diffs[m])] for m in score.HARMS}}
+
+
+def limits(b, again, e):
+    """Rerun noise is the mean absolute change in the contrast. The benefit margin takes its upper 95% bound. A harm
+    limit takes the mean and has a ceiling, because there a wide bound would make passing easier."""
+    for k in ("cohort", "reference", "masks", "windows"):
+        match.must(sorted(map(str, b[k])) == sorted(map(str, again[k])), f"the two runs differ in {k}")
+    match.must(b["protocol"]["contrast"] == again["protocol"]["contrast"], "the two runs differ in contrast")
+    (one, _, family), (two, _, _) = contrast(b, e), contrast(again, e)
+    out, p = {"endpoint": e, "noise": {}, "limits": {}}, b["protocol"]
+    for m, least in FLOOR.items():
+        moved = {s: abs(two[m][s] - v) for s, v in one[m].items()}
+        r = score.cluster_mean(moved, family, p["seed"], p["bootstrap"], 0.05, 1, bound=score.BOUND[m] and 2)
+        out["noise"][m] = {k: r[k] for k in ("donors", "families", "estimate", "high", "note")}
+        if m == "effect":
+            out["limits"]["benefit_margin"] = None if r["high"] is None else max(least, r["high"])
+        else:
+            ok = r["estimate"] is not None and r["estimate"] <= CEILING[m]
+            out["limits"][m + "_limit"] = max(least, r["estimate"]) if ok else None
+    return out
+
+
 # ---- number of families ----
 
 def study(donors, n, events, shrink, rng):
@@ -174,29 +224,46 @@ def study(donors, n, events, shrink, rng):
     values = {}
     for i in range(n):
         d = rng.choice(donors)
+        if "value" in d:
+            values[i] = d["value"]
+            continue
         (x, m), (y, _) = d["a"], d["b"]
         p, q, k = x / m, x / m + shrink * (y - x) / m, events or m
         values[i] = (sum(rng.random() < q for _ in range(k)) - sum(rng.random() < p for _ in range(k))) / k
     return values
 
 
-def families(donors, events=(None,), shrink=0.5, margin=0.01, studies=2000, reps=1000, seed=20261223, sizes=FAMILIES):
-    match.must(all(d["a"][1] == d["b"][1] > 0 for d in donors), "both arms need the same events, at least one")
-    match.must(len({d["family"] for d in donors}) == len(donors), "give one donor per family")
-    true = shrink * sum((d["b"][0] - d["a"][0]) / d["a"][1] for d in donors) / len(donors)
-    out, rng = {"donors": len(donors), "true_mean": true, "margin": margin, "shrink": shrink, "studies": studies,
-                "reps": reps, "seed": seed, "cells": []}, random.Random(seed)
+def families(donors, measure="effect", events=(None,), shrink=0.5, margin=0.01, studies=2000, reps=1000, seed=20261223,
+             sizes=FAMILIES):
+    match.must(donors, "no donor to draw from")
+    if measure == "effect":
+        match.must(all(d["a"][1] == d["b"][1] > 0 for d in donors), "both arms need the same events, at least one")
+        true = shrink * sum((d["b"][0] - d["a"][0]) / d["a"][1] for d in donors) / len(donors)
+    else:
+        true, events = sum(d["value"] for d in donors) / len(donors), (None,)
+    out, rng = {"measure": measure, "donors": len(donors), "true_mean": true, "studies": studies, "reps": reps,
+                "seed": seed, "cells": []}, random.Random(seed)
+    if measure == "effect":
+        out.update(margin=margin, shrink=shrink)
     for k in events:
         for n in sizes:
-            hold = clear = 0
+            hold, clear, differ = 0, 0, []
             for i in range(studies):
-                r = score.cluster_mean(study(donors, n, k, shrink, rng), range(n), seed + i, reps, 0.05, 1, bound=1)
-                hold += r["low"] <= true <= r["high"]
-                clear += r["low"] > margin
-            out["cells"].append({"events": k, "families": n, "coverage": hold / studies, "power": clear / studies})
-    out["choice"] = {str(k): next((n for n in sizes if all(
-        c["coverage"] >= 0.93 for c in out["cells"] if c["events"] == k and c["families"] >= n) and next(
-        c["power"] for c in out["cells"] if c["events"] == k and c["families"] == n) >= 0.8), None) for k in events}
+                r = score.cluster_mean(study(donors, n, k, shrink, rng), range(n), seed + i, reps, 0.05, 1,
+                                       bound=score.BOUND[measure])
+                if r["low"] is not None:   # no interval counts as a miss
+                    hold += r["low"] <= true <= r["high"]
+                    clear += r["low"] > margin
+                differ.append(r["informative_families"])
+            cell = {"events": k, "families": n, "coverage": hold / studies}
+            if measure == "effect":   # 95% of studies have at least this many families in which the arms differ
+                cell.update(power=clear / studies, informative_families=sorted(differ)[int(0.05 * studies)])
+            out["cells"].append(cell)
+    out["choice"] = {}
+    for k in events:
+        cells = [c for c in out["cells"] if c["events"] == k]
+        out["choice"][str(k)] = next((c for i, c in enumerate(cells) if c.get("power", 1) >= 0.9
+                                      and all(d["coverage"] >= 0.93 for d in cells[i:])), None)
     return out
 
 
@@ -208,15 +275,29 @@ def main(argv=None):
     c.add_argument("--person", nargs="+", action="append", required=True)
     f = sub.add_parser("families")
     f.add_argument("donors"), f.add_argument("out")
+    f.add_argument("--measure", choices=("effect", *score.HARMS), default="effect")
     f.add_argument("--events", type=int, nargs="*", default=[])
     for name, kind, default in (("shrink", float, 0.5), ("margin", float, 0.01), ("studies", int, 2000), ("reps", int, 1000)):
         f.add_argument("--" + name, type=kind, default=default)
+    for cmd, files in (("donors", ("bundle",)), ("limits", ("bundle", "rerun"))):
+        q = sub.add_parser(cmd)
+        for name in (*files, "out"):
+            q.add_argument(name)
+        q.add_argument("--endpoint", default="smn.small_variant")
     a = p.parse_args(argv)
+
+    def load(path):
+        with open(path) as fh:
+            return json.load(fh)
     if a.cmd == "constants":
         res = constants(a.ref_fa, a.chrom, [(x[0], None if x[1] == "-" else x[1], dict(y.split("=", 1) for y in x[2:]))
                                             for x in a.person])
+    elif a.cmd == "families":
+        res = families(load(a.donors)[a.measure], a.measure, [None, *a.events], a.shrink, a.margin, a.studies, a.reps)
+    elif a.cmd == "donors":
+        res = donors(load(a.bundle), a.endpoint)
     else:
-        res = families(json.load(open(a.donors)), [None, *a.events], a.shrink, a.margin, a.studies, a.reps)
+        res = limits(load(a.bundle), load(a.rerun), a.endpoint)
     with open(a.out, "w") as fh:
         json.dump(res, fh, indent=1)
 

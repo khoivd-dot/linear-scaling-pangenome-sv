@@ -22,10 +22,10 @@ python3 "$HERE/calibrate.py" constants "$FA" chr22 "$O/constants_22q.json" "${P[
 python3 - "$HERE/../../../../docs/results/frontier_runs/frontier_realistic_rept2.json" "$W/donors.json" <<'PY'
 import json, sys
 d, out = json.load(open(sys.argv[1]))["samples"], []
-for i, s in enumerate(sorted(set(d) - {"NA12878"})):
+for s in sorted(set(d) - {"NA12878"}):
     n = {p: d[s][p]["vcfeval"]["sd"] for p in ("deconstruct", "pathwalk")}
     a, b = ([v["tp_base"], v["tp_base"] + v["fn"]] for v in (n["deconstruct"], n["pathwalk"]))
-    out.append({"family": i, "a": a, "b": b})
-json.dump(out, open(sys.argv[2], "w"))
+    out.append({"a": a, "b": b})
+json.dump({"effect": out}, open(sys.argv[2], "w"))
 PY
 python3 "$HERE/calibrate.py" families "$W/donors.json" "$O/families_22q.json" --events 1 3 10

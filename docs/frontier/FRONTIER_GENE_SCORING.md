@@ -79,7 +79,7 @@ An arm that lacks an endpoint is left out of that endpoint's plan. It does not s
 
 ## How the open rules are chosen
 
-On 2026-12-23 Khoa asked for these rules to come from real data. The selection rules below were written the same day, before `calibrate.py` was run on any real call. The cutoffs in them (0.1%, 0.5%, 95%, 93%, 80%, one half) are Claude's proposals. Khoa approves them together with the resulting values.
+On 2026-12-23 Khoa asked for these rules to come from real data. The selection rules below were written the same day, before `calibrate.py` was run on any real call. The cutoffs in them (0.1%, 0.5%, 95%, 93%, one half, the floors of 0.01 and 0.1, and the ceilings of 0.05 and 0.5) are Claude's proposals. The 90% power is the plan's. Khoa approves them together with the resulting values.
 
 Only development people are used. The values are fixed before any calibration or final label is opened. If the data cannot settle a rule, it stays open and the comparison stays exploratory.
 
@@ -89,13 +89,15 @@ Only development people are used. The values are fixed before any calibration or
 | Changes per joint search (now 10) | the same | the smallest of 6, 8, 10 and 12 that leaves at most 0.5% of units as `missed.search_limit`. If none does, the search itself has to change |
 | False-call gap (now 10 bp) | the same | 10 bp stays if the arm with more false calls is the same at 0, 10, 30 and 50 bp. Otherwise false calls are reported at all four gaps and decide nothing |
 | `over_placed` counts as wrong | SMN and CYP2D6 development calls, with raw-read review of up to 100 randomly drawn `over_placed` units | the strict rule stays if the review confirms that the extra copy lacks the change in at least 95% of the units it can settle. Otherwise the reference is not good enough to say so, and these units become `placement_unverified` |
-| `benefit_margin` | A+ and B+ run again on the same development donors with the second graph build, which the pilot estimate already includes | the larger of 0.01 and the rerun noise. 0.01 is the smallest gain that counted in the pre-registered 22q11.2 tests, there on F1 |
-| `wrong_copy_limit`, `lost_coverage_limit` | the same reruns | the larger of 0.01 and the rerun noise of that measure |
-| `false_calls_limit` | the same reruns | the larger of 0.1 calls per donor and the rerun noise |
-| `minimum_informative_families` | paired results of SMN development donors with at least one eligible event | the smallest number of families from which the 95% interval holds the true mean in at least 93% of simulated studies, and at which 80% of studies clear the benefit margin when the true gain is half the development gain |
-| `minimum_families` | paired harms of all development donors | the smallest number from which each harm interval reaches the same 93% |
+| `benefit_margin` | A+ and B+ run again on the same development donors with the second graph build, which the pilot estimate already includes | the larger of 0.01 and the upper 95% bound, over families, of the rerun noise. 0.01 is the smallest gain that counted in the pre-registered 22q11.2 tests, there on F1 |
+| `wrong_copy_limit`, `lost_coverage_limit` | the same reruns | the larger of 0.01 and the rerun noise of that measure. Noise above 0.05 leaves the limit open |
+| `false_calls_limit` | the same reruns | the larger of 0.1 calls per donor and the rerun noise. Noise above 0.5 leaves the limit open |
+| `minimum_families` | per-donor results of all development donors, one donor per family | the smallest number tried (5 to 60) from which the 95% interval holds the true mean in at least 93% of simulated studies, for the benefit and for each harm, and at which 90% of studies clear the benefit margin when the true gain is half the development gain |
+| `minimum_informative_families` | the same simulation | families in which the two arms differ. 95% of the simulated studies of the chosen size have at least this many, so a final study with fewer is not the study that was planned |
 
-Rerun noise is the upper 95% bound, over families, of the mean absolute change in the measure when nothing but the graph build changes. Variation from drawing other reads is not measured, so the noise may be understated. A second genotyping run on the same input is not a rerun in this sense: the two archived path-walk call files of the one person checked are byte-identical.
+Changed later on 2026-12-23, still before any real call was analysed: the power target went from 80% to the plan's 90%, and `minimum_informative_families` now means families in which the arms differ, as the scorer already counted them. The first version meant families with an eligible event. Harm limits now use the mean noise under a ceiling; the first version used the upper bound, which would have let a noisy pipeline pass a safety limit more easily.
+
+Rerun noise is the mean, over donors, of the absolute change in B+ minus A+ when nothing but the graph build changes. Variation from drawing other reads is not measured, so the noise may be understated. With few families the upper bound is wide, which makes the benefit harder to show. A harm limit uses the mean instead, with a ceiling, because a wide bound there would make a harmful method easier to pass. A second genotyping run on the same input is not a rerun in this sense: the two archived path-walk call files of the one person checked are byte-identical.
 
 If the minimum number of families is larger than the number B01 finds eligible, the primary comparison is reported as exploratory. The number is not lowered to fit.
 
@@ -129,6 +131,8 @@ BUNDLE.json has seven parts, and one optional:
 | `reference`, `prediction`, `execution` | `schema.py` rows. For a failed or unsupported cell the prediction row is optional and must repeat the execution status |
 | `cannot_report` | optional, {endpoint: {arm: [specimens]}}: the reference value uses an allele the tool's dictionary lacks |
 
+Development bundles also feed `calibrate.py`: `donors` lists the per-donor results, `families` simulates studies from them, and `limits` compares two graph builds. The usage text at the top of the file has the exact commands.
+
 The report has aggregate counts. The ledger and bundle name specimens and stay in the private workspace. Small counts in the report still need disclosure review before release.
 
 The run stops on a family that crosses partitions, two specimens of one donor, a missing or unplanned execution cell, a duplicate key, a reference allele that does not fit the window, a change listed twice on one copy, or a failed run that has predictions. The checker tests every ledger row against the sequences with its own code, recounts the headline numbers and compares the bundle's hash. It does not recheck bootstrap intervals or SV matches made under the tolerant rule.
@@ -138,5 +142,5 @@ The run stops on a family that crosses partitions, two specimens of one donor, a
 - Phase between separate events (cis or trans) is not scored for small variants. `phase_supported` is always null.
 - One graph replicate is scored per run. A rule for combining replicates must be registered first if graph variability turns out to matter.
 - The 50 bp cluster gap, the limit of 10 changes and the 10 bp false-call gap are provisional choices, not measured values.
-- `calibrate.py` covers the matching constants and the family simulation. The rerun-noise calculation will be written when the first reruns exist.
+- The family simulation draws one donor per family, so it does not model relatives in the same study. It reuses the no-call and failure rates of the development donors and adds none.
 - A hybrid copy has no window of its own unless B02 supplies one. Until then, extra claims on it are unverified.

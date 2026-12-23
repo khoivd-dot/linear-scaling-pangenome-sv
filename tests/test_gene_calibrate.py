@@ -8,6 +8,8 @@ import pytest
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "benchmark", "frontier"))
+sys.path.insert(0, os.path.join(ROOT, "tests"))
+import test_gene_score as kit  # noqa: E402
 from gene_benchmark import calibrate, match  # noqa: E402
 
 rng = random.Random(5)
@@ -77,14 +79,55 @@ def test_choice_follows_the_written_rule():
 
 
 def test_family_simulation_covers_more_with_more_families(tmp_path):
-    donors = [{"family": i, "a": [50 + i, 100], "b": [60 + 2 * i, 100]} for i in range(8)]
-    out = calibrate.families(donors, (None, 2), studies=150, reps=200, sizes=(5, 30))
+    donors = [{"a": [50 + i, 100], "b": [60 + 2 * i, 100]} for i in range(8)]
+    out = calibrate.families(donors, events=(None, 2), studies=150, reps=200, sizes=(5, 30))
     assert out["true_mean"] == pytest.approx(0.5 * (0.10 + 0.035))
     cell = {(c["events"], c["families"]): c for c in out["cells"]}
     assert cell[None, 30]["coverage"] >= 0.88 and cell[None, 30]["power"] > cell[None, 5]["power"]
     assert cell[2, 30]["power"] < cell[None, 30]["power"]      # two events per donor say less than a hundred
-    (tmp_path / "d.json").write_text(json.dumps(donors[:3]))
+    assert cell[2, 30]["informative_families"] < cell[None, 30]["informative_families"] <= 30
+    (tmp_path / "d.json").write_text(json.dumps({"effect": donors[:3]}))
     calibrate.main(["families", str(tmp_path / "d.json"), str(tmp_path / "o.json"), "--studies", "3", "--reps", "20"])
     assert len(json.loads((tmp_path / "o.json").read_text())["cells"]) == len(calibrate.FAMILIES)
-    with pytest.raises(ValueError, match="one donor per family"):
-        calibrate.families([donors[0]] * 2)
+
+
+def test_rare_harm_needs_many_families_before_its_interval_is_right():
+    out = calibrate.families([{"value": 0}] * 9 + [{"value": 1}], "false_calls", studies=300, reps=200, sizes=(5, 60))
+    few, many = out["cells"]
+    assert out["true_mean"] == 0.1 and "power" not in few
+    assert few["coverage"] < 0.6 < 0.88 < many["coverage"]     # 59% of 5-family studies see no false call at all
+
+
+def two_builds():
+    """Three donors, two of them related. The second build loses one right call and gains one false call."""
+    t = [kit.truth(f"t{s}{at}", "SMN1", kit.var("SMN1", at), s=s) for s in ("s1", "s2", "s3") for at in (200, 400)]
+    calls = [kit.call(f"{arm}{s}{at}", "SMN1", kit.var("SMN1", at), s=s, arm=arm)
+             for arm, ats in (("A+", (200,)), ("B+", (200, 400))) for s in ("s1", "s2", "s3") for at in ats]
+    other = [c for c in calls if c["prediction_key"] != "B+s1400"] + [kit.call("x", "SMN2", kit.var("SMN2", 100), s="s1")]
+    fam = {"s1": "f1", "s2": "f2", "s3": "f2"}
+    return [kit.bundle(t, c, specimens=("s1", "s2", "s3"), families=fam) for c in (calls, other)]
+
+
+def test_limits_come_from_the_change_between_two_builds():
+    one, two = two_builds()
+    out = calibrate.limits(one, two, kit.E)
+    assert out["noise"]["effect"]["estimate"] == pytest.approx(0.5 / 3) and out["noise"]["false_calls"]["estimate"] == \
+        pytest.approx(1 / 3)
+    assert out["limits"] == {"benefit_margin": 0.5,            # both draws are family f1
+                             "wrong_copy_limit": 0.01, "lost_coverage_limit": None,
+                             "false_calls_limit": pytest.approx(1 / 3)}   # a sixth of the calls lost is over the ceiling
+    still = calibrate.limits(one, one, kit.E)
+    assert still["limits"]["false_calls_limit"] == 0.1 and still["limits"]["lost_coverage_limit"] == 0.01
+    assert still["limits"]["benefit_margin"] == pytest.approx(2 * (1 - 0.025 ** 0.5))
+    two["reference"] = two["reference"][1:]
+    with pytest.raises(ValueError, match="differ in reference"):
+        calibrate.limits(one, two, kit.E)
+    one["protocol"]["partition"] = "final"
+    with pytest.raises(ValueError, match="only read development"):
+        calibrate.donors(one, kit.E)
+
+
+def test_donor_rows_have_no_names_and_one_person_per_family():
+    out = calibrate.donors(two_builds()[1], kit.E)
+    assert out["effect"] == [{"a": [1, 2], "b": [1, 2]}, {"a": [1, 2], "b": [2, 2]}]
+    assert out["false_calls"] == [{"value": 1}, {"value": 0}]

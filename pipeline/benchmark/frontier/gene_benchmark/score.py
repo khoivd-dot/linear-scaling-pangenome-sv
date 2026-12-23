@@ -31,6 +31,9 @@ LIMITS = ("minimum_families", "minimum_informative_families", "benefit_margin", 
           "false_calls_limit", "lost_coverage_limit")
 CORRECT = ("correct_copy",)
 LENIENT = ("correct_copy", "over_placed")   # shown beside the strict rule, never used for a decision
+SILENT = ("missed.failed", "missed.unsupported", "missed.no_call", "missed.no_record")
+HARMS = ("wrong_copy", "false_calls", "lost_coverage")
+BOUND = {"effect": 1, "effect_lenient": 1, "wrong_copy": 1, "false_calls": None, "lost_coverage": 1}   # largest |difference|
 DEFINITE = ("correct_copy", "wrong_copy", "over_placed", "placement_unverified")
 # what a positive claim turned out to be
 CLAIM = {"correct_copy": "correct", "over_placed": "correct", "wrong_copy": "wrong_copy", "unassigned": "unassigned",
@@ -260,30 +263,36 @@ def verdict(value, limit, want):
     return "pass" if value["high"] <= limit else "fail" if value["low"] > limit else "inconclusive"
 
 
+def donor_differences(ledger, refs, scored, x, y):
+    """({measure: {donor: arm x minus arm y}}, {donor: [{arm: class} of each present unit with a known copy]})."""
+    units, false = collections.defaultdict(dict), collections.Counter()
+    for r in ledger:
+        for t in r["truth_keys"]:
+            if refs[(r["specimen_key"], t)]["value"] == "present" and refs[(r["specimen_key"], t)]["copy_key"]:
+                units[(r["specimen_key"], t)][r["arm"]] = r["class"]
+        false[(r["specimen_key"], r["arm"])] += r["class"] == "false_call"
+    per = collections.defaultdict(list)
+    for (s, _), v in units.items():
+        per[s].append(v)
+
+    def diff(classes):
+        return {s: (sum(v[x] in classes for v in vs) - sum(v[y] in classes for v in vs)) / len(vs) for s, vs in per.items()}
+    return {"effect": diff(CORRECT), "effect_lenient": diff(LENIENT), "wrong_copy": diff(("wrong_copy", "over_placed")),
+            "false_calls": {s: false[(s, x)] - false[(s, y)] for s in scored}, "lost_coverage": diff(SILENT)}, per
+
+
 def contrast_events(b, e, ledger, refs, scored, status, x, y):
     """The paired comparison x minus y on one event endpoint."""
     p, lim = b["protocol"], b["protocol"]["limits"]
     cls = collections.defaultdict(dict)
-    false = collections.Counter()
     for r in ledger:
         if r["truth_keys"]:
             cls[(r["specimen_key"], r["truth_keys"][0])][r["arm"]] = r["class"]
-        false[(r["specimen_key"], r["arm"])] += r["class"] == "false_call"
     pos = {k: v for k, v in cls.items() if refs[k]["value"] == "present" and refs[k]["copy_key"]}
-    per = collections.defaultdict(list)
-    for (s, _), v in pos.items():
-        per[s].append(v)
-
-    def diff(test):
-        return {s: (sum(test(v[x]) for v in vs) - sum(test(v[y]) for v in vs)) / len(vs) for s, vs in per.items()}
-
     fam = {s: c["family_cluster"] for s, c in scored.items()}
-    args = (fam, p["seed"], p["bootstrap"], p["alpha"], lim["minimum_families"])
-    silent = ("missed.failed", "missed.unsupported", "missed.no_call", "missed.no_record")
-    effect = cluster_mean(diff(lambda c: c in CORRECT), *args, bound=1)
-    harms = {"wrong_copy": cluster_mean(diff(lambda c: c in ("wrong_copy", "over_placed")), *args, bound=1),
-             "false_calls": cluster_mean({s: false[(s, x)] - false[(s, y)] for s in scored}, *args),
-             "lost_coverage": cluster_mean(diff(lambda c: c in silent), *args, bound=1)}
+    mean = {k: cluster_mean(v, fam, p["seed"], p["bootstrap"], p["alpha"], lim["minimum_families"], bound=BOUND[k])
+            for k, v in donor_differences(ledger, refs, scored, x, y)[0].items()}
+    effect, harms = mean["effect"], {k: mean[k] for k in HARMS}
     pooled = [rate(sum(v[a] in CORRECT for v in pos.values()), len(pos)) for a in (x, y)]
     gates = {"benefit": verdict(effect, lim["benefit_margin"], "above"),
              **{k: verdict(v, lim[k + "_limit"], "below") for k, v in harms.items()}}
@@ -304,7 +313,7 @@ def contrast_events(b, e, ledger, refs, scored, status, x, y):
                                  else f"{y}_only" if c[y] in CORRECT else "neither_correct" for c in pos.values())
     return {"contrast": [x, y], "events": len(pos), "paired": dict(sorted(paired.items())),
             "transitions": dict(sorted(collections.Counter(f"{v[y]} -> {v[x]}" for v in cls.values()).items())),
-            "effect": effect, "effect_lenient": cluster_mean(diff(lambda c: c in LENIENT), *args, bound=1),
+            "effect": effect, "effect_lenient": mean["effect_lenient"],
             "pooled": {x: pooled[0], y: pooled[1]}, "harms": harms, "gates": gates, "decision": decision}
 
 
