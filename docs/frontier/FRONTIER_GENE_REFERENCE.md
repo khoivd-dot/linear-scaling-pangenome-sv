@@ -132,6 +132,10 @@ The key was corrected once, after the first tables were made and before any revi
 
 The pass rule is the same for each gene pair as before: at least 10 exact answers of 12, and no answer that claims more than the evidence shows. Both reviewers must pass on both sets before a real packet is opened. A reviewer who fails is not asked again with the same cases.
 
+Result of 23 December 2026: both Opus agents passed. Each gave the exact answer in 12 of 12 SMN cases and 12 of 12 CYP2D6 cases, without a claim that went too far ([`reviewer_practice.json`](../results/gene_benchmark/reviewer_practice.json)). The key was committed (`fee21e1`) before they started. Each agent was fresh, had its own order and got a folder with only the instructions and the packets.
+
+A full score says that both can apply the written rules to real tables. It does not measure how they do on evidence near the limits, because tables between two answers were left out. Two agents of one model can also make the same mistake, so their agreement is weaker evidence than that of two independent people. They were told to stay in their folder, but the key was on the same machine and no log of their steps was kept, so this could not be checked. For a real packet, no provisional answer may be on a machine that a reviewer can use.
+
 ## Still to be set
 
 These values must be chosen on control samples before the blind run.

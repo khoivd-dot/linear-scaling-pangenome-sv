@@ -1,0 +1,68 @@
+{
+ "date": "2026-12-23",
+ "specimen": "HG002 (public), assembly v1.2",
+ "packets_made_with_commit": "fee21e1",
+ "reviewers": "two fresh Claude Opus agents, separate order, AI-reviewed",
+ "loci": {
+  "SMN": {
+   "packets": 12,
+   "right_answers": {
+    "present": 4,
+    "absent": 2,
+    "cannot_tell": 6
+   },
+   "exact": [
+    12,
+    12
+   ],
+   "overclaimed": [
+    0,
+    0
+   ],
+   "too_cautious": [
+    0,
+    0
+   ],
+   "same_answer": 12,
+   "passed": [
+    true,
+    true
+   ],
+   "answer_key_sha256": "46cff73ff8a4602a645f599d0f0a6b9073bf39405a36ee496b1b747d19dae229",
+   "votes_sha256": [
+    "86aefedba551da441eee7ab1784eee738c3b78a1126710148ae144ac8432e375",
+    "c180f2393a968dc04ea18e733aa6c8d49740324610ecc920723209939394c872"
+   ]
+  },
+  "CYP2D6": {
+   "packets": 12,
+   "right_answers": {
+    "present": 4,
+    "absent": 2,
+    "cannot_tell": 6
+   },
+   "exact": [
+    12,
+    12
+   ],
+   "overclaimed": [
+    0,
+    0
+   ],
+   "too_cautious": [
+    0,
+    0
+   ],
+   "same_answer": 12,
+   "passed": [
+    true,
+    true
+   ],
+   "answer_key_sha256": "a3adc0972f457e4683fa785c8202da2988db7be87c53d236ecb0f458d8737bed",
+   "votes_sha256": [
+    "0f469d33e4aefca18afae1cd86169ff8efa098a68ea1efd8c225ac349323ca86",
+    "ecdf30353397ef021205327620d76d47512a1a3b794c11fe50417b03cdfa0f89"
+   ]
+  }
+ }
+}
