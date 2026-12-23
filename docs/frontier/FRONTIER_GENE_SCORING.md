@@ -186,7 +186,7 @@ This paragraph was written after the counts were known and before the run. B02 c
 
 The first count fits a question about CYP2D6 itself. Most changes in the other two lie on CYP2D7, which makes no working enzyme. Hybrid copies add no small change to any count.
 
-Everything else stays as in the third run: the targets, the 1-point margin, the halved gain, and the gain and disagreement taken from 22q11.2. More people qualify here, so the run adds 75, 100 and 132 families and reports the smallest gain for 50, 59, 75, 100 and 132. 132 is the number of candidates with a usable assembly at both CYP2D6 haplotypes at 5 kb, which matches how the 59 for SMN was counted. At 100 kb the numbers are 97 and 52. The three reasons for optimism given above apply here too. Candidates who are related share a family, which lowers the number of families further.
+Everything else stays as in the third run: the targets, the 1-point margin, the halved gain, and the gain and disagreement taken from 22q11.2. More people qualify here, so the run adds 80, 97, 115 and 132 families and reports the smallest gain for 50, 59, 80, 97, 115 and 132. 132 is the number of candidates with a usable assembly at both CYP2D6 haplotypes at 5 kb, which matches how the 59 for SMN was counted. At 100 kb the numbers are 97 for CYP2D6 and 52 for SMN. The three reasons for optimism given above apply here too. Candidates who are related share a family, which lowers the number of families further.
 
 ## Adjudication plan (for B12)
 
