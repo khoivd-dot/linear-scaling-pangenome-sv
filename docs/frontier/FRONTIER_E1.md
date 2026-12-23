@@ -269,6 +269,12 @@ key genes in unique sequence. Counts are truth variants matched, with recall in 
   flat records), gives inversions as replacement records, and does not call sequence outside the chain
   unless `--refill-ends` is set.
 
+**Note added on 23 December 2026.** The VCF does not mark the sequence outside the chain. Without `--refill-ends`, a
+haplotype that was not compared there still gets a GRCh38 genotype (`0`), not a missing one (`.`), so in the VCF it looks
+the same as a haplotype that was compared and found equal to GRCh38. The stretches that were compared can be written to a
+separate file with `--covered`. No run in this document used that option, and no number above has been changed. How far this
+reaches at 22q11.2 is reported in [FRONTIER_GENE_ARMS.md](FRONTIER_GENE_ARMS.md).
+
 ## Reproduce
 
 Part (a): dispatch `.github/workflows/experiment.yml` with stage `tier4-hard`, `pathwalk=true` and
