@@ -89,13 +89,13 @@ Only development people are used. The values are fixed before any calibration or
 | Changes per joint search (now 10) | the same | the smallest of 6, 8, 10 and 12 that leaves at most 0.5% of units as `missed.search_limit`. If none does, the search itself has to change |
 | False-call gap (now 10 bp) | the same | 10 bp stays if the arm with more false calls is the same at 0, 10, 30 and 50 bp. Otherwise false calls are reported at all four gaps and decide nothing |
 | `over_placed` counts as wrong | SMN and CYP2D6 development calls, with raw-read review of up to 100 randomly drawn `over_placed` units | the strict rule stays if the review confirms that the extra copy lacks the change in at least 95% of the units it can settle. Otherwise the reference is not good enough to say so, and these units become `placement_unverified` |
-| `benefit_margin` | A+ and B+ run again on the same development donors, with a second graph build or a second sample of reads | the larger of 0.01 and the rerun noise. 0.01 is the smallest gain that counted in the pre-registered 22q11.2 tests, there on F1 |
+| `benefit_margin` | A+ and B+ run again on the same development donors with the second graph build, which the pilot estimate already includes | the larger of 0.01 and the rerun noise. 0.01 is the smallest gain that counted in the pre-registered 22q11.2 tests, there on F1 |
 | `wrong_copy_limit`, `lost_coverage_limit` | the same reruns | the larger of 0.01 and the rerun noise of that measure |
 | `false_calls_limit` | the same reruns | the larger of 0.1 calls per donor and the rerun noise |
 | `minimum_informative_families` | paired results of SMN development donors with at least one eligible event | the smallest number of families from which the 95% interval holds the true mean in at least 93% of simulated studies, and at which 80% of studies clear the benefit margin when the true gain is half the development gain |
 | `minimum_families` | paired harms of all development donors | the smallest number from which each harm interval reaches the same 93% |
 
-Rerun noise is the upper 95% bound, over families, of the mean absolute change in the measure when nothing but the graph build or the read sample changes. A second genotyping run on the same input is not a rerun in this sense: the two archived path-walk call files of the one person checked are byte-identical.
+Rerun noise is the upper 95% bound, over families, of the mean absolute change in the measure when nothing but the graph build changes. Variation from drawing other reads is not measured, so the noise may be understated. A second genotyping run on the same input is not a rerun in this sense: the two archived path-walk call files of the one person checked are byte-identical.
 
 If the minimum number of families is larger than the number B01 finds eligible, the primary comparison is reported as exploratory. The number is not lowered to fit.
 
