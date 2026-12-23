@@ -38,7 +38,6 @@ ARMS = {
     "D": ("D", "exploratory", "overlap-preserving candidate from the original plan"),
     "E": ("E", "exploratory", "regional candidate from the original plan"),
     "S:smncopynumbercaller": ("S_smncopynumbercaller", "specialist", "SMNCopyNumberCaller"),
-    "S:paraphase": ("S_paraphase", "specialist", "Paraphase (HiFi; supporting evidence)"),
     "S:parascopy": ("S_parascopy", "specialist", "Parascopy (aggregate dosage)"),
     "S:cyrius": ("S_cyrius", "specialist", "Cyrius"),
     "S:aldy": ("S_aldy", "specialist", "Aldy"),

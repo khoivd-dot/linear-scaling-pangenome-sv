@@ -30,7 +30,7 @@ GitHub deletes the panel files of run 46495187304 on 30 December 2026. All six o
 |---|---|
 | A, B, C | Deconstruction, path-walk, and direct assembly alignment without a graph, from the same donors |
 | A+, B+, C+ | The same three panels with one shared copy-evidence readout on held-out reads |
-| S:tool | A specialist: SMNCopyNumberCaller, Paraphase, Parascopy, Cyrius, Aldy or Stargazer |
+| S:tool | A specialist: SMNCopyNumberCaller, Parascopy, Cyrius, Aldy or Stargazer |
 | D, E | Exploratory candidates from the 14 December plan, outside the main comparison |
 
 | Endpoint | Value | Notes |
@@ -141,7 +141,7 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B04 | Make no independent accuracy claim for SMNCopyNumberCaller on 1000 Genomes samples | B04 reports that its sites were chosen on them and that its 2020 paper already compares it with MLPA on 1,109 of them |
 | 2026-12-23 | B04 | Flag the caller's cap, where the exon 7-8 count is lowered to the exon 1-6 count | The cap can hide a real disagreement in depth |
 | 2026-12-23 | B04 | Name the caller's third count "partial" | It is a subtraction of two depth counts and does not show which gene lost the exons |
-| 2026-12-23 | B04 | Hold Paraphase until Khoa decides on its licence | B04 reports that it limits use to PacBio data and treats downloading as acceptance |
+| 2026-12-23 | B04 | Leave Paraphase out and remove its arm name; the SMN comparison has no long-read caller | Khoa did not accept its licence terms. The schema version stays at 1, because no table had been written and no module used the name |
 | 2026-12-23 | B05 | Count CYP2D6 copies at the four positions that TaqMan assays measure (5' UTR, intron 2, intron 6, exon 9) | Callers, graphs and assays can then be compared directly |
 | 2026-12-23 | B05 | Add a level of diplotype agreement that ignores how the copies are arranged | B05 reports that the Cyrius paper scores this way, so only this level compares with its published figures |
 | 2026-12-23 | B05 | Report PharmVar alleles *140 and above as a separate stratum | B05 reports that Cyrius cannot return them |
