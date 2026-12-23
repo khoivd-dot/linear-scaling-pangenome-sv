@@ -112,13 +112,13 @@ The published check above compared each haplotype on one strand. The same export
 
 - In D, 996 of the 1,008 newly disputed segments inside its compared stretch are exact pieces of the haplotype. Another 11 are not, and one reaches outside what D compared once the 500 bases are added. D wrote sequence that the haplotype has, and the check compared it with another copy. This is a limit of the check and no fault of the arm.
 - In B, 566 of 1,010 are exact pieces too. Another 443 are not. B and D differ only in how they write their records, and D has 11 such segments, so nearly all of the 443 come from [B's known record faults](#does-the-export-spell-the-assembly). The last one reaches outside.
-- D's 11 segments are not explained.
+- D's 11 segments consist of exact pieces of the haplotype, joined directly. In 9 of them the pieces lie on opposite strands, as at the end of an inversion, which no arm writes. In the other 2 they lie on one strand, which may also be a mixture of two similar copies.
 
 An exact piece does not show that it stands in the right place, because two copies can be equal over that length. The table above stays as it is.
 
 ## The development pilot for SMN and CYP2D6
 
-Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). It has run from start to end on invented sequence only. Two runs on real data stopped at the SMN input.
+Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). Since then both graphs, all four arms and the k-mer counts are finished at both loci. The thresholds people have been read at CYP2D6. SMN waits for [the names of its panel copies](#which-gene-a-panel-copy-belongs-to). No call has been scored.
 
 | Locus | GRCh38 interval | Contents |
 |---|---|---|
@@ -157,9 +157,9 @@ The check of the exports used to compare one strand of each haplotype. In the pi
 
 ### What the exports do with the SMN genes
 
-Written on 23 December 2026, after the shares of the first graph were known and before any call of the pilot was read. The gate asks for a written cause when the shares of A and B differ by more than 5 points. **At SMN they differ by 20 points. On B's side the cause is known and it is no code fault. On A's side one step still has to be checked.** At CYP2D6 the share is 0 in every arm on both builds.
+Written on 23 December 2026, after the shares of the first graph were known and before any call of the pilot was read. The gate asks for a written cause when the shares of A and B differ by more than 5 points. **At SMN they differ by 20 points, on both builds. The cause is known for both arms and it is no code fault.** At CYP2D6 the share is 0 in every arm on both builds.
 
-These figures are for the first SMN graph. They come from a script that was not committed. Its tidied successor, [`export_causes.py`](../../pipeline/benchmark/frontier/gene_benchmark/export_causes.py), will be run on both graphs, and its output will replace [`export_causes.json`](../results/gene_benchmark/export_causes.json). The panel has 40 haplotypes, so there are 80 gene windows. The assemblies hold 71 gene copies: 31 haplotypes have two and 9 have one.
+These figures come from [`export_causes.py`](../../pipeline/benchmark/frontier/gene_benchmark/export_causes.py) and [`arm_a_deletions.py`](../../pipeline/benchmark/frontier/gene_benchmark/arm_a_deletions.py), run on both graph builds. All of them are in [`export_causes.json`](../results/gene_benchmark/export_causes.json). The table is for the first build. On the second, only the wrong bases change: 1,756 for A (6 windows without one) and 57 for B (45 windows). A's share is then 0.01%. The panel has 40 haplotypes, so there are 80 gene windows. The assemblies hold 71 gene copies: 31 haplotypes have two and 9 have one.
 
 | Arm | Share left open | Windows given, of 80 | Haplotypes with one copy that are given two | Windows without a wrong known base | Wrong known bases in all windows |
 |---|---|---|---|---|---|
@@ -180,12 +180,16 @@ The place of the inverted copies was read from D's export: 7 haplotypes have an 
 **Why A's share is low.** It does not mean that A describes the genes better.
 
 - *Both genes share their nodes.* GRCh38 itself walks 27,901 bases of each gene twice in this graph. A haplotype then passes the same site more than once. Where its passes disagree, `vg deconstruct` writes a missing genotype marked as a conflict. That is the mark on every missing genotype in the gene windows. The gaps are short, so the share stays small.
-- *Large sites are removed.* A's filter `vcfbub -a 10000` leaves out every site with an allele over 10 kb. So A cannot have a record that deletes a 28 kb gene, and all 9 haplotypes with one copy look as if they had two. This project chose that limit on 22q11.2, where `-a 100000` lost most calls (see [AGENTS.md](../../AGENTS.md)). It is not known yet whether the output of `vg deconstruct`, before the filter, has a deletion for these 9 haplotypes.
-- *Wrong known bases.* The median is 19 per window at SMN1 and 17 at SMN2; plain GRCh38 has 32.5 and 41. Which part comes from the shared nodes and which from the removed sites is not known yet.
+- *Large sites are removed.* A's filter `vcfbub -a 10000` leaves out every site with an allele over 10 kb. So A cannot have a record that deletes a 28 kb gene, and all 9 haplotypes with one copy look as if they had two. The output of `vg deconstruct` before the filter does have the deletion, in all 9 haplotypes and on both builds. It is part of a single site that holds both genes, and the filter removes that site. This project chose the limit on 22q11.2, where `-a 100000` lost most calls (see [AGENTS.md](../../AGENTS.md)).
+- *Wrong known bases.* The median is 19 per window at SMN1 and 17 at SMN2; plain GRCh38 has 32.5 and 41. Of the 1,764 wrong bases, 416 lie in the 18 windows of the 9 haplotypes with one copy. The other 1,348 lie in haplotypes with two copies. There, too, the removed site spells other sequence than GRCh38, and A keeps only the smaller sites inside it. How much of this comes from the filter and how much from the shared nodes cannot be told from these counts. At CYP2D6 no site spans a gene, and A has 54 wrong bases in all 80 windows.
 
-[`arm_a_deletions.py`](../../pipeline/benchmark/frontier/gene_benchmark/arm_a_deletions.py) will answer both points on the saved graphs. It also writes a side version of A, called A-keep, which adds the removed sites at which a haplotype loses a gene. A-keep never replaces A. B06 has added a rule for it to [the gate](FRONTIER_GENE_PILOT_GATE.md).
+A side version of A, called A-keep, adds the removed sites at which a haplotype loses a gene. It never replaces A. B06 has added a rule for it to [the gate](FRONTIER_GENE_PILOT_GATE.md).
 
 *When A-keep counts as a fair comparison* (set by B06 on 23 December 2026, before the job that makes A-keep ran, and after the shares above were known). A raw site can span both genes. The readout then treats both windows as unknown, and A-keep loses a real copy together with the missing one. That would make B look better than it is. So A-keep is used only if at most 5% of the gene copies that the assemblies really hold are left unknown, on both graph builds. For each haplotype, the copies lost are its assembled copies minus the windows given, and never less than zero. A window counts as given when at least half of its bases are known. Above 5%, the large sites have to be split first, and the SMN test people are not read until then.
+
+*Result: A-keep is not a fair comparison yet.* The one site that it adds replaces both gene windows, so each of the 9 haplotypes loses its only copy as well. That is 9 of 71 copies (12.7%) on both builds. B06 set two conditions for splitting the site: only the raw export and GRCh38 may be used, and the split records must give back exactly the sequence of the raw site.
+
+*The split* (written on 23 December 2026, not run on the real site yet). `arm_a_deletions.py` aligns the allele of such a haplotype with the site's GRCh38 sequence and writes one record for each difference. It stops if the records do not give back the allele. For these haplotypes the records replace what A says inside the site, because the two describe the same stretch. Everywhere else, and for all other haplotypes, A-keep is arm A. The 5% check is then repeated on both builds.
 
 **C's share.** C compared only sequence that aligns uniquely enough, and 32 windows lie outside that. This is how C works.
 
@@ -193,7 +197,7 @@ The place of the inverted copies was read from D's export: 7 haplotypes have an 
 
 **What this means for the comparison.** Two effects work in opposite ways. B+ cannot use a real gene copy in 7 of 40 panel haplotypes, which puts B+ at a disadvantage. A+ is given 9 gene copies that do not exist, and wrong bases in most windows, which puts A+ at a disadvantage. The share shows only the first effect. The pilot's report therefore has to print two more totals per arm: windows given against copies assembled, and wrong known bases. A result for B+ against A+ at SMN is a result for these exports with these settings, not for graphs in general.
 
-**What stays unexplained.** In the whole SMN interval, 84 disputed segments of D (4.6 Mb) are neither exact pieces of the haplotype nor beside a gap. None of them makes a gene window wrong. An inversion that no record states would produce such segments at its ends, and `export_causes.py` tests that.
+**The rest of the interval.** In the whole SMN interval, 84 disputed segments of D (4.6 Mb) are neither exact pieces of the haplotype nor beside a gap; on the second build there are 82. None of them makes a gene window wrong. All of them are exact pieces of the haplotype joined directly. In 63 the pieces lie on opposite strands, as at the ends of an inversion that no record states. In the others they lie on one strand, which is also what a mixture of two similar copies would look like.
 
 **Not changed.** The arms and the readout stay as they are for the pilot. Reading gene copies from inserted sequence would be a new version of the readout, for all arms.
 
@@ -271,6 +275,6 @@ One cost was seen on invented sequence. The changes of an unnamed copy can touch
 
 ## What is still open
 
-- The pilot itself, and with it the readout's thresholds, the genome-wide k-mer count and the export check at SMN and CYP2D6.
+- The pilot itself, and with it the choice of the readout's rule, and SMN as a whole.
 - Extra gene copies that GRCh38 does not have, such as a CYP2D6 duplication, have no position of their own in any arm. The readout can count them by depth but cannot name them.
 - All of this is one region, 20 development donors and two builds of one graph.
