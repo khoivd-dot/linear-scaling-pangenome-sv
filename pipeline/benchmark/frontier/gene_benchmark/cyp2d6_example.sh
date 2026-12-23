@@ -65,7 +65,7 @@ if [ -n "$CRAM" ]; then
   # the second run shows whether the output repeats; it also reads from a warm disk cache, so time the first
   for i in 1 2; do
     rm -rf "$WORK/out$i" "$WORK/rows$i"
-    timeout 45m python3 - "$WORK/time$i.json" python3 "$CALLER/star_caller.py" --manifest "$WORK/manifest.txt" --genome 38 \
+    timeout 15m python3 - "$WORK/time$i.json" python3 "$CALLER/star_caller.py" --manifest "$WORK/manifest.txt" --genome 38 \
       --prefix run --outDir "$WORK/out$i" --threads "$THREADS" --reference "$REF" > "$WORK/cyrius$i.log" 2>&1 <<'PY'
 import json, resource, subprocess, sys, time
 begun = time.time()
