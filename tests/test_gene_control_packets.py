@@ -56,6 +56,22 @@ def test_borderline_tables_have_no_answer():
     for m in [m for m in f["molecules"] if m["copy"] == 1][:3]:         # 3 of 15 is between a stray read and a mixture
         m["base"] = "G"
     assert c.solve(f) is None
+    f = facts("SMN", "differs", rng)                       # one of two carriers is flagged: "present" can be defended
+    f["copies"][0]["base"] = f["copies"][2]["base"] = "G"
+    f["copies"][0]["flag"] = "collapse"
+    for m in f["molecules"]:
+        m["base"] = f["copies"][m["copy"] - 1]["base"]
+    assert c.solve(f) is None
+
+
+def test_scattered_errors_on_one_strand_are_not_a_strand_error():
+    rng = random.Random(1)
+    f = facts("SMN", "strand", rng)
+    n = next(m["copy"] for m in f["molecules"] if m["base"] == "G")
+    assert c.state(f, n) == "strand" and c.solve(f) == ("cannot_tell", None)
+    for m, b in zip([m for m in f["molecules"] if m["base"] == "G"], "GCTGCTG"):
+        m["base"] = b
+    assert c.state(f, n) is None
 
 
 def test_copies_and_bases_are_found_in_both_directions():
