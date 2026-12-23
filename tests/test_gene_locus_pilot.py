@@ -108,7 +108,28 @@ def test_a_haplotype_is_cut_at_the_locus_and_one_that_stops_short_fails(genome, 
     for name, seq in (("whole", revcomp(chrom[s - 9000:s + 27000])), ("short", chrom[s - 9000:s + 14000])):
         (tmp_path / name).write_text(f">p#1#{name}\n{seq}\n")
         pysam.faidx(str(tmp_path / name))
-    row = lambda c: dict(sample="p", hap="1", contig=c, url=str(tmp_path / c))  # noqa: E731
+    row = lambda c: dict(sample="p", hap="1", contig=c, start="12000", end="15000", url=str(tmp_path / c))  # noqa: E731
     name, seq = pilot.one_hap("SMN", str(region), str(tmp_path), row("whole"))
     assert seq == chrom[s:s + 20000] and name == "p#1#whole_rc:9000-29000"
     assert pilot.one_hap("SMN", str(region), str(tmp_path), row("short"))[0] is None
+
+
+@pytest.mark.parametrize("flip", [False, True])
+def test_only_the_contig_around_the_genes_is_used_and_the_names_keep_the_contigs_positions(genome, tmp_path, monkeypatch, flip):
+    if subprocess.run(["which", "minimap2"], capture_output=True).returncode:
+        pytest.skip("needs minimap2")
+    fa, chrom, *_ = genome
+    s, a, b = 1_000_000, 900_000, 1_050_000
+    region = tmp_path / "r.fa"
+    region.write_text(f">GRCh38#0#chr5:{s}-{s + 20000}\n{chrom[s:s + 20000]}\n")
+    contig = chrom[a:b]
+    (tmp_path / "c").write_text(f">p#1#c\n{revcomp(contig) if flip else contig}\n")
+    pysam.faidx(str(tmp_path / "c"))
+    genes = (s + 5000 - a, s + 9000 - a)
+    start, end = (b - a - genes[1], b - a - genes[0]) if flip else genes
+    row = dict(sample="p", hap="1", contig="c", start=str(start), end=str(end), url=str(tmp_path / "c"))
+    whole = pilot.one_hap("SMN", str(region), str(tmp_path), row)
+    monkeypatch.setattr(pilot, "AROUND_BP", 30_000)
+    assert len(pilot.fetch(row["url"], "c", start, end)[3]) == 64_000
+    part = pilot.one_hap("SMN", str(region), str(tmp_path), row)
+    assert part == whole == (f"p#1#c{'_rc' if flip else ''}:{s - a}-{s - a + 20000}", chrom[s:s + 20000])
