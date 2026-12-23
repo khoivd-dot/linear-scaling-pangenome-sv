@@ -41,7 +41,7 @@ GitHub deletes the panel files of run 46495187304 on 30 December 2026. All six o
 | `smn.gene_cn` | whole counts: SMN1 full, SMN2 full, partial | |
 | `smn.phase` | copies on each homolog | 1+1 and 2+0 are different values |
 | `cyp2d6.small_variant`, `cyp2d6.sv` | present or absent, with a copy | |
-| `cyp2d6.region_cn` | whole counts by segment | Segment names come from the CYP2D6 module |
+| `cyp2d6.region_cn` | whole counts by segment | `5utr`, `intron2`, `intron6`, `exon9` |
 | `cyp2d6.structure`, `cyp2d6.diplotype` | two ordered haplotypes | Homologs may swap; tandem order and repeats may not |
 
 The checks reject a row in the cases that would make missing evidence look like a result:
@@ -100,6 +100,7 @@ None of these has run. Each needs one CPU machine and no graph build.
 | 1 | B03: convert the two archived 22q11.2 panels with the audit counters on | The output equals the archived bubbles VCF, and path-walk shows 3,957 skipped edits |
 | 2 | B01: replay the roster screen in a private notebook, run by the custodian | The aggregate counts equal the kit's `roster_counts.json` |
 | 3 | B04: SMNCopyNumberCaller v1.1.2 unit tests, then one public CRAM (14.9 GB, plus 3.3 GB of reference) | The caller's tests pass and the run finishes, with its time and memory recorded |
+| 4 | B05: Cyrius v1.1.1 on one whole-genome GRCh38 CRAM of a development donor | The run finishes and its output parses, with its time and memory recorded |
 
 ## Protocol skeleton
 
@@ -141,6 +142,12 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B04 | Flag the caller's cap, where the exon 7-8 count is lowered to the exon 1-6 count | The cap can hide a real disagreement in depth |
 | 2026-12-23 | B04 | Name the caller's third count "partial" | It is a subtraction of two depth counts and does not show which gene lost the exons |
 | 2026-12-23 | B04 | Hold Paraphase until Khoa decides on its licence | B04 reports that it limits use to PacBio data and treats downloading as acceptance |
+| 2026-12-23 | B05 | Count CYP2D6 copies at the four positions that TaqMan assays measure (5' UTR, intron 2, intron 6, exon 9) | Callers, graphs and assays can then be compared directly |
+| 2026-12-23 | B05 | Add a level of diplotype agreement that ignores how the copies are arranged | B05 reports that the Cyrius paper scores this way, so only this level compares with its published figures |
+| 2026-12-23 | B05 | Report PharmVar alleles *140 and above as a separate stratum | B05 reports that Cyrius cannot return them |
+| 2026-12-23 | B05 | Pin Cyrius at v1.1.1 (commit `7c060db8`) and make no independent accuracy claim for it on GeT-RM samples | B05 reports Apache-2.0 at that tag, PolyForm Strict on master, and that these samples were used to develop it |
+| 2026-12-23 | B05 | Mark diplotypes with more than two copies as partial | The callers do not observe homolog assignment or tandem order |
+| 2026-12-23 | B05 | Defer Stargazer, and hold Aldy until Khoa decides on its licence | Stargazer's licence could not be read, because its site is outside the allowed network |
 | 2026-12-23 | B06 | Record how many copies carry a variant, and on which haplotypes | Without dose, a homozygous variant can be counted as two events |
 | 2026-12-23 | B06 | Add one execution row per planned cell | A method that found nothing looked the same as a missing job |
 | 2026-12-23 | B06 | Give detection credit and no copy credit when a method reports a change on both paralogs and only one carries it | Calling everything on both copies would otherwise score full copy-correct recovery |
