@@ -1,0 +1,498 @@
+{
+ "job": "B07 jobs 14, 15 and 16, 22q11.2, 2026-12-23",
+ "unit": "totals over panel haplotypes or over the 11 people of Test 2; nobody is named",
+ "note": "The stretches path-walk did not compare come from a second build of the Test 2 graph, so they approximate those of Test 2's own panel. The follow-up score is not registered.",
+ "scored_records_in_uncompared_stretches": {
+  "code": "test2_ends.py",
+  "result": {
+   "haplotypes": 40,
+   "region": [
+    18600000,
+    21500000
+   ],
+   "bp": {
+    "none": 2669191,
+    "1-9": 64275,
+    "10-29": 127594,
+    "30+": 38940
+   },
+   "callable_bp": {
+    "sd": {
+     "none": 5047571,
+     "1-9": 467831,
+     "10-29": 425337,
+     "30+": 66630
+    },
+    "other": {
+     "none": 20765414,
+     "1-9": 0,
+     "10-29": 165456,
+     "30+": 0
+    }
+   },
+   "people": 11,
+   "truth_records": {
+    "sd": {
+     "none": 17835,
+     "1-9": 1043,
+     "10-29": 1383,
+     "30+": 195
+    },
+    "other": {
+     "none": 38909,
+     "1-9": 0,
+     "10-29": 173,
+     "30+": 0
+    }
+   },
+   "calls": {
+    "deconstruct": {
+     "sd": {
+      "none": 16911,
+      "1-9": 1113,
+      "10-29": 1235,
+      "30+": 90
+     },
+     "other": {
+      "none": 36453,
+      "1-9": 0,
+      "10-29": 145,
+      "30+": 0
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "none": 17271,
+      "1-9": 1127,
+      "10-29": 1278,
+      "30+": 11
+     },
+     "other": {
+      "none": 36996,
+      "1-9": 0,
+      "10-29": 145,
+      "30+": 0
+     }
+    }
+   },
+   "vcfeval_totals": {
+    "deconstruct": {
+     "sd": {
+      "truth": 20438,
+      "calls": 19341
+     },
+     "other": {
+      "truth": 39066,
+      "calls": 36569
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "truth": 20438,
+      "calls": 19658
+     },
+     "other": {
+      "truth": 39066,
+      "calls": 37107
+     }
+    }
+   },
+   "sd_share_outside_none": {
+    "truth": {
+     "lowest": 0.0447,
+     "highest": 0.2376
+    },
+    "deconstruct": {
+     "lowest": 0.0477,
+     "highest": 0.1851
+    },
+    "pathwalk": {
+     "lowest": 0.0466,
+     "highest": 0.1799
+    }
+   },
+   "panel": {
+    "deconstruct": {
+     "records_with_an_uncompared_haplotype": 794,
+     "uncompared_haplotypes_say": {
+      "change": 199,
+      "missing": 8997,
+      "reference": 4805
+     }
+    },
+    "pathwalk": {
+     "records_with_an_uncompared_haplotype": 707,
+     "uncompared_haplotypes_say": {
+      "change": 5,
+      "reference": 11596
+     }
+    }
+   },
+   "test2_pathwalk_vcf_against_the_spans": {
+    "haplotypes": 40,
+    "with_a_change_over_1000_bp_outside_the_span": 0,
+    "largest_bp": 0
+   }
+  }
+ },
+ "follow_up_score": {
+  "code": "test2_rescore.py at b686fabf98437ff08b69176cf5c27d4f6992301f",
+  "result": {
+   "haplotypes": 40,
+   "compared_in_every_haplotype": [
+    [
+     18709579,
+     21378770
+    ]
+   ],
+   "people": 11,
+   "original": {
+    "sd": {
+     "path_walk_minus_deconstruct_f1": {
+      "median": 0.0595,
+      "mean": 0.05885,
+      "lowest": 0.0081,
+      "highest": 0.123,
+      "bootstrap_ci95_mean": [
+       0.03816,
+       0.07969
+      ],
+      "people": 11,
+      "people_above_0": 11
+     },
+     "deconstruct": {
+      "mean_f1": 0.7528,
+      "mean_recall": 0.7421,
+      "mean_precision": 0.7658,
+      "tp_base": 14724,
+      "fn": 5714,
+      "tp_call": 14612,
+      "fp": 4729
+     },
+     "pathwalk": {
+      "mean_f1": 0.8117,
+      "mean_recall": 0.7961,
+      "mean_precision": 0.8297,
+      "tp_base": 15982,
+      "fn": 4456,
+      "tp_call": 16180,
+      "fp": 3478
+     }
+    },
+    "other": {
+     "path_walk_minus_deconstruct_f1": {
+      "median": -0.0155,
+      "mean": -0.01401,
+      "lowest": -0.022,
+      "highest": -0.0035,
+      "bootstrap_ci95_mean": [
+       -0.01776,
+       -0.01006
+      ],
+      "people": 11,
+      "people_above_0": 0
+     },
+     "deconstruct": {
+      "mean_f1": 0.9046,
+      "mean_recall": 0.876,
+      "mean_precision": 0.9358,
+      "tp_base": 33995,
+      "fn": 5071,
+      "tp_call": 34165,
+      "fp": 2404
+     },
+     "pathwalk": {
+      "mean_f1": 0.8906,
+      "mean_recall": 0.867,
+      "mean_precision": 0.9163,
+      "tp_base": 33633,
+      "fn": 5433,
+      "tp_call": 33939,
+      "fp": 3168
+     }
+    }
+   },
+   "restricted": {
+    "sd": {
+     "path_walk_minus_deconstruct_f1": {
+      "median": 0.0736,
+      "mean": 0.06744,
+      "lowest": 0.0083,
+      "highest": 0.1334,
+      "bootstrap_ci95_mean": [
+       0.04443,
+       0.09008
+      ],
+      "people": 11,
+      "people_above_0": 11
+     },
+     "deconstruct": {
+      "mean_f1": 0.752,
+      "mean_recall": 0.7423,
+      "mean_precision": 0.7637,
+      "tp_base": 12847,
+      "fn": 4970,
+      "tp_call": 12727,
+      "fp": 4176
+     },
+     "pathwalk": {
+      "mean_f1": 0.8194,
+      "mean_recall": 0.8044,
+      "mean_precision": 0.8359,
+      "tp_base": 14107,
+      "fn": 3710,
+      "tp_call": 14287,
+      "fp": 2955
+     }
+    },
+    "other": {
+     "path_walk_minus_deconstruct_f1": {
+      "median": -0.0155,
+      "mean": -0.01403,
+      "lowest": -0.022,
+      "highest": -0.0034,
+      "bootstrap_ci95_mean": [
+       -0.01778,
+       -0.01006
+      ],
+      "people": 11,
+      "people_above_0": 0
+     },
+     "deconstruct": {
+      "mean_f1": 0.9046,
+      "mean_recall": 0.8761,
+      "mean_precision": 0.9356,
+      "tp_base": 33851,
+      "fn": 5042,
+      "tp_call": 34021,
+      "fp": 2403
+     },
+     "pathwalk": {
+      "mean_f1": 0.8906,
+      "mean_recall": 0.8671,
+      "mean_precision": 0.916,
+      "tp_base": 33489,
+      "fn": 5404,
+      "tp_call": 33795,
+      "fp": 3167
+     }
+    }
+   },
+   "original_counts_repeat_the_saved_ones": true
+  }
+ },
+ "export_check_on_both_strands": {
+  "code": "arms.py reconstruct --both-strands at 12f08a152b0522d0f726a6ee7e3e74d9effe2c5b",
+  "note": "UNEXPLAINED: apart from reference_by_default, the segments that arms B and D gain over arms_22q.json lie almost all inside the stretch path-walk compared, in duplicated blocks. The check may have picked another copy there. Do not read these totals as errors of an arm.",
+  "totals": {
+   "haplotypes": 40,
+   "contigs_not_compared": 0,
+   "reference_bp": 116000000,
+   "anchors_inside_calls": 12038,
+   "other_strand_or_contig_pieces": 51,
+   "other_strand_or_contig_bp": 1959600,
+   "reference_bp_compared": 111781400,
+   "source_bp_compared": 178296406,
+   "segments": 3131260,
+   "segments_source_differs": 110116,
+   "pieces_not_compared": 1
+  },
+  "arms": {
+   "A": {
+    "altered": {
+     "segments": 651,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "false_variant": {
+     "segments": 1452,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "genotype_missing": {
+     "segments": 5135,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "matches_source": {
+     "segments": 104628,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "skipped_call_redundant": {
+     "segments": 1,
+     "haplotypes": 1,
+     "people": 1
+    },
+    "source_has_n": {
+     "segments": 26,
+     "haplotypes": 26,
+     "people": 16
+    },
+    "variant_omitted": {
+     "segments": 847,
+     "haplotypes": 40,
+     "people": 20
+    }
+   },
+   "B": {
+    "altered": {
+     "segments": 680,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "altered_with_skipped_calls": {
+     "segments": 1089,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "false_variant": {
+     "segments": 825,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "lost_in_conversion": {
+     "segments": 1017,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "matches_source": {
+     "segments": 107036,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "reference_by_default": {
+     "segments": 289,
+     "haplotypes": 14,
+     "people": 13
+    },
+    "skipped_call_redundant": {
+     "segments": 5,
+     "haplotypes": 5,
+     "people": 5
+    },
+    "source_has_n": {
+     "segments": 26,
+     "haplotypes": 26,
+     "people": 16
+    },
+    "variant_omitted": {
+     "segments": 1,
+     "haplotypes": 1,
+     "people": 1
+    },
+    "not_compared_by_the_arm": {
+     "haplotypes_in_file": 40,
+     "bp": 4364880,
+     "bp_all": 116000000,
+     "largest_bp": 230794,
+     "over_1000_bp": {
+      "haplotypes": 36,
+      "people": 20
+     },
+     "over_50000_bp": {
+      "haplotypes": 30,
+      "people": 18
+     }
+    }
+   },
+   "C": {
+    "altered": {
+     "segments": 122,
+     "haplotypes": 23,
+     "people": 16
+    },
+    "false_variant": {
+     "segments": 164,
+     "haplotypes": 10,
+     "people": 8
+    },
+    "genotype_missing": {
+     "segments": 4078,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "matches_source": {
+     "segments": 107813,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "reference_by_default": {
+     "segments": 319,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "source_has_n": {
+     "segments": 26,
+     "haplotypes": 26,
+     "people": 16
+    },
+    "variant_omitted": {
+     "segments": 3,
+     "haplotypes": 1,
+     "people": 1
+    },
+    "not_compared_by_the_arm": {
+     "haplotypes_in_file": 40,
+     "bp": 12715606,
+     "bp_all": 116000000,
+     "largest_bp": 624530,
+     "over_1000_bp": {
+      "haplotypes": 40,
+      "people": 20
+     },
+     "over_50000_bp": {
+      "haplotypes": 40,
+      "people": 20
+     }
+    }
+   },
+   "D": {
+    "altered": {
+     "segments": 565,
+     "haplotypes": 39,
+     "people": 20
+    },
+    "false_variant": {
+     "segments": 818,
+     "haplotypes": 39,
+     "people": 20
+    },
+    "matches_source": {
+     "segments": 109235,
+     "haplotypes": 40,
+     "people": 20
+    },
+    "reference_by_default": {
+     "segments": 289,
+     "haplotypes": 14,
+     "people": 13
+    },
+    "source_has_n": {
+     "segments": 26,
+     "haplotypes": 26,
+     "people": 16
+    },
+    "variant_omitted": {
+     "segments": 1,
+     "haplotypes": 1,
+     "people": 1
+    },
+    "not_compared_by_the_arm": {
+     "haplotypes_in_file": 40,
+     "bp": 4364880,
+     "bp_all": 116000000,
+     "largest_bp": 230794,
+     "over_1000_bp": {
+      "haplotypes": 36,
+      "people": 20
+     },
+     "over_50000_bp": {
+      "haplotypes": 30,
+      "people": 18
+     }
+    }
+   }
+  }
+ }
+}

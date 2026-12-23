@@ -1,8 +1,8 @@
 # Gene benchmark: what each arm's export keeps (B03 and B07)
 
-Results of 2026-12-23 on the 22q11.2 development graph (chr22:18.6-21.5 Mb, 40 assembled haplotypes from 20 panel donors). The question is narrow: does the variant file an arm writes still spell the assemblies it was made from? No held-out donor, read or genotype is involved, and nothing here is an accuracy result for SMN1/SMN2 or CYP2D6.
+Results of 2026-12-23 on the 22q11.2 development graph (chr22:18.6-21.5 Mb, 40 assembled haplotypes from 20 panel donors). The question is narrow: does the variant file an arm writes still spell the assemblies it was made from? Apart from the [follow-up of Test 2](#stretches-that-path-walk-did-not-compare-and-test-2), no held-out donor, read or genotype is involved, and nothing here is an accuracy result for SMN1/SMN2 or CYP2D6.
 
-The code is [`arms.py`](../../pipeline/benchmark/frontier/gene_benchmark/arms.py), run by [`arms_22q.sh`](../../pipeline/benchmark/frontier/gene_benchmark/arms_22q.sh) on Google Cloud. All totals are in [`arms_22q.json`](../results/gene_benchmark/arms_22q.json) and [`rebuild_22q.json`](../results/gene_benchmark/rebuild_22q.json). The graph and the exports hold individual calls and stay in private storage.
+The code is [`arms.py`](../../pipeline/benchmark/frontier/gene_benchmark/arms.py), run by [`arms_22q.sh`](../../pipeline/benchmark/frontier/gene_benchmark/arms_22q.sh) on Google Cloud. All totals are in [`arms_22q.json`](../results/gene_benchmark/arms_22q.json), [`rebuild_22q.json`](../results/gene_benchmark/rebuild_22q.json) and [`test2_ends.json`](../results/gene_benchmark/test2_ends.json). The graph and the exports hold individual calls and stay in private storage.
 
 ## The arms
 
@@ -62,13 +62,51 @@ In the new build, the wrong sequence also sits mainly in duplications: 2,226 of 
 
 ### The follow-up score, fixed before the share was known
 
-Written on 23 December 2026, 20:36 UTC, while the job that counts the affected positions was running and before its output was read.
+Written on 23 December 2026, 20:35 UTC, while the job that counts the affected positions was running and before its output was read.
 
 - **Why.** The Test 2 path-walk panel was made without a coverage file, so it says "GRCh38" where path-walk had not compared a haplotype.
 - **What.** If the share of scored positions in those stretches is not negligible, the saved calls of both panels are scored again with the vcfeval settings of Test 2, only where path-walk had compared all 40 panel haplotypes. Nothing is called or genotyped again.
 - **Reporting.** The original and the restricted numbers are both reported, side by side, whatever they show.
 - **Status.** The follow-up is not registered. The registered verdict of [Test 2](FRONTIER_REALISTIC2.md) and its published numbers do not change.
 - **Limit.** The graph of Test 2 is gone, so the stretches come from the second build of the same graph.
+
+### What path-walk left out
+
+In the second build, path-walk (arms B and D) did not compare 4.4 Mb of the 116 Mb (3.8%), all at the outer ends of the haplotypes. In 30 of the 40 haplotypes, from 18 of the 20 people, more than 50 kb was left out, at most 231 kb. The VCF gives GRCh38 there and never a missing genotype. The assembly shows a different sequence in at least 289 segments (0.5 Mb) of 14 haplotypes from 13 people. This is a lower bound, because the assembly could not be placed everywhere.
+
+The Test 2 panel has the same fault. At its records in these stretches it says "GRCh38" for an uncompared haplotype 11,596 times and "missing" never. The deconstruct panel says "missing" 8,997 times, "GRCh38" 4,805 times and gives a change 199 times.
+
+The stretches come from a rebuilt graph, so they only approximate those of the panel that Test 2 used. The two agree as far as can be checked: in the archived path-walk VCF, no haplotype has a change outside its compared stretch.
+
+### Share of the scored positions
+
+| Records of the 11 people | In duplications, where at least one haplotype was not compared | Outside duplications |
+|---|---|---|
+| Truth | 2,621 of 20,456 (12.8%; per person 4.5% to 23.8%) | 0.4% |
+| Deconstruct calls | 2,438 of 19,349 (12.6%) | 0.4% |
+| Path-walk calls | 2,416 of 19,687 (12.3%) | 0.4% |
+
+This is not negligible, so the follow-up score was run. Its first step repeated all counts that Test 2 had saved.
+
+### The follow-up score: original and restricted
+
+F1 is the mean over the 11 people, in genotype-match mode. The gain is path-walk minus deconstruct in F1 points.
+
+| Region | Scored | Deconstruct F1 | Path-walk F1 | Median gain | Lowest to highest | 95% interval of the mean gain | People with a gain |
+|---|---|---|---|---|---|---|---|
+| In duplications | Original | 0.753 | 0.812 | 5.95 | 0.81 to 12.30 | 3.82 to 7.97 | 11 of 11 |
+| In duplications | Restricted | 0.752 | 0.819 | 7.36 | 0.83 to 13.34 | 4.44 to 9.01 | 11 of 11 |
+| Outside duplications | Original | 0.905 | 0.891 | -1.55 | -2.20 to -0.35 | -1.78 to -1.01 | 0 of 11 |
+| Outside duplications | Restricted | 0.905 | 0.891 | -1.55 | -2.20 to -0.34 | -1.78 to -1.01 | 0 of 11 |
+
+- **The fault did not create the gain of path-walk in Test 2.** Without the affected stretches the gain is a little larger.
+- **The original numbers remain the result.** The restriction removes exactly the places where path-walk stopped comparing, so it favours path-walk by design. The restricted score cannot be quoted as a better result for path-walk.
+- **In the removed stretches path-walk has no advantage.** Both panels find about 72% of the truth records there (path-walk 1,875 and deconstruct 1,877 of 2,621).
+- The score does not show what a panel with missing genotypes in these stretches would have reached. That needs the reads genotyped again.
+
+### An open point in the export check
+
+The published check above compared each haplotype on one strand. The same exports were checked again with `--both-strands`. Besides the 289 segments, this reports 1,009 more misrepresented segments for B that lie inside the stretch it did compare, all in duplicated blocks. **They are unexplained.** The check may have matched GRCh38 to another copy than path-walk did, and it is not known which one is right. The table above therefore stays as it is, and the new totals are not a count of errors.
 
 ## The development pilot for SMN and CYP2D6
 
@@ -105,7 +143,7 @@ Until the first run, a person who failed was to be left out. The B02 task advise
 
 **What the arms do with an inversion.** This was tested on invented sequence through real graphs, with one haplotype inverted over 100 or 180 kb of 300 kb. No arm writes the inversion itself. All four report the small changes inside and outside a 100 kb inversion correctly. When the inverted part is the larger one, B and D turn the whole haplotype round and lose what lies outside it. They write it as GRCh38, which was wrong in 113 segments; A had 2 wrong segments and C none. Only path-walk's coverage file (`--covered`) says that this part was never compared, so **anyone who uses B's or D's VCF without that file is misled**. The readout uses the file and treats the part as unknown. In a more extreme case, with only 30 kb left on each side, A and C marked those parts as missing.
 
-The check of the exports used to compare one strand of each haplotype. In the pilot it also compares what the main chain leaves out (`--both-strands`) and counts it apart. The 22q11.2 results above were made without this option.
+The check of the exports used to compare one strand of each haplotype. In the pilot it also compares what the main chain leaves out (`--both-strands`) and counts it apart. The export check of 22q11.2 above was made without this option; [what the option adds there](#an-open-point-in-the-export-check) is not explained yet, so the pilot's totals need the same care.
 
 ### Who sets the thresholds
 
