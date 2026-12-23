@@ -110,7 +110,7 @@ None of these has run. Each needs one CPU machine. Jobs 1 and 2 are ready as one
 
 ## Synthetic integration (B08)
 
-On 2026-12-23 the branches of PRs 21 to 26 were merged in a local test branch, without conflicts. The first round, at 11:23 UTC, found the problems below. The second, at 13:35 UTC with the fixes in, gave 584 passed and 2 skipped (samtools). In both, `tests/test_gene_integration.py` took invented donors through the eligibility tables, the arms, the copy readout, two specialist parsers, the scorer and the independent checker. Arm A needs Docker, so arm C's records stood in for it. This shows that the modules fit together and says nothing about accuracy.
+On 2026-12-23 the branches of PRs 21 to 26 were merged in a local test branch, without conflicts. The first round, at 11:23 UTC, found the problems below. The second, at 13:35 UTC with the fixes in, gave 584 passed and 2 skipped (samtools), and 586 passed after the last readout fix. In both, `tests/test_gene_integration.py` took invented donors through the eligibility tables, the arms, the copy readout, two specialist parsers, the scorer and the independent checker. Arm A needs Docker, so arm C's records stood in for it. This shows that the modules fit together and says nothing about accuracy.
 
 | Finding | Owner | State |
 |---|---|---|
@@ -118,10 +118,10 @@ On 2026-12-23 the branches of PRs 21 to 26 were merged in a local test branch, w
 | Endpoints have different eligible donors, but the scorer expects one donor set | B08 | One bundle per endpoint, checked |
 | A 60-base replacement is a small variant to the readout and an SV to the matcher, which stops the whole run | B07 | Fixed in PR 23 (`f1aedb4`): the longer allele decides |
 | A donor with four extra bases in a run of A is also called as carrying the panel's two-base form | B07 | Fixed in PR 23 (`f1aedb4`): only k-mers that span the whole repeat count, otherwise no call |
-| A donor missing one base of a run of A is also called as carrying a panel deletion that starts just before that run | B07 | Open, one case in the random check |
+| A donor missing one base of a run of A is also called as carrying a panel deletion that starts just before that run | B07 | Fixed in PR 23 (`f65f09f`): a k-mer needs three bases beyond the variant on each side. With k = 31 a repeat can then be at most 25 bases long after the change |
 | The Cyrius parser always wrote replicate 0 | B05 | Fixed in PR 26 (`fd1cda4`) |
 
-In 400 random invented donors, weighted towards repeats, no run stopped. The matcher counted 684 of 944 planted changes on the correct copy, 107 without a copy and 150 with no record. The readout only reports changes the panel has. There were 4 false calls before the fixes and 2 after; the other counts did not change.
+In 400 random invented donors, weighted towards repeats, no run stopped. The matcher counted 684 of 944 planted changes on the correct copy, 107 without a copy and 150 with no record. The readout only reports changes the panel has. There were 4 false calls at first, 2 after `f1aedb4` and none after `f65f09f`. B07 chose the three bases while looking at these donors, then ran two other random sets: false calls went from 1 and 2 to 0, and each set lost two correct calls. A donor allele that the panel lacks can still be taken for a panel allele it matches over those bases.
 
 The integration tests are skipped until every module is on one branch. They all pass on the merged tree of 13:35 UTC.
 
