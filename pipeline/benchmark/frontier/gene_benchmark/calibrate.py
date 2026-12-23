@@ -8,9 +8,12 @@
         TRUTH_PREFIX_1.vcf/.bed and _2.vcf/.bed are the two haplotype truths of tier3/truth_calls.py.
     calibrate.py donors BUNDLE.json OUT.json [--endpoint E]
         Per-donor results of the contrast in one development bundle, one donor per family, for the next command.
-    calibrate.py families DONORS.json OUT.json [--measure M] [--events K ...] [--shrink X] [--margin M] [--studies N] [--reps N]
+    calibrate.py families DONORS.json OUT.json [--measure M] [--events K ...] [--counts COUNTS.json]
+                          [--detect N ...] [--shrink X] [--margin M] [--studies N] [--reps N]
         Draw studies of 5 to 60 families from real development donors and report how often score.py's interval
         contains the true mean, and (measure "effect") how often its lower end clears the margin.
+        COUNTS.json is a bare list of events per person; each simulated person then gets one of them, 0 included.
+        --detect N finds the smallest true gain that N families would show with 90% power.
         DONORS.json: {"effect": [{"pairs": [both arms right, only A+, only B+, neither]}, ...],
         "false_calls": [{"value": B+ minus A+}, ...]}
     calibrate.py limits BUNDLE.json RERUN.json OUT.json [--endpoint E]
@@ -33,7 +36,8 @@ import realistic  # noqa: E402
 from gene_benchmark import match, score  # noqa: E402
 
 GRID = {"CLUSTER_GAP": (10, 20, 50, 100, 200), "MAX_ITEMS": (6, 8, 10, 12), "JOIN_GAP": (0, 10, 30, 50)}
-FAMILIES = (5, 8, 10, 12, 15, 20, 25, 30, 40, 60)
+GAINS = [g / 100 for g in range(2, 51)]
+FAMILIES = (5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 59, 60)
 FLOOR = {"effect": 0.01, "wrong_copy": 0.01, "lost_coverage": 0.01, "false_calls": 0.1}   # smallest margin or limit used
 CEILING = {"wrong_copy": 0.05, "lost_coverage": 0.05, "false_calls": 0.5}   # a noisier harm gets no limit
 WINDOW, EDGE = 10_000, 1_000   # bp; windows are cut only where no record lies within EDGE
@@ -235,54 +239,84 @@ def limits(b, again, e):
 
 # ---- number of families ----
 
-def study(donors, n, events, shrink, rng):
-    """One simulated study: n families drawn from real donors, each with K events (its own number if None).
-    The share of events on which the arms disagree is kept; shrink reduces the gain within it."""
+def gain(d):
+    _, a, b, _ = d["pairs"]
+    return (b - a) / sum(d["pairs"])
+
+
+def study(donors, n, events, scale, rng):
+    """One simulated study: n families drawn from real donors, each with K events, a number drawn from a list, or its
+    own number (None). A person without events is recruited and gives no value, as in score.py. scale multiplies each
+    donor's gain; the share of events on which the arms disagree stays, unless the gain needs more."""
     values = {}
     for i in range(n):
         d = rng.choice(donors)
         if "value" in d:
             values[i] = d["value"]
             continue
-        _, a, b, _ = d["pairs"]
-        m = sum(d["pairs"])
-        k, split, win = events or m, (a + b) / m, (a + b + shrink * (b - a)) / (2 * m)
-        draws = [rng.random() for _ in range(k)]
-        values[i] = (sum(r < win for r in draws) - sum(win <= r < split for r in draws)) / k
+        m, g = sum(d["pairs"]), max(-1, min(1, scale * gain(d)))
+        k = rng.choice(events) if isinstance(events, list) else events or m
+        split = max((d["pairs"][1] + d["pairs"][2]) / m, abs(g))
+        win = (split + g) / 2
+        if k:
+            draws = [rng.random() for _ in range(k)]
+            values[i] = (sum(r < win for r in draws) - sum(win <= r < split for r in draws)) / k
     return values
 
 
+def cell(donors, measure, n, events, scale, true, margin, studies, reps, seed):
+    """Coverage of the true mean, and power for the effect, over simulated studies of n families."""
+    hold, clear, differ, rng = 0, 0, [], random.Random(f"{seed} {n} {events if not isinstance(events, list) else 'counts'}")
+    for i in range(studies):
+        r = score.cluster_mean(study(donors, n, events, scale, rng), range(n), seed + i, reps, 0.05, 1,
+                               bound=score.BOUND[measure])
+        if r["low"] is not None:   # no interval counts as a miss
+            hold += r["low"] <= true <= r["high"]
+            clear += r["low"] > margin
+        differ.append(r["informative_families"])
+    out = {"events": "counts" if isinstance(events, list) else events, "families": n, "coverage": hold / studies}
+    if measure == "effect":   # 95% of studies have at least this many families in which the arms differ
+        out.update(power=clear / studies, informative_families=sorted(differ)[int(0.05 * studies)])
+    return out
+
+
+def detectable(donors, n, events, margin, studies, reps, seed):
+    """The smallest gain of GAINS with 90% power at n families, by bisection, or None if the largest has less."""
+    mean = sum(map(gain, donors)) / len(donors)
+    match.must(mean > 0, "the development gain must be positive to be scaled")
+
+    def power(g):
+        return cell(donors, "effect", n, events, g / mean, g, margin, studies, reps, seed)["power"]
+    lo, hi = 0, len(GAINS)
+    while lo < hi:
+        mid = (lo + hi) // 2
+        lo, hi = (lo, mid) if power(GAINS[mid]) >= 0.9 else (mid + 1, hi)
+    return GAINS[lo] if lo < len(GAINS) else None
+
+
 def families(donors, measure="effect", events=(None,), shrink=0.5, margin=0.01, studies=2000, reps=1000, seed=20261223,
-             sizes=FAMILIES):
+             sizes=FAMILIES, detect=()):
     match.must(donors, "no donor to draw from")
+    out = {"measure": measure, "donors": len(donors), "studies": studies, "reps": reps, "seed": seed}
     if measure == "effect":
         match.must(all(sum(d["pairs"]) for d in donors), "every donor needs at least one event")
-        true = shrink * sum((d["pairs"][2] - d["pairs"][1]) / sum(d["pairs"]) for d in donors) / len(donors)
+        true = shrink * sum(map(gain, donors)) / len(donors)
+        out.update(true_mean=true, margin=margin, shrink=shrink,
+                   missed_by_a=sum(1 - sum(d["pairs"][:2]) / sum(d["pairs"]) for d in donors) / len(donors),
+                   disagreement=sum(sum(d["pairs"][1:3]) / sum(d["pairs"]) for d in donors) / len(donors))
     else:
         true, events = sum(d["value"] for d in donors) / len(donors), (None,)
-    out, rng = {"measure": measure, "donors": len(donors), "true_mean": true, "studies": studies, "reps": reps,
-                "seed": seed, "cells": []}, random.Random(seed)
-    if measure == "effect":
-        out.update(margin=margin, shrink=shrink)
+        out["true_mean"] = true
+    out["cells"], out["choice"], out["smallest_detectable_gain"] = [], {}, []
     for k in events:
-        for n in sizes:
-            hold, clear, differ = 0, 0, []
-            for i in range(studies):
-                r = score.cluster_mean(study(donors, n, k, shrink, rng), range(n), seed + i, reps, 0.05, 1,
-                                       bound=score.BOUND[measure])
-                if r["low"] is not None:   # no interval counts as a miss
-                    hold += r["low"] <= true <= r["high"]
-                    clear += r["low"] > margin
-                differ.append(r["informative_families"])
-            cell = {"events": k, "families": n, "coverage": hold / studies}
-            if measure == "effect":   # 95% of studies have at least this many families in which the arms differ
-                cell.update(power=clear / studies, informative_families=sorted(differ)[int(0.05 * studies)])
-            out["cells"].append(cell)
-    out["choice"] = {}
-    for k in events:
-        cells = [c for c in out["cells"] if c["events"] == k]
-        out["choice"][str(k)] = next((c for i, c in enumerate(cells) if c.get("power", 1) >= 0.9
-                                      and all(d["coverage"] >= 0.93 for d in cells[i:])), None)
+        name = "counts" if isinstance(k, list) else str(k)
+        cells = [cell(donors, measure, n, k, shrink, true, margin, studies, reps, seed) for n in sizes]
+        out["cells"] += cells
+        out["choice"][name] = next((c for i, c in enumerate(cells) if c.get("power", 1) >= 0.9
+                                    and all(d["coverage"] >= 0.93 for d in cells[i:])), None)
+        if measure == "effect":
+            out["smallest_detectable_gain"] += [{"events": name, "families": n, "gain": detectable(
+                donors, n, k, margin, studies, reps, seed)} for n in detect]
     return out
 
 
@@ -297,6 +331,8 @@ def main(argv=None):
     f.add_argument("donors"), f.add_argument("out")
     f.add_argument("--measure", choices=("effect", *score.HARMS), default="effect")
     f.add_argument("--events", type=int, nargs="*", default=[])
+    f.add_argument("--counts")
+    f.add_argument("--detect", type=int, nargs="*", default=[])
     for name, kind, default in (("shrink", float, 0.5), ("margin", float, 0.01), ("studies", int, 2000), ("reps", int, 1000)):
         f.add_argument("--" + name, type=kind, default=default)
     for cmd, files in (("donors", ("bundle",)), ("limits", ("bundle", "rerun"))):
@@ -317,7 +353,11 @@ def main(argv=None):
             with open(a.donors, "w") as fh:
                 json.dump({"effect": rows}, fh)
     elif a.cmd == "families":
-        res = families(load(a.donors)[a.measure], a.measure, [None, *a.events], a.shrink, a.margin, a.studies, a.reps)
+        counts = load(a.counts) if a.counts else None
+        match.must(counts is None or counts and all(type(k) is int and k >= 0 for k in counts) and any(counts),
+                   "COUNTS.json must be a list of whole numbers, not all 0")
+        res = families(load(a.donors)[a.measure], a.measure, [counts] if counts else [None, *a.events], a.shrink,
+                       a.margin, a.studies, a.reps, detect=a.detect)
     elif a.cmd == "donors":
         res = donors(load(a.bundle), a.endpoint)
     else:
