@@ -154,6 +154,21 @@ These are not eligible donors. Permission, sample identity, kinship and label re
 
 A variant is usable when it is shorter than 50 bases, lies outside the repeat mask, has no Flagger or NucFlag mark (including NucFlag's HET mark), and lies where Flagger could judge with HiFi or ONT. The count has two known gaps. It does not check read depth, whose threshold is not set, or the copy total against an independent measurement.
 
+Run on 23 December 2026 at commit 2dd49eb, on Google Cloud ([`smn_variant_count.json`](../results/gene_benchmark/smn_variant_count.json)). Of 78 people, 38 had both haplotypes anchored at 20 kb. The table counts distinct usable variants in those 38, once per gene and person.
+
+| Gene | Minimum | Quartiles | Maximum | None | At least 10 | At least 30 | At least 100 |
+|---|---|---|---|---|---|---|---|
+| SMN1 | 0 | 11, 17.5, 27.5 | 46 | 4 | 33 | 8 | 0 |
+| SMN2 | 0 | 12, 13, 19 | 37 | 7 | 30 | 2 | 0 |
+| Both | 0 | 24, 36.5, 45.75 | 59 | 3 | 35 | 23 | 0 |
+| Both, without bases that only match the other gene | 0 | 20, 28.5, 39.75 | 48 | 3 | 35 | 19 | 0 |
+
+Nobody reached 100. Counting every difference, including those in repeats and unchecked sequence, gives a median of 65 and a maximum of 118, and 2 of the 38 people reach 100. The three people with no usable variant do carry differences, but Flagger could not judge their copies.
+
+Of the 184 copies on 103 anchored haplotypes, 113 were named SMN1, 70 SMN2 and one stayed unnamed. The place on the chromosome pointed to the other gene for 35 copies, and the exon 7 base did for 8. Three SMN2 copies have the same 6,310-base deletion, which removes the exon 7 base.
+
+These people were chosen for this project's panels. They are not a random sample, and the candidates may differ.
+
 ## Limits and open questions
 
 - All 144 people appear in the Cyrius paper, 64 are in the set reported by SMNCopyNumberCaller and 39 in Parascopy's Table 1. None of them is new to those tools.

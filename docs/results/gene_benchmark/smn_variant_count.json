@@ -1,0 +1,121 @@
+{
+ "what": "Usable SMN small variants per person, in 78 people this project had already used. No candidate donor was read. Counts only.",
+ "run": {
+  "date": "2026-12-23",
+  "backend": "gcp",
+  "commit": "2dd49eb2f1933ccfa9172d722efd428da679d855",
+  "script": "pipeline/benchmark/frontier/gene_benchmark/variant_count.py"
+ },
+ "note": "Three of the 11 SMN2 copies flagged marker_of_other_gene have a 6,310-base deletion that covers the exon 7 base, so they carry no marker. The script was corrected after this run; names and variant counts do not depend on it.",
+ "min_unique": 20000,
+ "margin": 10,
+ "repeat_bases_left_out": {
+  "SMN1": 3255,
+  "SMN2": 2800
+ },
+ "gene_bases": {
+  "SMN1": 27929,
+  "SMN2": 27927
+ },
+ "people": 78,
+ "haplotypes_by_reason": {
+  "passes": 103,
+  "gap": 7,
+  "nucflag": 28,
+  "missing_file": 8,
+  "copies_on_several_contigs": 5,
+  "flagger_hifi": 3,
+  "flagger_ont": 1,
+  "unique_sequence_not_reached": 1
+ },
+ "people_with_both_haplotypes_anchored": 38,
+ "people_with_an_unnamed_copy": 1,
+ "haplotypes_with_another_copy_count_by_shared_words": 0,
+ "judged_haplotypes_by_copy_number": {
+  "2": 81,
+  "1": 22
+ },
+ "judged_haplotypes_with_unknown_direction": 2,
+ "copies_on_judged_haplotypes_by_name": {
+  "SMN2": 70,
+  "SMN1": 113,
+  "unnamed": 1
+ },
+ "copy_flags": {
+  "SMN2:inverted": 51,
+  "SMN2:place_of_other_gene": 11,
+  "SMN2:marker_of_other_gene": 11,
+  "SMN1:place_of_other_gene": 24,
+  "SMN1:inverted": 33,
+  "unnamed:inverted": 1
+ },
+ "differences_on_named_copies_by_class": {
+  "repeat": 1404,
+  "usable": 1734,
+  "50_bases_or_more": 1,
+  "not_checked": 198,
+  "flagged": 63
+ },
+ "usable_distinct_variants_per_person": {
+  "SMN1": {
+   "people": 38,
+   "min": 0,
+   "q1": 11.0,
+   "median": 17.5,
+   "q3": 27.5,
+   "max": 46,
+   "none": 4,
+   "at_least_10": 33,
+   "at_least_30": 8,
+   "at_least_100": 0
+  },
+  "SMN2": {
+   "people": 38,
+   "min": 0,
+   "q1": 12.0,
+   "median": 13.0,
+   "q3": 19.0,
+   "max": 37,
+   "none": 7,
+   "at_least_10": 30,
+   "at_least_30": 2,
+   "at_least_100": 0
+  },
+  "both": {
+   "people": 38,
+   "min": 0,
+   "q1": 24.0,
+   "median": 36.5,
+   "q3": 45.75,
+   "max": 59,
+   "none": 3,
+   "at_least_10": 35,
+   "at_least_30": 23,
+   "at_least_100": 0
+  },
+  "both_without_partner_bases": {
+   "people": 38,
+   "min": 0,
+   "q1": 20.0,
+   "median": 28.5,
+   "q3": 39.75,
+   "max": 48,
+   "none": 3,
+   "at_least_10": 35,
+   "at_least_30": 19,
+   "at_least_100": 0
+  }
+ },
+ "checks_after_the_run": {
+  "distinct_variants_of_every_class_per_person": {
+   "people": 38,
+   "min": 22,
+   "q1": 46.25,
+   "median": 65.0,
+   "q3": 81.75,
+   "max": 118,
+   "at_least_100": 2
+  },
+  "people_with_no_usable_variant_because_the_copies_were_not_checked": 3
+ }
+}

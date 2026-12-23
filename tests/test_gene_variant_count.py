@@ -111,6 +111,13 @@ def test_a_missed_copy_and_an_unknown_direction_are_noticed(small_world):
     assert small_world(dna(20000) + GENE2 + MIDDLE + GENE1 + RIGHT, [20000, 45000])[0]["direction"] == "+"
 
 
+def test_a_deletion_over_exon_7_leaves_no_marker(small_world):
+    whole, gone = GENE2, edit(GENE2, (1900, 300, ""))
+    for gene2, flags in ((whole, []), (edit(whole, (2000, 1, "C")), ["marker_of_other_gene"]), (gone, [])):
+        hap, _ = small_world(LEFT + gene2 + MIDDLE + GENE1 + RIGHT, [20000, 40000 + len(gene2)])
+        assert hap["copies"][0][0::2][:2] == ("SMN2", flags)
+
+
 def test_spread_hides_very_small_groups():
     assert v.spread([1, 2]) == {"people": 2}
     s = v.spread([0, 1, 30, 99, 100])

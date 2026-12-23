@@ -266,8 +266,9 @@ def haplotype(donor, hap, min_unique, windows, repeats):
         ok = None not in by_gene.values()
         marker = None
         if ok:
-            there = [d for d in by_gene["SMN1"][0] if d[0] == MARKER - GENES["SMN1"][0] + FLANK]
-            marker = "SMN1" if not there else "SMN2" if there[0][1:] == ("C", "T") else None
+            at = MARKER - GENES["SMN1"][0] + FLANK
+            there = [d for d in by_gene["SMN1"][0] if d[0] <= at < d[0] + max(1, len(d[1]))]  # or a deletion
+            marker = "SMN1" if not there else "SMN2" if there == [(at, "C", "T")] else None
         described.append({"downstream": downstream_gene(by_gene) if ok else None, "place": place, "marker": marker,
                           "inverted": None if sign is None else along != (sign == "+"),
                           "by_gene": by_gene if ok else None,
