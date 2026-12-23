@@ -54,8 +54,9 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_E4.md](frontier/FRONTIER_E4.md) | Excess-copy map (E4), released-graph locus consistency (E2b), HPRC partition reconstruction (E2c, not run); pre-registered, frozen and run 2026-12-13: E4 passes narrowly, no gain over the SD annotation | `frontier_runs/frontier_e4_*.json` |
 | [FRONTIER_E6.md](frontier/FRONTIER_E6.md) | Cost of 100-haplotype builds at 17q21.31 (monolithic, `-x auto`, chunked), stitch memory, and the reproducibility floor as graph edit distance; analysis plan fixed 2026-12-13 before the runs; run the same day | `tier4_runs/tier4_e6_*.json`, `frontier_runs/frontier_e6.json` |
 | [FRONTIER_GENE_BENCHMARK.md](frontier/FRONTIER_GENE_BENCHMARK.md) | Does a recovered variant belong to the reported copy of SMN1/SMN2 or CYP2D6? Protocol 0.1, baseline and plan changes; no accuracy results yet | `gene_benchmark/baseline.json`, `audit_22q_*.json` |
+| [FRONTIER_GENE_ARMS.md](frontier/FRONTIER_GENE_ARMS.md) | Gene benchmark: does each arm's export still spell the assemblies it came from? Development graph at 22q11.2, no accuracy result | `gene_benchmark/arms_22q.json`, `rebuild_22q.json` |
 | [FRONTIER_GENE_REFERENCE.md](frontier/FRONTIER_GENE_REFERENCE.md) | Gene benchmark: what counts as reference evidence for a gene copy (draft, no label opened) | `gene_benchmark/eligibility.json`, `smn_variant_count.json` |
-| [FRONTIER_GENE_SCORING.md](frontier/FRONTIER_GENE_SCORING.md) | Gene benchmark: matching and scoring rules (draft, not frozen) | `gene_benchmark/constants_22q_run*.json`, `families_22q_run*.json` |
+| [FRONTIER_GENE_SCORING.md](frontier/FRONTIER_GENE_SCORING.md) | Gene benchmark: matching and scoring rules (draft, not frozen) | `gene_benchmark/constants_22q_run*.json`, `families_22q_run*.json`, `families_smn_counts_*.json` |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper
