@@ -248,7 +248,7 @@ BUNDLE.json has seven parts, and one optional:
 | `reference`, `prediction`, `execution` | `schema.py` rows. For a failed or unsupported cell the prediction row is optional and must repeat the execution status |
 | `cannot_report` | optional, {endpoint: {arm: [specimens]}}: the reference value uses an allele the tool's dictionary lacks |
 
-Development bundles also feed `calibrate.py`: `donors` lists the per-donor results, `families` simulates studies from them, and `limits` compares two graph builds. The usage text at the top of the file has the exact commands.
+Development bundles also feed `calibrate.py`: `donors` lists the per-donor results, `families` simulates studies from them, `limits` compares two graph builds, and `readout` picks the pilot's readout rule. The usage text at the top of the file has the exact commands.
 
 The report has aggregate counts. The ledger and bundle name specimens and stay in the private workspace. Small counts in the report still need disclosure review before release.
 
@@ -260,4 +260,5 @@ The run stops on a family that crosses partitions, two specimens of one donor, a
 - One graph replicate is scored per run. A rule for combining replicates must be registered first if graph variability turns out to matter.
 - The 10 bp cluster gap, the limit of 6 changes and the 10 bp false-call gap come from 22q11.2, where joint matches are rare. SMN calls may need other values.
 - The family simulation draws one donor per family, so it does not model relatives in the same study. It reuses the no-call and failure rates of the development donors and adds none.
+- Precision in the report includes right claims made where the mask is closed, while wrong claims there are only "unresolved". It can therefore look too high in people with a small mask. The low and high bounds printed beside it cover this. The pilot's error share leaves such claims out.
 - A hybrid copy has no window of its own unless B02 supplies one. Until then, extra claims on it are unverified.
