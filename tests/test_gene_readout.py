@@ -417,6 +417,7 @@ def test_a_long_insertion_is_called_and_flagged_and_its_near_twin_is_not():
     calls = [[(p, p, "", x)] for x in (ins, twin)]
     _, _, rows = run(export(*calls), sample([G1[:NEAR] + ins + G1[NEAR:], G1], [G2, G2]))
     got = {r["variant"]["alt"]: r for r in rows}
+    ins, twin = (ce.places(R, p, p, x, S1)[0][2] for x in (ins, twin))   # rows name the first of the equal places
     assert got[ins]["value"] == "present" and got[twin]["value"] is None
     assert all("allele_not_spanned" in r["qc_flags"] and r["endpoint"] == "smn.sv" for r in rows)
 
