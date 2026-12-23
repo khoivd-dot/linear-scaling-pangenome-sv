@@ -208,6 +208,35 @@ Applied on 23 December 2026: 38 people qualify under point 1. By SMN and CYP2D6 
 
 The pilot has no independent reference. Its answers come from the same assemblies that other people of this kind contribute to the panel, so it can measure cost, failures and thresholds, and it cannot support a claim about accuracy.
 
+## The reference for the development pilot
+
+Written on 23 December 2026, before any pilot person's reference was made. [`person_reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/person_reference.py) carries it out on the copies that `variant_count.py` reads and names. B06 confirmed that its scorer takes the format.
+
+**Windows.** Each locus has one window of two sequences, the GRCh38 spans of its two genes. They are aligned the same way as a person's copies. Only bases that the alignment pairs are treated as the same place, so a stretch it cannot read has no partner.
+
+**Changes.** There is one row for each change on each gene. Its dose is the number of physical copies that carry it, and `haplotypes` names those copies.
+
+| What the assembly shows | Row |
+|---|---|
+| The change on a copy without a flag, and every copy of the gene readable there | `resolved`, with its dose |
+| The same, but another copy is not readable there or the mask is closed | `partial`: present on this gene, dose unknown |
+| The change only in flagged or unchecked sequence | `unresolved` |
+| The change in the shared repeat mask | `out_of_scope` |
+| 50 bases or more, crossing an end of the gene, or on a hybrid copy | No row |
+
+**Mask.** A gene is open where all of its copies were read, checked and not flagged. It is closed in the repeat mask, at changes of 50 bases or more and at changes that cross an end of the gene. A gene the person does not have stays open, because any call on it is wrong. The whole locus is closed when a copy has no name or is a hybrid, when the annotation missed a copy, or when the copy total is in doubt.
+
+**Copy total.** The rules above ask for a measurement that the assembly did not contribute to. For the pilot it comes from the person's 1000 Genomes short reads:
+
+1. Take the 31-base words that occur once in each of the two GRCh38 genes, and count how often the reads hold each one. Reads mapped to the two genes, to 200 kb of single-copy sequence beside the SMN block and to the chromosome's alternate contigs are used, whatever their mapping quality.
+2. Twice the median count, divided by the median count of the words of the single-copy sequence, is the uncorrected number of copies.
+3. Divide it by the median, over everyone measured at that locus, of the uncorrected number over the assembly's number. This removes shifts that all people share, such as GC content. It assumes that most assemblies have the right number, and it needs at least five people.
+4. The total agrees when the result is less than half a copy from the assembly's number.
+
+These are the same reads that the arms are tested on. No arm's calls are used, but the check is not independent evidence in the sense of the plan. Each row says so in `dependence` and carries the class `shared_molecules`, which cannot support a claim about accuracy. The final set needs another source.
+
+**Who sees it.** People appear under random codes, and the custodian keeps the table of codes. The reference of the four thresholds people goes to the scoring thread. The reference of the four test people stays with the custodian until the calls for them are finished and their checksums are recorded.
+
 ## Limits and open questions
 
 - All 144 people appear in the Cyrius paper, 64 are in the set reported by SMNCopyNumberCaller and 39 in Parascopy's Table 1. None of them is new to those tools.
