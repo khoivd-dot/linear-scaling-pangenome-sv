@@ -1,6 +1,6 @@
 # Gene benchmark: scoring rules and adjudication plan (B06)
 
-Status: **draft, not frozen.** The rules below are implemented and tested on invented data. No human variant call has been scored. They freeze when Khoa approves them, before any calibration or final label is opened. After that, changes go in a Deviations section.
+Status: **draft, not frozen.** The rules below are implemented and tested on invented data. Real calls have been used once, on 22q11.2 development data, to choose three matching settings. No SMN or CYP2D6 call has been scored. They freeze when Khoa approves them, before any calibration or final label is opened. After that, changes go in a Deviations section.
 
 Code, in `pipeline/benchmark/frontier/gene_benchmark/`: `match.py` compares calls with the reference, `score.py` counts and estimates, `check_results.py` rechecks a finished report without using either, `calibrate.py` measures on development data what the open rules need. Row formats and the names of arms and endpoints are in `schema.py`. Tests: `tests/test_gene_score.py`, `tests/test_gene_calibrate.py`.
 
@@ -26,7 +26,7 @@ N*ᵢ* includes events the arm missed, did not call, put on the wrong copy or lo
 - Several records match one unit jointly only if they are known to share a haplotype. If they would match but are unphased, the unit is `missed.unphased` and the calls are unverified.
 - Two different edits that touch the same bases of one haplotype earn no credit (`missed.conflict`, `conflict_call`).
 - A change moves between copies only where the copies align and have the same reference bases. At a position where SMN1 and SMN2 differ, a change on one is a different change on the other.
-- Joint search stops at 10 changes per side within one cluster. Units beyond that are `missed.search_limit` and counted separately.
+- Joint search stops at 8 changes per side within one cluster. Units beyond that are `missed.search_limit` and counted separately.
 
 **Copy second, one to one.** Each reference unit ends in one class:
 
@@ -85,8 +85,8 @@ Only development people are used. The values are fixed before any calibration or
 
 | Open rule | Real data it needs | How the value follows |
 |---|---|---|
-| Cluster gap (now 50 bp) | calls and phased truth of development people | the smallest of 10, 20, 50, 100 and 200 bp whose number of matched units is within 0.1% of all units of the best one |
-| Changes per joint search (now 10) | the same | the smallest of 6, 8, 10 and 12 that leaves at most 0.5% of units as `missed.search_limit`. If none does, the search itself has to change |
+| Cluster gap (was 50 bp) | calls and phased truth of development people | the smallest of 10, 20, 50, 100 and 200 bp whose number of matched units is within 0.1% of all units of the best one |
+| Changes per joint search (was 10) | the same | the smallest of 6, 8, 10 and 12 that leaves at most 0.5% of units as `missed.search_limit`. If none does, the search itself has to change |
 | False-call gap (now 10 bp) | the same | 10 bp stays if the arm with more false calls is the same at 0, 10, 30 and 50 bp. Otherwise false calls are reported at all four gaps and decide nothing |
 | `over_placed` counts as wrong | SMN and CYP2D6 development calls, with raw-read review of up to 100 randomly drawn `over_placed` units | the strict rule stays if the review confirms that the extra copy lacks the change in at least 95% of the units it can settle. Otherwise the reference is not good enough to say so, and these units become `placement_unverified` |
 | `benefit_margin` | A+ and B+ run again on the same development donors with the second graph build, which the pilot estimate already includes | the larger of 0.01 and the upper 95% bound, over families, of the rerun noise. 0.01 is the smallest gain that counted in the pre-registered 22q11.2 tests, there on F1 |
@@ -102,6 +102,24 @@ Rerun noise is the mean, over donors, of the absolute change in B+ minus A+ when
 If the minimum number of families is larger than the number B01 finds eligible, the primary comparison is reported as exploratory. The number is not lowered to fit.
 
 **What 22q11.2 can settle now.** `calibrate_22q.sh` runs the first three rows on the archived Test 2 calls of ten HPRC people and their phased assembly truth. It also runs the family simulation on their recall inside segmental duplications, as a trial of the interval. These people and their results have been seen before, so they are development data only. The region has no SMN or CYP2D6 copy to assign, so it says nothing about `over_placed` or about the size of any margin. The three matching constants are checked again on SMN development calls before the freeze.
+
+### First result: 22q11.2, 2026-12-23
+
+`calibrate_22q.sh` ran once on Google Cloud, on ten people with 56,363 true small changes, each looked for in two call sets (112,726 in all). Files: `constants_22q_run1.json` and `families_22q_run1.json` in `docs/results/gene_benchmark/`.
+
+| Setting | What the calls showed | Value by the rule |
+|---|---|---|
+| Cluster gap | 95,375 matched at 10 bp, 95,367 at 50 bp, 95,305 at 200 bp. All lie within the allowed 0.1% (113) | 10 bp |
+| Changes per joint search | over the limit: 0.64% at 6, 0.46% at 8, 0.33% at 10, 0.21% at 12 | 8 |
+| False-call gap | the standard panel makes more false calls than path-walk at 0, 10, 30 and 50 bp | 10 bp |
+
+`match.py` now uses these values. They were tested one at a time from the old settings. Together they cannot put more units over the limit than 8 changes did at 50 bp, because a smaller gap only splits clusters. The settings hardly matter here: they move at most 70 of 112,726 matches.
+
+As a check on the matcher, path-walk's recall inside segmental duplications exceeds the standard panel's by 6.0 points here (77.1% to 83.1%), against 6.4 points in the committed vcfeval results for the same people (71.5% to 77.9%). vcfeval also requires the right genotype, so its levels are expected to be lower.
+
+**Families, first version.** With about 2,000 changes per person, 20 families met both targets. With 1, 3 or 10 changes per person, no size up to 60 did, and power stayed at or below 14%. This version drew the two arms' errors independently. That is wrong for two methods run on the same reads, and it understates power, so the numbers are not used.
+
+**Correction made after seeing that result.** The simulation now takes the events on which the two arms really disagree and keeps that share when the gain is halved. It also tries 30 and 100 changes per person. The targets are unchanged. It has to be run again.
 
 ## Adjudication plan (for B12)
 
@@ -141,6 +159,6 @@ The run stops on a family that crosses partitions, two specimens of one donor, a
 
 - Phase between separate events (cis or trans) is not scored for small variants. `phase_supported` is always null.
 - One graph replicate is scored per run. A rule for combining replicates must be registered first if graph variability turns out to matter.
-- The 50 bp cluster gap, the limit of 10 changes and the 10 bp false-call gap are provisional choices, not measured values.
+- The 10 bp cluster gap, the limit of 8 changes and the 10 bp false-call gap come from 22q11.2, where joint matches are rare. SMN calls may need other values.
 - The family simulation draws one donor per family, so it does not model relatives in the same study. It reuses the no-call and failure rates of the development donors and adds none.
 - A hybrid copy has no window of its own unless B02 supplies one. Until then, extra claims on it are unverified.

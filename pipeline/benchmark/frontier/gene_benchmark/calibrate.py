@@ -1,16 +1,18 @@
 #!/usr/bin/env python3
 """Gene benchmark B06/B09: measure on development data what the open scoring rules need.
 
-    calibrate.py constants REF.fa CHROM OUT.json --person TRUTH_PREFIX SEGDUPS_OR_- ARM=CALLS.vcf [ARM=CALLS.vcf ...]
+    calibrate.py constants REF.fa CHROM OUT.json [--donors DONORS.json] --person TRUTH_PREFIX SEGDUPS_OR_- ARM=CALLS.vcf [ARM=CALLS.vcf ...]
                                                  [--person ...]
         Match real calls of development people again under other matching constants (GRID) and count what changes.
+        --donors also writes, for the "families" command, what the first two arms found in segmental duplications.
         TRUTH_PREFIX_1.vcf/.bed and _2.vcf/.bed are the two haplotype truths of tier3/truth_calls.py.
     calibrate.py donors BUNDLE.json OUT.json [--endpoint E]
         Per-donor results of the contrast in one development bundle, one donor per family, for the next command.
     calibrate.py families DONORS.json OUT.json [--measure M] [--events K ...] [--shrink X] [--margin M] [--studies N] [--reps N]
         Draw studies of 5 to 60 families from real development donors and report how often score.py's interval
         contains the true mean, and (measure "effect") how often its lower end clears the margin.
-        DONORS.json: {"effect": [{"a": [correct, events], "b": [correct, events]}, ...], "false_calls": [{"value": 1}, ...]}
+        DONORS.json: {"effect": [{"pairs": [both arms right, only A+, only B+, neither]}, ...],
+        "false_calls": [{"value": B+ minus A+}, ...]}
     calibrate.py limits BUNDLE.json RERUN.json OUT.json [--endpoint E]
         The same development donors scored with two graph builds: rerun noise, and the margin and limits it gives.
 
@@ -105,8 +107,9 @@ def cut(rows, size):
 # ---- matching constants ----
 
 def matched(chrom, seq, truth, calls, mask, sd):
-    """Counts of one person and arm under match.py's present constants, in and outside segmental duplications."""
-    n = collections.Counter()
+    """Counts of one person and arm under match.py's present constants, in and outside segmental duplications, and
+    {unit: found} for the units inside them."""
+    n, found = collections.Counter(), {}
     spans = cut(truth + calls, len(seq))
     put = {"unit_key": collections.defaultdict(list), "prediction_key": collections.defaultdict(list)}
     for r in truth + calls:
@@ -119,10 +122,18 @@ def matched(chrom, seq, truth, calls, mask, sd):
         for m in match.match_window({chrom: w}, put["unit_key"][k], put["prediction_key"][k], mask):
             place = "sd" if realistic.inside(chrom, at[(m["truth_keys"] or m["prediction_keys"])[0]], sd) else "other"
             n[place, m["class"]] += 1
-    return n
+            if place == "sd" and m["truth_keys"]:
+                found[m["truth_keys"][0]] = m["class"] in match.FOUND
+    return n, found
 
 
-def constants(ref_fa, chrom, people):
+def pairs(units):
+    """[both, only a, only b, neither] of (a right, b right) pairs."""
+    n = collections.Counter(units)
+    return [n[True, True], n[True, False], n[False, True], n[False, False]]
+
+
+def constants(ref_fa, chrom, people, donors=None):
     """People: [(truth prefix, segdup BED or None, {arm: calls VCF})]. One constant is changed at a time."""
     seq = dict(realistic.read_fasta(ref_fa))[chrom]
     data, repeats = [], 0
@@ -133,6 +144,7 @@ def constants(ref_fa, chrom, people):
         sd = realistic.read_bed(segdups, chrom) if segdups else []
         data.append((truth, mask, sd, {a: read_calls(p, chrom, seq) for a, p in arms.items()}))
     base = {k: getattr(match, k) for k in GRID}
+    donors = [] if donors is None else donors
     out = {"people": len(people), "truth_units": sum(len(t) for t, *_ in data),
            "truth_records_repeated_on_a_haplotype": repeats, "base": base, "settings": []}
     for name, value in [(None, None)] + [(k, v) for k, vs in GRID.items() for v in vs if v != base[k]]:
@@ -141,8 +153,13 @@ def constants(ref_fa, chrom, people):
         try:
             begun, arms = time.time(), collections.defaultdict(collections.Counter)
             for truth, mask, sd, calls in data:
+                hits = []
                 for a, rows in calls.items():
-                    arms[a] += matched(chrom, seq, truth, rows, mask, sd)
+                    n, found = matched(chrom, seq, truth, rows, mask, sd)
+                    arms[a] += n
+                    hits.append(found)
+                if name is None and len(hits) > 1 and hits[0]:
+                    donors.append({"pairs": pairs((hits[0][u], hits[1][u]) for u in hits[0])})
         finally:
             for k, v in base.items():
                 setattr(match, k, v)
@@ -193,8 +210,7 @@ def donors(b, e):
     def one(names):   # the first donor of each family
         first = {family[s]: s for s in sorted(names, reverse=True)}
         return [first[f] for f in sorted(first)]
-    return {"effect": [{k: [sum(v[arm] in score.CORRECT for v in per[s]), len(per[s])] for k, arm in (("a", y), ("b", x))}
-                       for s in one(per)], **{m: [{"value": diffs[m][s]} for s in one(diffs[m])] for m in score.HARMS}}
+    return {"effect": [{"pairs": pairs((v[y] in score.CORRECT, v[x] in score.CORRECT) for v in per[s])} for s in one(per)], **{m: [{"value": diffs[m][s]} for s in one(diffs[m])] for m in score.HARMS}}
 
 
 def limits(b, again, e):
@@ -220,16 +236,19 @@ def limits(b, again, e):
 # ---- number of families ----
 
 def study(donors, n, events, shrink, rng):
-    """One simulated study: n families drawn from real donors, each with K events (its own number if None)."""
+    """One simulated study: n families drawn from real donors, each with K events (its own number if None).
+    The share of events on which the arms disagree is kept; shrink reduces the gain within it."""
     values = {}
     for i in range(n):
         d = rng.choice(donors)
         if "value" in d:
             values[i] = d["value"]
             continue
-        (x, m), (y, _) = d["a"], d["b"]
-        p, q, k = x / m, x / m + shrink * (y - x) / m, events or m
-        values[i] = (sum(rng.random() < q for _ in range(k)) - sum(rng.random() < p for _ in range(k))) / k
+        _, a, b, _ = d["pairs"]
+        m = sum(d["pairs"])
+        k, split, win = events or m, (a + b) / m, (a + b + shrink * (b - a)) / (2 * m)
+        draws = [rng.random() for _ in range(k)]
+        values[i] = (sum(r < win for r in draws) - sum(win <= r < split for r in draws)) / k
     return values
 
 
@@ -237,8 +256,8 @@ def families(donors, measure="effect", events=(None,), shrink=0.5, margin=0.01, 
              sizes=FAMILIES):
     match.must(donors, "no donor to draw from")
     if measure == "effect":
-        match.must(all(d["a"][1] == d["b"][1] > 0 for d in donors), "both arms need the same events, at least one")
-        true = shrink * sum((d["b"][0] - d["a"][0]) / d["a"][1] for d in donors) / len(donors)
+        match.must(all(sum(d["pairs"]) for d in donors), "every donor needs at least one event")
+        true = shrink * sum((d["pairs"][2] - d["pairs"][1]) / sum(d["pairs"]) for d in donors) / len(donors)
     else:
         true, events = sum(d["value"] for d in donors) / len(donors), (None,)
     out, rng = {"measure": measure, "donors": len(donors), "true_mean": true, "studies": studies, "reps": reps,
@@ -272,6 +291,7 @@ def main(argv=None):
     sub = p.add_subparsers(dest="cmd", required=True)
     c = sub.add_parser("constants")
     c.add_argument("ref_fa"), c.add_argument("chrom"), c.add_argument("out")
+    c.add_argument("--donors")
     c.add_argument("--person", nargs="+", action="append", required=True)
     f = sub.add_parser("families")
     f.add_argument("donors"), f.add_argument("out")
@@ -290,8 +310,12 @@ def main(argv=None):
         with open(path) as fh:
             return json.load(fh)
     if a.cmd == "constants":
+        rows = []
         res = constants(a.ref_fa, a.chrom, [(x[0], None if x[1] == "-" else x[1], dict(y.split("=", 1) for y in x[2:]))
-                                            for x in a.person])
+                                            for x in a.person], rows)
+        if a.donors:
+            with open(a.donors, "w") as fh:
+                json.dump({"effect": rows}, fh)
     elif a.cmd == "families":
         res = families(load(a.donors)[a.measure], a.measure, [None, *a.events], a.shrink, a.margin, a.studies, a.reps)
     elif a.cmd == "donors":
