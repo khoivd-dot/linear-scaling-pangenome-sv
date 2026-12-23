@@ -84,6 +84,8 @@ Neither service had been shown to work on 2026-12-23. Kaggle comes first because
 | Google Cloud, if needed | about $21: $9.37 of compute at $0.0655 per vCPU hour, plus $12 for a 500 GB disk for one week |
 | Ceiling for the pilot, set by Khoa on 2026-12-23 | $50, with 20% held back |
 
+The two graph builds also supply the rerun noise that B06 needs for its margins. A second sample of reads would cost extra.
+
 The unit costs come from another locus, so the first development donor has to be measured before the rest are launched. Arm C, the new readout and the specialist callers have not been measured and are not in the estimate. The compute price is the n2-highmem-16 on-demand rate in us-central1 ($1.048 an hour for 16 vCPUs) from third-party price lists, and the disk price also needs checking against the calculator. Anything beyond the pilot needs a new ceiling.
 
 ```bash
@@ -93,16 +95,17 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Jobs waiting for a connection
 
-None of these has run. Each needs one CPU machine. Job 5 also needs a graph file, which the saved archives do not hold.
+None of these has run. Each needs one CPU machine. Job 6 also needs a graph file, which the saved archives do not hold.
 
 | Order | Job | Pass when |
 |---|---|---|
 | 1 | B03: convert the two archived 22q11.2 panels with the audit counters on | The output equals the archived bubbles VCF, and path-walk shows 3,957 skipped edits |
-| 2 | B01: replay the roster screen in a private notebook, run by the custodian | The aggregate counts equal the kit's `roster_counts.json` |
-| 3 | B04: SMNCopyNumberCaller v1.1.2 unit tests, then one public CRAM (14.9 GB, plus 3.3 GB of reference) | The caller's tests pass and the run finishes, with its time and memory recorded |
-| 4 | B05: Cyrius v1.1.1 on one whole-genome GRCh38 CRAM of a development donor | The run finishes and its output parses, with its time and memory recorded |
-| 5 | B07: arm A's vg, vcfbub and vcfwave step through `arms.py export` | The step runs with the pinned tools and its output passes the audit |
-| 6 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
+| 2 | B06: `calibrate_22q.sh` (PR 25) on the saved Test 2 calls of ten people already used in the project | It writes `constants_22q.json` and `families_22q.json` for ten people |
+| 3 | B01: replay the roster screen in a private notebook, run by the custodian | The aggregate counts equal the kit's `roster_counts.json` |
+| 4 | B04: SMNCopyNumberCaller v1.1.2 unit tests, then one public CRAM (14.9 GB, plus 3.3 GB of reference) | The caller's tests pass and the run finishes, with its time and memory recorded |
+| 5 | B05: Cyrius v1.1.1 on one whole-genome GRCh38 CRAM of a development donor | The run finishes and its output parses, with its time and memory recorded |
+| 6 | B07: arm A's vg, vcfbub and vcfwave step through `arms.py export` | The step runs with the pinned tools and its output passes the audit |
+| 7 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
 
 ## Synthetic integration (B08)
 
@@ -114,7 +117,7 @@ On 2026-12-23 the branches of PRs 21 to 26 were merged in a local test branch, w
 | Endpoints have different eligible donors, but the scorer expects one donor set | B08 | One bundle per endpoint, checked |
 | A 60-base replacement is a small variant to the readout and an SV to the matcher, which stops the whole run | B07 | Open, failing test |
 | A donor with four extra bases in a run of A is also called as carrying the panel's two-base form | B07 | Open, failing test |
-| The Cyrius parser always writes replicate 0 | B05 | Open; matters only if replicate 1 is scored |
+| The Cyrius parser always wrote replicate 0 | B05 | Fixed in PR 26 (`fd1cda4`) |
 
 In 400 random invented donors, weighted towards repeats, no run stopped. The matcher counted 684 of 944 planted changes on the correct copy, 107 without a copy and 150 with no record. The readout only reports changes the panel has. There were 4 false calls.
 
@@ -127,7 +130,7 @@ The integration tests are skipped until every module is on one branch. The two o
 | Primary question: correctly assigned recovery of paralog-resolved SMN small variants, B+ minus A+, mean of within-donor differences | Proposed | B09 |
 | Eligible donors, family groups, partitions | Open | B01 |
 | Reference evidence and callable masks | Rules drafted in PR 21, thresholds open, no label opened | B02 |
-| Matching and scoring rules | In progress | B06 |
+| Matching and scoring rules | Drafted; open values to be chosen from development data by rules in PR 25 | B06 |
 | Copy-evidence rule and its threshold | Open | B07, on development data only |
 | Specialist versions, licences and required inputs | In progress | B04, B05 |
 | Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
@@ -179,3 +182,6 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B02 | Let one unread copy close a position for negatives, and an unnamed copy close the locus for that donor | The change could sit on that copy |
 | 2026-12-23 | B02 | Consider the HGSVC assemblies as a further reference source | B02 reports 101 haplotypes with SMN resolved (doi:10.1038/s41586-025-09140-6). They are not screened, and 31 of the people were already used by Parascopy and SMNCopyNumberCaller |
 | 2026-12-23 | B08 | Score each endpoint in its own bundle, built by `bundle.py` | Eligible donors differ by endpoint, and rows left out must be counted |
+| 2026-12-23 | B06 | Choose the open scoring rules from real development data, by selection rules written down first | Khoa asked for this on 2026-12-23, and it keeps the choice from following the result |
+| 2026-12-23 | B06 | Take the benefit and harm margins from rerun noise: A+ and B+ on the same development donors with a second graph build or read sample | A gain smaller than the pipeline's own variation is not a gain |
+| 2026-12-23 | B06 | Print the lenient copy rule beside the strict one | Readers can see how much the strict rule matters |
