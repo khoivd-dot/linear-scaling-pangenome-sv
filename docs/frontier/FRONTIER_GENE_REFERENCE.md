@@ -1,0 +1,135 @@
+# Gene benchmark: reference rules for SMN1/SMN2 and CYP2D6 (B02)
+
+Draft 0.1, 2026-12-23. These rules were written before any evaluation label was opened. No donor has been graded, no reviewer has been named, and the thresholds in the last table are blank. The rules become binding when B00 registers them.
+
+The code is [`reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/reference.py), tested on invented records in [`test_gene_reference.py`](../../tests/test_gene_reference.py). [`anchors.py`](../../pipeline/benchmark/frontier/gene_benchmark/anchors.py) counts how many assemblies could meet the anchoring rule; it has not been run. Coordinates are GRCh38, 0-based and half-open.
+
+## What counts as independent evidence
+
+Each piece of evidence is checked against five facts: whether it is synthetic, whether the donor or a relative is in the graph panel, whether it reuses the reads given to the tested methods, whether it reuses a tested method, and whether it measures sequence or only copy number. An unchecked fact stops the grading.
+
+| Class in the schema | Example | May support |
+|---|---|---|
+| `independent_phased` | Long-read assembly or spanning molecules of a held-out donor | Sequence, copy and phase, to the level the evidence resolves |
+| `independent_dosage` | MLPA | Copy counts or dosage of the regions the assay measures |
+| `source_assembly` | Assembly of a panel donor or of a panel donor's relative | Debugging and source fidelity only |
+| `shared_molecules` | Another caller on the same reads, or a callset made with a tested method | Discrepancy detection only |
+| `synthetic` | Engineered reads | Software tests only |
+
+A held-out donor's long-read assembly shares no molecules with that donor's Illumina reads, so it can be independent. Its own HiFi and ONT reads cannot then confirm it as a second witness: the assembly and its reads form one evidence group.
+
+Arm C aligns assemblies directly. If the reference variants come from the same aligner with the same settings, an alignment error could appear on both sides and be scored as agreement. The reference should therefore be built by a different aligner, as an end-to-end alignment of each named gene copy to its GRCh38 gene span.
+
+## Which gene a copy belongs to
+
+### SMN
+
+In GRCh38, SMN2 (chr5:70,049,668-70,077,595) and SMN1 (chr5:70,925,086-70,953,015) lie inside one duplicated block, chr5:69,533,889-71,009,585, in the GIAB v3.6 segmental duplication file.
+
+| Gene | Distance to the left edge of the block | Distance to the right edge |
+|---|---|---|
+| SMN2 | 515,779 bp | 931,990 bp |
+| SMN1 | 1,391,197 bp | 56,570 bp |
+
+The sequence beyond the right edge is 5,639 bp long, and then another duplicated block begins. A single long read will therefore rarely reach sequence that settles which copy it came from. SMN copies are named from an assembled contig that crosses the whole block, reaches non-duplicated sequence on both sides and has no flagged error in between.
+
+1. Two copies in the reference order, both on the forward strand, are named by place: SMN2 first, SMN1 last.
+2. If both flanks of a copy match the other gene, place and flanks disagree and the copy stays unnamed. A chromosome that lost SMN1 and doubled SMN2 would look like this.
+3. Any other number, order or orientation needs both flanks of a copy to match the same gene.
+4. A copy with a missing or conflicting flank stays unnamed. So does every copy on a contig that is not anchored.
+
+Rule 3 will be needed for real donors. In one HPRC assembly that this project has already used, the annotation puts SMN2 on the opposite strand from SMN1.
+
+The exon 7 base (c.840) never decides a name. Gene conversion can move it: Zwartkruis et al. (2025) found conversion breakpoints in 42% of SMN2 haplotypes from people with SMA. When a named copy carries the other gene's marker or flank, the copy keeps its name and gets a flag. Flagged copies are reported as their own stratum.
+
+This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rules above count it by location. The two can differ in a person with a converted copy, so each reference count must say which definition it uses (`counted_by_marker` or `counted_by_location`, in the `uncertainty` field), and a count under one definition must not be scored against a call under the other.
+
+### CYP2D6
+
+CYP2D6 (chr22:42,126,498-42,130,810) sits in a duplicated block with 3,307 bp to its left and 1,383 bp to its right. CYP2D7 (chr22:42,139,575-42,144,483) has 4,232 bp and 1,390 bp, and 3,150 bp of non-duplicated sequence separates the two blocks. A long molecule can cross a whole copy and reach that sequence, so here either a molecule or a contig may name a copy.
+
+A copy is named from the gene of origin of its two ends, 5' first. Different ends give a hybrid, `CYP2D6::CYP2D7` or `CYP2D7::CYP2D6`. A copy that is not spanned, or has an undecided end, stays unnamed.
+
+Unnamed copies remain in the results as unresolved. Removing them would make the hardest donors disappear.
+
+## Where a change can be called absent
+
+The scored windows are the GRCh38 gene spans above. Masks have two layers, and neither uses the output of an arm, a specialist or a graph.
+
+The first layer is the same for everyone: tandem repeats and homopolymers from the GIAB v3.6 low-complexity files are left out. Regions that are difficult for short reads stay in and are reported as a stratum. Excluding them would remove the regions this benchmark is about.
+
+The second layer is specific to a donor. A position is callable when all of these hold:
+
+- the contig meets the anchoring rule for its gene;
+- HMM-Flagger (HiFi and ONT) and NucFlag do not flag it;
+- it lies in the regions Flagger could judge, which HPRC publishes as separate "mappable" files (mapping quality of at least 10 and at least 4 reads);
+- the donor's long reads support the assembled base at the depth to be set below;
+- every copy of that gene in the donor is callable there;
+- the total number of copies agrees with a measurement that the assembly did not contribute to.
+
+An unflagged position outside the mappable regions was never checked, so a missing flag there says nothing. This matters most in long duplicated blocks, where reads often map with low quality. A donor without these files needs an equivalent check or is left out.
+
+One unread copy closes a position for its gene, because the change could lie on that copy. If a copy has no name, or the total is missing or disagrees, the whole locus is closed for that donor. This will cost donors, and how many is not yet known.
+
+A row may say `absent` only inside the mask. Anywhere else the state is unknown, and `check_reference` refuses a row that says otherwise. It also refuses a dosage assay as support for a variant.
+
+## Review by two people
+
+Both reviewers must be qualified to read long-read evidence at these loci. They work apart and record their votes before seeing each other's. Software can prepare the packets and count the votes, but it cannot replace a reviewer.
+
+A packet holds the event and its sequence, the evidence class and group, the reads or contig over the event and over the anchors, the assembly flags, and the copy count with its source and definition. The custodian shuffles the packets and gives each a random number. The method's name, its claimed copy, support rank, confidence, whether other methods agree and the cohort status are all left out.
+
+Each reviewer answers three questions.
+
+| Question | Answers | Rule |
+|---|---|---|
+| Is the evidence adequate? | yes, no | Answer this first, using the checklist |
+| Is the change in this person? | present, absent, cannot tell | `absent` needs every copy to be readable at the position |
+| Which gene copy carries it? | a copy key, or none | Only for `present`, and only if the evidence links the change to the anchor |
+
+The adequacy checklist is answered yes, no or not assessable:
+
+1. The evidence is independent of the tested reads, methods and panel.
+2. The sequence spans the event without a flagged assembly error.
+3. The support reaches the depth set below.
+4. The copy was named by the rules above, without relying on the marker base.
+5. Nothing suggests a collapsed copy, a mixed or mosaic sample, or a strand error.
+
+A "no" on items 1, 2, 3 or 5 makes the evidence inadequate for any claim. A "no" on item 4 still allows a vote on presence, without a copy. The reviewer explains each "not assessable" in one line and decides whether the evidence is adequate without it.
+
+A vote on inadequate evidence counts as "cannot tell". Two matching votes settle the event. If they differ in presence or copy, a third reviewer sees the same packet without the earlier votes, and any answer given by two of the three stands. When two say `present` and no copy has two votes, the event is present with its copy unsettled. Everything else is unresolved, which is a valid result and stays in the tables. All original votes are kept.
+
+## Still to be set
+
+These values must be chosen on control samples with the reference reviewer, before the blind run.
+
+| Setting | Value |
+|---|---|
+| Minimum supporting HiFi and ONT molecules per copy and position | not set |
+| Minimum aligned length and identity to accept an anchor or a flank match | not set |
+| How much of a gene may be masked before the donor is dropped for that endpoint | not set |
+| Reviewer agreement required on practice packets before the real ones are opened | not set |
+
+HG002 (the Q100 assembly) and CHM13 can be the controls. The project has already used HG002, which rules it out of the evaluation and makes it suitable for this. CHM13 is effectively haploid, so it can test naming and masking but not phase.
+
+## How many donors are left
+
+The masks may leave few usable donors for SMN, and the number decides whether the variant question can be answered at all. `anchors.py` gives an upper limit before anyone downloads reads. For each HPRC Release 2 haplotype it takes the gene copies from the CAT annotation and asks whether they lie on one contig that crosses the duplicated block, reaches non-duplicated sequence on both sides, and has no gap, Flagger flag, or NucFlag misjoin or collapse in between. It prints the first reason each haplotype fails, for several lengths of non-duplicated sequence, because that threshold is not set yet. It also records how much of each gene Flagger could judge.
+
+The annotation can miss a copy, so a pass here does not name anyone's copies. The run needs only small public files and belongs in the custodian's private notebook, after the roster screen has produced the candidate list.
+
+## Limits and open questions
+
+- The number of usable HPRC donors at these loci is unknown until that run.
+- The marker-based and location-based counts have not been compared in our donors.
+- The HGSVC assemblies are a possible further source. Logsdon et al. (2025) fully resolved the SMN region on 101 haplotypes from 65 genomes, and 98 of those carry the ancestral SMN1 copy. For 31 people with both haplotypes resolved, the assembly counts matched Parascopy and SMNCopyNumberCaller. Those people are therefore prior exposure for both tools and must be marked as such.
+- Nothing in this document establishes a diagnosis, carrier status or a medication choice.
+
+## Sources
+
+- GIAB genome stratifications v3.6, GRCh38, `GRCh38_segdups.bed.gz`, SHA-256 `09ac029a7d0d681a9f0ed6581a6bc10fc708a834bc3f91c46a9bef504f6055c5`. All distances above were computed from it.
+- HPRC Release 2 assembly checks: HMM-Flagger v1.2.1 and NucFlag v0.3.3 files, and the CAT v1.1 annotation, in the public bucket `s3://human-pangenomics`. The exact paths are in `anchors.py`.
+- Logsdon et al., 2025, [doi:10.1038/s41586-025-09140-6](https://doi.org/10.1038/s41586-025-09140-6), with a correction, [doi:10.1038/s41586-025-09547-1](https://doi.org/10.1038/s41586-025-09547-1).
+- Zwartkruis et al., 2025, [doi:10.1186/s13073-025-01448-2](https://doi.org/10.1186/s13073-025-01448-2).
+- Chen et al., SMNCopyNumberCaller, [doi:10.1038/s41436-020-0754-0](https://doi.org/10.1038/s41436-020-0754-0).
+- Chen et al., Paraphase, [doi:10.1016/j.ajhg.2023.01.001](https://doi.org/10.1016/j.ajhg.2023.01.001). It names copies by the c.840 base and describes SMN1 haplotypes with SMN2-like sequence downstream.
