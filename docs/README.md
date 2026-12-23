@@ -57,6 +57,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_GENE_ARMS.md](frontier/FRONTIER_GENE_ARMS.md) | Gene benchmark: does each arm's export still spell the assemblies it came from? Development graph at 22q11.2, no accuracy result | `gene_benchmark/arms_22q.json`, `rebuild_22q.json` |
 | [FRONTIER_GENE_REFERENCE.md](frontier/FRONTIER_GENE_REFERENCE.md) | Gene benchmark: what counts as reference evidence for a gene copy (draft, no label opened) | `gene_benchmark/eligibility.json`, `smn_variant_count.json`, `cyp2d6_variant_count.json`, `person_reference.json` |
 | [FRONTIER_GENE_SCORING.md](frontier/FRONTIER_GENE_SCORING.md) | Gene benchmark: matching and scoring rules (draft, not frozen) | `gene_benchmark/constants_22q_run*.json`, `families_22q_run*.json`, `families_smn_counts_*.json`, `families_cyp2d6_counts_*.json` |
+| [FRONTIER_GENE_REGISTRATION.md](frontier/FRONTIER_GENE_REGISTRATION.md) | Gene benchmark: draft registration for the SMN question, with what is still open. Not registered | none |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper
