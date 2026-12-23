@@ -1,0 +1,554 @@
+{
+ "people": 10,
+ "truth_units": 56363,
+ "truth_records_repeated_on_a_haplotype": 0,
+ "base": {
+  "CLUSTER_GAP": 10,
+  "MAX_ITEMS": 8,
+  "JOIN_GAP": 10
+ },
+ "settings": [
+  {
+   "CLUSTER_GAP": 10,
+   "MAX_ITEMS": 8,
+   "JOIN_GAP": 10,
+   "changed": null,
+   "seconds": 23.6,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15360,
+      "false_call": 2949,
+      "missed.conflict": 8,
+      "missed.no_record": 4484,
+      "missed.search_limit": 12,
+      "missed.unphased": 56,
+      "unverified_call": 14151
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1269,
+      "missed.conflict": 9,
+      "missed.no_record": 4319,
+      "missed.search_limit": 36,
+      "missed.unphased": 225,
+      "unverified_call": 292
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16557,
+      "false_call": 1719,
+      "missed.no_record": 3238,
+      "missed.search_limit": 32,
+      "missed.unphased": 93,
+      "unverified_call": 16407
+     },
+     "other": {
+      "correct_copy": 31604,
+      "false_call": 1549,
+      "missed.no_record": 4507,
+      "missed.search_limit": 71,
+      "missed.unphased": 261,
+      "unverified_call": 312
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 20,
+   "MAX_ITEMS": 8,
+   "JOIN_GAP": 10,
+   "changed": "CLUSTER_GAP",
+   "seconds": 23.5,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15360,
+      "false_call": 2934,
+      "missed.conflict": 8,
+      "missed.no_record": 4449,
+      "missed.search_limit": 47,
+      "missed.unphased": 56,
+      "unverified_call": 14166
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1265,
+      "missed.conflict": 9,
+      "missed.no_record": 4312,
+      "missed.search_limit": 43,
+      "missed.unphased": 225,
+      "unverified_call": 296
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16555,
+      "false_call": 1684,
+      "missed.no_record": 3188,
+      "missed.search_limit": 84,
+      "missed.unphased": 93,
+      "unverified_call": 16441
+     },
+     "other": {
+      "correct_copy": 31602,
+      "false_call": 1545,
+      "missed.no_record": 4500,
+      "missed.search_limit": 80,
+      "missed.unphased": 261,
+      "unverified_call": 316
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 50,
+   "MAX_ITEMS": 8,
+   "JOIN_GAP": 10,
+   "changed": "CLUSTER_GAP",
+   "seconds": 23.4,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15358,
+      "false_call": 2880,
+      "missed.conflict": 8,
+      "missed.no_record": 4334,
+      "missed.search_limit": 163,
+      "missed.unphased": 57,
+      "unverified_call": 14221
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1263,
+      "missed.conflict": 9,
+      "missed.no_record": 4308,
+      "missed.search_limit": 47,
+      "missed.unphased": 225,
+      "unverified_call": 298
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16553,
+      "false_call": 1663,
+      "missed.no_record": 3105,
+      "missed.search_limit": 169,
+      "missed.unphased": 93,
+      "unverified_call": 16464
+     },
+     "other": {
+      "correct_copy": 31600,
+      "false_call": 1508,
+      "missed.no_record": 4452,
+      "missed.search_limit": 142,
+      "missed.unphased": 249,
+      "unverified_call": 352
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 100,
+   "MAX_ITEMS": 8,
+   "JOIN_GAP": 10,
+   "changed": "CLUSTER_GAP",
+   "seconds": 23.5,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15347,
+      "false_call": 2779,
+      "missed.conflict": 8,
+      "missed.no_record": 4132,
+      "missed.search_limit": 376,
+      "missed.unphased": 57,
+      "unverified_call": 14328
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31850,
+      "false_call": 1259,
+      "missed.conflict": 9,
+      "missed.no_record": 4299,
+      "missed.search_limit": 62,
+      "missed.unphased": 223,
+      "unverified_call": 304
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16548,
+      "false_call": 1618,
+      "missed.no_record": 2975,
+      "missed.search_limit": 309,
+      "missed.unphased": 88,
+      "unverified_call": 16511
+     },
+     "other": {
+      "correct_copy": 31600,
+      "false_call": 1488,
+      "missed.no_record": 4430,
+      "missed.search_limit": 168,
+      "missed.unphased": 245,
+      "unverified_call": 372
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 200,
+   "MAX_ITEMS": 8,
+   "JOIN_GAP": 10,
+   "changed": "CLUSTER_GAP",
+   "seconds": 23.5,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15281,
+      "false_call": 2289,
+      "missed.conflict": 8,
+      "missed.no_record": 3635,
+      "missed.search_limit": 948,
+      "missed.unphased": 48,
+      "unverified_call": 14843
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31848,
+      "false_call": 1242,
+      "missed.conflict": 9,
+      "missed.no_record": 4281,
+      "missed.search_limit": 82,
+      "missed.unphased": 223,
+      "unverified_call": 322
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16544,
+      "false_call": 1436,
+      "missed.no_record": 2691,
+      "missed.search_limit": 600,
+      "missed.unphased": 85,
+      "unverified_call": 16693
+     },
+     "other": {
+      "correct_copy": 31600,
+      "false_call": 1482,
+      "missed.no_record": 4421,
+      "missed.search_limit": 179,
+      "missed.unphased": 243,
+      "unverified_call": 378
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 10,
+   "MAX_ITEMS": 6,
+   "JOIN_GAP": 10,
+   "changed": "MAX_ITEMS",
+   "seconds": 23.5,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15355,
+      "false_call": 2947,
+      "missed.conflict": 8,
+      "missed.no_record": 4479,
+      "missed.search_limit": 22,
+      "missed.unphased": 56,
+      "unverified_call": 14154
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1268,
+      "missed.conflict": 9,
+      "missed.no_record": 4312,
+      "missed.search_limit": 43,
+      "missed.unphased": 225,
+      "unverified_call": 293
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16553,
+      "false_call": 1705,
+      "missed.no_record": 3181,
+      "missed.search_limit": 105,
+      "missed.unphased": 81,
+      "unverified_call": 16420
+     },
+     "other": {
+      "correct_copy": 31602,
+      "false_call": 1533,
+      "missed.no_record": 4484,
+      "missed.search_limit": 98,
+      "missed.unphased": 259,
+      "unverified_call": 326
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 10,
+   "MAX_ITEMS": 10,
+   "JOIN_GAP": 10,
+   "changed": "MAX_ITEMS",
+   "seconds": 23.6,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15360,
+      "false_call": 2951,
+      "missed.conflict": 8,
+      "missed.no_record": 4495,
+      "missed.search_limit": 1,
+      "missed.unphased": 56,
+      "unverified_call": 14149
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1272,
+      "missed.conflict": 9,
+      "missed.no_record": 4338,
+      "missed.search_limit": 11,
+      "missed.unphased": 231,
+      "unverified_call": 289
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16557,
+      "false_call": 1720,
+      "missed.no_record": 3248,
+      "missed.search_limit": 22,
+      "missed.unphased": 93,
+      "unverified_call": 16406
+     },
+     "other": {
+      "correct_copy": 31604,
+      "false_call": 1560,
+      "missed.no_record": 4529,
+      "missed.search_limit": 48,
+      "missed.unphased": 262,
+      "unverified_call": 301
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 10,
+   "MAX_ITEMS": 12,
+   "JOIN_GAP": 10,
+   "changed": "MAX_ITEMS",
+   "seconds": 23.9,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15360,
+      "false_call": 2951,
+      "missed.conflict": 8,
+      "missed.no_record": 4495,
+      "missed.search_limit": 1,
+      "missed.unphased": 56,
+      "unverified_call": 14149
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1278,
+      "missed.conflict": 9,
+      "missed.no_record": 4341,
+      "missed.unphased": 239,
+      "unverified_call": 283
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16557,
+      "false_call": 1725,
+      "missed.no_record": 3270,
+      "missed.unphased": 93,
+      "unverified_call": 16401
+     },
+     "other": {
+      "correct_copy": 31604,
+      "false_call": 1563,
+      "missed.no_record": 4540,
+      "missed.search_limit": 24,
+      "missed.unphased": 275,
+      "unverified_call": 298
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 10,
+   "MAX_ITEMS": 8,
+   "JOIN_GAP": 0,
+   "changed": "JOIN_GAP",
+   "seconds": 23.6,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15360,
+      "false_call": 3309,
+      "missed.conflict": 8,
+      "missed.no_record": 4484,
+      "missed.search_limit": 12,
+      "missed.unphased": 56,
+      "unverified_call": 16379
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1419,
+      "missed.conflict": 9,
+      "missed.no_record": 4319,
+      "missed.search_limit": 36,
+      "missed.unphased": 225,
+      "unverified_call": 386
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16557,
+      "false_call": 1967,
+      "missed.no_record": 3238,
+      "missed.search_limit": 32,
+      "missed.unphased": 93,
+      "unverified_call": 19734
+     },
+     "other": {
+      "correct_copy": 31604,
+      "false_call": 1705,
+      "missed.no_record": 4507,
+      "missed.search_limit": 71,
+      "missed.unphased": 261,
+      "unverified_call": 423
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 10,
+   "MAX_ITEMS": 8,
+   "JOIN_GAP": 30,
+   "changed": "JOIN_GAP",
+   "seconds": 23.4,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15360,
+      "false_call": 2655,
+      "missed.conflict": 8,
+      "missed.no_record": 4484,
+      "missed.search_limit": 12,
+      "missed.unphased": 56,
+      "unverified_call": 11922
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1229,
+      "missed.conflict": 9,
+      "missed.no_record": 4319,
+      "missed.search_limit": 36,
+      "missed.unphased": 225,
+      "unverified_call": 268
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16557,
+      "false_call": 1554,
+      "missed.no_record": 3238,
+      "missed.search_limit": 32,
+      "missed.unphased": 93,
+      "unverified_call": 13203
+     },
+     "other": {
+      "correct_copy": 31604,
+      "false_call": 1453,
+      "missed.no_record": 4507,
+      "missed.search_limit": 71,
+      "missed.unphased": 261,
+      "unverified_call": 285
+     }
+    }
+   }
+  },
+  {
+   "CLUSTER_GAP": 10,
+   "MAX_ITEMS": 8,
+   "JOIN_GAP": 50,
+   "changed": "JOIN_GAP",
+   "seconds": 23.3,
+   "arms": {
+    "deconstruct": {
+     "sd": {
+      "conflict_call": 19,
+      "correct_copy": 15360,
+      "false_call": 2390,
+      "missed.conflict": 8,
+      "missed.no_record": 4484,
+      "missed.search_limit": 12,
+      "missed.unphased": 56,
+      "unverified_call": 10145
+     },
+     "other": {
+      "conflict_call": 16,
+      "correct_copy": 31854,
+      "false_call": 1210,
+      "missed.conflict": 9,
+      "missed.no_record": 4319,
+      "missed.search_limit": 36,
+      "missed.unphased": 225,
+      "unverified_call": 256
+     }
+    },
+    "pathwalk": {
+     "sd": {
+      "correct_copy": 16557,
+      "false_call": 1476,
+      "missed.no_record": 3238,
+      "missed.search_limit": 32,
+      "missed.unphased": 93,
+      "unverified_call": 11094
+     },
+     "other": {
+      "correct_copy": 31604,
+      "false_call": 1413,
+      "missed.no_record": 4507,
+      "missed.search_limit": 71,
+      "missed.unphased": 261,
+      "unverified_call": 273
+     }
+    }
+   }
+  }
+ ],
+ "choice": {
+  "CLUSTER_GAP": 10,
+  "MAX_ITEMS": 6,
+  "JOIN_GAP": 10
+ }
+}
