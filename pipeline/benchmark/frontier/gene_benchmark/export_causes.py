@@ -106,9 +106,12 @@ class Namer:
         own = {g.name: self.kmers(R, (g.start, g.end, 1 if g.strand == genes[0].strand else -1)) for g in genes}
         self.only = {n: s - set().union(*(t for m, t in own.items() if m != n)) for n, s in own.items()}
 
-    def kmers(self, q, copy):
+    def tail(self, q, copy):
         s, e, strand = copy
-        t = q[e:e + TAIL] if (strand == 1) == self.plus else revcomp(q[max(0, s - TAIL):s])
+        return q[e:e + TAIL] if (strand == 1) == self.plus else revcomp(q[max(0, s - TAIL):s])
+
+    def kmers(self, q, copy):
+        t = self.tail(q, copy)
         return {t[i:i + K] for i in range(len(t) - K + 1)}
 
     def __call__(self, q, copy):
@@ -156,6 +159,10 @@ def windows(R, H, exports, covered, genes):
                           "haplotypes_with_copies_on_both_strands": sum(len({y[2] for y in v}) == 2 for v in have.values())},
            "windows": {"GRCh38 as it is": {g.name: spread([nearest(s, H[h][0], have[h])[0] for h in H]) for g, s in zip(genes, seqs)}}}
     size, memo = min(g.end - g.start for g in genes), {}
+    flank = copy_evidence.NAMED_BY_FLANK.get(copy_evidence.locus_of(genes), 0)
+    tails = {h: [name.tail(H[h][0], c) for c in have[h]] for h in H}
+    ruled = {h: [copy_evidence.name_by_flank(R, genes, t, flank) if len(t) == flank else None for t in v]
+             for h, v in tails.items()} if flank else {}
 
     def inserted(alt):   # strands of the gene copies in a call's inserted sequence, "+" as on GRCh38
         if alt not in memo:
@@ -163,7 +170,7 @@ def windows(R, H, exports, covered, genes):
         return memo[alt]
     for a in exports:
         wrong, holds, dropped, per = collections.defaultdict(list), collections.defaultdict(count), count(), count()
-        mostly, strands, lost = count(), count(), 0
+        mostly, strands, lost, pairs = count(), count(), 0, count()
         for h, x in exports[a].items():
             spans, given = None if covered[a] is None else covered[a].get(h, []), 0
             extra = [y for c in x["calls"] for y in inserted(c[3])]
@@ -179,16 +186,21 @@ def windows(R, H, exports, covered, genes):
                            "a_record_deletes_it")
                     dropped[f"{why}, {also}"] += 1
                     continue
+                d, i = nearest(spell(R, g, x, gaps), H[h][0], have[h])
+                if flank:   # the readout's name for this panel copy, beside the assembly's by the same rule
+                    said = copy_evidence.name_copy(R, genes, x, spans, g, flank)
+                    pairs[f"{g.name} window: export says {said or 'no name'}, assembly says "
+                          f"{'no copy' if i is None else ruled[h][i] or 'no name'}"] += 1
                 if sum(q - p for p, q in gaps) > (g.end - g.start) / 2:   # not counted as given (B06's rule for A-keep)
                     mostly[also] += 1
                     continue
                 given += 1
-                d, i = nearest(spell(R, g, x, gaps), H[h][0], have[h])
                 wrong[g.name].append(d)
                 holds[g.name]["no copy" if i is None else names[h][i]] += 1
             lost += max(0, len(have[h]) - given)
             per[f"assembly has {len(have[h])}, windows give {given}, inserted sequence holds {len(extra)}"] += 1
         res["windows"][a] = {**{n: spread(v) for n, v in wrong.items()}, "window_holds_copy_named": {n: dict(v) for n, v in holds.items()},
+                             **({"names_by_the_readouts_rule": dict(sorted(pairs.items()))} if flank else {}),
                              "dropped_windows": dict(dropped), "kept_windows_more_than_half_unknown": dict(mostly),
                              "copies_in_inserted_sequence_by_strand": dict(strands), "copies_per_haplotype": dict(per),
                              "assembled_copies_lost": lost}

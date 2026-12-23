@@ -41,6 +41,13 @@ NEAR, FAR = 900, 2100        # a variant with gene-specific bases in reach of a 
 PLAIN = {"SMN1": [G1, G1], "SMN2": [G2, G2]}
 
 
+@pytest.fixture(autouse=True)
+def named_by_place(monkeypatch):
+    """What follows the invented genes above is unrelated sequence, which names no copy; the tests of that rule have
+    their own genes and flanks."""
+    monkeypatch.setitem(ce.NAMED_BY_FLANK, "SMN", 0)
+
+
 def snv(gene_start, at):
     """A substitution at an offset in a gene, as an export's call on the region."""
     p = gene_start + at
@@ -502,7 +509,7 @@ def test_every_answer_the_reads_could_give_passes_the_checks():
     region, genes, ex = beside_a_gap()
     more = export([snv(S1, NEAR), snv(S1, FAR)], [snv(S2, NEAR), snv(S1, PSV[3])])
     for reg, gs, e in ((region, genes, ex), (R, GENES, more)):
-        tried, problems = ce.outcomes(reg, "chr5", START, gs, e, RULE, ROW, controls=(CONTROL,))
+        tried, problems, _ = ce.outcomes(reg, "chr5", START, gs, e, RULE, ROW, controls=(CONTROL,))
         assert tried == 10 and problems == []
 
 
@@ -512,3 +519,125 @@ def test_places_are_equal_and_complete():
         got = ce.places(s, a, b, alt)
         assert len(got) == n and {s[:x] + z + s[y:] for x, y, z in got} == {s[:a] + alt + s[b:]}
     assert ce.places(s, 5, 7, "")[0][:2] == (1, 3) and ce.places(s, 5, 7, "", 3)[0][0] == 3
+
+
+# ---- naming panel copies by what follows them ----
+
+own = random.Random(34)   # apart from `rnd`, so that the sequences of the tests above stay what they were
+seq_of = lambda n: "".join(own.choice("ACGT") for _ in range(n))  # noqa: E731
+FL = 1000
+F1 = seq_of(FL); FSV = list(range(25, FL, 50)); F2 = change(F1, *FSV)   # the two flanks differ at 20 places
+NR = seq_of(1000) + G1 + F1 + seq_of(1000) + G2 + F2 + seq_of(1000)
+N1, N2 = 1000, 1000 + L + FL + 1000
+NGENES = [ce.Gene("SMN1", N1, N1 + L, "+"), ce.Gene("SMN2", N2, N2 + L, "+")]
+
+
+def named(ex, **kw):
+    return ce.panel_hypotheses(NR, NGENES, ex, 31, name_flank=FL, **kw)
+
+
+def carries(at, old, new):
+    """The calls that turn `old`, written at `at`, into `new` of the same length."""
+    return [(at + i, at + i + 1, a, b) for i, (a, b) in enumerate(zip(old, new)) if a != b]
+
+
+SWAP = carries(N2, G2 + F2, change(G1, NEAR) + F1)   # an SMN1 copy with one change of its own, in SMN2's window
+
+
+def test_a_copy_is_named_by_what_follows_it_and_its_changes_are_written_on_that_gene():
+    copies, units, stats = named(export(SWAP))
+    assert stats["copies_by_window_and_name"] == {"SMN1": {"SMN1": 2}, "SMN2": {"SMN1": 1, "SMN2": 1}}
+    assert set(units) == {("SMN1", N1 + NEAR, N1 + NEAR + 1, other(G1[NEAR]))}   # not the bases that tell the genes apart
+    assert sorted((c.paralog, c.seq) for c in copies) == sorted([("SMN1", G1), ("SMN1", change(G1, NEAR)), ("SMN2", G2)])
+    copies, units, stats = ce.panel_hypotheses(NR, NGENES, export(SWAP), 31)   # by place, as elsewhere
+    assert len(units) >= 20 and "copies_by_window_and_name" not in stats
+
+
+def test_two_copies_of_one_haplotype_with_one_name_leave_the_other_gene_its_markers():
+    """The panel haplotype has two SMN1 copies. Named by place, SMN1's sequence counts as SMN2's too and marks nothing."""
+    reads = sample([G1, change(G1, NEAR)], [G2])
+    ex = export(SWAP, SWAP)
+    got, report, _ = run(ex, reads, NGENES, NR, name_flank=FL)
+    assert got[(N1 + NEAR, "SMN1")][:4] == ("called", "present", 1, "gene_resolved") and not any(x == "SMN2" for _, x in got)
+    assert report["gene_depth"]["SMN1"]["copies"] == 2 and report["gene_depth"]["SMN2"]["copies"] == 1
+    got, report, _ = run(ex, reads, NGENES, NR)
+    assert (N1 + NEAR, "SMN1") not in got or report["genes_without_a_marker"]
+
+
+def test_a_copy_without_a_name_marks_no_gene_and_its_change_is_still_seen():
+    """It is SMN1's sequence, so nothing marks SMN1 any more: its reads get no gene rather than a false one."""
+    ex = export(SWAP)
+    ex[("P", "1")]["missing"] = [(N2 + L, N2 + L + FL)]
+    copies, units, stats = named(ex)
+    assert stats["copies_by_window_and_name"]["SMN2"] == {"SMN2": 1, "unnamed": 1}
+    lost = next(c for c in copies if c.paralog is None)
+    assert lost.key == "unnamed.0" and lost.seq == change(G1, NEAR)
+    m = ce.Markers(copies, 31, 0.9)
+    assert not ce.kmers(lost.seq, 31) & set(m.genes) and set(m.genes.values()) == {"SMN2"}
+    tried, problems, panel = ce.outcomes(NR, "chr5", START, NGENES, ex, RULE, ROW, name_flank=FL)
+    assert not problems and panel["kmers_that_mark"]["SMN2"] > 0
+    assert panel["kmers_that_mark"]["SMN1"] == 0 < panel["kmers_that_mark_without_the_veto"]["SMN1"]   # what the veto costs
+    got, _, _ = run(ex, sample([G1, change(G1, NEAR)], [G2, G2]), NGENES, NR, name_flank=FL)
+    here = [v for (p, copy), v in got.items() if p in (N1 + NEAR, N2 + NEAR) and v[1] == "present"]
+    assert here and all(copy is None or copy == "SMN1" for (p, copy), v in got.items() if v[1] == "present")
+
+
+def test_without_the_veto_a_copy_without_a_name_costs_no_marker_and_what_rests_on_it_is_counted():
+    ex = export(SWAP)
+    ex[("P", "1")]["missing"] = [(N2 + L, N2 + L + FL)]
+    reads = sample([G1, change(G1, NEAR)], [G2, G2])
+    got, report, _ = run(ex, reads, NGENES, NR, name_flank=FL, veto=False)
+    assert got[(N1 + NEAR, "SMN1")][:4] == ("called", "present", 1, "gene_resolved")
+    assert report["changes_placed_only_with_markers_an_unnamed_copy_has"] == 1   # the unnamed copy is SMN1's sequence
+    # the unnamed copy's changes touch every base that tells the genes apart, so no k-mer is left to count copies with
+    assert report["gene_depth"]["SMN1"]["copies"] is None
+    _, report, _ = run(export(SWAP), reads, NGENES, NR, name_flank=FL, veto=False)   # every copy has a name
+    assert report["changes_placed_only_with_markers_an_unnamed_copy_has"] == 0
+
+
+@pytest.mark.parametrize("known, name", [(9, "unnamed"), (10, "SMN1")])
+def test_only_bases_the_export_knows_count_for_the_name(known, name):
+    ex = export(SWAP)
+    ex[("P", "1")]["missing"] = [(N2 + L + FSV[known] - 10, N2 + L + FL)]
+    assert named(ex)[2]["copies_by_window_and_name"]["SMN2"] == {"SMN2": 1, name: 1}
+
+
+def test_a_copy_written_on_the_other_gene_keeps_its_sequence():
+    r = random.Random(5)
+    for _ in range(30):   # genes that also differ by insertions and deletions, copies with changes and open stretches
+        a = "".join(r.choice("ACGT") for _ in range(3000)); b = a
+        for i in sorted(r.sample(range(100, 2900, 40), 25), reverse=True):
+            b = b[:i] + r.choice(["", "ACG", "TTTTTTT", other(b[i])]) + b[i + r.choice([1, 1, 4]):]
+        region = "G" * 50 + a + "C" * 50 + b + "T" * 50
+        g, h = ce.Gene("SMN1", 50, 3050, "+"), ce.Gene("SMN2", 3100, 3100 + len(b), "+")
+        calls = [(50 + i, 50 + i + n, a[i:i + n], x) for i in sorted(r.sample(range(60, 2900, 50), 12))
+                 for n, x in [r.choice([(1, other(a[i])), (0, "GATTACA"), (6, "")])]]
+        lo = r.randrange(200, 2500); gaps = r.choice([[], [[50 + lo, 50 + lo + r.choice([1, 40, 300])]]])
+        calls = [c for c in calls if not any(c[0] < y and x < c[1] for x, y in gaps)]
+        seq = lambda s, e, cs, gs: heldout.compose(region, s, e, sorted(  # noqa: E731
+            cs + [(x, y, "", "N") for x, y in gs], key=lambda c: c[:2]))
+        was, now = seq(g.start, g.end, calls, gaps)[0], ce.on_gene(region, g, h, calls, gaps)
+        got, _, skipped = seq(h.start, h.end, *now[:2])
+        assert not skipped and not now[2] and got.count("N") == len(gaps)
+        parts = list(zip(got.split("N"), was.split("N")))
+        assert parts[0][1].startswith(parts[0][0]) and parts[-1][1].endswith(parts[-1][0])
+        assert all(len(y) - len(x) < 60 for x, y in parts) and (gaps or got == was)
+
+
+def test_both_commands_name_smn_copies_by_the_rule_of_the_locus(world, tmp_path, monkeypatch):
+    d, _, _ = world
+    monkeypatch.setitem(ce.NAMED_BY_FLANK, "SMN", 500)
+    cli(d, tmp_path / "o")
+    report = json.loads((tmp_path / "o/matched.json").read_text())["readout"]
+    assert all(sum(x["panel"]["copies_by_window_and_name"]["SMN2"].values()) == 2 for x in report.values())
+    given = {}
+    monkeypatch.setattr(ce, "outcomes", lambda *a, **kw: given.update(kw) or (1, [], {}))
+    with pytest.raises(SystemExit):
+        arms.main(["outcomes", "--source", str(d / "in.fa"), "--exports", str(d / "ex/exports.json"), "--genes", str(d / "genes.tsv"),
+                   "--rule", str(d / "rule.json"), "--out", str(tmp_path / "x.json")])
+    assert given["name_flank"] == 500
+
+
+def test_naming_needs_the_sequence_past_the_genes():
+    with pytest.raises(ValueError, match="past their ends"):
+        ce.panel_hypotheses(NR, NGENES, export([]), 31, name_flank=5000)

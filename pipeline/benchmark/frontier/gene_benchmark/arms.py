@@ -33,7 +33,9 @@ assembly. It says nothing about whether the assembly is right, and cannot valida
         Arms A+, B+, C+ (and D when exported, reported under D): copy_evidence.readout() on each panel with the
         same reads, rule, genes, controls and background. It refuses to run unless `matched` passes. GENES.tsv:
         gene, chrom, start0, end0, strand. --wanted writes the k-mers to count genome-wide and stops; pass the ones
-        found outside the region back with --background-kmers. OUT gets <slug>.predictions.jsonl,
+        found outside the region back with --background-kmers. SMN's panel copies are named by what follows them
+        (copy_evidence.NAMED_BY_FLANK); --no-veto lets a copy without a name no longer stop a k-mer from marking a
+        gene. OUT gets <slug>.predictions.jsonl,
         <slug>.execution.jsonl and matched.json.
 
 What the contrasts mean: B against A is the export, on one graph. B against C is graph anchors against alignment
@@ -421,9 +423,10 @@ def run_outcomes(a):
     for arm in ex:
         arm_id = arm + "+" if arm + "+" in schema.ARMS else arm
         row = dict(schema_version=schema.SCHEMA_VERSION, run_id="outcomes", specimen_key="none", arm=arm_id, replicate=0)
-        tried, problems = copy_evidence.outcomes(R, chrom, start, genes, ex[arm], rule, row, covered=cov[arm],
-                                                 controls=fasta(a.controls), convertible=fasta(a.convertible))
-        res["arms"][arm_id] = {"answers_tried": tried, "problems": problems}
+        tried, problems, panel = copy_evidence.outcomes(R, chrom, start, genes, ex[arm], rule, row, covered=cov[arm],
+                                                        controls=fasta(a.controls), convertible=fasta(a.convertible),
+                                                        name_flank=copy_evidence.NAMED_BY_FLANK.get(copy_evidence.locus_of(genes), 0))
+        res["arms"][arm_id] = {"answers_tried": tried, "problems": problems, "panel": panel}
     with open(a.out, "w") as fh:
         json.dump(res, fh, indent=1)
     n = len(bad) + sum(len(x["problems"]) for x in res["arms"].values())
@@ -445,7 +448,9 @@ def run_readout(a):
     with open(a.rule) as fh:
         rule = copy_evidence.Rule(**json.load(fh))
     fasta = lambda p: tuple(read_fasta(p).values()) if p else ()  # noqa: E731
-    given = dict(controls=fasta(a.controls), background=fasta(a.background), convertible=fasta(a.convertible))
+    given = dict(controls=fasta(a.controls), background=fasta(a.background), convertible=fasta(a.convertible),
+                 name_flank=copy_evidence.NAMED_BY_FLANK.get(copy_evidence.locus_of(genes), 0),
+                 veto=not a.no_veto)
     if a.wanted:   # one list for all arms, so that all are checked against the same genome-wide count
         want = set()
         for arm in ex:
@@ -759,6 +764,7 @@ def main(argv=None):
         o.add_argument(x, required=True)
     for x in ("--controls", "--background", "--background-kmers", "--wanted", "--convertible"):
         o.add_argument(x)
+    o.add_argument("--no-veto", action="store_true", help="panel copies without a name do not stop a k-mer from marking a gene")
     c = sub.add_parser("outcomes")
     for x in ("--exports", "--genes", "--rule", "--out"):
         c.add_argument(x, required=True)
