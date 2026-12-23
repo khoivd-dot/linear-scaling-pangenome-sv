@@ -1,0 +1,113 @@
+{
+ "measure": "effect",
+ "donors": 10,
+ "studies": 2000,
+ "reps": 1000,
+ "seed": 20261223,
+ "true_mean": 0.029089942947507802,
+ "margin": 0.01,
+ "shrink": 0.5,
+ "missed_by_a": 0.22136746838541788,
+ "disagreement": 0.12156988280822874,
+ "cells": [
+  {
+   "events": "counts",
+   "families": 5,
+   "coverage": 0.814,
+   "power": 0.205,
+   "informative_families": 2
+  },
+  {
+   "events": "counts",
+   "families": 8,
+   "coverage": 0.8785,
+   "power": 0.197,
+   "informative_families": 4
+  },
+  {
+   "events": "counts",
+   "families": 10,
+   "coverage": 0.8845,
+   "power": 0.1905,
+   "informative_families": 5
+  },
+  {
+   "events": "counts",
+   "families": 12,
+   "coverage": 0.906,
+   "power": 0.2225,
+   "informative_families": 6
+  },
+  {
+   "events": "counts",
+   "families": 15,
+   "coverage": 0.9135,
+   "power": 0.2455,
+   "informative_families": 8
+  },
+  {
+   "events": "counts",
+   "families": 20,
+   "coverage": 0.925,
+   "power": 0.253,
+   "informative_families": 11
+  },
+  {
+   "events": "counts",
+   "families": 25,
+   "coverage": 0.929,
+   "power": 0.303,
+   "informative_families": 14
+  },
+  {
+   "events": "counts",
+   "families": 30,
+   "coverage": 0.923,
+   "power": 0.342,
+   "informative_families": 17
+  },
+  {
+   "events": "counts",
+   "families": 40,
+   "coverage": 0.9315,
+   "power": 0.4425,
+   "informative_families": 24
+  },
+  {
+   "events": "counts",
+   "families": 50,
+   "coverage": 0.9415,
+   "power": 0.502,
+   "informative_families": 31
+  },
+  {
+   "events": "counts",
+   "families": 59,
+   "coverage": 0.941,
+   "power": 0.533,
+   "informative_families": 37
+  },
+  {
+   "events": "counts",
+   "families": 60,
+   "coverage": 0.934,
+   "power": 0.5765,
+   "informative_families": 38
+  }
+ ],
+ "choice": {
+  "counts": null
+ },
+ "smallest_detectable_gain": [
+  {
+   "events": "counts",
+   "families": 50,
+   "gain": 0.05
+  },
+  {
+   "events": "counts",
+   "families": 59,
+   "gain": 0.05
+  }
+ ]
+}

@@ -88,11 +88,11 @@ Only development people are used. The values are fixed before any calibration or
 | Cluster gap (was 50 bp) | calls and phased truth of development people | the smallest of 10, 20, 50, 100 and 200 bp whose number of matched units is within 0.1% of all units of the best one |
 | Changes per joint search (was 10) | the same | the smallest of 6, 8, 10 and 12 that leaves at most 0.5% of units as `missed.search_limit`. If none does, the search itself has to change |
 | False-call gap (now 10 bp) | the same | 10 bp stays if the arm with more false calls is the same at 0, 10, 30 and 50 bp. Otherwise false calls are reported at all four gaps and decide nothing |
-| `over_placed` counts as wrong | SMN and CYP2D6 development calls, with raw-read review of up to 100 randomly drawn `over_placed` units | the strict rule stays if the review confirms that the extra copy lacks the change in at least 95% of the units it can settle. Otherwise the reference is not good enough to say so, and these units become `placement_unverified` |
+| `over_placed` counts as wrong | SMN and CYP2D6 development calls, with raw-read review (AI-reviewed, see the adjudication plan) of up to 100 randomly drawn `over_placed` units | the strict rule stays if the review confirms that the extra copy lacks the change in at least 95% of the units it can settle. Otherwise the reference is not good enough to say so, and these units become `placement_unverified` |
 | `benefit_margin` | A+ and B+ run again on the same development donors with the second graph build, which the pilot estimate already includes | the larger of 0.01 and the upper 95% bound, over families, of the rerun noise. 0.01 is the smallest gain that counted in the pre-registered 22q11.2 tests, there on F1 |
 | `wrong_copy_limit`, `lost_coverage_limit` | the same reruns | the larger of 0.01 and the rerun noise of that measure. Noise above 0.05 leaves the limit open |
 | `false_calls_limit` | the same reruns | the larger of 0.1 calls per donor and the rerun noise. Noise above 0.5 leaves the limit open |
-| `minimum_families` | per-donor results of all development donors, one donor per family | the smallest number tried (5 to 60) from which the 95% interval holds the true mean in at least 93% of simulated studies, for the benefit and for each harm, and at which 90% of studies clear the benefit margin when the true gain is half the development gain |
+| `minimum_families` | per-donor results of all development donors, one donor per family | the smallest number tried (5 to 60; 50 and 59 were added on 2026-12-23) from which the 95% interval holds the true mean in at least 93% of simulated studies, for the benefit and for each harm, and at which 90% of studies clear the benefit margin when the true gain is half the development gain |
 | `minimum_informative_families` | the same simulation | families in which the two arms differ. 95% of the simulated studies of the chosen size have at least this many, so a final study with fewer is not the study that was planned |
 
 Changed later on 2026-12-23, still before any real call was analysed: the power target went from 80% to the plan's 90%, and `minimum_informative_families` now means families in which the arms differ, as the scorer already counted them. The first version meant families with an eligible event. Harm limits now use the mean noise under a ceiling; the first version used the upper bound, which would have let a noisy pipeline pass a safety limit more easily.
@@ -140,13 +140,45 @@ The final combination (10 bp, 6, 10 bp) was itself tried in this run. The two ga
 | 3 | none up to 60 | 0.14 |
 | 1 | none up to 60 | 0.09 |
 
-So the number of usable changes per person can decide whether the primary question is answerable. How many SMN changes a development person has is not known yet; B02 is counting them. If the count is near 10 and the gain is no larger than here, the primary comparison would be exploratory at any size tried. The SMN gain and the way the arms disagree there may differ from 22q11.2, so `minimum_families` stays unset until SMN development results exist.
+So the number of usable changes per person can decide whether the primary question is answerable. How many SMN changes a development person has was not known when this was written; the third run below uses the real count. If the count is near 10 and the gain is no larger than here, the primary comparison would be exploratory at any size tried. The SMN gain and the way the arms disagree there may differ from 22q11.2, so `minimum_families` stays unset until SMN development results exist.
+
+### Third run, planned 2026-12-23: the real number of SMN changes
+
+This paragraph was written before the run. B02 counted usable SMN changes in 38 people the project had already used: quartiles 24, 36.5 and 45.75, at most 59, and none in 3 people (pull request 32). A second count leaves out bases that only match the other gene: 20, 28.5 and 39.75, at most 48. In the third run each simulated person gets a number drawn from one of these counts. A person with none is recruited and gives no value, as in the scorer. The targets, the 1-point margin and the halved gain stay as they are.
+
+The run also reports the smallest true gain, in steps of 1 point from 2 to 50, that 50 and 59 families would show with 90% power. 59 is the largest number of candidates with a usable assembly at both SMN haplotypes. The gain is raised by scaling every development person's gain. The share of changes on which the arms disagree stays as on 22q11.2 unless the gain needs more.
+
+Three things make these numbers optimistic. The margin may end up above 1 point once rerun noise is known. Neighboring changes on one haplotype tend to be found or missed together, and the simulation treats them as independent. Some of the 59 will drop out at later checks.
+
+### Third result: SMN counts, 2026-12-23
+
+The run used commit fd5d842. Files: `constants_22q_run3.json`, `families_smn_counts_both.json` and `families_smn_counts_without_partner.json`. The number of changes per person is real SMN data. The gain and the way the arms disagree still come from 22q11.2, so this is not an SMN result.
+
+No size up to 60 families meets the targets at the simulated gain of 2.9 points, so `minimum_families` stays unset.
+
+| Families | Power, all usable changes | Power, without partner-gene bases |
+|---|---|---|
+| 30 | 40% | 34% |
+| 40 | 52% | 44% |
+| 50 | 57% | 50% |
+| 59 | 62% | 53% |
+
+| Smallest gain shown with 90% power | All usable changes | Without partner-gene bases |
+|---|---|---|
+| 50 families | 4 points | 5 points |
+| 59 families | 4 points | 5 points |
+
+Gains were tried in steps of 1 point. A normal approximation, calculated separately from the simulation, gives 90% power at 59 families and 4 points without partner-gene bases. The real limit there is close to 4, and the gap between the two columns is mostly rounding. With 59 families, 95% of studies have at least 38 (all changes) or 37 (without partner-gene bases) families in which the arms differ.
+
+The ten 22q11.2 people showed a gain of 5.8 points before halving. An SMN gain of that size could be shown with 50 families under these assumptions, and one half as large probably could not. If changes were gained or lost in pairs, the same approximation puts the smallest gain at 59 families near 5 points in both columns. A margin above 1 point raises it by about as much as the margin rises.
+
+The matching settings were also tested around the final combination for the first time. The rules give 10 bp, 6 and 10 bp again. The largest number of matches, 95,375, is 11 above the final setting, and the rule allows 113.
 
 ## Adjudication plan (for B12)
 
 1. Take all units and claims where the arms disagree, plus random samples of three groups: shared correct calls, units missed by both arms, and callable regions with no call. Fix the strata and sampling probabilities before predictions are opened, and store each packet's probability.
 2. The custodian shuffles the packets and removes the method name, support rank, confidence and cohort.
-3. Two qualified reviewers separately judge three things: is the change present, on which copy, and is the evidence enough. A third reviewer settles disagreements where possible. "Unresolved" is a valid final answer.
+3. Two Opus agents separately judge three things: is the change present, on which copy, and is the evidence enough. Neither has seen this project's results or the other's answers, and both must first pass control cases with known answers. "Unresolved" is a valid final answer, and a case on which they disagree stays unresolved. The plan of 18 December asked for two qualified people; Khoa chose the two agents on 2026-12-23. Every result that rests on their votes is labelled "AI-reviewed" and is never called expert or human review. Two agents of the same model can share a mistake, so their agreement is not independent confirmation. That note stands beside any agreement figure.
 4. The original reference and score do not change. Corrections go in a second, versioned analysis with both denominators.
 5. If only a sample is reviewed, estimates are weighted by the inverse of the sampling probability. That code will be written with B12, once the strata exist.
 

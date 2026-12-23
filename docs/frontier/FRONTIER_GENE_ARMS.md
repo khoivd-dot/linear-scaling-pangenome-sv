@@ -60,7 +60,7 @@ In the new build, the wrong sequence also sits mainly in duplications: 2,226 of 
 
 ## The development pilot for SMN and CYP2D6
 
-Written on 23 December 2026, before the pilot ran. The script is [`pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/pilot.sh), with [`pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/pilot.py). It has run from start to end on invented sequence only.
+Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). It has run from start to end on invented sequence only.
 
 | Locus | GRCh38 interval | Contents |
 |---|---|---|

@@ -1,9 +1,9 @@
 #!/bin/bash
 # Development pilot for SMN and CYP2D6 (B07): two graph builds per locus, arms A to D, one shared readout.
-#   pilot.sh main PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    everything up to the readouts of the thresholds people
-#   pilot.sh test PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    test people, both builds, with the chosen
+#   locus_pilot.sh main PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    everything up to the readouts of the thresholds people
+#   locus_pilot.sh test PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    test people, both builds, with the chosen
 #                                                                           rules in WORK/chosen/SMN.json and CYP2D6.json
-# The tables are described in pilot.py. Needs docker, samtools, minimap2 and python with pysam, mappy and pyyaml ($PY).
+# The tables are described in locus_pilot.py. Needs docker, samtools, minimap2 and python with pysam, mappy and pyyaml ($PY).
 # RESULTS gets totals only. WORK holds sequences, calls and reads of single people and stays private.
 # A finished step leaves WORK/done/STEP and is not repeated. A graph build that passes one of the limits below is killed
 # and the run stops with RESULTS/stopped.json, exit code 3. ON_STAGE, if set, runs after every step.
@@ -87,7 +87,7 @@ arms() {   # arms LOCUS BUILD: the four exports, the donor check, and each expor
 
 both_builds() {   # what a second build changes in the exports; the rerun noise itself comes from the test people's readouts
   local l=$1 a n
-  "$PY" "$G/pilot.py" same "$W/$l/build1/final.gfa" "$W/$l/build2/final.gfa" "$OUT/same_$l.json"
+  "$PY" "$G/locus_pilot.py" same "$W/$l/build1/final.gfa" "$W/$l/build2/final.gfa" "$OUT/same_$l.json"
   for a in A B D; do
     n=$("$PY" -c "import json; print(json.load(open('$W/$l/arms1/exports.json'))['arms']['$a']['vcf'])")
     "$PY" "$G/arms_22q.py" compare "$W/$l/in.fa" "$W/$l/arms1/$n" "$W/$l/arms2/$n" "$OUT/builds_$l$a.json"
@@ -138,7 +138,7 @@ kmers() {   # what the readouts of either build look for, then where else in the
     (( ${#pids[@]} % JOBS )) || { wait_all "${pids[@]}"; pids=(); }
   done; done
   wait_all "${pids[@]}"
-  "$PY" "$G/pilot.py" count "$REF" "$W/$l/found" "$W/$l"/wanted/*.txt --keep "$W"/*/keep.bed
+  "$PY" "$G/locus_pilot.py" count "$REF" "$W/$l/found" "$W/$l"/wanted/*.txt --keep "$W"/*/keep.bed
   cp "$W/$l/found/count.json" "$OUT/kmers_$l.json"
 }
 run_readouts() {   # run_readouts LOCUS ROLE "BUILDS" RULE.json...
@@ -148,16 +148,16 @@ run_readouts() {   # run_readouts LOCUS ROLE "BUILDS" RULE.json...
     (( ${#pids[@]} % JOBS )) || { wait_all "${pids[@]}"; pids=(); }
   done < <(people "$role"); done; done
   wait_all "${pids[@]}"
-  "$PY" "$G/pilot.py" totals "$W/$l/readout/$role" "$OUT/readout_${role}_$l.json"
+  "$PY" "$G/locus_pilot.py" totals "$W/$l/readout/$role" "$OUT/readout_${role}_$l.json"
 }
 
-input() { mkdir -p "$W/$1"; "$PY" "$G/pilot.py" setup "$1" "$REF" "$SD" "$W/$1"
-          "$PY" "$G/pilot.py" fasta "$1" "$HAPS" "$REF" "$W/$1/contigs" "$W/$1/in.fa"; }
+input() { mkdir -p "$W/$1"; "$PY" "$G/locus_pilot.py" setup "$1" "$REF" "$SD" "$W/$1"
+          "$PY" "$G/locus_pilot.py" fasta "$1" "$HAPS" "$REF" "$W/$1/contigs" "$W/$1/in.fa"; }
 
-"$PY" "$G/pilot.py" check "$PEOPLE" "$HAPS"
+"$PY" "$G/locus_pilot.py" check "$PEOPLE" "$HAPS"
 LOCI="CYP2D6 SMN"   # the small one first: a fault shows after minutes, not hours
 if [ "$MODE" = main ]; then
-  "$PY" "$G/pilot.py" rules "$W/rules"
+  "$PY" "$G/locus_pilot.py" rules "$W/rules"
   for l in $LOCI; do step input_$l input $l; done
   for b in 1 2; do for l in $LOCI; do
     step graph_$l$b graph $l $b
