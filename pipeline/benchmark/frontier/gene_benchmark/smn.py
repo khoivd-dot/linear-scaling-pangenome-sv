@@ -4,7 +4,6 @@
     from gene_benchmark import smn
     smn.parse_smncopynumbercaller(PATH, SAMPLES, RUN_ID)   its .json, or its .tsv (which lacks QC and no-call reasons)
     smn.parse_parascopy(PATH, SAMPLES, RUN_ID)             its res.samples.bed or .bed.gz, GRCh38
-    smn.parse_paraphase(PATHS, RUN_ID)                     its per-sample .json; PATHS maps specimen_key to a path or None
     smn.execution_rows(ROWS)                               the matching execution table
 
 SAMPLES maps every sample name the run was given to its specimen_key. Each sample yields one row per SMN endpoint. A
@@ -40,9 +39,6 @@ JSON_FIELDS = {"SMN1": "SMN1", "SMN2": "SMN2", "SMN2delta78": "partial", "Total_
 TSV_FIELDS = {"SMN1_CN": "SMN1", "SMN2_CN": "SMN2", "SMN2delta7-8_CN": "partial", "Total_CN_raw": "exon1_6",
               "Full_length_CN_raw": "exon7_8"}
 
-# ---- Paraphase v4.1.0 (39bfb9f) ----
-PARAPHASE_MIN_DEPTH = 20.0   # README: "we recommend >20X"; below it a single haplotype gets no count
-
 # ---- Parascopy (cn_output.md at 3b966c7) ----
 MIN_QUAL = 20       # the threshold its documentation recommends
 # Exons as 0-based half-open GRCh38 chr5 intervals: Ensembl 112 MANE Select ENST00000380707 (SMN1) and ENST00000380743
@@ -73,7 +69,7 @@ def _row(run_id, specimen, arm, replicate, endpoint, digest, status, reason, val
         scope="not_applicable", reason_code=reason, qc_flags=flags, native_digest=digest))
 
 
-def _rows(run_id, arm, replicate, digest, samples, parsed, reported=("smn.block_dosage", "smn.gene_cn")):
+def _rows(run_id, arm, replicate, digest, samples, parsed):
     """One row per sample and SMN endpoint. PARSED: native name -> {endpoint: (value, alternatives, reasons, qc_flags)}."""
     if not samples or len(set(samples.values())) != len(samples):
         raise ValueError("SAMPLES is empty or gives two names the same specimen_key")
@@ -83,7 +79,7 @@ def _rows(run_id, arm, replicate, digest, samples, parsed, reported=("smn.block_
     for name, specimen in samples.items():
         for e in ENDPOINTS:
             args = (run_id, specimen, arm, replicate, e, digest)
-            if e not in reported:
+            if e not in ("smn.block_dosage", "smn.gene_cn"):
                 out.append(_row(*args, "unsupported", "endpoint_not_reported"))
             elif name not in parsed:
                 out.append(_row(*args, "failed", "missing_from_output"))
@@ -233,28 +229,6 @@ def parse_parascopy(path, samples, run_id, replicate=0):
             "smn.block_dosage": ({b: v[0] for b, v in blocks.items()}, None, [w for v in blocks.values() for w in v[2]], None),
             "smn.gene_cn": (value, None, gene_why + ["partial_copies_not_reported"], None)}
     return _rows(run_id, "S:parascopy", replicate, digest, samples, parsed)
-
-
-# ---- Paraphase ----
-def parse_paraphase(paths, run_id, replicate=0):
-    """Counts of phased HiFi haplotypes. It names a haplotype SMN1 or SMN2 by c.840 alone, so no row gets a gene location."""
-    out = []
-    for specimen, path in paths.items():
-        digest, parsed = None, {}
-        if path is not None:
-            text, digest = _read(path)
-            call = json.loads(text, object_pairs_hook=_unique).get("smn1")
-            if call is not None:
-                info, depth = call["region_specific_info"], call["genome_depth"]
-                low = call["failed_for_coverage"]
-                value = dict(zip(GENES, (None if low else _count(info[k]) for k in ("smn1_cn", "smn2_cn", "smn_del78_cn"))))
-                flags = (["qc_not_reported"] if depth is None else
-                         ["below_documented_depth"] if not depth >= PARAPHASE_MIN_DEPTH else [])
-                flags += ["identical_copies_inferred_from_depth"] if call["two_copy_haplotypes"] else []
-                reasons = ["region_coverage_too_low"] if low else ["one_or_two_copies"] if None in value.values() else []
-                parsed[specimen] = {"smn.gene_cn": (value, None, reasons, flags)}
-        out += _rows(run_id, "S:paraphase", replicate, digest, {specimen: specimen}, parsed, ("smn.gene_cn",))
-    return out
 
 
 # ---- rules ----
