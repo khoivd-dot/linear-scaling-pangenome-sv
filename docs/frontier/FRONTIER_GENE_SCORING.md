@@ -56,8 +56,11 @@ N*ᵢ* includes events the arm missed, did not call, put on the wrong copy or lo
 | False calls | claims on a verified-absent copy, per donor returned and per callable Mb. Calls within 10 bp on one copy count once |
 | Dose | exact / correct-copy units with a known dose |
 | Counts, structures, star alleles | exact / all resolved specimens, and / called. A failed run stays in the first denominator. Homologs may swap. Tandem order and repeated copies may not |
-| Alternatives | a list that contains the truth is `set_compatible`, never exact |
-| Dosage | absolute deviation per exon block. Whole-count agreement only after a gray zone is set, and never where the assay itself falls in it |
+| Not fully resolved | a value marked partial is never exact, for example when a tool chose the arrangement of three or more CYP2D6 copies by convention |
+| Same copies | the same alleles with the arrangement ignored and the deletion `*5` left out / all resolved specimens. According to the B05 module, published Cyrius concordance is counted this way, so only this level compares with it |
+| In options | the truth is the printed value or one of the listed alternatives / all resolved specimens. A list that contains the truth is `set_compatible`, never exact |
+| Alleles a tool cannot report | specimens listed in `cannot_report` stay in every denominator above. Exact agreement without them is printed beside it |
+| Dosage | absolute deviation per exon block. Whole-count agreement only after `max_distance` is set; anything farther from a whole count is gray, and never scored where the assay itself is gray |
 | Extra calls | claims one arm makes and the other does not: correct, wrong copy, unassigned, contradicted, unresolved, with bounds |
 
 An arm that lacks an endpoint is left out of that endpoint's plan. It does not score zero.
@@ -91,15 +94,16 @@ python3 pipeline/benchmark/frontier/gene_benchmark/score.py BUNDLE.json REPORT.j
 python3 pipeline/benchmark/frontier/gene_benchmark/check_results.py BUNDLE.json REPORT.json LEDGER.jsonl
 ```
 
-BUNDLE.json has seven parts:
+BUNDLE.json has seven parts, and one optional:
 
 | Part | Content |
 |---|---|
-| `protocol` | `run_id`, `plan` {endpoint: [arms]}, `contrast` ["B+", "A+"], `partition`, `replicate`, `seed`, `bootstrap`, `alpha`, `limits`, optional `gray_zone` {endpoint: half-width around .5} |
+| `protocol` | `run_id`, `plan` {endpoint: [arms]}, `contrast` ["B+", "A+"], `partition`, `replicate`, `seed`, `bootstrap`, `alpha`, `limits`, optional `max_distance` {endpoint: farthest a dosage may lie from a whole count, below 0.5} |
 | `cohort` | `specimen_key`, `donor_key`, `family_cluster`, `partition` for everyone, panel donors included |
 | `windows` | `window_key`, `copy_key`, `contig`, `start`, `strand`, `sequence`, `blocks` (ungapped [local start, shared start, length] pieces aligning the homologous copies) |
 | `masks` | `specimen_key`, `endpoint`, `callable_mask_id`, `intervals` [[contig, start, end]] |
-| `reference`, `prediction`, `execution` | `schema.py` rows |
+| `reference`, `prediction`, `execution` | `schema.py` rows. For a failed or unsupported cell the prediction row is optional and must repeat the execution status |
+| `cannot_report` | optional, {endpoint: {arm: [specimens]}}: the reference value uses an allele the tool's dictionary lacks |
 
 The report has aggregate counts. The ledger and bundle name specimens and stay in the private workspace. Small counts in the report still need disclosure review before release.
 

@@ -9,6 +9,7 @@ BUNDLE holds the sealed inputs (docs/frontier/FRONTIER_GENE_SCORING.md lists eve
   windows     window_key, copy_key, contig, start, strand, sequence, blocks
   masks       specimen_key, endpoint, callable_mask_id, intervals [[contig, start, end]]
   reference, prediction, execution   schema.py rows
+  cannot_report   optional {endpoint: {arm: [specimens whose reference value the tool's dictionary lacks]}}
 REPORT has aggregate counts only. LEDGER has one schema.py "match" row per reference unit and leftover claim;
 it names specimens, so it stays in the private workspace.
 A malformed or incomplete input raises; nothing is dropped quietly. No estimate without support: a rate with an
@@ -170,6 +171,8 @@ def match_events(b, scored, status, wins, rule=None):
         for r in rows:
             if schema.ENDPOINTS[r["endpoint"]][1] != "event" or t == "pred" and r["replicate"] != p["replicate"]:
                 continue
+            if t == "pred" and r["status"] == status[(r["specimen_key"], r["endpoint"], r["arm"])] != "called":
+                continue   # repeats what the execution row says about the whole cell
             must(r["variant"], f"{r['specimen_key']}: an event row needs the variant it is about")
             k = next((k for k, w in wins.items() if match.locate(r["variant"], w)), None)
             if k is None:
@@ -309,15 +312,16 @@ def event_kind(v):
 
 # ---- one value per specimen: counts, dosage, haplotype pairs ----
 
-def whole(v, gray):
-    """A measured dosage as a whole count, or None inside the gray zone (within gray of the .5 midpoint)."""
-    return None if v is None or 0.5 - abs(v - round(v)) < gray else round(v)
+def whole(v, max_distance):
+    """A measured dosage as a whole count, or None in the gray zone; the same rule as smn.whole_copies (B04)."""
+    must(0 < max_distance < 0.5, "max_distance must lie between 0 and 0.5")
+    return None if v is None or abs(v - round(v)) > max_distance else round(v)
 
 
-def value_state(endpoint, truth, row, gray=None):
+def value_state(endpoint, truth, row, max_distance=None):
     """How one prediction row compares with a resolved reference value."""
     kind = schema.ENDPOINTS[endpoint][1]
-    if kind == "dosage" and gray is not None and None in [whole(v, gray) for v in truth.values()]:
+    if kind == "dosage" and max_distance is not None and None in [whole(v, max_distance) for v in truth.values()]:
         return "reference_gray"   # the assay itself gives no whole count, whatever the arm did
     if row["status"] != "called":
         return row["status"]
@@ -326,20 +330,25 @@ def value_state(endpoint, truth, row, gray=None):
         hit = any(schema.canonical(endpoint, o) == schema.canonical(endpoint, truth) for o in options)
         return "set_compatible" if hit else "incorrect"
     if kind == "dosage":
-        if gray is None:
+        if max_distance is None:
             return "measured"
-        got = {k: whole(v, gray) for k, v in row["value"].items()}
+        got = {k: whole(v, max_distance) for k, v in row["value"].items()}
         return "gray" if None in got.values() else \
-            "exact" if got == {k: whole(v, gray) for k, v in truth.items()} else "incorrect"
-    if kind == "counts" and None in row["value"].values():
-        return "partial"
+            "exact" if got == {k: whole(v, max_distance) for k, v in truth.items()} else "incorrect"
+    if row["resolution"] != "resolved":
+        return "partial"   # a value is printed, but part of it is missing or was chosen by convention
     return "exact" if schema.canonical(endpoint, row["value"]) == schema.canonical(endpoint, truth) else "incorrect"
+
+
+def copies(value):
+    """The gene copies of both homologs with their arrangement ignored. A deletion is no copy."""
+    return sorted(t for h in value for t in h if t not in ("*5", "deletion"))
 
 
 def value_table(b, e, scored, status):
     """Per arm tables and the paired comparison for an endpoint with one value per specimen."""
     p, kind = b["protocol"], schema.ENDPOINTS[e][1]
-    gray = p.get("gray_zone", {}).get(e)
+    near = p.get("max_distance", {}).get(e)
     refs, preds = {}, {}
     for r in b["reference"]:
         if r["endpoint"] == e:
@@ -358,11 +367,11 @@ def value_table(b, e, scored, status):
         dev, conf, total = collections.defaultdict(list), collections.defaultdict(collections.Counter), 0
         for s, st in ((s, status[(s, e, a)]) for s in scored):
             row = preds.get((s, a))
-            must((row is None) == (st != "called"), f"{e}: arm {a} is {st} for {s} but its row "
-                                                    f"{'is missing' if row is None else 'exists'}")
+            must(row["status"] == st if row else st != "called",
+                 f"{e}: arm {a} is {st} for {s} but its row is {row['status'] if row else 'missing'}")
             if s not in ok:
                 continue
-            state[(s, a)] = value_state(e, ok[s], row or {"status": st}, gray)
+            state[(s, a)] = value_state(e, ok[s], row or {"status": st}, near)
             if row and row["status"] == "called" and row["value"] and kind in ("counts", "dosage"):
                 must(set(row["value"]) == set(ok[s]), f"{e}: components differ from the reference")
                 for c, t in ok[s].items():
@@ -374,14 +383,27 @@ def value_table(b, e, scored, status):
                 total += None not in row["value"].values() and kind == "counts" and \
                     sum(row["value"].values()) == sum(ok[s].values())
         n = collections.Counter(v for (_, arm), v in state.items() if arm == a)
-        whole_ = kind != "dosage" or gray is not None   # without a gray zone a dosage has no exact match
+        whole_ = kind != "dosage" or near is not None   # without a max_distance a dosage has no exact match
         den = len(ok) - n["reference_gray"] if whole_ else 0
         called = sum(n[k] for k in ("exact", "incorrect", "set_compatible", "partial", "gray"))
+        gap = set(b.get("cannot_report", {}).get(e, {}).get(a, ()))
+        must(gap <= set(scored), f"{e}: cannot_report names a specimen that is not scored")
         out["arms"][a] = {"states": dict(sorted(n.items())), "exact": rate(n["exact"], den),
                           "exact_of_called": rate(n["exact"], called), "equal_sum": total if kind == "counts" else None,
                           "mean_abs_error": {c: math.fsum(v) / len(v) for c, v in sorted(dev.items())},
-                          "confusion": {c: dict(sorted(v.items())) for c, v in sorted(conf.items())}}
-    if set(p["contrast"]) <= set(p["plan"][e]) and (kind != "dosage" or gray is not None):
+                          "confusion": {c: dict(sorted(v.items())) for c, v in sorted(conf.items())},
+                          "exact_where_reportable": rate(sum(v == "exact" for (s, arm), v in state.items()
+                                                             if arm == a and s not in gap),
+                                                         sum(s not in gap for s in ok)) if gap else None}
+        if kind == "haplotype_pair":   # coarser than exact, never added to it
+            row = {s: preds.get((s, a)) or {"value": None, "alternatives": None} for s in ok}
+            out["arms"][a]["same_copies"] = rate(sum(r["value"] is not None and copies(r["value"]) == copies(ok[s])
+                                                     for s, r in row.items()), len(ok))
+            out["arms"][a]["in_options"] = rate(sum(
+                any(schema.canonical(e, o) == schema.canonical(e, ok[s])
+                    for o in [*(r["alternatives"] or []), *([r["value"]] if r["value"] else [])])
+                for s, r in row.items()), len(ok))
+    if set(p["contrast"]) <= set(p["plan"][e]) and (kind != "dosage" or near is not None):
         x, y = p["contrast"]
         use = [s for s in ok if state[(s, x)] != "reference_gray"]
         pairs = collections.Counter((state[(s, x)] == "exact", state[(s, y)] == "exact") for s in use)

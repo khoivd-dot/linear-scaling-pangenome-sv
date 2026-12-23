@@ -163,7 +163,7 @@ def check(bundle, report, ledger):
                 for (f, s, _), t in ref.items():
                     if f == e and t["resolution"] == "resolved":
                         x = [r for k, r in pred.items() if k[:3] == (e, a, s) and r["status"] == "called"]
-                        good[(a, s, None)] = len(x) == 1 and not x[0]["alternatives"] and (
+                        good[(a, s, None)] = len(x) == 1 and x[0]["resolution"] == "resolved" and (
                             x[0]["value"] in (t["value"], t["value"][::-1]) if pair else x[0]["value"] == t["value"])
                 if "dosage" not in e:
                     mine = [v for (arm, _, _), v in good.items() if arm == a]

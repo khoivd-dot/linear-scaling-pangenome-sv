@@ -360,17 +360,40 @@ def test_edit_distance_against_the_textbook_recursion():
 def test_ambiguous_tandem_and_gray_zone_values():
     d = "cyp2d6.diplotype"
     t = [["*1"], ["*36", "*10"]]
-    row = call("p", None, None, e=d, value=[["*36", "*10"], ["*1"]])
+    row = call("p", None, None, e=d, value=[["*36", "*10"], ["*1"]], resolution="resolved")
     assert score.value_state(d, t, row) == "exact"                                      # homologs may swap
     assert score.value_state(d, t, dict(row, value=[["*10", "*36"], ["*1"]])) == "incorrect"   # a tandem may not
     assert score.value_state(d, t, dict(row, value=None, alternatives=[t, [["*1"], ["*10"]]])) == "set_compatible"
     s = "smn.block_dosage"
     truth_, near = {"exon1_6": 3.05, "exon7_8": 2.9}, {"exon1_6": 2.9, "exon7_8": 3.1}
     assert score.value_state(s, truth_, dict(row, value=near)) == "measured"   # no gray zone set, no discrete claim
-    assert score.value_state(s, truth_, dict(row, value=near), 0.2) == "exact"
-    assert score.value_state(s, dict(truth_, exon1_6=3.4), dict(row, value=near), 0.2) == "reference_gray"
-    assert score.value_state(s, dict(truth_, exon1_6=3.4), {"status": "failed"}, 0.2) == "reference_gray"
-    assert score.value_state(s, truth_, dict(row, value=dict(near, exon1_6=3.45)), 0.2) == "gray"
+    assert score.value_state(s, truth_, dict(row, value=near), 0.3) == "exact"
+    assert score.value_state(s, dict(truth_, exon1_6=3.4), dict(row, value=near), 0.3) == "reference_gray"
+    assert score.value_state(s, dict(truth_, exon1_6=3.4), {"status": "failed"}, 0.3) == "reference_gray"
+    assert score.value_state(s, truth_, dict(row, value=dict(near, exon1_6=3.45)), 0.3) == "gray"
+
+
+def test_printed_arrangement_by_convention_is_not_exact():
+    """Levels of diplotype agreement stay apart, and only a resolved row can be exact."""
+    assert score.copies([["*5"], ["*1", "*1"]]) == score.copies([["*1"], ["*1"]])   # differ on exact, agree on copies
+    e, t = "cyp2d6.diplotype", [["*1"], ["*2", "*2"]]
+    ss = ["s1", "s2", "s3", "s4", "s5"]
+    refs = [truth("u", None, None, s=s, e=e, value=t) for s in ss]
+    kw = dict(e=e, resolution="resolved")
+    preds = [call("p", None, None, s="s1", value=t, **kw), call("p", None, None, s="s2", value=t, e=e, resolution="partial"),
+             call("p", None, None, s="s3", value=[["*2"], ["*1", "*2"]], **kw),
+             call("p", None, None, s="s4", value=None, alternatives=[t, [["*1"], ["*4", "*4"]]], e=e, resolution="unresolved"),
+             quiet("p", None, "failed", s="s5", e=e)]   # adapters may repeat a failed cell as a row
+    b = bundle(refs, preds, specimens=ss, arms=("B+",), e=e, status={("s5", "B+"): "failed"})
+    b["cannot_report"] = {e: {"B+": ["s3"]}}
+    arm = run(b)[0]["endpoints"][e]["arms"]["B+"]
+    assert arm["states"] == dict(exact=1, partial=1, incorrect=1, set_compatible=1, failed=1)
+    assert [arm[k]["num"] for k in ("exact", "same_copies", "in_options")] == [1, 3, 3]
+    assert {arm[k]["den"] for k in ("exact", "same_copies", "in_options")} == {5}
+    assert arm["exact_where_reportable"] == dict(num=1, den=4, value=0.25)
+    b["prediction"][-1]["status"] = "no_call"
+    with pytest.raises(ValueError, match="is failed for s5 but its row is no_call"):
+        score.score(b)
 
 
 def test_dosage_table_needs_a_gray_zone_for_whole_counts():
@@ -382,7 +405,7 @@ def test_dosage_table_needs_a_gray_zone_for_whole_counts():
     out = run(bundle(refs, preds, **kw))[0]["endpoints"][e]
     assert out["arms"]["B+"]["exact"]["value"] is None and "paired" not in out
     assert out["arms"]["B+"]["mean_abs_error"]["exon1_6"] == pytest.approx(0.15)
-    out = run(bundle(refs, preds, gray_zone={e: 0.2}, **kw))[0]["endpoints"][e]
+    out = run(bundle(refs, preds, max_distance={e: 0.3}, **kw))[0]["endpoints"][e]
     assert [out["arms"][a]["exact"]["value"] for a in ("A+", "B+")] == [1, 0.5]
     assert out["paired"]["A+_only"] == 1
 
