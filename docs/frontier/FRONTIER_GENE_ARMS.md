@@ -58,6 +58,18 @@ In the new build, the wrong sequence also sits mainly in duplications: 2,226 of 
 
 **These shares are not the rerun noise of the scoring rules.** [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md) defines that noise per donor, as the change in the difference between arms when only the graph build changes. It needs reads genotyped against both builds. No margin may be filled in from this table. It does show that a result from a single graph build carries some variation of its own, more so in duplications.
 
+## Stretches that path-walk did not compare, and Test 2
+
+### The follow-up score, fixed before the share was known
+
+Written on 23 December 2026, 20:36 UTC, while the job that counts the affected positions was running and before its output was read.
+
+- **Why.** The Test 2 path-walk panel was made without a coverage file, so it says "GRCh38" where path-walk had not compared a haplotype.
+- **What.** If the share of scored positions in those stretches is not negligible, the saved calls of both panels are scored again with the vcfeval settings of Test 2, only where path-walk had compared all 40 panel haplotypes. Nothing is called or genotyped again.
+- **Reporting.** The original and the restricted numbers are both reported, side by side, whatever they show.
+- **Status.** The follow-up is not registered. The registered verdict of [Test 2](FRONTIER_REALISTIC2.md) and its published numbers do not change.
+- **Limit.** The graph of Test 2 is gone, so the stretches come from the second build of the same graph.
+
 ## The development pilot for SMN and CYP2D6
 
 Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). It has run from start to end on invented sequence only. Two runs on real data stopped at the SMN input.
