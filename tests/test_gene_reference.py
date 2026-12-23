@@ -8,8 +8,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline", "be
 from gene_benchmark import reference as r, schema  # noqa: E402
 
 
-def copy(left="SMN1", right="SMN1", marker="SMN1", strand="+"):
-    return dict(left=left, right=right, marker=marker, strand=strand)
+def copy(downstream="SMN1", place="SMN1", marker="SMN1"):
+    return dict(downstream=downstream, place=place, marker=marker)
 
 
 SMN2 = copy("SMN2", "SMN2", "SMN2")
@@ -19,28 +19,19 @@ def names(*copies, anchored=True):
     return r.name_smn_copies({"anchored": anchored, "copies": list(copies)})
 
 
-def test_two_copies_in_reference_order_are_named_by_place_even_after_conversion():
-    assert names(SMN2, copy()) == [("SMN2", "place", []), ("SMN1", "place", [])]
-    converted = copy(right="SMN2", marker="SMN2")
-    assert names(SMN2, converted)[1] == ("SMN1", "place", ["right_of_other_gene", "marker_of_other_gene"])
-    # SMN1 lost and SMN2 doubled looks the same from the order alone
-    assert names(SMN2, SMN2) == [("SMN2", "place", []), (None, "place_and_flanks_disagree", [])]
-    assert names(SMN2, copy(None, None, "SMN2"))[1] == ("SMN1", "place", ["marker_of_other_gene"])
+def test_an_smn_copy_is_named_by_what_follows_it():
+    assert names(SMN2, copy()) == [("SMN2", "downstream_flank", []), ("SMN1", "downstream_flank", [])]
+    # a chromosome with two SMN1 copies, one that lost SMN1 and doubled SMN2, and a converted exon 7
+    assert names(copy(place="SMN2"), copy())[0] == ("SMN1", "downstream_flank", ["place_of_other_gene"])
+    assert names(SMN2, copy("SMN2", marker="SMN2"))[1] == ("SMN2", "downstream_flank", ["place_of_other_gene"])
+    assert names(copy(place=None, marker="SMN2")) == [("SMN1", "downstream_flank", ["marker_of_other_gene"])]
 
 
-def test_other_arrangements_need_both_flanks():
-    assert names(copy()) == [("SMN1", "both_flanks", [])]
-    assert names(copy(marker="SMN2")) == [("SMN1", "both_flanks", ["marker_of_other_gene"])]
-    assert [n[:2] for n in names(SMN2, copy(right="SMN2"), copy(right=None))] == [
-        ("SMN2", "both_flanks"), (None, "flanks_disagree"), (None, "flank_unknown")]
-    assert [n[0] for n in names(SMN2, copy(strand="-", right="SMN2"))] == ["SMN2", None]
-    assert names(copy(None, None, "SMN1"))[0][:2] == (None, "flank_unknown")   # a marker alone names nothing
-
-
-def test_unanchored_contig_names_nothing():
+def test_place_and_marker_alone_name_nothing():
+    assert names(copy(None)) == [(None, "flank_unknown", [])]
     assert {n[:2] for n in names(SMN2, copy(), anchored=False)} == {(None, "contig_not_anchored")}
     with pytest.raises(ValueError):
-        names(copy(left="NAIP"))
+        names(copy("NAIP"))
 
 
 def test_cyp2d6_copies_need_a_spanning_molecule_and_both_ends():

@@ -1,6 +1,6 @@
 # Gene benchmark: reference rules for SMN1/SMN2 and CYP2D6 (B02)
 
-Draft 0.1, 2026-12-23. These rules were written before any evaluation label was opened. No donor has been graded, no reviewer has been named, and the thresholds in the last table are blank. The rules become binding when B00 registers them.
+Draft 0.1, 2026-12-23. These rules were written before any evaluation label was opened. No donor has been graded, and most thresholds in the table near the end are blank. The rules become binding when B00 registers them.
 
 The code is [`reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/reference.py), tested on invented records in [`test_gene_reference.py`](../../tests/test_gene_reference.py). [`anchors.py`](../../pipeline/benchmark/frontier/gene_benchmark/anchors.py) counts how many assemblies could meet the anchoring rule. Coordinates are GRCh38, 0-based and half-open.
 
@@ -33,16 +33,23 @@ In GRCh38, SMN2 (chr5:70,049,668-70,077,595) and SMN1 (chr5:70,925,086-70,953,01
 
 The sequence beyond the right edge is 5,639 bp long, and then another duplicated block begins. A single long read will therefore rarely reach sequence that settles which copy it came from. SMN copies are named from an assembled contig that crosses the whole block, reaches non-duplicated sequence on both sides and has no flagged error in between.
 
-1. Two copies in the reference order, both on the forward strand, are named by place: SMN2 first, SMN1 last.
-2. If both flanks of a copy match the other gene, place and flanks disagree and the copy stays unnamed. A chromosome that lost SMN1 and doubled SMN2 would look like this.
-3. Any other number, order or orientation needs both flanks of a copy to match the same gene.
-4. A copy with a missing or conflicting flank stays unnamed. So does every copy on a contig that is not anchored.
+1. A copy is named by the sequence that follows its 3' end. It gets the gene whose GRCh38 sequence fits the next 10 kb with at least 10 fewer differences. GRCh38's two copies differ there at 39 places.
+2. A copy with fewer than 10 differences between the two fits stays unnamed, and so does every copy on a contig that is not anchored.
+3. Three things are recorded and never decide: the copy's place on the chromosome (GRCh38 has SMN2 towards the centromere and SMN1 towards the telomere), its strand, and its exon 7 base (c.840). A named copy whose place or exon 7 base points to the other gene keeps its name and gets a flag. Flagged copies are reported as their own stratum.
 
-Rule 3 will be needed for real donors. In one HPRC assembly that this project has already used, the annotation puts SMN2 on the opposite strand from SMN1.
+#### Why the rule changed on 23 December 2026
 
-The exon 7 base (c.840) never decides a name. Gene conversion can move it: Zwartkruis et al. (2025) found conversion breakpoints in 42% of SMN2 haplotypes from people with SMA. When a named copy carries the other gene's marker or flank, the copy keeps its name and gets a flag. Flagged copies are reported as their own stratum.
+The first draft named two forward copies by their order and asked every other copy to match one gene on both flanks. A first run on people the project had already used left 51 of 91 copies unnamed. A second look at 184 copies on 103 anchored haplotypes from the same people showed why. No candidate donor was read, and the new rule was written before the variants were counted again.
 
-This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rules above count it by location. The two can differ in a person with a converted copy, so each reference count must say which definition it uses (`counted_by_marker` or `counted_by_location`, in the `uncertainty` field), and a count under one definition must not be scored against a call under the other.
+- The upstream flank says nothing about the gene. In its 10 kb, 92 of the 113 copies with an SMN1 downstream flank resemble GRCh38's SMN2 and only 8 resemble its SMN1. GRCh38's own SMN1 carries an uncommon upstream sequence.
+- Order does not settle it. On the 80 two-copy haplotypes with a known direction, 24 copies nearer the centromere have an SMN1 downstream flank and 11 nearer the telomere have an SMN2 one, so chromosomes with two SMN1 or two SMN2 copies, or the reverse order, are common. Most copies nearer the centromere are also inverted, which GRCh38 does not show.
+- The downstream flank separates the copies into two groups. It decides 183 of 184 copies, and its answer agrees with the exon 7 base in 172 of the 180 copies where both can be read.
+
+Zwartkruis et al. (2025) reached the same result with another method, on public HPRC reads that may include some of the same people. They report 27 single-base differences downstream of the genes that separate SMN1 from SMN2 and place the gene's typical surroundings there.
+
+The rule has a known weakness. Gene conversion can replace the exon 7 base, the downstream flank or both. In the same study, 6 of 51 SMN1 haplotypes in healthy controls had some SMN2 sequence downstream. In people with SMA, 15 of 39 SMN2 haplotypes without a hybrid gene had a full or partial SMN1 downstream sequence, and this rule could name such a copy SMN1. In a person with no SMN1 by marker, the reviewers must therefore look at every flagged copy. When conversion has replaced the gene and its downstream flank together, no sequence rule can tell what the copy used to be.
+
+This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rule above counts it by its surroundings. The two can differ in a person with a converted copy, so each reference count must say which definition it uses (`counted_by_marker` or `counted_by_location`, in the `uncertainty` field), and a count under one definition must not be scored against a call under the other.
 
 ### CYP2D6
 
@@ -73,9 +80,11 @@ One unread copy closes a position for its gene, because the change could lie on 
 
 A row may say `absent` only inside the mask. Anywhere else the state is unknown, and `check_reference` refuses a row that says otherwise. It also refuses a dosage assay as support for a variant.
 
-## Review by two people
+## Review by two AI agents
 
-Both reviewers must be qualified to read long-read evidence at these loci. They work apart and record their votes before seeing each other's. Software can prepare the packets and count the votes, but it cannot replace a reviewer.
+The plan of 18 December asks for two qualified, independent people. On 23 December 2026 Khoa decided that two Opus agents review the evidence instead. Every result that rests on their votes must therefore be labelled "AI-reviewed", and it may not be described as expert or human review. No clinical reading of a result can rest on it.
+
+Each reviewer is a new agent that gets the instructions and the packets, in its own order, and nothing else. It has not seen this project's results or the other reviewer's votes. Two agents of one model can make the same mistake for the same reason, so their agreement is weaker evidence than agreement between two people, and that has to be said wherever the agreement is reported. If they differ and no third reviewer is named, the event stays unresolved.
 
 A packet holds the event and its sequence, the evidence class and group, the reads or contig over the event and over the anchors, the assembly flags, and the copy count with its source and definition. The custodian shuffles the packets and gives each a random number. The method's name, its claimed copy, support rank, confidence, whether other methods agree and the cohort status are all left out.
 
@@ -99,16 +108,25 @@ A "no" on items 1, 2, 3 or 5 makes the evidence inadequate for any claim. A "no"
 
 A vote on inadequate evidence counts as "cannot tell". Two matching votes settle the event. If they differ in presence or copy, a third reviewer sees the same packet without the earlier votes, and any answer given by two of the three stands. When two say `present` and no copy has two votes, the event is present with its copy unsettled. Everything else is unresolved, which is a valid result and stays in the tables. All original votes are kept.
 
+### Practice before real packets
+
+[`review.py`](../../pipeline/benchmark/frontier/gene_benchmark/review.py) holds the instructions, builds the packets and refuses one that names a sample, a method or a cohort. It also makes 12 invented SMN cases with known answers: five plain or misleading ones that can be decided, two where the change is present but its copy cannot be named, and five where the evidence does not allow an answer. A reviewer passes with at least 10 exact answers and no answer that claims more than the evidence shows. The instructions, the cases and this pass rule were committed before either agent answered.
+
+On 23 December 2026 both Opus agents gave 12 exact answers out of 12. This is a low bar. The cases follow the written rules closely, and the tables already count the sites that name a copy. Before any real donor is reviewed, both agents must also pass on packets built from real reads of a control sample such as HG002, including cases where the evidence is messy.
+
+The packets cover SMN only. CYP2D6 needs its own packet, because its copies are named by their two ends.
+
 ## Still to be set
 
-These values must be chosen on control samples with the reference reviewer, before the blind run.
+These values must be chosen on control samples before the blind run.
 
 | Setting | Value |
 |---|---|
-| Minimum supporting HiFi and ONT molecules per copy and position | not set |
-| Minimum aligned length and identity to accept an anchor or a flank match | not set |
+| Minimum supporting HiFi and ONT molecules per copy and position | 4 in the practice cases, not set for real donors |
+| Minimum aligned length and identity to accept an anchor | not set |
+| Differences by which one gene's downstream flank must fit better | 10, provisional, chosen before the first count |
 | How much of a gene may be masked before the donor is dropped for that endpoint | not set |
-| Reviewer agreement required on practice packets before the real ones are opened | not set |
+| Practice result required before real packets are opened | invented cases: 10 of 12 exact and no overclaim; real control reads: not set |
 
 HG002 (the Q100 assembly) and CHM13 can be the controls. The project has already used HG002, which rules it out of the evaluation and makes it suitable for this. CHM13 is effectively haploid, so it can test naming and masking but not phase.
 
@@ -129,6 +147,27 @@ The 90% line is only for description. It is not a chosen threshold.
 SMN haplotypes at 20 kb failed first on a NucFlag mark (66 of 288), copies on several contigs (16), a gap (15), a Flagger flag (6), or too little non-duplicated sequence (2). Another 20 haplotypes, from 10 people, could not be judged because a file was missing at the expected path. Three of those people have a newer assembly version (v1.1.0), which the script does not read. The totals could rise by up to 10 people.
 
 These are not eligible donors. Permission, sample identity, kinship and label review are open for all of them. The annotation can miss a copy, and the copy total has not been checked against an independent measurement.
+
+## How many variants one person has
+
+[`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated SMN copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner.
+
+A variant is usable when it is shorter than 50 bases, lies outside the repeat mask, has no Flagger or NucFlag mark (including NucFlag's HET mark), and lies where Flagger could judge with HiFi or ONT. The count has two known gaps. It does not check read depth, whose threshold is not set, or the copy total against an independent measurement.
+
+Run on 23 December 2026 at commit 2dd49eb, on Google Cloud ([`smn_variant_count.json`](../results/gene_benchmark/smn_variant_count.json)). Of 78 people, 38 had both haplotypes anchored at 20 kb. The table counts distinct usable variants in those 38, once per gene and person.
+
+| Gene | Minimum | Quartiles | Maximum | None | At least 10 | At least 30 | At least 100 |
+|---|---|---|---|---|---|---|---|
+| SMN1 | 0 | 11, 17.5, 27.5 | 46 | 4 | 33 | 8 | 0 |
+| SMN2 | 0 | 12, 13, 19 | 37 | 7 | 30 | 2 | 0 |
+| Both | 0 | 24, 36.5, 45.75 | 59 | 3 | 35 | 23 | 0 |
+| Both, without bases that only match the other gene | 0 | 20, 28.5, 39.75 | 48 | 3 | 35 | 19 | 0 |
+
+Nobody reached 100. Counting every difference, including those in repeats and unchecked sequence, gives a median of 65 and a maximum of 118, and 2 of the 38 people reach 100. The three people with no usable variant do carry differences, but Flagger could not judge their copies.
+
+Of the 184 copies on 103 anchored haplotypes, 113 were named SMN1, 70 SMN2 and one stayed unnamed. The place on the chromosome pointed to the other gene for 35 copies, and the exon 7 base did for 8. Three SMN2 copies have the same 6,310-base deletion, which removes the exon 7 base.
+
+These people were chosen for this project's panels. They are not a random sample, and the candidates may differ.
 
 ## Limits and open questions
 

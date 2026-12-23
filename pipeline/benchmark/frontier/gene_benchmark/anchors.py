@@ -145,12 +145,17 @@ def list_names(prefix):
             return names
 
 
-def load(donor, hap):
-    """The parsed files of one haplotype, or None when one is missing."""
-    paths = {p: p.format(d=donor) for p in {p for p, _ in FILES.values()}}
+def find(donor, hap, files=FILES):
+    """{role: key in the bucket or None} for one haplotype."""
+    paths = {p: p.format(d=donor) for p in {p for p, _ in files.values()}}
     # some Release 2 assemblies, HPRC_PLUS, are kept in a second folder
     names = {p: list_names(k) or list_names(k.replace("working/HPRC/", "working/HPRC_PLUS/")) for p, k in paths.items()}
-    keys = {role: pick(names[p], pattern, hap) for role, (p, pattern) in FILES.items()}
+    return {role: pick(names[p], pattern, hap) for role, (p, pattern) in files.items()}
+
+
+def load(donor, hap):
+    """The parsed files of one haplotype, or None when one is missing."""
+    keys = find(donor, hap)
     if None in keys.values():
         return None
     out = {}
