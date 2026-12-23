@@ -1,8 +1,8 @@
 #!/bin/bash
 # Development pilot for SMN and CYP2D6 (B07): two graph builds per locus, arms A to D, one shared readout.
 #   locus_pilot.sh main PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    everything up to the readouts of the thresholds people
-#   locus_pilot.sh test PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    test people, both builds, with the chosen
-#                                                                           rules in WORK/chosen/SMN.json and CYP2D6.json
+#   locus_pilot.sh test PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    test people on both builds, with the rules
+#                                  named in RULES_SMN and RULES_CYP2D6, such as "k51m3 k31m2" (names of WORK/rules/*.json)
 # The tables are described in locus_pilot.py. Needs docker, samtools, minimap2 and python with pysam, mappy and pyyaml ($PY).
 # RESULTS gets totals only. WORK holds sequences, calls and reads of single people and stays private.
 # A finished step leaves WORK/done/STEP and is not repeated. A graph build that passes one of the limits below is killed
@@ -168,11 +168,14 @@ if [ "$MODE" = main ]; then
   for l in $LOCI; do step reads_thresholds_$l reads $l thresholds; done
   for l in $LOCI; do step readout_thresholds_$l run_readouts $l thresholds 1 "$W"/rules/*.json; done
 elif [ "$MODE" = test ]; then
-  for l in $LOCI; do cmp -s <("$PY" -c "import json; print(json.dumps(json.load(open('$W/chosen/$l.json')), sort_keys=True))") \
-    <("$PY" -c "import glob, json
-c = json.load(open('$W/chosen/$l.json')); print(*[json.dumps(r, sort_keys=True) for r in map(lambda p: json.load(open(p)), glob.glob('$W/rules/*.json')) if r == c])") \
-    || { echo "FATAL: the chosen rule for $l is not one of the candidates"; exit 1; }; done
+  : "${RULES_SMN:?}" "${RULES_CYP2D6:?}"
+  for l in $LOCI; do v=RULES_$l; for r in ${!v}; do
+    [ -s "$W/rules/$r.json" ] || { echo "FATAL: $r is not one of the candidate rules"; exit 1; }
+  done; done
   for l in $LOCI; do step reads_test_$l reads $l test; done
-  for l in $LOCI; do step readout_test_$l run_readouts $l test "1 2" "$W/chosen/$l.json"; done
+  for l in $LOCI; do
+    v=RULES_$l; files=(); for r in ${!v}; do files+=("$W/rules/$r.json"); done
+    step readout_test_$l run_readouts $l test "1 2" "${files[@]}"
+  done
 else echo "FATAL: unknown mode"; exit 1; fi
 echo done

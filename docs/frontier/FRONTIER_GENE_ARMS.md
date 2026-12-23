@@ -89,12 +89,18 @@ There are nine candidate rules for each locus: k-mers of 31, 51 or 71 bases, eac
 | Largest distance from a whole number of copies | 0.25 |
 | K-mers needed for a depth estimate | 50 |
 
-The choice uses the first graph build and the thresholds group's reference variants. It gives arms A+, B+ and C+ equal weight and leaves out D, so that the rule does not favour one arm.
+The choice uses the first graph build, the thresholds group's reference variants and small variants only. B06 reviewed the steps on 23 December 2026, before any run, and applies them with its scorer. Terms are those of [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md).
 
-1. Keep the rules whose wrong-copy, over-placed and false calls together make up at most 5% of the calls, averaged over the three arms.
-2. Of those, take the rule with the highest share of variants found on the correct copy, averaged the same way.
-3. Within half a percentage point, take the smaller k, then the larger number of molecules.
-4. If no rule passes the first step, no rule is chosen and the readout stays exploratory at that locus.
+1. **Errors.** For each rule and arm, the error share is (wrong copy + contradicted) / (correct + wrong copy + unassigned + contradicted). It is counted in claims, with the people and both genes of a locus pooled. A call on both genes when one carries the change already adds a contradicted claim, so it is not counted again. A rule stays in when the mean error share of A+, B+ and C+ is at most 5%.
+2. **Recovery.** Of those, take the rule with the highest share of variants on the correct copy, among present variants whose copy is known. The share is taken per person, then averaged over people, then over the three arms.
+3. **Ties.** Rules within 2 percentage points of the best count as tied, which is about one standard error by B06's estimate. Of those, take the smallest k, then the largest number of molecules.
+4. **No choice.** If no rule passes step 1, or if any of the three arms has fewer than 60 judged claims, no rule is chosen and the readout stays exploratory at that locus.
+
+The three arms have equal weight and D is left out, so that the rule does not favour one arm. The report prints the counts for each arm, the unresolved claims that the error share leaves out, and the rule that each arm alone would choose. If those differ, the test group is read with each of them, and B+ minus A+ is reported under each.
+
+The 5% is a filter and proves nothing about the error rate. B06 expects 150 to 170 variants per locus from four people. With 150 independent claims, a rule whose true error rate is 5% would pass about half the time, and one at 8% about 8% of the time. Averaging the arms adds little, because they share the reads. The test group's rerun noise comes from four families, so it is provisional and sets no limit.
+
+Steps 1 to 4 need the paired gene windows and each person's callable mask from B02, which do not exist yet.
 
 ### A change to the readout made for this
 
