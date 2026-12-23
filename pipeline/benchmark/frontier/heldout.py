@@ -6,6 +6,8 @@
         -> PanGenie panel: records whose spans overlap or lie closer than --gap bp (PanGenie's k-mer size) are
         merged into one bubble. Each haplotype's allele is GRCh38 over the bubble with its own calls applied;
         the distinct sequences become the ALT alleles, and the TSV keeps which original calls make each allele.
+        --audit AUDIT.json also writes what happened to every call on every haplotype (counts only, no sample
+        names, positions or sequence); --segdups splits them by segmental duplication. The panel is unchanged.
         A haplotype with '.' at any merged record is '.' in the bubble; bubbles with more than --max-missing of
         the haplotypes missing are dropped (as HPRC did before PanGenie). Every bubble starts with one GRCh38
         anchor base, so no allele is empty.
@@ -54,7 +56,184 @@ def read_vcf(path):
             yield f[0], int(f[1]) - 1, f[3].upper(), f[4].upper().split(","), gts
 
 
-def bubbles(vcf, ref_fa, out_vcf, out_tsv, gap=31, max_missing=0.2, skip=("GRCh38", "CHM13")):
+def compose(seq, s0, e0, calls):
+    """seq[s0:e0] with one haplotype's calls applied left to right; a call that starts before the previous one
+    ends is skipped. Returns (sequence, calls applied, calls skipped)."""
+    parts, used, skipped, at = [], [], [], s0
+    for x in calls:
+        if x[0] < at:
+            skipped.append(x); continue
+        parts += [seq[at:x[0]], x[3]]; at = x[1]; used.append(x)
+    return "".join(parts) + seq[at:e0], used, skipped
+
+
+def trim(p0, ref, alt):
+    """(start0, end0, inserted sequence) without the bases REF and ALT share at either end."""
+    a = 0
+    while a < min(len(ref), len(alt)) and ref[a] == alt[a]:
+        a += 1
+    b = 0
+    while b < min(len(ref), len(alt)) - a and ref[-1 - b] == alt[-1 - b]:
+        b += 1
+    return p0 + a, p0 + len(ref) - b, alt[a:len(alt) - b]
+
+
+def disjoint(x, y):
+    """Do two trimmed edits touch different bases? Two insertions at one point do not: their order is unknown."""
+    return x[1] <= y[0] or y[1] <= x[0] if x[:2] != y[:2] else False
+
+
+def overlap_kind(x, used):
+    """Why call x could not follow the calls already applied to the haplotype."""
+    hit = [y for y in used if y[1] > x[0]]
+    if any(y[0] == x[0] and y[2:4] == x[2:4] for y in hit):
+        return "identical_duplicate"
+    t, ty = trim(x[0], x[2], x[3]), [trim(y[0], y[2], y[3]) for y in hit]
+    if all(disjoint(t, y) for y in ty):
+        return "shared_padding_only"   # the edits themselves do not overlap; composing them needs source evidence
+    if any(t[:2] == y[:2] for y in ty):
+        return "same_interval"
+    return "nested" if any(y[0] <= t[0] and t[1] <= y[1] or t[0] <= y[0] and y[1] <= t[1] for y in ty) else "partial_overlap"
+
+
+def variant_class(p0, ref, alt):
+    s, e, ins = trim(p0, ref, alt)
+    n, m = e - s, len(ins)
+    if abs(n - m) >= 50:
+        return "sv"
+    return ("snv" if n == 1 else "mnv") if n == m else "insertion" if n == 0 else "deletion" if m == 0 else "complex"
+
+
+def sd_zone(p0, ref, alt, sd):
+    """Where the changed bases lie; an insertion is a point between two bases."""
+    if sd is None:
+        return "unclassified"
+    s, e, _ = trim(p0, ref, alt)
+    for a, b in zip(*sd):
+        if s == e and a < s < b or s < e and a <= s and e <= b:
+            return "sd_interior"
+        if s == e and s in (a, b) or s < e and s < b and a < e:
+            return "sd_boundary"
+    return "non_sd"
+
+
+def input_audit(vcf, skip=("GRCh38", "CHM13")):
+    """What bubbles() cannot see or takes on trust in its input. Counts are haplotype genotypes unless named otherwise."""
+    c, contigs = collections.Counter(), set()
+    op = gzip.open if vcf.endswith(".gz") else open
+    samples = []
+    with op(vcf, "rt") as fh:
+        for line in fh:
+            if line.startswith("##"):
+                continue
+            f = line.rstrip("\n").split("\t")
+            if line.startswith("#"):
+                samples = f[9:]; continue
+            contigs.add(f[0]); c["records"] += 1
+            ref, alts = f[3].upper(), f[4].upper().split(",")
+            for s, x in zip(samples, f[9:]):
+                if s in skip:
+                    continue
+                gt = x.split(":")[0]
+                al = re.split(r"[|/]", gt)
+                c["missing_genotype"] += al[:2].count(".")
+                c["absent_haplotype_column"] += max(0, 2 - len(al))
+                c["beyond_two_haplotypes_ignored"] += max(0, len(al) - 2)
+                if "/" in gt and len(set(al)) > 1:
+                    c["unphased_het_samples_read_as_phased"] += 1
+                for a in al[:2]:
+                    if a in ("0", "."):
+                        continue
+                    alt = alts[int(a) - 1]
+                    # these haplotypes are written as GRCh38 at the record, not as missing
+                    if alt == "*":
+                        c["read_as_reference_spanning_deletion"] += 1
+                    elif set(alt) - set("ACGTN"):
+                        c["read_as_reference_symbolic_alt"] += 1
+                    elif set(ref) - set("ACGTN"):
+                        c["read_as_reference_non_acgtn_ref"] += 1
+                    elif alt == ref:
+                        c["alt_equals_ref"] += 1
+                    else:
+                        c["usable_alt"] += 1
+    return dict(sorted((k, v) for k, v in c.items() if v), contigs=len(contigs))
+
+
+DISPOSITIONS = ("in_alt_allele", "composes_to_reference", "skipped_overlap", "haplotype_masked_missing",
+                "bubble_dropped_missing")
+OVERLAP_KINDS = ("identical_duplicate", "shared_padding_only", "same_interval", "nested", "partial_overlap")
+
+
+def panel_audit(trace, n_haps, sd=None):
+    """Every (call, carrier haplotype) of bubbles() gets one disposition; the total is checked. Counts only.
+    sd: (starts, ends) from score_vs_truth.load_bed(). span_zone uses the merged intervals and the changed bases;
+    start_position_zone is the split the published tables use."""
+    merged = None
+    if sd is not None:
+        import score_vs_truth as svt
+        merged = [[], []]
+        for a, b in zip(*sd):
+            if merged[0] and a <= merged[1][-1]:
+                merged[1][-1] = max(merged[1][-1], b)
+            else:
+                merged[0].append(a); merged[1].append(b)
+    disp, kinds, tables = collections.Counter(), collections.Counter(), collections.defaultdict(collections.Counter)
+    prims, prims_skipped, haps_skipped, cl_skipped, hap_blocks, hap_blocks_skipped = set(), set(), set(), 0, 0, 0
+    histories = no_alt = dropped = carriers = 0
+    for t in trace:
+        cl_kinds = 0
+        by_allele = collections.defaultdict(set)
+        dropped += t["dropped"]
+        no_alt += not t["dropped"] and not any(h["alt"] for h in t["haps"].values())
+        for hp, h in t["haps"].items():
+            if h["skipped"]:
+                hap_blocks_skipped += 1; haps_skipped.add(hp); cl_kinds += 1
+            if h["alt"]:
+                by_allele[h["seq"]].add(tuple(x[:4] for x in h["used"]))
+        histories += sum(len(v) > 1 for v in by_allele.values())
+        cl_skipped += cl_kinds > 0
+        with_calls = set()
+        for x in t["calls"]:
+            key = x[:4]
+            prims.add(key)
+            cls, zone = variant_class(x[0], x[2], x[3]), sd_zone(x[0], x[2], x[3], merged)
+            start = "unclassified" if sd is None else "sd" if svt.in_bed(x[0], sd) else "other"
+            for hp in x[4]:
+                carriers += 1; with_calls.add(hp)
+                h = t["haps"].get(hp)
+                if t["dropped"]:
+                    d = "bubble_dropped_missing"
+                elif h is None:
+                    d = "haplotype_masked_missing"
+                elif any(x is y for y in h["skipped"]):
+                    d = "skipped_overlap"
+                    kinds[overlap_kind(x, h["used"])] += 1; prims_skipped.add(key)
+                else:
+                    d = "in_alt_allele" if h["alt"] else "composes_to_reference"
+                disp[d] += 1
+                for name, v in (("variant_class", cls), ("span_zone", zone), ("start_position_zone", start),
+                                ("missingness", "with_missing" if t["missing"] else "complete")):
+                    tables[f"{name}:{v}"][d] += 1
+        hap_blocks += len(with_calls)
+    if sum(disp.values()) != carriers:
+        raise SystemExit(f"FATAL: {carriers} carrier applications, {sum(disp.values())} with a disposition")
+    by = collections.defaultdict(dict)
+    for k, v in sorted(tables.items()):
+        name, _, val = k.partition(":")
+        by[name][val] = dict(v)
+    return {"schema_version": 1, "unit": "one call on one carrier haplotype",
+            "carrier_applications": carriers, "dispositions": {d: disp[d] for d in DISPOSITIONS},
+            "skipped_by_kind": {k: kinds[k] for k in OVERLAP_KINDS}, "by": dict(by),
+            "denominators": {"distinct_calls": len(prims), "distinct_calls_skipped": len(prims_skipped),
+                             "bubbles": len(trace), "bubbles_with_skips": cl_skipped,
+                             "bubbles_dropped_missing": dropped, "bubbles_without_alt": no_alt,
+                             "haplotypes": n_haps, "haplotypes_with_skips": len(haps_skipped),
+                             "haplotype_bubbles_with_calls": hap_blocks, "haplotype_bubbles_with_skips": hap_blocks_skipped},
+            "alt_alleles_with_several_encodings": histories}
+
+
+def bubbles(vcf, ref_fa, out_vcf, out_tsv, gap=31, max_missing=0.2, skip=("GRCh38", "CHM13"), trace=None):
+    """trace: a list to fill with what each bubble did with each call, for panel_audit()."""
     import pysam
     prims = []   # (start0, end0, ref, alt, carriers, missing): carriers/missing are sets of (sample, hap index)
     chrom, samples = None, None
@@ -93,6 +272,9 @@ def bubbles(vcf, ref_fa, out_vcf, out_tsv, gap=31, max_missing=0.2, skip=("GRCh3
             s0 = max(0, cl[0][0] - 1)   # anchor base
             e0 = max(x[1] for x in cl)
             missing = set().union(*(x[5] for x in cl))
+            done = {}
+            if trace is not None:
+                trace.append({"calls": cl, "missing": missing, "haps": done, "dropped": len(missing) > max_missing * len(haps)})
             if len(missing) > max_missing * len(haps):
                 stats["dropped_missing"] += 1
                 continue
@@ -100,13 +282,11 @@ def bubbles(vcf, ref_fa, out_vcf, out_tsv, gap=31, max_missing=0.2, skip=("GRCh3
             for hp in haps:
                 if hp in missing:
                     gt[hp] = "."; continue
-                parts, used, at = [], [], s0
-                for x in cl:
-                    if hp in x[4]:
-                        if x[0] < at:          # overlaps a call already applied to this haplotype
-                            stats["conflicts_skipped"] += 1; continue
-                        parts += [seq[at:x[0]], x[3]]; at = x[1]; used.append(x)
-                a = "".join(parts) + seq[at:e0]
+                a, used, skipped = compose(seq, s0, e0, [x for x in cl if hp in x[4]])
+                if skipped:
+                    stats["conflicts_skipped"] += len(skipped)
+                if trace is not None:
+                    done[hp] = {"seq": a, "alt": a != seq[s0:e0], "used": used, "skipped": skipped}
                 if a == seq[s0:e0]:
                     gt[hp] = "0"; continue
                 if a not in calls_of:
@@ -144,7 +324,9 @@ def write_diploid(out, chrom, recs, sample="SAMPLE"):
             fh.write(f"{chrom}\t{p}\t.\t{r}\t{a}\t60\tPASS\t.\tGT\t{g}\n")
 
 
-def primitives(geno_vcf, alleles_tsv, out_vcf):
+def primitives(geno_vcf, alleles_tsv, out_vcf, audit=None):
+    """audit: a Counter to fill with why bubbles or alleles gave no call."""
+    audit = collections.Counter() if audit is None else audit
     table = load_alleles(alleles_tsv)
     recs, chrom, st = {}, "chr", collections.Counter()
     for c, p0, ref, alts, gts in read_vcf(geno_vcf):
@@ -152,7 +334,10 @@ def primitives(geno_vcf, alleles_tsv, out_vcf):
         (g,) = gts.values()
         st["bubbles"] += 1
         if None in g or len(g) != 2:
-            st["no_call"] += 1; continue
+            st["no_call"] += 1
+            audit["no_call_wrong_ploidy" if len(g) != 2 else "no_call_both_missing" if g == [None, None]
+                  else "no_call_one_allele_missing"] += 1
+            continue
         if g == [0, 0]:
             st["hom_ref"] += 1; continue
         n = collections.Counter()
@@ -160,7 +345,9 @@ def primitives(geno_vcf, alleles_tsv, out_vcf):
             if k:
                 calls = table.get(p0 + 1, {}).get(alts[k - 1])
                 if calls is None:   # PanGenie changed the bubble: counted, so the summary shows it
-                    st["unmatched_alleles"] += 1; continue
+                    st["unmatched_alleles"] += 1
+                    audit["unmatched_allele_in_known_bubble" if p0 + 1 in table else "unmatched_position"] += 1
+                    continue
                 for call in calls:
                     n[call] += 1
         for call, m in n.items():
@@ -335,8 +522,10 @@ def main(argv=None):
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("bubbles"); b.add_argument("vcf"); b.add_argument("ref"); b.add_argument("out_vcf"); b.add_argument("out_tsv")
     b.add_argument("--gap", type=int, default=31); b.add_argument("--max-missing", type=float, default=0.2)
-    b.add_argument("--json")
+    b.add_argument("--json"); b.add_argument("--audit", help="also write aggregate counts of what became of every call")
+    b.add_argument("--segdups", help="BED for the audit's segmental duplication split")
     p = sub.add_parser("primitives"); p.add_argument("vcf"); p.add_argument("alleles"); p.add_argument("out"); p.add_argument("--json")
+    p.add_argument("--audit", help="also write why bubbles or alleles gave no call")
     s = sub.add_parser("score"); s.add_argument("calls"); s.add_argument("alleles"); s.add_argument("out_json")
     for k in ("--sample", "--truth", "--truth-sv", "--ref", "--chrom", "--segdups", "--truvari"):
         s.add_argument(k, required=True)
@@ -345,9 +534,23 @@ def main(argv=None):
     m.add_argument("--set", nargs=2, action="append", default=[], metavar=("KEY", "VALUE"), help="extra top-level field")
     a = ap.parse_args(argv)
     if a.cmd == "bubbles":
-        st = bubbles(a.vcf, a.ref, a.out_vcf, a.out_tsv, a.gap, a.max_missing)
+        trace = [] if a.audit else None
+        st = bubbles(a.vcf, a.ref, a.out_vcf, a.out_tsv, a.gap, a.max_missing, trace=trace)
+        if a.audit:
+            sd = None
+            if a.segdups:
+                import score_vs_truth as svt
+                with open(a.out_vcf) as fh:
+                    chrom = next(l for l in fh if l.startswith("##contig")).split("ID=")[1].split(",")[0]
+                sd = svt.load_bed(a.segdups, chrom)
+            json.dump({"settings": {"gap": a.gap, "max_missing": a.max_missing}, "input": input_audit(a.vcf),
+                       "panel": panel_audit(trace, st["haplotypes"], sd)}, open(a.audit, "w"), indent=1)
     elif a.cmd == "primitives":
-        st = primitives(a.vcf, a.alleles, a.out)
+        why = collections.Counter()
+        st = primitives(a.vcf, a.alleles, a.out, why)
+        if a.audit:
+            json.dump({"schema_version": 1, "genotyped_bubbles": st.get("bubbles", 0), "reasons": dict(why)},
+                      open(a.audit, "w"), indent=1)
     elif a.cmd == "score":
         return score(a)
     elif a.cmd == "toy":
