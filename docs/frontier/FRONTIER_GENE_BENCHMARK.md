@@ -58,8 +58,8 @@ One `execution` row per planned cell records whether a method ran, so a donor wi
 
 | Task | Files | May see evaluation labels |
 |---|---|---|
-| B00, B08, B10, B11, B14 lead | `schema.py`, `budget.py`, this document, README, workflow | No |
-| B01, B02, B12 custodian | `eligibility.py` | Yes, in a private workspace |
+| B00, B08, B10, B11, B14 lead | `schema.py`, `budget.py`, `bundle.py`, this document, README, workflow | No |
+| B01, B02, B12 custodian | `eligibility.py`, `reference.py` | Yes, in a private workspace |
 | B03, B07 graph | `arms.py`, `copy_evidence.py` | No |
 | B04 SMN | `smn.py` | No |
 | B05 CYP2D6 | `cyp2d6.py` | No |
@@ -104,13 +104,29 @@ None of these has run. Each needs one CPU machine. Job 5 also needs a graph file
 | 5 | B07: arm A's vg, vcfbub and vcfwave step through `arms.py export` | The step runs with the pinned tools and its output passes the audit |
 | 6 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
 
+## Synthetic integration (B08)
+
+On 2026-12-23 the branches of PRs 21 to 26 were merged in a local test branch, without conflicts. All 532 tests passed and 2 were skipped (samtools). PR 21 was merged there before its reference rules were added. Then `tests/test_gene_integration.py` took invented donors through the eligibility tables, the arms, the copy readout, two specialist parsers, the scorer and the independent checker. Arm A needs Docker, so arm C's records stood in for it. This shows that the modules fit together and says nothing about accuracy.
+
+| Finding | Owner | State |
+|---|---|---|
+| Nothing assembled the scorer's input, and specialist rows for other endpoints stopped a run | B08 | `bundle.py` added; it counts every row it leaves out |
+| Endpoints have different eligible donors, but the scorer expects one donor set | B08 | One bundle per endpoint, checked |
+| A 60-base replacement is a small variant to the readout and an SV to the matcher, which stops the whole run | B07 | Open, failing test |
+| A donor with four extra bases in a run of A is also called as carrying the panel's two-base form | B07 | Open, failing test |
+| The Cyrius parser always writes replicate 0 | B05 | Open; matters only if replicate 1 is scored |
+
+In 400 random invented donors, weighted towards repeats, no run stopped. The matcher counted 684 of 944 planted changes on the correct copy, 107 without a copy and 150 with no record. The readout only reports changes the panel has. There were 4 false calls.
+
+The integration tests are skipped until every module is on one branch. The two open findings will then fail the suite until they are fixed.
+
 ## Protocol skeleton
 
 | Item | State | Decided by |
 |---|---|---|
 | Primary question: correctly assigned recovery of paralog-resolved SMN small variants, B+ minus A+, mean of within-donor differences | Proposed | B09 |
 | Eligible donors, family groups, partitions | Open | B01 |
-| Reference evidence and callable masks | Open | B02 |
+| Reference evidence and callable masks | Rules drafted in PR 21, thresholds open, no label opened | B02 |
 | Matching and scoring rules | In progress | B06 |
 | Copy-evidence rule and its threshold | Open | B07, on development data only |
 | Specialist versions, licences and required inputs | In progress | B04, B05 |
@@ -158,3 +174,8 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B06 | When every donor shows the same difference, let the interval allow for families not yet seen | Resampling identical values gives an interval of width zero, which would pass a harm limit without real evidence |
 | 2026-12-23 | B06 | Recheck each score report with a separate program | One bug cannot hide in both |
 | 2026-12-23 | B06 | Never count a CYP2D6 diplotype as exact when the tool did not fully resolve it, even if it printed a value | B05 reports that with more than two copies the tools choose the arrangement by convention. Agreement on copies alone is shown beside the exact result |
+| 2026-12-23 | B02 | Name an SMN copy from an assembled contig that crosses the whole duplicated block, never from one long read | B02 reports that in GRCh38 both genes lie in one 1.48 Mb block, so most reads cannot reach unique sequence |
+| 2026-12-23 | B02 | State whether each `smn.gene_cn` reference counts SMN1 by marker or by location, and never score one against the other | Conversion can move the marker bases. The reference row says so in `uncertainty`, and `bundle.py` refuses a mix |
+| 2026-12-23 | B02 | Let one unread copy close a position for negatives, and an unnamed copy close the locus for that donor | The change could sit on that copy |
+| 2026-12-23 | B02 | Consider the HGSVC assemblies as a further reference source | B02 reports 101 haplotypes with SMN resolved (doi:10.1038/s41586-025-09140-6). They are not screened, and 31 of the people were already used by Parascopy and SMNCopyNumberCaller |
+| 2026-12-23 | B08 | Score each endpoint in its own bundle, built by `bundle.py` | Eligible donors differ by endpoint, and rows left out must be counted |
