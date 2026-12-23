@@ -24,7 +24,7 @@ A research codebase. It builds PGGB pangenome graphs in parallel chunks, stitche
 
 ```bash
 pip install pyyaml pytest              # minimum for the test suite
-python3 -m pytest -q                   # 606 tests, a few seconds; pysam, mappy and samtools enable optional ones
+python3 -m pytest -q                   # 611 tests, a few seconds; pysam, mappy and samtools enable optional ones
 make demo                              # synthetic end-to-end run, no external data
 python3 scripts/build_site_results.py  # rebuild web/public/data/results.json after adding results
 python3 scripts/make_readme_figures.py # rebuild docs/figures/ (README Figures 1-2)

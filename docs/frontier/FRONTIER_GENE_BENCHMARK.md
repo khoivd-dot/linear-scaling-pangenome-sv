@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-23, 15:35 UTC: jobs 1 to 6 and 9 have passed, job 7 is running and job 8 waits. The first start of job 7 stopped after 90 seconds because the machine had no C compiler; nothing had been computed. All jobs so far come to an estimated $2 or less, counting job 7 in full; the bill has not been checked.
+State on 2026-12-23, 16:15 UTC: jobs 1 to 7, 9 and 10 have passed, job 11 is running and job 8 waits. All jobs so far come to about $1 by estimate; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -108,6 +108,8 @@ State on 2026-12-23, 15:35 UTC: jobs 1 to 6 and 9 have passed, job 7 is running 
 | 7 | B07: rebuild the 22q11.2 graph, which the archives do not hold, and export arms A to D from it (PR 29) | Every stage finishes with the pinned tools, and the graph's paths and the panels pass the audit |
 | 8 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
 | 9 | B02: count the usable SMN variants per person, only in people this project has already used | It writes the distribution over people, with no per-person row in the public result |
+| 10 | B06: repeat the family simulation with the SMN counts of job 9 | It writes power at 50 and 59 families and the smallest gain each can show |
+| 11 | B02: the same count for CYP2D6 and CYP2D7, then job 10 for CYP2D6 | It writes the distribution over people, and the repeated SMN count equals job 9 |
 
 #### Results of the first jobs
 
@@ -142,7 +144,11 @@ Jobs 5 and 6 check the installation and say nothing about accuracy.
 
 An earlier count the same day is not used. Its naming rule left 51 of 91 SMN copies without a gene name, because it relied on the sequence upstream of the gene, which does not separate SMN1 from SMN2. B02 wrote the corrected rule down before counting again.
 
-**Jobs 2, 4 and 9 together.** The table above asks for 40 families when each person has 100 variants, and with 30 variants even 60 families give a clear answer in only 64% of studies. Real people have about 37, and at most 59 candidates have both SMN haplotypes anchored. As designed, the primary comparison is therefore likely to be underpowered. B06 is repeating the simulation with the counted distribution. No pilot graph is built for the primary question before that result.
+**Job 7, matched arms on 22q11.2.** All four arms ran on a rebuilt 22q11.2 development graph. Of 3.13 million segments, the export misrepresents the assembly in 2,227 for A, 2,634 for B, 194 for C and 386 for the exploratory arm D; a further 4,914, 32, 3,175 and 32 could not be resolved. This checks each export against the assemblies it was made from, so it measures faithful writing and not accuracy, and C's low count is no evidence that C is accurate. When the graph was built a second time, 93.0% of A's calls and 88.3% of B's were found in both builds (89.1% and 82.2% inside segmental duplications). These shares are not the rerun noise of the scoring rules and fill in no margin. Details: [`FRONTIER_GENE_ARMS.md`](FRONTIER_GENE_ARMS.md).
+
+**Job 10, study size with the counted variants.** At most 59 candidates have both SMN haplotypes anchored. With 50 to 59 families, the study would show a true gain of 4 points with 90% power, or 5 points when bases that only match the other gene are left out. At the assumed gain of 2.9 points the power is 50% to 62%, so no family number is set. The number of variants per person is real SMN data, but the gain and the way the arms disagree still come from 22q11.2. The figures are optimistic, mainly because variants on one haplotype tend to be found or missed together and some candidates will drop out. Details: [`FRONTIER_GENE_SCORING.md`](FRONTIER_GENE_SCORING.md).
+
+Whether to keep the primary question on these terms is Khoa's decision. The pilot is being prepared and does not start before it.
 
 ## Synthetic integration (B08)
 
@@ -174,7 +180,7 @@ All six pull requests were merged to `main` on 2026-12-23, in the order 24, 21, 
 | Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | Not started | B10 |
 
-Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. The usable variants per person have been counted, and the first estimate says the primary comparison is likely to be underpowered. What is still missing is the simulation with the counted distribution, and then Khoa's decision on the primary question.
+Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. The usable variants per person have been counted, and the study could show an SMN gain of about 4 to 5 points. What is still missing is Khoa's decision on the primary question, and a pilot that shows how large the gain at SMN really is.
 
 ## Changes to the plan
 
@@ -232,3 +238,5 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B06 | Search at most 6 changes together per cluster instead of 8, and apply a selection rule again when one setting changes another's answer | The limit depends on the cluster gap, and that gap had moved from 50 to 10 bp |
 | 2026-12-23 | B02 | Name an SMN copy from the 10 kb downstream of the gene; its place on the chromosome and its exon 7 base only raise flags | In 184 copies from people already used, the upstream flank does not separate the genes, while the downstream flank decides 183 and agrees with the exon 7 base in 172 of 180 |
 | 2026-12-23 | Khoa | Two Opus agents review the reference evidence instead of two qualified people | Khoa's decision. Results must be labelled AI-reviewed, and two agents of one model can share a mistake. Both must pass on real control reads before any real packet |
+| 2026-12-23 | B06 | Simulate the study size with the counted variants per person, and report the smallest gain that 50 and 59 families can show | One average hides the people with few or no usable variants |
+| 2026-12-23 | B07 | Keep the rebuilt 22q11.2 graph and its exports in private storage | The original graph was never saved, and a rebuild takes 6.1 CPU hours |
