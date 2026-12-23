@@ -2,7 +2,7 @@
 
 Draft 0.1, 2026-12-23. These rules were written before any evaluation label was opened. No donor has been graded, no reviewer has been named, and the thresholds in the last table are blank. The rules become binding when B00 registers them.
 
-The code is [`reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/reference.py), tested on invented records in [`test_gene_reference.py`](../../tests/test_gene_reference.py). [`anchors.py`](../../pipeline/benchmark/frontier/gene_benchmark/anchors.py) counts how many assemblies could meet the anchoring rule; it has not been run. Coordinates are GRCh38, 0-based and half-open.
+The code is [`reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/reference.py), tested on invented records in [`test_gene_reference.py`](../../tests/test_gene_reference.py). [`anchors.py`](../../pipeline/benchmark/frontier/gene_benchmark/anchors.py) counts how many assemblies could meet the anchoring rule. Coordinates are GRCh38, 0-based and half-open.
 
 ## What counts as independent evidence
 
@@ -114,13 +114,25 @@ HG002 (the Q100 assembly) and CHM13 can be the controls. The project has already
 
 ## How many donors are left
 
-The masks may leave few usable donors for SMN, and the number decides whether the variant question can be answered at all. `anchors.py` gives an upper limit before anyone downloads reads. For each HPRC Release 2 haplotype it takes the gene copies from the CAT annotation and asks whether they lie on one contig that crosses the duplicated block, reaches non-duplicated sequence on both sides, and has no gap, Flagger flag, or NucFlag misjoin or collapse in between. It prints the first reason each haplotype fails, for several lengths of non-duplicated sequence, because that threshold is not set yet. It also records how much of each gene Flagger could judge.
+The roster screen and `anchors.py` ran on Google Cloud on 2026-12-23. The counts are in [`eligibility.json`](../results/gene_benchmark/eligibility.json), and the roster part equals the kit's `roster_counts.json`. Of 232 people with HPRC Release 2 assemblies, 223 are in the short-read index and 144 of those are not used by, or related to someone used by, this project.
 
-The annotation can miss a copy, so a pass here does not name anyone's copies. The run needs only small public files and belongs in the custodian's private notebook, after the roster screen has produced the candidate list.
+`anchors.py` gives an upper limit before anyone downloads reads. For each haplotype it takes the gene copies from the CAT annotation and asks whether they lie on one contig that crosses the duplicated block, reaches non-duplicated sequence on both sides, and has no gap, Flagger flag, or NucFlag misjoin or collapse in between. The length of non-duplicated sequence to require is not set, so three were tried.
+
+| People of 144 | SMN, 5 kb | SMN, 20 kb | SMN, 100 kb | CYP2D6, 5 kb | CYP2D6, 20 kb | CYP2D6, 100 kb |
+|---|---|---|---|---|---|---|
+| Both haplotypes pass | 59 | 55 | 52 | 132 | 131 | 97 |
+| and Flagger could judge at least 90% of the gene copies with HiFi or ONT | 52 | 48 | 46 | 115 | 114 | 89 |
+| and with both HiFi and ONT | 32 | 30 | 28 | 104 | 104 | 85 |
+
+The 90% line is only for description. It is not a chosen threshold.
+
+SMN haplotypes at 20 kb failed first on a NucFlag mark (66 of 288), copies on several contigs (16), a gap (15), a Flagger flag (6), or too little non-duplicated sequence (2). Another 20 haplotypes, from 10 people, could not be judged because a file was missing at the expected path. Three of those people have a newer assembly version (v1.1.0), which the script does not read. The totals could rise by up to 10 people.
+
+These are not eligible donors. Permission, sample identity, kinship and label review are open for all of them. The annotation can miss a copy, and the copy total has not been checked against an independent measurement.
 
 ## Limits and open questions
 
-- The number of usable HPRC donors at these loci is unknown until that run.
+- All 144 people appear in the Cyrius paper, 64 are in the set reported by SMNCopyNumberCaller and 39 in Parascopy's Table 1. None of them is new to those tools.
 - The marker-based and location-based counts have not been compared in our donors.
 - The HGSVC assemblies are a possible further source. Logsdon et al. (2025) fully resolved the SMN region on 101 haplotypes from 65 genomes, and 98 of those carry the ancestral SMN1 copy. For 31 people with both haplotypes resolved, the assembly counts matched Parascopy and SMNCopyNumberCaller. Those people are therefore prior exposure for both tools and must be marked as such.
 - Nothing in this document establishes a diagnosis, carrier status or a medication choice.
