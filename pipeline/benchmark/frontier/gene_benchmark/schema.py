@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Frozen names and row contracts shared by every gene_benchmark module (docs/frontier/GENE_BENCHMARK.md).
+"""Frozen names and row contracts shared by every gene_benchmark module (docs/frontier/FRONTIER_GENE_BENCHMARK.md).
 
     from gene_benchmark import schema
     schema.validate("prediction", row)          one row (a dict, one JSON Lines record); returns it or raises SchemaError
@@ -7,7 +7,15 @@
 
 Every field of a table must be present in every row. A field whose value is unknown is None, and only the fields in
 NULLABLE may be None, so a forgotten field and an unknown value never look the same.
-Coordinates are 0-based half-open. Renaming or removing anything here needs a new SCHEMA_VERSION; adding does not.
+Coordinates are 0-based half-open.
+
+Conventions for event rows:
+  - one unit is one change on one paralog, so the same change on SMN1 and on SMN2 is two units;
+  - `variant` names the change also when it is absent or not called;
+  - `dose` counts the physical copies that carry it;
+  - `haplotypes` lists the labels within `phase_set` that carry it, ["*"] for all of them, None when unphased.
+
+Renaming or removing anything here needs a new SCHEMA_VERSION and a line in docs/frontier/FRONTIER_GENE_BENCHMARK.md.
 """
 import re
 
@@ -82,15 +90,17 @@ TABLES = {
     "identity": (("source", "source_key"),
                  ("donor_key", "specimen_key", "family_cluster", "linkage_evidence", "permission", "prior_exposure",
                   "review_state")),
-    "eligibility": (("specimen_key", "locus"),
+    "eligibility": (("specimen_key", "locus", "endpoint"),
                     ("partition", "panel_id", "build_digest", "assay", "coverage_policy", "eligibility", "loss",
                      "exclusion_reason", "permission_id")),
     "reference": (("specimen_key", "locus", "endpoint", "unit_key"),
                   ("callable_mask_id", "evidence", "evidence_group", "dependence", "resolution", "class", "value",
-                   "variant", "copy_key", "copy_level", "phase_set", "version", "uncertainty")),
+                   "variant", "dose", "copy_key", "copy_level", "phase_set", "haplotypes", "version", "uncertainty")),
     "prediction": (("specimen_key", "locus", "endpoint", "arm", "replicate", "prediction_key"),
-                   ("status", "value", "alternatives", "variant", "copy_key", "copy_level", "resolution", "phase_set",
-                    "confidence", "scope", "reason_code", "native_digest")),
+                   ("status", "value", "alternatives", "variant", "dose", "copy_key", "copy_level", "resolution",
+                    "phase_set", "haplotypes", "confidence", "scope", "reason_code", "qc_flags", "native_digest")),
+    # one row per planned cell, so "ran and found nothing" never looks like a missing job
+    "execution": (("specimen_key", "locus", "endpoint", "arm", "replicate"), ("status", "reason_code")),
     "match": (("specimen_key", "locus", "endpoint", "arm", "replicate", "event_group"),
               ("truth_keys", "prediction_keys", "equivalence_rule", "class", "location_supported", "copy_supported",
                "dosage_supported", "phase_supported", "evidence_state")),
@@ -109,12 +119,13 @@ COMMON = ("schema_version", "run_id")
 
 _ENUMS = {
     "identity": {},
-    "eligibility": {"locus": LOCI, "partition": PARTITION, "eligibility": FLOW, "loss": LOSS},
+    "eligibility": {"locus": LOCI, "endpoint": tuple(ENDPOINTS), "partition": PARTITION, "eligibility": FLOW, "loss": LOSS},
     "reference": {"locus": LOCI, "endpoint": tuple(ENDPOINTS), "evidence": EVIDENCE, "resolution": RESOLUTION,
                   "copy_level": COPY_LEVEL, "class": ("positive", "negative", "unknown")},
     "prediction": {"locus": LOCI, "endpoint": tuple(ENDPOINTS), "arm": tuple(ARMS), "status": PREDICTION_STATUS,
                    "copy_level": COPY_LEVEL, "resolution": RESOLUTION,
                    "scope": ("in_panel", "out_of_panel", "not_applicable", "unknown")},
+    "execution": {"locus": LOCI, "endpoint": tuple(ENDPOINTS), "arm": tuple(ARMS), "status": PREDICTION_STATUS},
     "match": {"locus": LOCI, "endpoint": tuple(ENDPOINTS), "arm": tuple(ARMS)},
     "review": {"resolution": RESOLUTION},
     "run": {"arm": tuple(ARMS), "partition": PARTITION, "locus": LOCI, "backend": BACKEND, "status": RUN_STATUS},
@@ -122,10 +133,11 @@ _ENUMS = {
 }
 NULLABLE = {
     "identity": {"family_cluster", "linkage_evidence", "prior_exposure"},
-    "eligibility": {"panel_id", "build_digest", "assay", "coverage_policy", "loss", "exclusion_reason", "permission_id"},
-    "reference": {"value", "variant", "copy_key", "phase_set", "callable_mask_id", "uncertainty", "dependence"},
-    "prediction": {"value", "alternatives", "variant", "copy_key", "phase_set", "confidence", "reason_code",
-                   "native_digest"},
+    "eligibility": {"partition", "panel_id", "build_digest", "assay", "coverage_policy", "loss", "exclusion_reason", "permission_id"},
+    "reference": {"value", "variant", "dose", "copy_key", "phase_set", "haplotypes", "callable_mask_id", "uncertainty", "dependence"},
+    "prediction": {"value", "alternatives", "variant", "dose", "copy_key", "phase_set", "haplotypes", "confidence",
+                   "reason_code", "qc_flags", "native_digest"},
+    "execution": {"reason_code"},
     "match": {"location_supported", "copy_supported", "dosage_supported", "phase_supported"},   # None = not assessable
     "review": {"reason", "third_vote", "blinded_vote"},
     "run": {"end", "cpu_hours", "peak_memory_gb", "storage_gb", "transfer_gb", "cost_usd", "retry_of", "output_digest",
@@ -144,6 +156,10 @@ def _need(ok, msg):
 
 def _int(x):
     return type(x) is int and x >= 0
+
+
+def _labels(x):
+    return isinstance(x, list) and all(isinstance(t, str) and t for t in x)
 
 
 def check_variant(v):
@@ -176,7 +192,7 @@ def check_value(endpoint, value, resolution="resolved"):
     else:
         _need(isinstance(value, list) and len(value) == 2, f"{endpoint}: value must hold two haplotypes")
         for h in value:
-            _need(isinstance(h, list) and all(isinstance(t, str) and t for t in h), f"{endpoint}: haplotype tokens")
+            _need(_labels(h), f"{endpoint}: haplotype tokens")
             _need(bool(h) or endpoint in EMPTY_HAPLOTYPE_OK, f"{endpoint}: empty haplotype")
     return value
 
@@ -188,16 +204,19 @@ def canonical(endpoint, value):
 
 def _check_call(table, r):
     locus, kind, _ = ENDPOINTS[r["endpoint"]]
-    _need(r["locus"] == locus, f"{r['endpoint']} does not belong to locus {r['locus']}")
     _need(r["copy_key"] is None or r["copy_key"] in COPY_KEYS[locus], f"copy_key {r['copy_key']!r} not in {locus}")
     _need((r["copy_key"] is None) == (r["copy_level"] == "none"), "copy_key and copy_level disagree")
     if r["variant"] is not None:
         check_variant(r["variant"])
+    _need(r["dose"] is None or (_int(r["dose"]) and r["dose"] > 0), "dose is the whole number of copies with the change")
+    h = r["haplotypes"]
+    _need(h is None or (_labels(h) and bool(h) and r["phase_set"] is not None), "haplotypes needs labels and a phase_set")
     if table == "prediction":
         called = r["status"] == "called"
         _need(called or r["reason_code"], f"status {r['status']} needs a reason_code")
         _need(called or r["copy_key"] is None, f"status {r['status']} cannot carry a copy")
         _need(r["native_digest"] is None or _SHA256.match(str(r["native_digest"])), "native_digest must be a sha256")
+        _need(r["qc_flags"] is None or _labels(r["qc_flags"]), "qc_flags must be a list of labels")
         for a in r["alternatives"] or []:
             check_value(r["endpoint"], a, "partial")
         _need(not r["alternatives"] or r["resolution"] != "resolved", "alternatives left but resolution is 'resolved'")
@@ -231,12 +250,15 @@ def validate(table, row):
         _need(row[f] is not None and row[f] != "", f"{table}: {f} is empty")
     for f, allowed in _ENUMS[table].items():
         _need(row[f] in allowed or (row[f] is None and f in NULLABLE[table]), f"{table}: {f}={row[f]!r} not in {allowed}")
+    if "endpoint" in row:
+        _need(ENDPOINTS[row["endpoint"]][0] == row["locus"], f"{row['endpoint']} does not belong to locus {row['locus']}")
+    if table == "execution":
+        _need(row["status"] == "called" or row["reason_code"], f"execution status {row['status']} needs a reason_code")
     if table in ("reference", "prediction"):
         _check_call(table, row)
     if table == "match":
         _need(all(isinstance(row[f], list) for f in ("truth_keys", "prediction_keys"))
               and row["truth_keys"] + row["prediction_keys"], "match: truth_keys and prediction_keys are lists, not both empty")
-        _need(ENDPOINTS[row["endpoint"]][0] == row["locus"], "match: endpoint and locus disagree")
     if table == "review":
         _need(0 < row["inclusion_probability"] <= 1, "review: inclusion_probability must be in (0, 1]")
     return row

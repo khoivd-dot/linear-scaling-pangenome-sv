@@ -13,16 +13,16 @@ SNV = dict(build="synthetic", contig="c", start=10, end=11, ref="C", alt="T", st
 def pred(**kw):
     r = dict(schema_version="1", run_id="r", specimen_key="s1", locus="SMN", endpoint="smn.small_variant", arm="B+",
              replicate=0, prediction_key="p1", status="called", value="present", alternatives=None, variant=SNV,
-             copy_key="SMN1", copy_level="paralog", resolution="resolved", phase_set=None, confidence=0.9,
-             scope="in_panel", reason_code=None, native_digest=None)
+             dose=None, copy_key="SMN1", copy_level="paralog", resolution="resolved", phase_set=None, haplotypes=None,
+             confidence=0.9, scope="in_panel", reason_code=None, qc_flags=None, native_digest=None)
     return dict(r, **kw)
 
 
 def ref(**kw):
     r = dict(schema_version="1", run_id="r", specimen_key="s1", locus="SMN", endpoint="smn.small_variant", unit_key="u1",
              callable_mask_id="m1", evidence="synthetic", evidence_group="g1", dependence=None, resolution="resolved",
-             value="present", variant=SNV, copy_key="SMN1", copy_level="paralog", phase_set=None, version="1",
-             uncertainty=None, **{"class": "positive"})
+             value="present", variant=SNV, dose=None, copy_key="SMN1", copy_level="paralog", phase_set=None,
+             haplotypes=None, version="1", uncertainty=None, **{"class": "positive"})
     return dict(r, **kw)
 
 
@@ -120,3 +120,23 @@ def test_duplicates_and_versions_are_refused():
     with pytest.raises(s.SchemaError, match="duplicate"):
         s.validate_table("prediction", [pred(), pred(confidence=0.1)])
     bad("prediction", pred(schema_version="0"), "schema_version")
+
+
+def test_dose_phase_and_qc_fields():
+    s.validate("prediction", pred(dose=2, phase_set="ps1", haplotypes=["*"], qc_flags=["low_depth"]))
+    for kw in (dict(dose=0), dict(dose=1.0), dict(haplotypes=["1"]), dict(phase_set="p", haplotypes=[]), dict(qc_flags="x")):
+        with pytest.raises(s.SchemaError):
+            s.validate("prediction", pred(**kw))
+    bad("reference", ref(dose=0), "dose")
+
+
+def test_execution_and_eligibility_are_per_endpoint():
+    e = dict(schema_version="1", run_id="r", specimen_key="s1", locus="SMN", endpoint="smn.sv", arm="A+", replicate=0,
+             status="called", reason_code=None)
+    s.validate_table("execution", [e, dict(e, endpoint="smn.gene_cn")])
+    bad("execution", dict(e, status="failed"), "reason_code")
+    bad("execution", dict(e, locus="CYP2D6"), "does not belong")
+    el = dict(schema_version="1", run_id="r", specimen_key="s1", locus="SMN", endpoint="smn.sv", partition=None,
+              panel_id=None, build_digest=None, assay=None, coverage_policy=None, eligibility="candidate", loss=None,
+              exclusion_reason=None, permission_id=None)
+    s.validate_table("eligibility", [el, dict(el, endpoint="smn.block_dosage", partition="quarantine")])
