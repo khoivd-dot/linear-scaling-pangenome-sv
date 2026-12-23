@@ -1,6 +1,6 @@
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-586%20passed%2C%202%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-604%20passed%2C%202%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -151,7 +151,7 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run the 588 tests (pysam, mappy and samtools enable the optional ones)
+make test            # Run the 606 tests (pysam, mappy and samtools enable the optional ones)
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -420,11 +420,11 @@ flowchart LR
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 588 pytest tests |
+| `tests/` | 606 pytest tests |
 
 ## Current state
 
-`python3 -m pytest -q` reports 586 passed, 2 skipped (2026-12-23, cloud container with pysam and mappy installed; the 2 skips need samtools). Without pysam and mappy, 508 pass and 26 skip.
+`python3 -m pytest -q` reports 604 passed, 2 skipped (2026-12-23, cloud container with pysam and mappy installed; the 2 skips need samtools). Without pysam and mappy, 521 pass and 27 skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
@@ -435,7 +435,7 @@ flowchart LR
 | Merge (disjoint union) | ✅ | Namespace-safe concatenation, diagnostic only |
 | Overlap-aware stitch | ✅ | `overlap_aware_stitch()`; `make demo` EQUIVALENT, 5 components |
 | Synthetic demo | ✅ | `make demo` generates full vertical slice |
-| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters, E4 map and tests, E2b locus consistency, E6 edit-distance parsing, gene benchmark contracts and cost ceiling; 339 tests |
+| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters, E4 map and tests, E2b locus consistency, E6 edit-distance parsing, gene benchmark contracts, scoring, arms and cost ceiling; 606 tests |
 | Web explorer | ✅ Interactive | Cytoscape.js graph, sample/haplotype selector, inspector, 4 tabs, real JSON loading |
 | Web dataset export | ✅ | `pipeline/export/build_web_dataset.py`: GFA → bounded compact JSON (no sequences) |
 | Web JSON guard | ✅ | `guard_no_genomic()` blocks GFA/FASTA/VCF/BAM/CRAM; `WEB_MAX_FILE_MB` size guard |
