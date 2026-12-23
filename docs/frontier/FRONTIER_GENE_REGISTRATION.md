@@ -4,7 +4,7 @@
 
 | Field | Entry |
 |---|---|
-| Version | 0.1, draft |
+| Version | 0.2, draft |
 | Locus and question | SMN1/SMN2, one confirmatory question |
 | Approver | Khoa. Not yet approved |
 | Registered with | Nowhere yet. Where to register is Khoa's choice |
@@ -39,6 +39,8 @@ This study cannot show:
 The rules are in [FRONTIER_GENE_REFERENCE.md](FRONTIER_GENE_REFERENCE.md). Variants come from the person's own assembly, on copies named by the 10 kb downstream of the gene. Absence counts only inside the person's mask.
 
 One requirement has no source yet. The rules ask for a total copy number that the assembly did not contribute to. In the pilot it comes from the short reads that the arms also use, which is allowed for development only. **Without an independent total for the final people, their masks stay closed and the primary question cannot be scored.** This has to be solved before a freeze.
+
+Two public read sets could supply it: the 1000 Genomes phase 3 low-coverage genomes, which are a different library, and HPRC's Omni-C reads in people whose assembly was phased from their parents. By a comparison of ID lists alone, one or the other exists for 50 to 56 of the 52 to 59 SMN candidates, and nobody is in both. The MLPA workbook covers 14 to 16. Whether either read set gives reliable totals has to be shown on development people first, by a pass rule written before the test. Neither is adopted.
 
 ## Arms and settings
 
@@ -82,11 +84,12 @@ A known weakness: all task threads share one project folder, so the separation b
 
 | Open item | Who | Depends on |
 |---|---|---|
-| Independent total copy number for the final people | B02, B01 | A source outside the assembly and the arms' reads |
+| Independent total copy number for the final people | B02, B01 | A test of the two candidate read sets on development people |
 | Someone independent to hold the evaluation labels | Khoa | A person or service outside this project |
 | Permission and specimen identity of the candidates | B01, Khoa | Review of the data terms |
 | Readout rule | B07, B06 | First part of the pilot |
-| Margins, limits and minimum families | B06, approved by Khoa | More development families than the pilot has |
+| Outcome of the pilot | B06 | The [gate written before its calls existed](FRONTIER_GENE_PILOT_GATE.md) |
+| Margins, limits and minimum families ([table](FRONTIER_GENE_DECISIONS.csv), all blank) | B06, approved by Khoa | More development families than the pilot has |
 | Practice on real control reads for both reviewers | B02 | Packets from HG002 |
 | Cost ceiling for the final run | Khoa | Cost measured in the pilot |
 
@@ -95,3 +98,4 @@ A known weakness: all task threads share one project folder, so the separation b
 | Date | Version | Change |
 |---|---|---|
 | 2026-12-23 | 0.1 | First draft |
+| 2026-12-23 | 0.2 | Links to the pilot gate and the decision table; possible sources for the total copy number |

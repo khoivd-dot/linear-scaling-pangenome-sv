@@ -191,7 +191,8 @@ All six pull requests were merged to `main` on 2026-12-23, in the order 24, 21, 
 | Matching and scoring rules | [Drafted](FRONTIER_GENE_SCORING.md); calibration has run on 22q11.2 data, adoption is open | B06 |
 | Copy-evidence rule and its threshold | [Selection rule written](FRONTIER_GENE_ARMS.md) before the pilot; the choice is open | B07 and B06, on development data only |
 | Specialist versions, licences and required inputs | In progress | B04, B05 |
-| Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
+| How the pilot is judged | [Written before its first call](FRONTIER_GENE_PILOT_GATE.md); cutoffs not approved | B09 |
+| Benefit margin, harm limits, minimum families | Open, with a proposed rule for each in the [decision table](FRONTIER_GENE_DECISIONS.csv); blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | [Draft with the open items](FRONTIER_GENE_REGISTRATION.md); nothing is registered or approved | B10 |
 
 Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. The usable variants per person have been counted, and the study could show an SMN gain of about 4 to 5 points. Khoa has decided to keep the primary question. What is still missing is the result of the pilot, which started on 2026-12-23 and gives a first look at the gain at SMN.
@@ -265,3 +266,5 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B07 | Compare an export with its assemblies on both strands, and count apart what the main strand leaves out | The check looked at one strand only and would have hidden that path-walk writes uncompared stretches as GRCh38 |
 | 2026-12-23 | B06 | Count a readout error only where the person's mask is open | Where it is closed, right claims can be confirmed but wrong ones cannot, so errors would look too rare. Changed before any pilot call existed |
 | 2026-12-23 | B00 | Test the pilot's input step alone on a small machine before the long run | Two starts stopped at that step. The separate test took five minutes |
+| 2026-12-23 | B09 | Write down how the pilot will be judged before any of its calls exist. No check rests on the size of the gain | Four people cannot show a gain, but they can show that a comparison does not work |
+| 2026-12-23 | B02 | Look for the total copy number of the final people in read sets that neither the assembly nor the arms use | The rules demand it, and lab measurements cover too few of the candidates |
