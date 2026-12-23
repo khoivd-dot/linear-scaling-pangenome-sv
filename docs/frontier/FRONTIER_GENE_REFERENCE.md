@@ -2,7 +2,7 @@
 
 Draft 0.1, 2026-12-23. These rules were written before any evaluation label was opened. No donor has been graded, no reviewer has been named, and the thresholds in the last table are blank. The rules become binding when B00 registers them.
 
-The code is [`reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/reference.py), tested on invented records in [`test_gene_reference.py`](../../tests/test_gene_reference.py). Coordinates are GRCh38, 0-based and half-open.
+The code is [`reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/reference.py), tested on invented records in [`test_gene_reference.py`](../../tests/test_gene_reference.py). [`anchors.py`](../../pipeline/benchmark/frontier/gene_benchmark/anchors.py) counts how many assemblies could meet the anchoring rule; it has not been run. Coordinates are GRCh38, 0-based and half-open.
 
 ## What counts as independent evidence
 
@@ -38,6 +38,8 @@ The sequence beyond the right edge is 5,639 bp long, and then another duplicated
 3. Any other number, order or orientation needs both flanks of a copy to match the same gene.
 4. A copy with a missing or conflicting flank stays unnamed. So does every copy on a contig that is not anchored.
 
+Rule 3 will be needed for real donors. In one HPRC assembly that this project has already used, the annotation puts SMN2 on the opposite strand from SMN1.
+
 The exon 7 base (c.840) never decides a name. Gene conversion can move it: Zwartkruis et al. (2025) found conversion breakpoints in 42% of SMN2 haplotypes from people with SMA. When a named copy carries the other gene's marker or flank, the copy keeps its name and gets a flag. Flagged copies are reported as their own stratum.
 
 This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rules above count it by location. The two can differ in a person with a converted copy, so each reference count must say which definition it uses (`counted_by_marker` or `counted_by_location`, in the `uncertainty` field), and a count under one definition must not be scored against a call under the other.
@@ -59,10 +61,13 @@ The first layer is the same for everyone: tandem repeats and homopolymers from t
 The second layer is specific to a donor. A position is callable when all of these hold:
 
 - the contig meets the anchoring rule for its gene;
-- HMM-Flagger (HiFi and ONT) and NucFlag do not flag it, for assemblies that have these tracks;
+- HMM-Flagger (HiFi and ONT) and NucFlag do not flag it;
+- it lies in the regions Flagger could judge, which HPRC publishes as separate "mappable" files (mapping quality of at least 10 and at least 4 reads);
 - the donor's long reads support the assembled base at the depth to be set below;
 - every copy of that gene in the donor is callable there;
 - the total number of copies agrees with a measurement that the assembly did not contribute to.
+
+An unflagged position outside the mappable regions was never checked, so a missing flag there says nothing. This matters most in long duplicated blocks, where reads often map with low quality. A donor without these files needs an equivalent check or is left out.
 
 One unread copy closes a position for its gene, because the change could lie on that copy. If a copy has no name, or the total is missing or disagrees, the whole locus is closed for that donor. This will cost donors, and how many is not yet known.
 
@@ -107,9 +112,15 @@ These values must be chosen on control samples with the reference reviewer, befo
 
 HG002 (the Q100 assembly) and CHM13 can be the controls. The project has already used HG002, which rules it out of the evaluation and makes it suitable for this. CHM13 is effectively haploid, so it can test naming and masking but not phase.
 
+## How many donors are left
+
+The masks may leave few usable donors for SMN, and the number decides whether the variant question can be answered at all. `anchors.py` gives an upper limit before anyone downloads reads. For each HPRC Release 2 haplotype it takes the gene copies from the CAT annotation and asks whether they lie on one contig that crosses the duplicated block, reaches non-duplicated sequence on both sides, and has no gap, Flagger flag, or NucFlag misjoin or collapse in between. It prints the first reason each haplotype fails, for several lengths of non-duplicated sequence, because that threshold is not set yet. It also records how much of each gene Flagger could judge.
+
+The annotation can miss a copy, so a pass here does not name anyone's copies. The run needs only small public files and belongs in the custodian's private notebook, after the roster screen has produced the candidate list.
+
 ## Limits and open questions
 
-- Coverage of individual HPRC donors at these loci has not been checked. The masks may leave few usable donors for SMN.
+- The number of usable HPRC donors at these loci is unknown until that run.
 - The marker-based and location-based counts have not been compared in our donors.
 - The HGSVC assemblies are a possible further source. Logsdon et al. (2025) fully resolved the SMN region on 101 haplotypes from 65 genomes, and 98 of those carry the ancestral SMN1 copy. For 31 people with both haplotypes resolved, the assembly counts matched Parascopy and SMNCopyNumberCaller. Those people are therefore prior exposure for both tools and must be marked as such.
 - Nothing in this document establishes a diagnosis, carrier status or a medication choice.
@@ -117,6 +128,7 @@ HG002 (the Q100 assembly) and CHM13 can be the controls. The project has already
 ## Sources
 
 - GIAB genome stratifications v3.6, GRCh38, `GRCh38_segdups.bed.gz`, SHA-256 `09ac029a7d0d681a9f0ed6581a6bc10fc708a834bc3f91c46a9bef504f6055c5`. All distances above were computed from it.
+- HPRC Release 2 assembly checks: HMM-Flagger v1.2.1 and NucFlag v0.3.3 files, and the CAT v1.1 annotation, in the public bucket `s3://human-pangenomics`. The exact paths are in `anchors.py`.
 - Logsdon et al., 2025, [doi:10.1038/s41586-025-09140-6](https://doi.org/10.1038/s41586-025-09140-6), with a correction, [doi:10.1038/s41586-025-09547-1](https://doi.org/10.1038/s41586-025-09547-1).
 - Zwartkruis et al., 2025, [doi:10.1186/s13073-025-01448-2](https://doi.org/10.1186/s13073-025-01448-2).
 - Chen et al., SMNCopyNumberCaller, [doi:10.1038/s41436-020-0754-0](https://doi.org/10.1038/s41436-020-0754-0).
