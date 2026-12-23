@@ -175,6 +175,20 @@ Of the 184 copies on 103 anchored haplotypes, 113 were named SMN1, 70 SMN2 and o
 
 These people were chosen for this project's panels. They are not a random sample, and the candidates may differ.
 
+## Who takes part in the development pilot
+
+This rule was written on 23 December 2026, before it was applied. [`pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/pilot.py) carries it out. It uses only people the project has already used, and it does not look at how many variants they have.
+
+1. A person qualifies when both haplotypes are anchored at 20 kb at both loci, so the same people serve SMN and CYP2D6.
+2. At each locus a person is routine when there are two copies of each gene, all are named, no SMN copy has the other gene's exon 7 base, and no copy has a change of 50 bases or more. Everyone else is difficult. A person with a copy that Flagger could not fully judge is set aside for this step, because an absent change could not be told there.
+3. That gives four groups: routine or difficult for SMN, combined with routine or difficult for CYP2D6. One test person comes from each group, so each locus gets two routine and two difficult people. A second person from each group is kept for setting thresholds.
+4. Test and threshold people need public high-coverage short reads from the 1000 Genomes Project. Nobody whose CYP2D6 labels or SMN calls were read during software checks can take these roles.
+5. The graph panel is up to 20 other people who qualify under point 1. Those set aside in point 2 may be in it.
+6. No two people in the pilot, in any role, belong to the same family. Families come from the 1000 Genomes pedigree, and uncertain relationships count as related.
+7. Within each step, people are taken in the order of a keyed digest of their ID, which nobody can predict or adjust without the custodian's key. A group with too few people is reported and not filled from another group.
+
+The pilot has no independent reference. Its answers come from the same assemblies that other people of this kind contribute to the panel, so it can measure cost, failures and thresholds, and it cannot support a claim about accuracy.
+
 ## Limits and open questions
 
 - All 144 people appear in the Cyrius paper, 64 are in the set reported by SMNCopyNumberCaller and 39 in Parascopy's Table 1. None of them is new to those tools.
