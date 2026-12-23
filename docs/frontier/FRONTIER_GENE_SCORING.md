@@ -75,7 +75,7 @@ An arm that lacks an endpoint is left out of that endpoint's plan. It does not s
 
 "Added value" needs the lower bound of the benefit above its margin and the upper bounds of all three harms at or below their limits: wrong-copy plus over-placed share, false calls per donor, and share of units with no answer.
 
-**Not set yet.** `minimum_families`, `minimum_informative_families`, `benefit_margin`, `wrong_copy_limit`, `false_calls_limit` and `lost_coverage_limit` are null. While any is null, the scorer's decision reads "exploratory: a limit is not set". The next section says how each gets its value.
+**Not set yet.** `minimum_families`, `minimum_informative_families`, `benefit_margin`, `wrong_copy_limit`, `false_calls_limit` and `lost_coverage_limit` are null. While any is null, the scorer's decision reads "exploratory: a limit is not set". The next section says how each gets its value. [FRONTIER_GENE_DECISIONS.csv](FRONTIER_GENE_DECISIONS.csv) lists what is proposed and still blank for every endpoint, and [FRONTIER_GENE_PILOT_GATE.md](FRONTIER_GENE_PILOT_GATE.md) says how the pilot will be read.
 
 ## How the open rules are chosen
 
@@ -248,7 +248,7 @@ BUNDLE.json has seven parts, and one optional:
 | `reference`, `prediction`, `execution` | `schema.py` rows. For a failed or unsupported cell the prediction row is optional and must repeat the execution status |
 | `cannot_report` | optional, {endpoint: {arm: [specimens]}}: the reference value uses an allele the tool's dictionary lacks |
 
-Development bundles also feed `calibrate.py`: `donors` lists the per-donor results, `families` simulates studies from them, `limits` compares two graph builds, and `readout` picks the pilot's readout rule. The usage text at the top of the file has the exact commands.
+Development bundles also feed `calibrate.py`: `donors` lists the per-donor results, `families` simulates studies from them, `limits` compares two graph builds, `readout` picks the pilot's readout rule, and `gate` runs the pilot's checks. The usage text at the top of the file has the exact commands.
 
 The report has aggregate counts. The ledger and bundle name specimens and stay in the private workspace. Small counts in the report still need disclosure review before release.
 

@@ -1,4 +1,5 @@
 """B06/B09 calibration on invented people: rows are read right, one constant moves at a time, and the simulation is honest."""
+import csv
 import json
 import os
 import random
@@ -10,7 +11,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..")
 sys.path.insert(0, os.path.join(ROOT, "pipeline", "benchmark", "frontier"))
 sys.path.insert(0, os.path.join(ROOT, "tests"))
 import test_gene_score as kit  # noqa: E402
-from gene_benchmark import calibrate, match  # noqa: E402
+from gene_benchmark import calibrate, match, schema  # noqa: E402
 
 rng = random.Random(5)
 SEQ = "".join(rng.choice("ACGT") for _ in range(40_000))
@@ -218,3 +219,67 @@ def test_readout_command(tmp_path):
     assert out["choice"] is None and out["rules"]["k31m2"]["A+"]["judged"] == 1     # one claim is far below 60
     with pytest.raises(ValueError, match="k51m3"):
         calibrate.main(["readout", str(tmp_path / "o.json"), f"first={tmp_path / 'b.json'}"])
+
+
+def pilot(per_person=20, right=None, wrong=(), extra=(), people=("s1", "s2", "s3", "s4")):
+    """Four people with changes on SMN1. right: arm -> how many of them it finds; wrong: arms that also make one wrong
+    call per person; extra: arms that make eight."""
+    at = [i for i in range(20, 20 + 12 * per_person, 12) if not 90 < i < 120]
+    t = [kit.truth(f"{s}{i}", "SMN1", kit.var("SMN1", i), s=s) for s in people for i in at]
+    calls = [kit.call(f"{s}{i}", "SMN1", kit.var("SMN1", i), s=s, arm=a)
+             for a in THREE for s in people for i in at[:(right or {}).get(a, len(at))]]
+    calls += [kit.call(f"w{s}{j}", "SMN2", kit.var("SMN2", 420 + 15 * j), s=s, arm=a) for a in THREE for s in people
+              for j in range(8 if a in extra else 1 if a in wrong else 0)]
+    return kit.bundle(t, calls, specimens=people, arms=THREE)
+
+
+def results(one, two=None, a=0.3, b=0.3):
+    out = calibrate.gate(one, two or one, {"A": a, "B": b}, kit.E)
+    return out["result"], {c["check"] for c in out["checks"] if c["result"] not in ("go_on", "not_judged")}
+
+
+def test_pilot_goes_on_only_when_every_check_passes():
+    some = {"A+": 15, "B+": 17}
+    assert results(pilot(right=some)) == ("go_on", set())
+    assert results(pilot(right=some), a=0.36) == ("development", {"unknown_panel_share"})        # in either direction
+    assert results(pilot(right=some), b=0.36) == ("development", {"unknown_panel_share"})
+    assert results(pilot(right={"A+": 17, "B+": 17})) == ("hold", {"gain"})                      # no gain
+    assert results(pilot(right={"A+": 16, "B+": 15})) == ("hold", {"gain"})
+    assert results(pilot(right=some, wrong=("A+", "B+"))) == ("go_on", set())                     # one error in 18
+    assert results(pilot(right=some, extra=("A+", "B+"))) == ("development", {"error_share"})
+    assert results(pilot(right=some, extra=("B+",))) == ("development", {"error_share", "added_errors"})
+    assert results(pilot(right={"A+": 15, "B+": 17}), pilot(right={"A+": 15, "B+": 15})) == ("development", {"rerun_noise"})
+
+
+def test_pilot_with_few_claims_is_exploratory_and_its_errors_are_not_judged():
+    one = pilot(per_person=12, right={"A+": 8, "B+": 9})
+    out = calibrate.gate(one, one, {"A": 0, "B": 0}, kit.E)
+    state = {c["check"]: c["result"] for c in out["checks"]}
+    assert out["result"] == "exploratory" and state["fewest_judged_claims"] == "exploratory"
+    assert state["error_share"] == state["added_errors"] == "not_judged"
+
+
+def test_pilot_goes_back_for_failures_low_recovery_and_a_person_without_an_answer():
+    some = {"A+": 15, "B+": 17}
+    one = pilot(right=some)
+    one["execution"][0].update(status="failed", reason_code="test")
+    cell = one["execution"][0]
+    one["prediction"] = [p for p in one["prediction"] if (p["specimen_key"], p["arm"]) != (cell["specimen_key"], cell["arm"])]
+    assert "cells_that_did_not_finish" in results(one)[1]
+    assert results(pilot(per_person=30, right={"A+": 4, "B+": 5}))[1] >= {"recovery"}
+    one = pilot(right=some)
+    one["prediction"] = [p for p in one["prediction"] if p["specimen_key"] != "s4"]
+    got = results(one)
+    assert got[0] == "development" and "people_without_a_correct_variant" in got[1]
+
+
+def test_decision_table_covers_every_endpoint_and_approves_nothing():
+    with open(os.path.join(ROOT, "docs", "frontier", "FRONTIER_GENE_DECISIONS.csv"), newline="") as fh:
+        rows = list(csv.DictReader(fh))
+    assert list(rows[0]) == ("track,registration,gate,endpoint,contrast,unit,minimum_families,minimum_informative_pairs,"
+                             "benefit_margin,harm_limit,coverage_limit,confidence_rule,decision,reason,owner,review_date").split(",")
+    assert {r["endpoint"] for r in rows} == set(schema.ENDPOINTS)
+    for r in rows:
+        assert r["reason"] and r["decision"] and not None in r
+        assert not any(r[k] for k in ("minimum_families", "minimum_informative_pairs", "benefit_margin", "harm_limit",
+                                      "coverage_limit"))      # Khoa approves these; none is settled
