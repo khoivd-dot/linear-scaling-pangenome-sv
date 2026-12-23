@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
-"""B02 of the gene benchmark: how many usable SMN small variants one person has, in people this project already used.
+"""B02 of the gene benchmark: how many usable small variants one person has, in people this project already used.
 
-    variant_count.py --donors development_ids.txt --out private/ [--min-unique 20000]
+    variant_count.py --donors development_ids.txt --out private/ [--locus SMN|CYP2D6] [--min-unique 20000]
 
-For every haplotype that passes anchors.py, each annotated SMN copy is read from the assembly, turned to the gene's
-direction, compared with GRCh38 SMN1 and SMN2 and their flanks, and named by reference.py. Its differences from the
-named gene are counted inside the mask. The comparison chains shared unique 31-base words and fills the gaps between
-them by exact alignment, so it shares no code with the aligner of arm C. Per-person rows go to --out, outside the
-repository; only distributions are printed. Coordinates are GRCh38, 0-based half-open. Never run it on people who may
-still be in the final set: their variants are labels.
+For every haplotype that passes anchors.py, each annotated copy is read from the assembly, turned to the gene's
+direction, compared with both GRCh38 genes of the locus and their flanks, and named by reference.py. Its differences
+from the named gene are counted inside the mask. The comparison chains shared unique 31-base words and fills the gaps
+between them by exact alignment, so it shares no code with the aligner of arm C. Per-person rows go to --out, outside
+the repository; only distributions are printed. Coordinates are GRCh38, 0-based half-open. Never run it on people who
+may still be in the final set: their variants are labels.
 """
 import argparse
 import csv
@@ -34,12 +34,17 @@ GRCH38 = ("https://1000genomes.s3.amazonaws.com/technical/reference/GRCh38_refer
           "GRCh38_full_analysis_set_plus_decoy_hla.fa")
 REPEATS = ("https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/"
            "LowComplexity/GRCh38_AllTandemRepeatsandHomopolymers_slop5.bed.gz")
-GENES = {"SMN1": (70925086, 70953015), "SMN2": (70049668, 70077595)}
-FLANK = 10000            # bases read beside the gene; those past its 3' end name the copy
-MARGIN = 10              # how many fewer differences the better flank needs; GRCh38's two copies differ there by 39
-MARKER = 70951945        # the c.840 base: C in SMN1, T in SMN2
-SIDES = ((69433889, 69533889), (71450397, 71550397))   # chr5 sequence on each side of the duplicated block
-ASIDE = 100000           # bases of the contig read beyond the duplicated block
+# flank: bases read beside each gene. inside: how far the parts that name a copy reach into the gene.
+# SMN is named by the flank past its 3' end, CYP2D6 by both ends. Both gene pairs lie on one strand in GRCh38.
+LOCI = {
+    "SMN": {"contig": "chr5", "genes": {"SMN1": (70925086, 70953015), "SMN2": (70049668, 70077595)}, "flank": 10000,
+            "inside": 0, "aside": 100000,                      # bases of the contig read beyond the duplicated block
+            "marker": 70951945,                                # the c.840 base: C in SMN1, T in SMN2
+            "sides": ((69433889, 69533889), (71450397, 71550397))},      # chr5 beside the duplicated block
+    "CYP2D6": {"contig": "chr22", "genes": {"CYP2D6": (42126498, 42130810), "CYP2D7": (42139575, 42144483)},
+               "flank": 500, "inside": 500, "aside": 20000, "marker": None, "sides": ()},
+}
+MARGIN = 10              # how many fewer differences the better gene needs
 K = 31
 MAX_GAP = 1000           # a longer stretch without a shared word, on both sides, is left unread
 SMALL = 50
@@ -162,11 +167,11 @@ def fetch(url, contig, start, end):
     return out
 
 
-def direction(region):
-    """"+" or "-" for a contig region that runs along or against chr5, from the unique sequence beside the block."""
+def direction(locus, region):
+    """"+" or "-" for a contig region that runs along or against GRCh38, from the unique sequence beside the block."""
     here, signs = words(region), set()
-    for s, e in SIDES:
-        seq = fetch(GRCH38, "chr5", s, e)
+    for s, e in locus["sides"]:
+        seq = fetch(GRCH38, locus["contig"], s, e)
         fwd, rev = (sum(w in here for w in words(x)) for x in (seq, revcomp(seq)))
         if max(fwd, rev) > 1000 and max(fwd, rev) > 10 * min(fwd, rev):
             signs.add("+" if fwd > rev else "-")
@@ -184,22 +189,43 @@ def compare(ref, query):
     return (*differences(ref, query[start:end]), start)
 
 
-def downstream_gene(by_gene):
-    """The gene whose GRCh38 sequence past the 3' end fits at least MARGIN differences better, or None."""
+def end_gene(locus, by_gene, end):
+    """The gene whose GRCh38 sequence fits one end of a copy at least MARGIN differences better, or None.
+
+    end: "low" or "high" coordinates in GRCh38. SMN runs from low to high, so "high" is the flank past its 3' end.
+    """
     n = {}
     for g, (diffs, unread, _) in by_gene.items():
-        lo = FLANK + GENES[g][1] - GENES[g][0]
-        n[g] = float("inf") if any(e > lo for _, e, _ in unread) else sum(d[0] >= lo for d in diffs)
+        size, reach = 2 * locus["flank"] + locus["genes"][g][1] - locus["genes"][g][0], locus["flank"] + locus["inside"]
+        lo, hi = (0, reach) if end == "low" else (size - reach, size)
+        n[g] = float("inf") if any(s < hi and e > lo for s, e, _ in unread) else sum(lo <= d[0] < hi for d in diffs)
     best, other = sorted(n, key=n.get)
     return best if n[best] + MARGIN <= n[other] and n[other] != float("inf") else None
 
 
-def sort_differences(gene, diffs, unread, query_start, checks, repeats):
+def name_copies(locus, copies, places):
+    """[(copy key or None, reason, flags)] by the rules of reference.py. copies: {gene: compare()} or None for each."""
+    if "SMN1" not in locus["genes"]:           # CYP2D genes run from high to low coordinates, so the high end is 5'
+        return [(*reference.name_cyp2d6_copy(*(c and end_gene(locus, c, end) for end in ("high", "low")), True), [])
+                for c in copies]
+    described = []
+    for c, place in zip(copies, places):
+        marker = None
+        if c:
+            at = locus["marker"] - locus["genes"]["SMN1"][0] + locus["flank"]
+            there = [d for d in c["SMN1"][0] if d[0] <= at < d[0] + max(1, len(d[1]))]  # or a deletion
+            marker = "SMN1" if not there else "SMN2" if there == [(at, "C", "T")] else None
+        described.append({"downstream": c and end_gene(locus, c, "high"), "place": place, "marker": marker})
+    return reference.name_smn_copies({"anchored": True, "copies": described})
+
+
+def sort_differences(locus, gene, diffs, unread, query_start, checks, repeats):
     """[(position, ref, alt, class)] of the differences inside the gene, class "usable" or the first reason it is not.
 
     checks: query position -> reason or None. repeats: [(start, end)] left out for everyone.
     """
-    at0, (lo, hi) = GENES[gene][0] - FLANK, GENES[gene]
+    lo, hi = locus["genes"][gene]
+    at0 = lo - locus["flank"]
     out, shift, skips = [], 0, sorted(unread)
     for pos, a, b in diffs:
         while skips and skips[0][0] < pos:
@@ -229,24 +255,25 @@ def spread(values):
             **{f"at_least_{k}": sum(v >= k for v in values) for k in (10, 30, 100)}}
 
 
-def haplotype(donor, hap, min_unique, windows, repeats):
+def haplotype(locus, donor, hap, min_unique, windows, repeats):
     """{"reason", "copies": [(gene or None, naming reason, flags, differences)], "extra": copies not annotated}"""
     data = anchors.load(donor, hap)
     if not data:
         return {"reason": "missing_file", "copies": []}
-    copies = [c for g in GENES for c in data["genes"].get(g, [])]
+    copies = [c for g in locus["genes"] for c in data["genes"].get(g, [])]
     reason = anchors.judge(copies, data, min_unique)
     if reason != "passes":
         return {"reason": reason, "copies": []}
     contig = copies[0][0]
     block = anchors.block_around([(s, e) for _, s, e in copies], data["segdups"].get(contig, []), min_unique)
-    lo, hi = max(0, block[0] - ASIDE), min(data["lengths"][contig], block[1] + ASIDE)
+    lo, hi = max(0, block[0] - locus["aside"]), min(data["lengths"][contig], block[1] + locus["aside"])
     fasta = {"fasta": (anchors.ASSEMBLY, r"_@_hprc_r2_v1\.0\.1\.fa\.gz")}
     region = fetch(anchors.BUCKET + anchors.find(donor, hap, fasta)["fasta"], contig, lo, hi)
-    sign = direction(region)
+    sign = direction(locus, region)
     # GRCh38 has SMN2 towards the centromere and SMN1 towards the telomere
     places = {"+": ("SMN2", "SMN1"), "-": ("SMN1", "SMN2")}.get(sign) if len(copies) == 2 else None
-    one, two = (words(windows[g][FLANK:-FLANK]) for g in ("SMN1", "SMN2"))
+    first, flank = next(iter(locus["genes"])), locus["flank"]
+    one, two = (words(w[flank:-flank]) for w in windows.values())
     seen = Counter(region[i:i + K] for i in range(len(region) - K + 1))
     found = round(statistics.median(seen[w] + seen[revcomp(w)] for w in one if w in two))
 
@@ -256,63 +283,53 @@ def haplotype(donor, hap, min_unique, windows, repeats):
         if inside("flagger_hifi", "flagger_ont", "nucflag"):
             return "flagged"
         return None if inside("mappable_hifi", "mappable_ont") else "not_checked"
-    described = []
-    for place, (_, s, e) in zip(places or (None,) * len(copies), sorted(copies)):
-        s, e = max(lo, s - FLANK - 5000), min(hi, e + FLANK + 5000)
+    own, compared, contig_place, inverted = words(windows[first]), [], [], []
+    for _, s, e in sorted(copies):
+        s, e = max(lo, s - flank - 5000), min(hi, e + flank + 5000)
         seq = region[s - lo:e - lo]
-        own = words(windows["SMN1"])
         along = sum(w in own for w in words(seq)) > sum(w in own for w in words(revcomp(seq)))
         by_gene = {g: compare(w, seq if along else revcomp(seq)) for g, w in windows.items()}
-        ok = None not in by_gene.values()
-        marker = None
-        if ok:
-            at = MARKER - GENES["SMN1"][0] + FLANK
-            there = [d for d in by_gene["SMN1"][0] if d[0] <= at < d[0] + max(1, len(d[1]))]  # or a deletion
-            marker = "SMN1" if not there else "SMN2" if there == [(at, "C", "T")] else None
-        described.append({"downstream": downstream_gene(by_gene) if ok else None, "place": place, "marker": marker,
-                          "inverted": None if sign is None else along != (sign == "+"),
-                          "by_gene": by_gene if ok else None,
-                          "on_contig": (lambda q, s=s, e=e, along=along: s + q if along else e - 1 - q)})
-    names = reference.name_smn_copies({"anchored": True, "copies": described})
+        compared.append(None if None in by_gene.values() else by_gene)
+        contig_place.append(lambda q, s=s, e=e, along=along: s + q if along else e - 1 - q)
+        inverted.append(sign is not None and along != (sign == "+"))
     out = []
-    for (gene, why, flags), d in zip(names, described):
-        if gene and d["by_gene"]:
-            diffs = sort_differences(gene, *d["by_gene"][gene], lambda q, d=d: check(d["on_contig"](q)), repeats[gene])
-        else:
-            gene, why, diffs = None, why if d["by_gene"] else "ends_not_matched", []
-        out.append((gene, why, flags + ["inverted"] * bool(d["inverted"]), diffs))
+    for (gene, why, flags), by_gene, on_contig, turned in zip(
+            name_copies(locus, compared, places or (None,) * len(copies)), compared, contig_place, inverted):
+        diffs = sort_differences(locus, gene, *by_gene[gene], lambda q, f=on_contig: check(f(q)),
+                                 repeats[gene]) if gene in locus["genes"] else []    # a hybrid is not one gene
+        out.append((gene, why if by_gene else "ends_not_matched", flags + ["inverted"] * turned, diffs))
     return {"reason": "passes", "direction": sign, "copies": out, "extra": found - len(copies)}
 
 
-def person(min_unique, windows, repeats, donor):
+def person(locus, min_unique, windows, repeats, donor):
     haps = []
     for h in (1, 2):
         try:
-            haps.append(haplotype(donor, h, min_unique, windows, repeats))
+            haps.append(haplotype(locus, donor, h, min_unique, windows, repeats))
         except Exception as e:       # one bad file must not lose the other people; the reason is counted and printed
             traceback.print_exc()
             haps.append({"reason": f"error_{type(e).__name__}", "copies": []})
     return donor, haps
 
 
-def other_gene_bases(windows):
+def other_gene_bases(locus, windows):
     """{gene: {(position, ref, alt)}}: differences that only turn a gene into the GRCh38 sequence of its partner."""
     out = {}
-    for g, h in (("SMN1", "SMN2"), ("SMN2", "SMN1")):
-        at0 = GENES[g][0] - FLANK
+    for g, h in (tuple(windows), tuple(windows)[::-1]):
+        at0 = locus["genes"][g][0] - locus["flank"]
         out[g] = {(at0 + p, a, b) for p, a, b in differences(windows[g], windows[h])[0]}
     return out
 
 
-def summary(people, partner):
+def summary(genes, people, partner):
     """Counts and distributions only. people: [(donor, [haplotype, haplotype])]."""
     whole = [haps for _, haps in people if all(h["reason"] == "passes" for h in haps)]
-    counts = {k: [] for k in ("SMN1", "SMN2", "both", "both_without_partner_bases")}
+    counts = {k: [] for k in (*genes, "both", "both_without_partner_bases")}
     classes, naming, flagged = Counter(), Counter(), Counter()
     for haps in whole:
         copies = [c for h in haps for c in h["copies"]]
         usable = {(g, *d[:3]) for g, _, _, diffs in copies for d in diffs if d[3] == "usable"}
-        for g in GENES:
+        for g in genes:
             counts[g].append(sum(u[0] == g for u in usable))
         counts["both"].append(len(usable))
         counts["both_without_partner_bases"].append(sum(u[1:] not in partner[u[0]] for u in usable))
@@ -336,15 +353,17 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--donors", type=Path, required=True, help="people already used in the project, one ID per line")
     ap.add_argument("--out", type=Path, required=True)
+    ap.add_argument("--locus", choices=tuple(LOCI), default="SMN")
     ap.add_argument("--min-unique", type=int, default=20000)
     a = ap.parse_args()
     outside_repo(a.out, Path(__file__).resolve().parents[4])
-    windows = {g: fetch(GRCH38, "chr5", s - FLANK, e + FLANK) for g, (s, e) in GENES.items()}
-    bed = anchors.read_bed(io.TextIOWrapper(gzip.open(io.BytesIO(anchors.get(REPEATS)))))["chr5"]
-    repeats = {g: [(s, e) for s, e, _ in bed if s < hi and e > lo] for g, (lo, hi) in GENES.items()}
+    locus, genes = LOCI[a.locus], LOCI[a.locus]["genes"]
+    windows = {g: fetch(GRCH38, locus["contig"], s - locus["flank"], e + locus["flank"]) for g, (s, e) in genes.items()}
+    bed = anchors.read_bed(io.TextIOWrapper(gzip.open(io.BytesIO(anchors.get(REPEATS)))))[locus["contig"]]
+    repeats = {g: [(s, e) for s, e, _ in bed if s < hi and e > lo] for g, (lo, hi) in genes.items()}
     donors = sorted(set(a.donors.read_text().split()))
     with ProcessPoolExecutor() as pool:
-        people = list(pool.map(partial(person, a.min_unique, windows, repeats), donors))
+        people = list(pool.map(partial(person, locus, a.min_unique, windows, repeats), donors))
     a.out.mkdir(parents=True, exist_ok=True)
     with open(a.out / "variants.tsv", "w", newline="") as f:
         w = csv.writer(f, delimiter="\t")
@@ -353,10 +372,10 @@ def main():
             for h, hap in enumerate(haps, 1):
                 for n, (gene, why, flags, diffs) in enumerate(hap["copies"], 1):
                     w.writerows([donor, h, n, gene, why, ",".join(flags), *d] for d in diffs or [("", "", "", "")])
-    masked = {g: sum(min(e, hi) - max(s, lo) for s, e in repeats[g]) for g, (lo, hi) in GENES.items()}
-    print(json.dumps({"min_unique": a.min_unique, "margin": MARGIN, "repeat_bases_left_out": masked,
-                      "gene_bases": {g: e - s for g, (s, e) in GENES.items()},
-                      **summary(people, other_gene_bases(windows))}, indent=1))
+    masked = {g: sum(min(e, hi) - max(s, lo) for s, e in repeats[g]) for g, (lo, hi) in genes.items()}
+    print(json.dumps({"locus": a.locus, "min_unique": a.min_unique, "margin": MARGIN, "repeat_bases_left_out": masked,
+                      "gene_bases": {g: e - s for g, (s, e) in genes.items()},
+                      **summary(genes, people, other_gene_bases(locus, windows))}, indent=1))
 
 
 if __name__ == "__main__":

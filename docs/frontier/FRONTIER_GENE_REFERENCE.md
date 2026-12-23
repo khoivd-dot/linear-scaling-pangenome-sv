@@ -57,6 +57,12 @@ CYP2D6 (chr22:42,126,498-42,130,810) sits in a duplicated block with 3,307 bp to
 
 A copy is named from the gene of origin of its two ends, 5' first. Different ends give a hybrid, `CYP2D6::CYP2D7` or `CYP2D7::CYP2D6`. A copy that is not spanned, or has an undecided end, stays unnamed.
 
+An end is the last 500 bases of the gene and the 500 bases beside it. It belongs to the gene whose GRCh38 sequence fits it with at least 10 fewer differences. GRCh38's two genes differ at 37 places at the 5' end and 23 at the 3' end.
+
+These limits were set on 23 December 2026 from how the copies look in people the project had already used, before any CYP2D6 variant was counted. On 148 anchored haplotypes with 316 copies, every end is decided. At the 3' end the better gene leads by at least 15 places, at the 5' end by at least 21. 149 copies have both ends from CYP2D6 and 148 both from CYP2D7. The other 19 start as CYP2D6 and end as CYP2D7, and all of them are annotated as CYP2D6. The flanks separate the genes here, unlike the upstream flank of SMN.
+
+A small variant is counted on a copy with both ends from one gene, against that gene. A hybrid is reported as a hybrid and adds no small variants, because its differences follow from its structure. A copy that has only its last exon from CYP2D7 but a CYP2D6 flank can leave the 3' end undecided, and none was seen.
+
 Unnamed copies remain in the results as unresolved. Removing them would make the hardest donors disappear.
 
 ## Where a change can be called absent
@@ -150,7 +156,7 @@ These are not eligible donors. Permission, sample identity, kinship and label re
 
 ## How many variants one person has
 
-[`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated SMN copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner.
+[`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner.
 
 A variant is usable when it is shorter than 50 bases, lies outside the repeat mask, has no Flagger or NucFlag mark (including NucFlag's HET mark), and lies where Flagger could judge with HiFi or ONT. The count has two known gaps. It does not check read depth, whose threshold is not set, or the copy total against an independent measurement.
 
