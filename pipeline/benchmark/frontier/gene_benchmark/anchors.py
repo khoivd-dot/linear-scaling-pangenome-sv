@@ -12,6 +12,8 @@ Per-person rows go to --out, which must be outside the repository. Only counts a
 import argparse
 import csv
 import gzip
+import http.client
+import io
 import re
 import sys
 import time
@@ -62,6 +64,8 @@ def read_genes(lines):
     """{gene name: [(contig, start, end)]} for the genes of GENES, 0-based."""
     wanted, out = {g for gs in GENES.values() for g in gs}, {}
     for line in lines:
+        if "\tgene\t" not in line:   # skips most of a file with millions of lines
+            continue
         f = line.split("\t")
         if len(f) == 9 and f[2] == "gene":
             name = re.search(r"(?:^|;)gene_name=([^;\s]+)", f[8])
@@ -119,11 +123,12 @@ def pick(names, pattern, hap):
     return found[0] if found else None
 
 
-def open_url(url):
+def get(url):
     for wait in (5, 30, None):
         try:
-            return urllib.request.urlopen(url, timeout=600)
-        except OSError:
+            with urllib.request.urlopen(url, timeout=300) as r:
+                return r.read()
+        except (OSError, http.client.HTTPException):
             if wait is None:
                 raise
             time.sleep(wait)
@@ -133,8 +138,7 @@ def list_names(prefix):
     names, token = [], ""
     while True:
         q = {"list-type": "2", "prefix": prefix, **({"continuation-token": token} if token else {})}
-        with open_url(BUCKET + "?" + urllib.parse.urlencode(q)) as r:
-            text = r.read().decode()
+        text = get(BUCKET + "?" + urllib.parse.urlencode(q)).decode()
         names += re.findall(r"<Key>([^<]+)</Key>", text)
         token = "".join(re.findall(r"<NextContinuationToken>([^<]+)<", text))
         if not token:
@@ -151,12 +155,12 @@ def load(donor, hap):
         return None
     out = {}
     for role, key in keys.items():
-        with open_url(BUCKET + urllib.parse.quote(key)) as r:
-            lines = (x.decode() for x in (gzip.open(r) if key.endswith(".gz") else r))
-            if role == "lengths":
-                out[role] = {f[0]: int(f[1]) for f in (x.split("\t") for x in lines)}
-            else:
-                out[role] = read_genes(lines) if role == "genes" else read_bed(lines)
+        raw = io.BytesIO(get(BUCKET + urllib.parse.quote(key)))
+        lines = io.TextIOWrapper(gzip.open(raw) if key.endswith(".gz") else raw)
+        if role == "lengths":
+            out[role] = {f[0]: int(f[1]) for f in (x.split("\t") for x in lines)}
+        else:
+            out[role] = read_genes(lines) if role == "genes" else read_bed(lines)
     if {c.split("#")[1] for c in out["lengths"]} != {str(hap)}:
         raise ValueError("the files belong to the other haplotype")
     return out
