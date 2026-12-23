@@ -1,0 +1,160 @@
+# Gene benchmark: copy-specific variants in SMN1/SMN2 and CYP2D6
+
+Protocol version 0.1, 2026-12-23. Status: development. Nothing here is registered, no evaluation label has been opened, and no accuracy result exists for either gene.
+
+The question is whether a variant recovered by path-walk exists in the sample and belongs to the gene copy we report. SMN1/SMN2 tests variant attribution. CYP2D6/CYP2D7 tests agreement with established callers. The work follows Khoa's plan of 18 December 2026 (tasks B00 to B14), which extends the plan of 14 December (P00 to P13). All earlier registrations, verdicts and negative results stay as they are.
+
+## Baseline (B00)
+
+The reference revision is `5bf11756bafaa54135d6d99716e49091541e9dc3`. On 2026-12-23 `main` was still at that commit.
+
+| Check | Result |
+|---|---|
+| Files changed since the pin | 0 |
+| Realistic test 1 and test 2 verdicts, recomputed from the committed summaries | dropped; survives |
+| Test 2 mean in-SD genotype F1, deconstruct and path-walk | 0.7528 and 0.8117 |
+| Test suite | 322 passed, 2 skipped (samtools missing) |
+| Kit checksums, marker counts, fixture scores and overlap probe | all match the kit |
+
+This replay recomputes summary counts. It did not rebuild a graph, process reads or rerun a genotyper. The record is [`baseline.json`](../results/gene_benchmark/baseline.json).
+
+### Archives
+
+GitHub deletes the panel files of run 46495187304 on 30 December 2026. All six of that run's artifacts and the 26 that remained from Test 2 (run 48834212284) were copied to private project storage on 2026-12-23. Every copy matches the SHA-256 that GitHub reports. The Test 2 read shards and index inputs expired on 16 December and were not recovered. The gene studies do not need them, because both cover 22q11.2 only.
+
+## Names and contracts
+
+[`schema.py`](../../pipeline/benchmark/frontier/gene_benchmark/schema.py) holds the arm and endpoint names and checks every table row. Modules import it and never copy its lists.
+
+| Arm | What it is |
+|---|---|
+| A, B, C | Deconstruction, path-walk, and direct assembly alignment without a graph, from the same donors |
+| A+, B+, C+ | The same three panels with one shared copy-evidence readout on held-out reads |
+| S:tool | A specialist: SMNCopyNumberCaller, Parascopy, Cyrius, Aldy or Stargazer |
+| D, E | Exploratory. D is path-walk with two export faults repaired; E is the regional candidate from the 14 December plan |
+
+| Endpoint | Value | Notes |
+|---|---|---|
+| `smn.small_variant` | present or absent, with a copy | Proposed primary endpoint; contrast B+ minus A+ |
+| `smn.sv` | present or absent, with a copy | |
+| `smn.block_dosage` | decimals for exons 1-6 and 7-8 | SMN1 and SMN2 together; cannot assign a variant to a gene |
+| `smn.gene_cn` | whole counts: SMN1 full, SMN2 full, partial | |
+| `smn.phase` | copies on each homolog | 1+1 and 2+0 are different values |
+| `cyp2d6.small_variant`, `cyp2d6.sv` | present or absent, with a copy | |
+| `cyp2d6.region_cn` | whole counts by segment | `5utr`, `intron2`, `intron6`, `exon9` |
+| `cyp2d6.structure`, `cyp2d6.diplotype` | two ordered haplotypes | Homologs may swap; tandem order and repeats may not |
+
+The checks reject a row in the cases that would make missing evidence look like a result:
+
+- a no-call, failure or unsupported cell that carries a value or lacks a reason;
+- a negative reference label without a callable mask;
+- a call marked resolved while alternatives remain;
+- an exon 7 marker type or any other name used where a physical gene copy is required;
+- a sum of copies given where separate counts are required.
+
+One `execution` row per planned cell records whether a method ran, so a donor with no findings cannot be confused with a job that never finished.
+
+## Who owns what
+
+| Task | Files | May see evaluation labels |
+|---|---|---|
+| B00, B08, B10, B11, B14 lead | `schema.py`, `budget.py`, this document, README, workflow | No |
+| B01, B02, B12 custodian | `eligibility.py` | Yes, in a private workspace |
+| B03, B07 graph | `arms.py`, `copy_evidence.py` | No |
+| B04 SMN | `smn.py` | No |
+| B05 CYP2D6 | `cyp2d6.py` | No |
+| B06, B09, B13 evaluator | `score.py`, `match.py`, `check_results.py` | Only after predictions are sealed |
+
+The task threads share one project folder, so this separation is a working rule and has no technical enforcement. Under the plan, results stay exploratory until someone independent holds the evaluation labels.
+
+This repository is public. Sample-level labels, calls and identities stay out of commits, pull requests and CI logs. Only aggregate counts and keyed digests may be committed.
+
+## Compute and cost
+
+Khoa's rule is that experiments run on their Kaggle notebook or Google Cloud credit. The `run` table accepts only `kaggle`, `gcp` and `local_synthetic` as a backend. Synthetic unit tests also run in the working container and in CI.
+
+Neither service had been shown to work on 2026-12-23. Kaggle comes first because it costs nothing: its [documentation](https://www.kaggle.com/docs/notebooks) lists 4 CPU cores, 30 GB of memory and 12-hour sessions. Those figures came from a search summary and have not been checked in a session. The 22q11.2 jobs ran on 4-core, 16 GB GitHub machines. Whether the pinned PGGB container can run on Kaggle is still open.
+
+`budget.py` scales the measured 22q11.2 job hours to a planned stage. For a pilot of four development donors, two loci and two graph builds each:
+
+| Item | Estimate |
+|---|---|
+| Compute, with every job run twice to allow for retries | 143 vCPU hours |
+| Kaggle | about 36 session hours, free |
+| Google Cloud, if needed | about $21: $9.37 of compute at $0.0655 per vCPU hour, plus $12 for a 500 GB disk for one week |
+| Ceiling for the pilot, set by Khoa on 2026-12-23 | $50, with 20% held back |
+
+The unit costs come from another locus, so the first development donor has to be measured before the rest are launched. Arm C, the new readout and the specialist callers have not been measured and are not in the estimate. The compute price is the n2-highmem-16 on-demand rate in us-central1 ($1.048 an hour for 16 vCPUs) from third-party price lists, and the disk price also needs checking against the calculator. Anything beyond the pilot needs a new ceiling.
+
+```bash
+python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2 --graph-replicates 2 \
+    --usd-per-vcpu-hour 0.0655 --fixed-usd 12 --ceiling-usd 50
+```
+
+### Jobs waiting for a connection
+
+None of these has run. Each needs one CPU machine. Job 5 also needs a graph file, which the saved archives do not hold.
+
+| Order | Job | Pass when |
+|---|---|---|
+| 1 | B03: convert the two archived 22q11.2 panels with the audit counters on | The output equals the archived bubbles VCF, and path-walk shows 3,957 skipped edits |
+| 2 | B01: replay the roster screen in a private notebook, run by the custodian | The aggregate counts equal the kit's `roster_counts.json` |
+| 3 | B04: SMNCopyNumberCaller v1.1.2 unit tests, then one public CRAM (14.9 GB, plus 3.3 GB of reference) | The caller's tests pass and the run finishes, with its time and memory recorded |
+| 4 | B05: Cyrius v1.1.1 on one whole-genome GRCh38 CRAM of a development donor | The run finishes and its output parses, with its time and memory recorded |
+| 5 | B07: arm A's vg, vcfbub and vcfwave step through `arms.py export` | The step runs with the pinned tools and its output passes the audit |
+| 6 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
+
+## Protocol skeleton
+
+| Item | State | Decided by |
+|---|---|---|
+| Primary question: correctly assigned recovery of paralog-resolved SMN small variants, B+ minus A+, mean of within-donor differences | Proposed | B09 |
+| Eligible donors, family groups, partitions | Open | B01 |
+| Reference evidence and callable masks | Open | B02 |
+| Matching and scoring rules | In progress | B06 |
+| Copy-evidence rule and its threshold | Open | B07, on development data only |
+| Specialist versions, licences and required inputs | In progress | B04, B05 |
+| Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
+| Registration, access check and approved budget | Not started | B10 |
+
+Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Working access to the compute services is missing.
+
+## Changes to the plan
+
+On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each entry names the task that proposed it.
+
+| Date | Task | Change | Reason |
+|---|---|---|---|
+| 2026-12-23 | B00 | Allow only Kaggle, Google Cloud and synthetic local runs as backends | Khoa's compute rule; the plan had allowed the GitHub workflow |
+| 2026-12-23 | B00 | Require a callable mask for every negative reference label | Five of the 12 earlier marker checks had noncallable truth and a path-walk output of `ref` |
+| 2026-12-23 | B00 | Hold back 20% of any cost ceiling for verification and reruns | Leaves money to check a result after the main runs; the idea comes from Khoa's Life-Science-Research-Skill repository, with no code copied |
+| 2026-12-23 | B00 | Correct the archive status: 26 result files from Test 2 were still available | The plan reported only that the read shards and index inputs were gone |
+| 2026-12-23 | B03 | Take reconstruction segments from the assembly and GRCh38, never from an arm's calls | A variant that every arm misses would otherwise never appear in the table |
+| 2026-12-23 | B03 | Write out the interval over which path-walk compared each haplotype | Path-walk writes 0 for a haplotype it never compared, so an unknown site reads as reference |
+| 2026-12-23 | B03 | Check donor exclusion on the graph's input sequences and paths as well as the VCF columns | Dropping a column leaves the person in the graph |
+| 2026-12-23 | B03 | Make arm D the path-walk export with two faults repaired (`--exact`, PR 23) | Path-walk can write one change as two records at one base, of which the panel converter drops the second, and can left-align an indel past the haplotype's own SNV. Shown on synthetic cases only; the real frequency is unknown |
+| 2026-12-23 | B07 | Report D against B next to B against C | B against C mixes the effect of using the graph with the effect of how B writes its records; D against B isolates the second |
+| 2026-12-23 | B07 | Check a k-mer against a genome-wide count before using it as evidence for a gene copy | A k-mer that is unique within the locus can still occur elsewhere in the genome |
+| 2026-12-23 | B01 | Record eligibility per endpoint, and leave the partition empty until the split is drawn | A person can be eligible for dosage and not for variant assignment |
+| 2026-12-23 | B01 | Use keyed digests (HMAC) for sample lists and pseudonyms | Public sample IDs can be enumerated, so a plain hash can be reversed by trying them all |
+| 2026-12-23 | B01 | Count each eligibility stage as confirmed and as possible | An ID match leaves specimen, coverage and kinship unknown |
+| 2026-12-23 | B01 | Take the MLPA workbook from the PMC open-data copy | B01 reports the same hash as the kit's pinned file, without depending on the journal site |
+| 2026-12-23 | B04 | Keep quality flags and alternative calls next to the normalized value | A call made on poor data or with several candidates stays visible |
+| 2026-12-23 | B01 | Pin the 1000 Genomes pedigree as an eighth source | The kit's screen removes exact IDs only and would keep a relative of someone already used |
+| 2026-12-23 | B04 | Pin SMNCopyNumberCaller at v1.1.2 (commit `7fc5ca5a`) and clone it at run time | B04 reports Apache-2.0 at that tag, PolyForm Strict on later commits, and the same Python code |
+| 2026-12-23 | B04 | Make no independent accuracy claim for SMNCopyNumberCaller on 1000 Genomes samples | B04 reports that its sites were chosen on them and that its 2020 paper already compares it with MLPA on 1,109 of them |
+| 2026-12-23 | B04 | Flag the caller's cap, where the exon 7-8 count is lowered to the exon 1-6 count | The cap can hide a real disagreement in depth |
+| 2026-12-23 | B04 | Name the caller's third count "partial" | It is a subtraction of two depth counts and does not show which gene lost the exons |
+| 2026-12-23 | B04 | Leave Paraphase out and remove its arm name; the SMN comparison has no long-read caller | Khoa did not accept its licence terms. The schema version stays at 1, because no table had been written and no module used the name |
+| 2026-12-23 | B05 | Count CYP2D6 copies at the four positions that TaqMan assays measure (5' UTR, intron 2, intron 6, exon 9) | Callers, graphs and assays can then be compared directly |
+| 2026-12-23 | B05 | Add a level of diplotype agreement that ignores how the copies are arranged | B05 reports that the Cyrius paper scores this way, so only this level compares with its published figures |
+| 2026-12-23 | B05 | Report PharmVar alleles *140 and above as a separate stratum | B05 reports that Cyrius cannot return them |
+| 2026-12-23 | B05 | Pin Cyrius at v1.1.1 (commit `7c060db8`) and make no independent accuracy claim for it on GeT-RM samples | B05 reports Apache-2.0 at that tag, PolyForm Strict on master, and that these samples were used to develop it |
+| 2026-12-23 | B05 | Mark diplotypes with more than two copies as partial | The callers do not observe homolog assignment or tandem order |
+| 2026-12-23 | B05 | Run Cyrius as the only CYP2D6 caller for now; hold Aldy and defer Stargazer | Khoa chose Cyrius only on 2026-12-23 and has not accepted Aldy's licence. Stargazer's licence could not be read, because its site is outside the allowed network |
+| 2026-12-23 | B06 | Record how many copies carry a variant, and on which haplotypes | Without dose, a homozygous variant can be counted as two events |
+| 2026-12-23 | B06 | Add one execution row per planned cell | A method that found nothing looked the same as a missing job |
+| 2026-12-23 | B06 | Give detection credit and no copy credit when a method reports a change on both paralogs and only one carries it | Calling everything on both copies would otherwise score full copy-correct recovery |
+| 2026-12-23 | B06 | When every donor shows the same difference, let the interval allow for families not yet seen | Resampling identical values gives an interval of width zero, which would pass a harm limit without real evidence |
+| 2026-12-23 | B06 | Recheck each score report with a separate program | One bug cannot hide in both |
+| 2026-12-23 | B06 | Never count a CYP2D6 diplotype as exact when the tool did not fully resolve it, even if it printed a value | B05 reports that with more than two copies the tools choose the arrangement by convention. Agreement on copies alone is shown beside the exact result |
