@@ -19,6 +19,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gene_benchmark import schema  # noqa: E402
 
 SMN = schema.COPY_KEYS["SMN"]
+COUNTED_BY = ("counted_by_marker", "counted_by_location")   # the two meanings of an SMN1 count, kept in uncertainty
 PRESENCE = ("present", "absent", "cannot_tell")
 # What grade() must be told. None means not checked, and stops the grading.
 FACTS = ("synthetic", "donor_or_relative_in_panel", "uses_tested_reads", "uses_tested_method", "measures")
@@ -156,6 +157,8 @@ def check_reference(rows, masks):
         kind = schema.ENDPOINTS[r["endpoint"]][1]
         if r["evidence"] == "independent_dosage" and kind not in ("counts", "dosage"):
             raise ValueError(f"{r['unit_key']}: a dosage assay cannot support {r['endpoint']}")
+        if r["endpoint"] == "smn.gene_cn" and r["value"] is not None and r["uncertainty"] not in COUNTED_BY:
+            raise ValueError(f"{r['unit_key']}: say how SMN1 was counted, one of {COUNTED_BY}")
         if r["value"] == "absent":
             v = r["variant"]
             where = intervals.get((r["specimen_key"], r["endpoint"], r["callable_mask_id"]), [])

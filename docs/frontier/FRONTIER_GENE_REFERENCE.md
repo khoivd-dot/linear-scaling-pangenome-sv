@@ -40,7 +40,7 @@ The sequence beyond the right edge is 5,639 bp long, and then another duplicated
 
 The exon 7 base (c.840) never decides a name. Gene conversion can move it: Zwartkruis et al. (2025) found conversion breakpoints in 42% of SMN2 haplotypes from people with SMA. When a named copy carries the other gene's marker or flank, the copy keeps its name and gets a flag. Flagged copies are reported as their own stratum.
 
-This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rules above count it by location. The two can differ in a person with a converted copy, so each reference count must say which definition it uses, and a count under one definition must not be scored against a call under the other.
+This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rules above count it by location. The two can differ in a person with a converted copy, so each reference count must say which definition it uses (`counted_by_marker` or `counted_by_location`, in the `uncertainty` field), and a count under one definition must not be scored against a call under the other.
 
 ### CYP2D6
 

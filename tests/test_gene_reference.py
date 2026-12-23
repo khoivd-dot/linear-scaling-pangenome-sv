@@ -130,3 +130,12 @@ def test_reference_rows_cannot_outrun_their_evidence():
         r.check_reference([row(callable_mask_id="other")], masks)
     with pytest.raises(ValueError, match="dosage assay cannot support"):
         r.check_reference([row(evidence="independent_dosage")], masks)
+
+
+def test_gene_counts_say_how_smn1_was_counted():
+    count = row(endpoint="smn.gene_cn", variant=None, callable_mask_id=None, evidence="independent_dosage",
+                value={"SMN1_full": 2, "SMN2_full": 1, "SMN_partial": 0}, uncertainty="counted_by_marker")
+    count["class"] = "positive"
+    assert r.check_reference([count], [])
+    with pytest.raises(ValueError, match="how SMN1 was counted"):
+        r.check_reference([dict(count, uncertainty=None)], [])
