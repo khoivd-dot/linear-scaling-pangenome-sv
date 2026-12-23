@@ -60,7 +60,7 @@ In the new build, the wrong sequence also sits mainly in duplications: 2,226 of 
 
 ## The development pilot for SMN and CYP2D6
 
-Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). It has run from start to end on invented sequence only. A first run on real data stopped at the SMN input.
+Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). It has run from start to end on invented sequence only. Two runs on real data stopped at the SMN input.
 
 | Locus | GRCh38 interval | Contents |
 |---|---|---|
@@ -77,15 +77,19 @@ A graph build stops when it takes more than three hours, or when free memory fal
 
 ### The ends of the interval
 
-The first run stopped on 23 December 2026, before any graph was built: 7 of the 40 SMN haplotypes did not pass the check of their ends. Until then a haplotype was cut where its longest chain of alignments on one strand began and ended, and a person who failed was to be left out. In all seven, large parts of the block lie on the opposite strand to its two ends. In five, the longest chain followed the inverted part and missed the ends. In the other two, the alignment at one end was refused for its low mapping quality. No assembly stopped short.
+Each haplotype is cut out of its assembly between the two ends of the interval. This happens once for all arms, before any graph. The rule changed twice on 23 December 2026, after two runs had stopped at this step. No graph or call existed yet.
 
-The rule is now this, for every haplotype and before the arms are made:
+1. **First run.** A haplotype was cut where its longest chain of alignments on one strand began and ended. Seven of the 40 SMN haplotypes failed. In all seven, large parts of the block lie on the opposite strand to its two ends. In five, the chain followed the inverted part and missed the ends. In the other two, the alignment at one end was refused for its low mapping quality.
+2. **Second run.** Each end was placed by its own alignment, still taken from an alignment of the whole interval. Two other haplotypes failed, both with a single SMN copy. Minimap2 gave no alignment at one end, although the first run had one there.
 
-- Each end is placed by its own primary alignment of at least 10 kb that comes within 2 kb of the end. Exactly one stretch of the contig must do so, or the run stops.
+The rule is now this:
+
+- Only the outermost 45 kb at each side of the interval (30 kb at CYP2D6) are aligned to the contig. Neither piece overlaps a segmental duplication in GRCh38, and the run checks that. What lies between them has no influence.
+- An end is placed when an alignment of at least 10 kb reaches within 2 kb of the outer edge. The run stops if there is none. It also stops if a second one has at least 90% as many matching bases.
 - Both ends must lie on the same strand, at least half and at most twice as far apart as in GRCh38. What lies between them may have any order.
-- The mapping quality is not asked. In three of the seven, the only alignment at one end had a quality between 6 and 16.
+- Every cut must lie within 100 bp of the one that the alignments of the earlier runs give for the same haplotype. Those alignments reach both ends in all 40 haplotypes at both loci, on the contig's own strand.
 
-On the saved alignments all 40 haplotypes pass, the 33 that passed before keep exactly the same cut, and all gene copies lie inside. The lengths run from 1.27 to 2.48 Mb. The mapping quality was dropped after looking at these alignments, but before any graph or call existed. The B02 task advised against leaving out the people concerned: the panel would have become easier than real people are.
+Until the first run, a person who failed was to be left out. The B02 task advised against that, because the panel would have become easier than real people are. Now nobody is left out: a haplotype without a clear place stops the run.
 
 **What the arms do with an inversion.** This was tested on invented sequence through real graphs, with one haplotype inverted over 100 or 180 kb of 300 kb. No arm writes the inversion itself. All four report the small changes inside and outside a 100 kb inversion correctly. When the inverted part is the larger one, B and D turn the whole haplotype round and lose what lies outside it. They write it as GRCh38, which was wrong in 113 segments; A had 2 wrong segments and C none. Only path-walk's coverage file (`--covered`) says that this part was never compared, so **anyone who uses B's or D's VCF without that file is misled**. The readout uses the file and treats the part as unknown. In a more extreme case, with only 30 kb left on each side, A and C marked those parts as missing.
 

@@ -5,6 +5,7 @@
     locus_pilot.py tables IDS.tsv DIR                        write both tables for people named in IDS.tsv (columns id, role)
     locus_pilot.py setup LOCUS REF.fa SEGDUPS.bed DIR        genes.tsv, controls.fa, convertible.fa, regions.txt, keep.bed
     locus_pilot.py fasta LOCUS HAPS.tsv REF.fa WORK OUT.fa   GRCh38 and each panel haplotype over the locus, as PGGB's input
+        [--expect CUTS.tsv]                                  stop if a cut differs from this earlier run's
     locus_pilot.py rules DIR                                 one JSON per candidate rule for the readout
     locus_pilot.py count GENOME.fa OUT_DIR WANTED... --keep keep.bed [keep.bed ...]
         which wanted k-mers occur in the genome outside the loci and the control windows (job 8)
@@ -38,7 +39,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "..")]
 from gene_benchmark import copy_evidence, schema  # noqa: E402
 from pathwalk_call import revcomp  # noqa: E402
-from pipeline.prepare.project_chunks import _read_paf as read_paf, write_record  # noqa: E402
+from pipeline.prepare.project_chunks import write_record  # noqa: E402
 
 LOCI = {
     # the whole duplicated block (69,533,889-71,009,585) and the next one, with unique sequence at both ends: tier4 r5
@@ -56,7 +57,10 @@ if os.environ.get("PILOT_LOCI"):
 HAPS_COLUMNS = ("locus", "sample", "hap", "contig", "start", "end", "url")
 AROUND_BP = 5_000_000         # of the contig, on each side of the gene copies: a whole chromosome is slow to fetch and to align
 ALIGN_SECONDS = 1_800         # for one haplotype
-END_BP = 10_000               # shortest alignment that places an end of the locus
+END_BP = 45_000               # of the locus at each end, at most a quarter of it; GRCh38 has both pieces only once
+MIN_END_BP = 10_000           # shortest alignment that places an end
+RIVAL = 0.9                   # a second place with this share of the best one's matching bases makes an end unclear
+CUT_TOLERANCE = 100           # bp by which a cut may differ from an earlier run's
 EDGE_BP = 2_000               # an assembly must align to within this distance of both ends of the locus
 CONTROLS, CONTROL_BP, CONTROL_STEP = 5, 10_000, 1_000_000
 K = (31, 51, 71)              # candidate k-mer lengths, for reads of about 150 bases
@@ -162,42 +166,58 @@ def fetch(url, contig, start, end, tries=4):
             time.sleep(15 * (t + 1))
 
 
-def ends(paf):
-    """(start, end, strand) of the stretch between the two ends of the locus, on the locus's strand; a reason when there is none.
+def end_length(size):
+    return min(END_BP, size // 4)
 
-    Each end is placed by its own primary alignment, because what lies between may be inverted: the longest chain on one
-    strand can then be the inverted part, which leaves out both ends. Exactly one stretch of the contig may reach each
-    end. The mapping quality is not asked: it is low where the end resembles other parts of the locus, even when only
-    one stretch reaches it."""
-    alns = [x for x in read_paf(paf, 0) if x["te"] - x["ts"] >= END_BP]
-    if not alns:
-        return "no alignment"
-    n, size = alns[0]["qlen"], alns[0]["tlen"]
-    at = {"left": [x for x in alns if x["ts"] <= EDGE_BP], "right": [x for x in alns if x["te"] >= size - EDGE_BP]}
+
+def write_ends(path, R):
+    """The two ends of the locus, which place a haplotype. What lies between them may be inverted, deleted or repeated."""
+    n = end_length(len(R))
+    with open(path, "w") as fh:
+        write_record(fh, "left", R[:n])
+        write_record(fh, "right", R[-n:])
+
+
+def ends(paf, size):
+    """(start, end, strand) of the stretch of a contig between the two ends of the locus, on the locus's strand; a reason
+    when there is none. paf: write_ends() aligned to the contig; size: length of the locus in GRCh38.
+
+    An end counts as placed when one alignment of it reaches the locus's outer edge and no other that does so has nearly
+    as many matching bases."""
+    at, n = {"left": [], "right": []}, 0
+    with open(paf) as fh:
+        for f in (line.split("\t") for line in fh):
+            n, (qlen, qs, qe, ts, te, match) = int(f[6]), (int(f[i]) for i in (1, 2, 3, 7, 8, 9))
+            outer = qs if (f[0] == "left") else qlen - qe
+            if qe - qs >= MIN_END_BP and outer <= EDGE_BP:
+                at[f[0]].append((match, ts, te, f[4]))
     for side, found in at.items():
-        if len(found) != 1:
-            return f"{len(found)} alignments reach the {side} end of the locus"
-    left, right = at["left"][0], at["right"][0]
-    if left["strand"] != right["strand"]:
+        found.sort(reverse=True)
+        if not found:
+            return f"the {side} end of the locus is not on the contig"
+        if len(found) > 1 and found[1][0] >= RIVAL * found[0][0]:
+            return f"the {side} end of the locus is on the contig more than once"
+    (_, ls, le, strand), (_, rs, re, other) = at["left"][0], at["right"][0]
+    if strand != other:
         return "the two ends of the locus lie on different strands"
-    a, b = (left["qs"], right["qe"]) if left["strand"] == "+" else (n - left["qe"], n - right["qs"])
+    a, b = (ls, re) if strand == "+" else (n - le, n - rs)
     if not size / 2 <= b - a <= size * 2:
         return f"the ends lie {b - a} bp apart, {size} in GRCh38"
-    return a, b, left["strand"]
+    return a, b, strand
 
 
-def one_hap(locus, region_fa, work, row):
+def one_hap(locus, ends_fa, size, work, row):
     """(record name, sequence) of one haplotype over the locus, on GRCh38's strand; None with a reason when it fails."""
     prefix = f"{row['sample']}#{row['hap']}"
     name, length, off, seq = fetch(row["url"], row["contig"], int(row["start"]), int(row["end"]))
     base = os.path.join(work, f"{locus}.{prefix.replace('#', '_')}")
     with open(base + ".fa", "w") as fh:
         write_record(fh, name, seq)
-    with open(base + ".paf", "w") as fh:   # as tier4/prep_sample.sh
-        subprocess.run(["minimap2", "-x", "asm5", "-c", "--eqx", "-t", "2", region_fa, base + ".fa"], stdout=fh, check=True,
+    with open(base + ".paf", "w") as fh:
+        subprocess.run(["minimap2", "-x", "asm5", "-c", "--eqx", "-t", "2", base + ".fa", ends_fa], stdout=fh, check=True,
                        stderr=subprocess.DEVNULL, timeout=ALIGN_SECONDS)
     os.remove(base + ".fa")
-    cut = ends(base + ".paf")
+    cut = ends(base + ".paf", size)
     if isinstance(cut, str):
         return None, cut
     a, b, strand = cut
@@ -208,22 +228,35 @@ def one_hap(locus, region_fa, work, row):
     return f"{name if name.count('#') >= 2 else prefix + '#' + name}:{a + off}-{b + off}", seq[a:b]
 
 
-def fasta(locus, haps_tsv, ref_fa, work, out):
+def fasta(locus, haps_tsv, ref_fa, work, out, expect=None):
+    """expect: a table (locus, sample, hap, start, end) of cuts from an earlier run, on the contigs' own
+    strand; a different cut, or one on the other strand, stops the run."""
     import pysam
     x = LOCI[locus]
     os.makedirs(work, exist_ok=True)
     with pysam.FastaFile(ref_fa) as f:
         R = f.fetch(x["chrom"], x["start"], x["end"]).upper()
-    ref_name, region_fa = f"GRCh38#0#{x['chrom']}:{x['start']}-{x['end']}", os.path.join(work, f"{locus}.region.fa")
-    with open(region_fa, "w") as fh:
-        write_record(fh, ref_name, R)
+    ref_name, ends_fa = f"GRCh38#0#{x['chrom']}:{x['start']}-{x['end']}", os.path.join(work, f"{locus}.ends.fa")
+    write_ends(ends_fa, R)
     rows = [r for r in table(haps_tsv, HAPS_COLUMNS) if r["locus"] == locus]
     rows.sort(key=lambda r: (r["sample"], r["hap"]))
     with concurrent.futures.ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as ex:
-        got = list(ex.map(functools.partial(one_hap, locus, region_fa, work), rows))
+        got = list(ex.map(functools.partial(one_hap, locus, ends_fa, len(R), work), rows))
     failed = [f"haplotype {i + 1}: {why}" for i, (name, why) in enumerate(got) if name is None]
     if failed:
         raise SystemExit(f"FATAL: {locus}: {len(failed)} of {len(rows)} haplotypes do not cross the locus\n" + "\n".join(failed))
+    if expect:
+        was = {(e["sample"], e["hap"]): (int(e["start"]), int(e["end"])) for e in table(expect, ("locus", "sample", "hap", "start", "end"))
+               if e["locus"] == locus}
+        moved = []
+        for i, (r, (name, _)) in enumerate(zip(rows, got)):
+            a, b = map(int, name.rsplit(":", 1)[1].split("-"))
+            x, y = was.get((r["sample"], r["hap"]), (-1, -1))
+            if x < 0 or "_rc:" in name or max(abs(a - x), abs(b - y)) > CUT_TOLERANCE:
+                moved.append(f"haplotype {i + 1}: " + ("not in the earlier run" if x < 0 else "other strand" if "_rc:" in name else f"{a - x:+d} and {b - y:+d} bp"))
+        if moved:
+            raise SystemExit(f"FATAL: {locus}: {len(moved)} of {len(rows)} cuts differ from the earlier run\n" + "\n".join(moved))
+        print(f"{locus}: all {len(rows)} cuts are within {CUT_TOLERANCE} bp of the earlier run's")
     with open(out + ".tmp", "w") as fh:
         write_record(fh, ref_name, R)
         for name, seq in got:
@@ -257,6 +290,9 @@ def setup(locus, ref_fa, segdups_bed, out_dir):
         sd = [(int(f[1]), int(f[2])) for f in map(str.split, fh) if f and f[0] == chrom]
     with pysam.FastaFile(ref_fa) as f:
         R = f.fetch(chrom, start, end).upper()
+        n = end_length(end - start)
+        if any(s < b and a < e for a, b in ((start, start + n), (end - n, end)) for s, e in sd):
+            raise SystemExit(f"FATAL: an end of {locus} overlaps a segmental duplication, so it cannot place a haplotype")
         windows = control_windows(f.get_reference_length(chrom), start, end, sd)
         controls = [f.fetch(chrom, a, b).upper() for a, b in windows]
         alts = [c for c in f.references if c.startswith(chrom + "_") and c.endswith("_alt")]
@@ -366,6 +402,7 @@ def main(argv=None):
         p = sub.add_parser(cmd)
         for x in args.split():
             p.add_argument(x, **({"choices": sorted(LOCI)} if x == "locus" else {}))
+    sub.choices["fasta"].add_argument("--expect")
     p = sub.add_parser("count"); p.add_argument("genome"); p.add_argument("out"); p.add_argument("wanted", nargs="+")
     p.add_argument("--keep", nargs="+", required=True)
     a = ap.parse_args(argv)
@@ -379,7 +416,7 @@ def main(argv=None):
     elif a.cmd == "setup":
         setup(a.locus, a.ref, a.segdups, a.out)
     elif a.cmd == "fasta":
-        fasta(a.locus, a.haps, a.ref, a.work, a.out)
+        fasta(a.locus, a.haps, a.ref, a.work, a.out, a.expect)
     elif a.cmd == "rules":
         rules(a.out)
     elif a.cmd == "count":

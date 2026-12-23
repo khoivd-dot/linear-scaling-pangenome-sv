@@ -1,12 +1,14 @@
 #!/bin/bash
 # Development pilot for SMN and CYP2D6 (B07): two graph builds per locus, arms A to D, one shared readout.
 #   locus_pilot.sh main PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    everything up to the readouts of the thresholds people
+#   locus_pilot.sh input (same arguments)    only the graphs' input, to see whether every haplotype has a clear place
 #   locus_pilot.sh test PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    test people on both builds, with the rules
 #                                  named in RULES_SMN and RULES_CYP2D6, such as "k51m3 k31m2" (names of WORK/rules/*.json)
 # The tables are described in locus_pilot.py. Needs docker, samtools, minimap2 and python with pysam, mappy and pyyaml ($PY).
 # RESULTS gets totals only. WORK holds sequences, calls and reads of single people and stays private.
 # A finished step leaves WORK/done/STEP and is not repeated. A graph build that passes one of the limits below is killed
 # and the run stops with RESULTS/stopped.json, exit code 3. ON_STAGE, if set, runs after every step.
+# EXPECT_CUTS may name a table of an earlier run's cuts; the run stops when a haplotype is cut elsewhere now.
 set -euo pipefail
 MODE=$1; PEOPLE=$(readlink -f "$2"); HAPS=$(readlink -f "$3"); REF=$(readlink -f "$4"); SD=$(readlink -f "$5"); W=$6; OUT=$7
 G=$(dirname "$(readlink -f "$0")"); REPO=$(readlink -f "$G/../../../.."); PY=${PY:-python3}; THREADS=${THREADS:-$(nproc)}
@@ -152,13 +154,14 @@ run_readouts() {   # run_readouts LOCUS ROLE "BUILDS" RULE.json...
 }
 
 input() { mkdir -p "$W/$1"; "$PY" "$G/locus_pilot.py" setup "$1" "$REF" "$SD" "$W/$1"
-          "$PY" "$G/locus_pilot.py" fasta "$1" "$HAPS" "$REF" "$W/$1/contigs" "$W/$1/in.fa"; }
+          "$PY" "$G/locus_pilot.py" fasta "$1" "$HAPS" "$REF" "$W/$1/contigs" "$W/$1/in.fa" ${EXPECT_CUTS:+--expect "$EXPECT_CUTS"}; }
 
 "$PY" "$G/locus_pilot.py" check "$PEOPLE" "$HAPS"
 LOCI="CYP2D6 SMN"   # the small one first: a fault shows after minutes, not hours
-if [ "$MODE" = main ]; then
+if [ "$MODE" = main ] || [ "$MODE" = input ]; then
   "$PY" "$G/locus_pilot.py" rules "$W/rules"
   for l in $LOCI; do step input_$l input $l; done
+  [ "$MODE" = main ] || { echo done; exit 0; }
   for b in 1 2; do for l in $LOCI; do
     step graph_$l$b graph $l $b
     step arms_$l$b arms $l $b

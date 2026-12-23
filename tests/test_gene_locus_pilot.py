@@ -98,73 +98,81 @@ def test_totals_add_people_and_drop_what_describes_one(tmp_path):
     assert json.loads(text)["readouts"]["build1/k31m2"]["B+"]["reasons"] == {"gene_resolved": 5} and "depth" not in text
 
 
-def test_a_haplotype_is_cut_at_the_locus_and_one_that_stops_short_fails(genome, tmp_path):
+def cut(tmp_path, locus, contig, start=0, end=0):
+    """one_hap for one contig, at a locus with this GRCh38 sequence."""
     if subprocess.run(["which", "minimap2"], capture_output=True).returncode:
         pytest.skip("needs minimap2")
-    fa, chrom, *_ = genome
+    pilot.write_ends(str(tmp_path / "ends.fa"), locus)
+    (tmp_path / "c").write_text(f">p#1#c\n{contig}\n")
+    pysam.faidx(str(tmp_path / "c"))
+    row = dict(sample="p", hap="1", contig="c", start=str(start), end=str(end), url=str(tmp_path / "c"))
+    return pilot.one_hap("SMN", str(tmp_path / "ends.fa"), len(locus), str(tmp_path), row)
+
+
+@pytest.mark.parametrize("flip", [False, True])
+def test_a_haplotype_is_cut_at_the_two_ends_whatever_lies_between(genome, tmp_path, flip):
+    _, chrom, *_ = genome
     s = 1_000_000
-    region = tmp_path / "r.fa"
-    region.write_text(f">GRCh38#0#chr5:{s}-{s + 20000}\n{chrom[s:s + 20000]}\n")
-    for name, seq in (("whole", revcomp(chrom[s - 9000:s + 27000])), ("short", chrom[s - 9000:s + 14000])):
-        (tmp_path / name).write_text(f">p#1#{name}\n{seq}\n")
-        pysam.faidx(str(tmp_path / name))
-    row = lambda c: dict(sample="p", hap="1", contig=c, start="12000", end="15000", url=str(tmp_path / c))  # noqa: E731
-    name, seq = pilot.one_hap("SMN", str(region), str(tmp_path), row("whole"))
-    assert seq == chrom[s:s + 20000] and name == "p#1#whole_rc:9000-29000"
-    assert pilot.one_hap("SMN", str(region), str(tmp_path), row("short"))[0] is None
+    left, block, mid, right = chrom[s:s + 60_000], chrom[s + 60_000:s + 130_000], chrom[s + 130_000:s + 160_000], chrom[s + 160_000:s + 220_000]
+    locus = left + block + mid + block + right      # a duplicated block, as at SMN
+    for middle in (block + mid + block, revcomp(block + mid + block), block, revcomp(block), block + mid + revcomp(block)):
+        want = left + middle + right
+        contig = chrom[s - 9_000:s] + want + chrom[s + 220_000:s + 227_000]
+        name, seq = cut(tmp_path, locus, revcomp(contig) if flip else contig)
+        assert (name, seq) == (f"p#1#c{'_rc' if flip else ''}:9000-{9000 + len(want)}", want)
+
+
+def test_a_contig_that_stops_short_or_holds_an_end_twice_fails(genome, tmp_path):
+    _, chrom, *_ = genome
+    s, n = 1_000_000, 200_000
+    locus = chrom[s:s + n]
+    assert cut(tmp_path, locus, chrom[s - 9_000:s + 140_000]) == (None, "the right end of the locus is not on the contig")
+    assert cut(tmp_path, locus, locus + chrom[s:s + 50_000]) == (None, "the left end of the locus is on the contig more than once")
+    assert cut(tmp_path, locus, locus[:150_000] + revcomp(locus[150_000:])) == (None, "the two ends of the locus lie on different strands")
+    assert "bp apart" in cut(tmp_path, locus, locus[:45_000] + locus[-45_000:])[1]
 
 
 @pytest.mark.parametrize("flip", [False, True])
 def test_only_the_contig_around_the_genes_is_used_and_the_names_keep_the_contigs_positions(genome, tmp_path, monkeypatch, flip):
-    if subprocess.run(["which", "minimap2"], capture_output=True).returncode:
-        pytest.skip("needs minimap2")
-    fa, chrom, *_ = genome
-    s, a, b = 1_000_000, 900_000, 1_050_000
-    region = tmp_path / "r.fa"
-    region.write_text(f">GRCh38#0#chr5:{s}-{s + 20000}\n{chrom[s:s + 20000]}\n")
+    _, chrom, *_ = genome
+    s, a, b, n = 1_000_000, 700_000, 1_250_000, 100_000
     contig = chrom[a:b]
-    (tmp_path / "c").write_text(f">p#1#c\n{revcomp(contig) if flip else contig}\n")
-    pysam.faidx(str(tmp_path / "c"))
-    genes = (s + 5000 - a, s + 9000 - a)
-    start, end = (b - a - genes[1], b - a - genes[0]) if flip else genes
-    row = dict(sample="p", hap="1", contig="c", start=str(start), end=str(end), url=str(tmp_path / "c"))
-    whole = pilot.one_hap("SMN", str(region), str(tmp_path), row)
-    monkeypatch.setattr(pilot, "AROUND_BP", 30_000)
-    assert len(pilot.fetch(row["url"], "c", start, end)[3]) == 64_000
-    part = pilot.one_hap("SMN", str(region), str(tmp_path), row)
-    assert part == whole == (f"p#1#c{'_rc' if flip else ''}:{s - a}-{s - a + 20000}", chrom[s:s + 20000])
+    start, end = s + 45_000 - a, s + 49_000 - a
+    if flip:
+        contig, start, end = revcomp(contig), len(contig) - end, len(contig) - start
+    whole = cut(tmp_path, chrom[s:s + n], contig, start, end)
+    monkeypatch.setattr(pilot, "AROUND_BP", 80_000)
+    assert len(pilot.fetch(str(tmp_path / "c"), "c", start, end)[3]) == 164_000
+    assert cut(tmp_path, chrom[s:s + n], contig, start, end) == whole == (
+        f"p#1#c{'_rc' if flip else ''}:{s - a}-{s - a + n}", chrom[s:s + n])
 
 
-@pytest.mark.parametrize("flip", [False, True])
-def test_a_haplotype_whose_middle_is_inverted_is_cut_at_the_two_ends(genome, tmp_path, flip):
+def test_the_input_stops_when_a_cut_moves_or_an_end_is_duplicated(tmp_path, monkeypatch):
     if subprocess.run(["which", "minimap2"], capture_output=True).returncode:
         pytest.skip("needs minimap2")
-    fa, chrom, *_ = genome
-    s, n = 1_000_000, 200_000
-    region = tmp_path / "r.fa"
-    region.write_text(f">GRCh38#0#chr5:{s}-{s + n}\n{chrom[s:s + n]}\n")
-    locus = chrom[s:s + 20_000] + revcomp(chrom[s + 20_000:s + 170_000]) + chrom[s + 170_000:s + n]
-    contig = chrom[s - 5_000:s] + locus + chrom[s + n:s + n + 7_000]
-    (tmp_path / "c").write_text(f">p#1#c\n{revcomp(contig) if flip else contig}\n")
-    pysam.faidx(str(tmp_path / "c"))
-    row = dict(sample="p", hap="1", contig="c", start="60000", end="90000", url=str(tmp_path / "c"))
-    name, seq = pilot.one_hap("SMN", str(region), str(tmp_path), row)
-    assert (name, seq) == (f"p#1#c{'_rc' if flip else ''}:5000-{5000 + n}", locus)
-
-
-def paf(path, *rows, size=100_000):
-    path.write_text("".join(f"c\t200000\t{qs}\t{qe}\t{strand}\tr\t{size}\t{ts}\t{te}\t{te - ts}\t{te - ts}\t{q}\ttp:A:P\tcg:Z:{te - ts}=\n"
-                            for ts, te, strand, qs, qe, q in rows))
-    return str(path)
-
-
-def test_an_end_is_placed_by_the_only_alignment_there_whatever_its_quality(tmp_path):
-    left, right = (0, 30_000, "+", 5_000, 35_000, 60), (70_000, 100_000, "+", 75_000, 105_000, 6)
-    middle, stray = (30_000, 70_000, "-", 35_000, 75_000, 60), (90_000, 100_000, "+", 180_000, 190_000, 1)
-    p = tmp_path / "x.paf"
-    assert pilot.ends(paf(p, left, middle, right)) == (5_000, 105_000, "+")
-    assert pilot.ends(paf(p, left, middle, right, stray)) == "2 alignments reach the right end of the locus"
-    assert pilot.ends(paf(p, left, middle)) == "0 alignments reach the right end of the locus"
-    assert "different strands" in pilot.ends(paf(p, left, (*right[:2], "-", *right[3:])))
-    assert "bp apart" in pilot.ends(paf(p, left, (70_000, 100_000, "+", 40_000, 50_000, 60)))
-    assert pilot.ends(paf(p)) == "no alignment"
+    chrom, s, n = rs(2_000_000), 1_000_000, 100_000
+    monkeypatch.setattr(pilot, "LOCI", {"SMN": {"chrom": "chr5", "start": s, "end": s + n, "genes": {"SMN1": [s + 40_000, s + 50_000, "+"]}, "convertible": {}}})
+    monkeypatch.setattr(pilot, "CONTROL_STEP", 100_000)
+    (tmp_path / "g.fa").write_text(f">chr5\n{chrom}\n")
+    (tmp_path / "c.fa").write_text(f">p#1#c\n{chrom[s - 7_000:s + n + 9_000]}\n")
+    for x in ("g.fa", "c.fa"):
+        pysam.faidx(str(tmp_path / x))
+    (tmp_path / "haps.tsv").write_text("\t".join(pilot.HAPS_COLUMNS) + f"\nSMN\tp\t1\tc\t47000\t57000\t{tmp_path / 'c.fa'}\n")
+    run = lambda *x: pilot.fasta("SMN", str(tmp_path / "haps.tsv"), str(tmp_path / "g.fa"), str(tmp_path), str(tmp_path / "in.fa"), *x)  # noqa: E731
+    cuts = tmp_path / "cuts.tsv"
+    cuts.write_text("locus\tsample\thap\tstart\tend\nSMN\tp\t1\t7050\t107000\n")
+    run(str(cuts))
+    assert f">p#1#c:7000-{7000 + n}\n" in (tmp_path / "in.fa").read_text()
+    (tmp_path / "in.fa").unlink()
+    cuts.write_text("locus\tsample\thap\tstart\tend\nSMN\tp\t1\t7000\t108000\n")
+    with pytest.raises(SystemExit, match=r"(?s)1 of 1 cuts differ.*\+0 and -1000 bp"):
+        run(str(cuts))
+    assert not (tmp_path / "in.fa").exists()
+    for bed, ok in (("30000\t60000", True), ("90000\t99000", False)):
+        a, b = (s + int(x) for x in bed.split("\t"))
+        (tmp_path / "sd.bed").write_text(f"chr5\t{a}\t{b}\n")
+        if ok:
+            pilot.setup("SMN", str(tmp_path / "g.fa"), str(tmp_path / "sd.bed"), str(tmp_path / "x"))
+        else:
+            with pytest.raises(SystemExit, match="overlaps a segmental duplication"):
+                pilot.setup("SMN", str(tmp_path / "g.fa"), str(tmp_path / "sd.bed"), str(tmp_path / "x"))
