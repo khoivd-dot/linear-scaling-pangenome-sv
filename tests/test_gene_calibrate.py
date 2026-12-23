@@ -99,6 +99,29 @@ def test_simulated_gain_keeps_the_share_of_disagreement():
     assert v.count(1) / 4000 == pytest.approx(0.25, abs=0.02) and v.count(-1) / 4000 == pytest.approx(0.15, abs=0.02)
 
 
+def test_people_without_events_are_recruited_but_give_no_value():
+    d, rng = [{"pairs": [50, 0, 50, 0]}], random.Random(1)
+    sizes = [len(calibrate.study(d, 40, [0, 0, 0, 7], 1, rng)) for _ in range(200)]
+    assert sum(sizes) / 200 == pytest.approx(10, abs=0.7)       # one listed person in four has events
+
+
+def test_smallest_detectable_gain_against_the_normal_formula():
+    # arms agree unless the gain needs otherwise, so one event is +1 with probability g and 0 otherwise
+    donors = [{"pairs": [80, 0, 1, 19]}]
+    out = calibrate.families(donors, events=[[50]], studies=300, reps=300, sizes=(20,), detect=(20,))
+    want = next(g for g in calibrate.GAINS if g - 0.01 >= (1.96 + 1.2816) * (g * (1 - g) / 1000) ** 0.5)
+    assert out["smallest_detectable_gain"][0]["gain"] == pytest.approx(want, abs=0.0101)
+    assert out["missed_by_a"] == pytest.approx(0.2) and out["disagreement"] == pytest.approx(0.01)
+
+
+def test_counts_file_is_checked(tmp_path):
+    (tmp_path / "d.json").write_text(json.dumps({"effect": [{"pairs": [5, 0, 2, 3]}]}))
+    for bad in ([], [0, 0], [1.5], ["HG1"]):
+        (tmp_path / "c.json").write_text(json.dumps(bad))
+        with pytest.raises(ValueError, match="whole numbers"):
+            calibrate.main(["families", str(tmp_path / "d.json"), str(tmp_path / "o"), "--counts", str(tmp_path / "c.json")])
+
+
 def test_rare_harm_needs_many_families_before_its_interval_is_right():
     out = calibrate.families([{"value": 0}] * 9 + [{"value": 1}], "false_calls", studies=300, reps=200, sizes=(5, 60))
     few, many = out["cells"]
