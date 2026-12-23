@@ -262,6 +262,11 @@ def place_variant(molecules, min_molecules):
     MOLECULES: molecule id -> {"flank": the genes whose unique flank it reaches, "marker": its c.840 base "C", "T" or None}.
     Only a flank can place a variant. A marker alone leaves the gene unresolved, and a marker that disagrees with the flank
     is reported as a possible conversion while the flank decides. MIN_MOLECULES comes from the reference controls.
+
+    A gene goes in "flank" only if the molecule runs from the variant into non-duplicated sequence outside the block that
+    holds both genes (GRCh38 chr5:69,533,889-71,009,585). Sequence differences next to the gene do not qualify, because
+    conversion can move them. The nearest edge is 56,570 bp from SMN1 and 515,779 bp from SMN2, so expect single reads to
+    stay unresolved. The reference names copies from contigs that cross the block (FRONTIER_GENE_REFERENCE.md).
     """
     if type(min_molecules) is not int or min_molecules < 1:
         raise ValueError("min_molecules must be a positive whole number")
