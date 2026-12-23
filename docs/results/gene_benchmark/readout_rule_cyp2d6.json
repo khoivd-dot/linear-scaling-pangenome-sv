@@ -1,0 +1,348 @@
+{
+ "what": "Readout rule for CYP2D6, chosen by calibrate.py readout on the four thresholds people, first graph build. Totals over people only.",
+ "date": "2026-12-23",
+ "code": "9afd4e551ab6e55031f4e307ae8faeac774912d6",
+ "calls_sha256": "8aec763822b424bfce79fe723a1a8519984bfff822b9d4d8df59fbe0c7b7ca25",
+ "note": "These people chose the rule. Their reference comes from the same kind of assembly as the panel, so nothing here is an accuracy result or a comparison of arms.",
+ "endpoint": "cyp2d6.small_variant",
+ "rules": {
+  "k31m2": {
+   "A+": {
+    "claims": {
+     "contradicted": 1,
+     "correct": 74,
+     "outside_mask": 69,
+     "unresolved": 5
+    },
+    "judged": 75,
+    "people": 4,
+    "error_share": 0.013333333333333334,
+    "recovery": 0.8363787375415282
+   },
+   "B+": {
+    "claims": {
+     "contradicted": 1,
+     "correct": 74,
+     "outside_mask": 70,
+     "unresolved": 5
+    },
+    "judged": 75,
+    "people": 4,
+    "error_share": 0.013333333333333334,
+    "recovery": 0.8421926910299004
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 3,
+     "correct": 76,
+     "outside_mask": 72,
+     "unresolved": 3
+    },
+    "judged": 79,
+    "people": 4,
+    "error_share": 0.0379746835443038,
+    "recovery": 0.8655869324473975
+   }
+  },
+  "k31m3": {
+   "A+": {
+    "claims": {
+     "correct": 73,
+     "outside_mask": 69,
+     "unresolved": 4
+    },
+    "judged": 73,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8305647840531561
+   },
+   "B+": {
+    "claims": {
+     "correct": 74,
+     "outside_mask": 70,
+     "unresolved": 4
+    },
+    "judged": 74,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8421926910299004
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 2,
+     "correct": 76,
+     "outside_mask": 72,
+     "unresolved": 2
+    },
+    "judged": 78,
+    "people": 4,
+    "error_share": 0.02564102564102564,
+    "recovery": 0.8655869324473975
+   }
+  },
+  "k31m4": {
+   "A+": {
+    "claims": {
+     "correct": 72,
+     "outside_mask": 68,
+     "unresolved": 4
+    },
+    "judged": 72,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8187984496124031
+   },
+   "B+": {
+    "claims": {
+     "correct": 74,
+     "outside_mask": 68,
+     "unresolved": 4
+    },
+    "judged": 74,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8304263565891473
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 2,
+     "correct": 76,
+     "outside_mask": 70,
+     "unresolved": 2
+    },
+    "judged": 78,
+    "people": 4,
+    "error_share": 0.02564102564102564,
+    "recovery": 0.8538205980066444
+   }
+  },
+  "k51m2": {
+   "A+": {
+    "claims": {
+     "correct": 76,
+     "outside_mask": 75,
+     "unassigned": 1,
+     "unresolved": 6
+    },
+    "judged": 77,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8833056478405316
+   },
+   "B+": {
+    "claims": {
+     "correct": 77,
+     "outside_mask": 76,
+     "unresolved": 6
+    },
+    "judged": 77,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8891196013289037
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 2,
+     "correct": 79,
+     "outside_mask": 78,
+     "unresolved": 4
+    },
+    "judged": 81,
+    "people": 4,
+    "error_share": 0.024691358024691357,
+    "recovery": 0.9125138427464008
+   }
+  },
+  "k51m3": {
+   "A+": {
+    "claims": {
+     "correct": 75,
+     "outside_mask": 75,
+     "unassigned": 1,
+     "unresolved": 5
+    },
+    "judged": 76,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8774916943521595
+   },
+   "B+": {
+    "claims": {
+     "correct": 77,
+     "outside_mask": 76,
+     "unresolved": 5
+    },
+    "judged": 77,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8891196013289037
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 2,
+     "correct": 79,
+     "outside_mask": 78,
+     "unresolved": 3
+    },
+    "judged": 81,
+    "people": 4,
+    "error_share": 0.024691358024691357,
+    "recovery": 0.9125138427464008
+   }
+  },
+  "k51m4": {
+   "A+": {
+    "claims": {
+     "correct": 73,
+     "outside_mask": 74,
+     "unassigned": 2,
+     "unresolved": 5
+    },
+    "judged": 75,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8539590254706534
+   },
+   "B+": {
+    "claims": {
+     "correct": 77,
+     "outside_mask": 74,
+     "unresolved": 5
+    },
+    "judged": 77,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8714008859357697
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 2,
+     "correct": 79,
+     "outside_mask": 76,
+     "unresolved": 3
+    },
+    "judged": 81,
+    "people": 4,
+    "error_share": 0.024691358024691357,
+    "recovery": 0.8947951273532668
+   }
+  },
+  "k71m2": {
+   "A+": {
+    "claims": {
+     "correct": 75,
+     "outside_mask": 75,
+     "unassigned": 1,
+     "unresolved": 6
+    },
+    "judged": 76,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8774916943521595
+   },
+   "B+": {
+    "claims": {
+     "correct": 77,
+     "outside_mask": 76,
+     "unresolved": 6
+    },
+    "judged": 77,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8891196013289037
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 2,
+     "correct": 79,
+     "outside_mask": 78,
+     "unresolved": 4
+    },
+    "judged": 81,
+    "people": 4,
+    "error_share": 0.024691358024691357,
+    "recovery": 0.9125138427464008
+   }
+  },
+  "k71m3": {
+   "A+": {
+    "claims": {
+     "correct": 73,
+     "outside_mask": 75,
+     "unassigned": 2,
+     "unresolved": 5
+    },
+    "judged": 75,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8658637873754154
+   },
+   "B+": {
+    "claims": {
+     "correct": 77,
+     "outside_mask": 76,
+     "unresolved": 5
+    },
+    "judged": 77,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8891196013289037
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 2,
+     "correct": 79,
+     "outside_mask": 78,
+     "unresolved": 3
+    },
+    "judged": 81,
+    "people": 4,
+    "error_share": 0.024691358024691357,
+    "recovery": 0.9125138427464008
+   }
+  },
+  "k71m4": {
+   "A+": {
+    "claims": {
+     "correct": 71,
+     "outside_mask": 74,
+     "unassigned": 4,
+     "unresolved": 5
+    },
+    "judged": 75,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8423311184939092
+   },
+   "B+": {
+    "claims": {
+     "correct": 77,
+     "outside_mask": 74,
+     "unresolved": 5
+    },
+    "judged": 77,
+    "people": 4,
+    "error_share": 0.0,
+    "recovery": 0.8714008859357697
+   },
+   "C+": {
+    "claims": {
+     "contradicted": 2,
+     "correct": 79,
+     "outside_mask": 76,
+     "unresolved": 3
+    },
+    "judged": 81,
+    "people": 4,
+    "error_share": 0.024691358024691357,
+    "recovery": 0.8947951273532668
+   }
+  }
+ },
+ "choice": "k51m3",
+ "choice_of_each_arm": {
+  "A+": "k51m3",
+  "B+": "k51m4",
+  "C+": "k51m4"
+ }
+}

@@ -20,6 +20,8 @@ The four thresholds people come first, with the [steps written for them](FRONTIE
 
 Without a rule the test people are not read, and B02 keeps their reference closed. They can then still serve once, after a repair. The minimum of 60 and the 5% are not changed after the calls are seen.
 
+**CYP2D6: a rule was chosen on 23 December 2026**, before any test person was read. It is `k51m3`: k-mers of 51 bases and at least 3 molecules. A+ alone would also choose `k51m3`, B+ and C+ alone `k51m4`, so the test people are read with both. All nine rules passed the error limit. Under `k51m3` the arms have 76, 77 and 81 judged claims (A+, B+, C+), of which 0, 0 and 2 are wrong. The [counts for every rule](../results/gene_benchmark/readout_rule_cyp2d6.json) are not an accuracy result: these four people chose the rule, and their masks are only partly open, so the errors were judged on fewer than four people.
+
 ## The checks on the test people
 
 `calibrate.py gate` computes them. Values are means over the two builds unless stated otherwise.
