@@ -1,0 +1,386 @@
+{
+ "as_of": "2026-12-23",
+ "pinned_commit": "5bf11756bafaa54135d6d99716e49091541e9dc3",
+ "replay": {
+  "where": "cloud container, no genomic data",
+  "preflight": "baseline reproduced from summary counts",
+  "files_changed_since_pin": 0,
+  "recorded_verdicts": [
+   "dropped",
+   "survives"
+  ],
+  "tests_passed": 322,
+  "tests_skipped": 2,
+  "skip_reason": "samtools not installed",
+  "kit_checks": {
+   "SHA256SUMS": "ok",
+   "marker_counts": "match",
+   "fixture_scores": "match",
+   "fixture_tests_passed": 10,
+   "overlap_probe": "match"
+  }
+ },
+ "archive": {
+  "copied_and_checksum_matched": 32,
+  "artifacts": [
+   {
+    "run": 46495187304,
+    "artifact_id": 15426130936,
+    "name": "re-res-index-pathwalk",
+    "size_bytes": 148452,
+    "github_expires": "2026-12-30T21:22:32Z",
+    "sha256": "8ccecff999655d1bdb4b9840d93ae462c7d7de888eded3ccbc2056aa4120bf86"
+   },
+   {
+    "run": 46495187304,
+    "artifact_id": 15425966378,
+    "name": "re-res-index-deconstruct",
+    "size_bytes": 1464,
+    "github_expires": "2026-12-30T21:22:53Z",
+    "sha256": "c9cece4ab8047b8792391a51e79a899f1f7980fc104556343a29f8265fb52e70"
+   },
+   {
+    "run": 46495187304,
+    "artifact_id": 15425705924,
+    "name": "ho-panels",
+    "size_bytes": 8667065,
+    "github_expires": "2026-12-30T21:18:32Z",
+    "sha256": "1b8d8109cf10f1fc67f8232997b51f064f1cd5afdd90aec102d9987cf2f21549"
+   },
+   {
+    "run": 46495187304,
+    "artifact_id": 15423979207,
+    "name": "frontier-realistic-rep1",
+    "size_bytes": 1856,
+    "github_expires": "2027-02-28T19:26:15Z",
+    "sha256": "cf1799d99d6df5f640cf65535eac3659f3f3b6edbdb0aca7c29736b052c3b260"
+   },
+   {
+    "run": 46495187304,
+    "artifact_id": 15414730474,
+    "name": "re-truth",
+    "size_bytes": 576494,
+    "github_expires": "2026-12-30T19:27:33Z",
+    "sha256": "eb719be01e36d73b3c82fe547e70cdaad497d5577981a3e49af4794657150f8e"
+   },
+   {
+    "run": 46495187304,
+    "artifact_id": 15413976241,
+    "name": "re-res-toy",
+    "size_bytes": 281,
+    "github_expires": "2026-12-30T19:26:30Z",
+    "sha256": "b1c8f663fccc1891503240bd964af8b08e380385bc198180637bca6b05eae21e"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16564680067,
+    "name": "re-res-HG02293",
+    "size_bytes": 2613243,
+    "github_expires": "2027-01-10T19:49:43Z",
+    "sha256": "53c2af94faf6c21ae44e495baeb9402a36d35a7b2bd5d72af708966ad9a22a36"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16564420368,
+    "name": "re-res-NA18960",
+    "size_bytes": 2635749,
+    "github_expires": "2027-01-10T19:47:09Z",
+    "sha256": "b9cb3d0fdd84efeb9ad56942a23ac51294aa95b81cd51ab66423b02ee96a1034"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16564105907,
+    "name": "re-res-NA19468",
+    "size_bytes": 2660094,
+    "github_expires": "2027-01-10T19:47:25Z",
+    "sha256": "32d2b501885907b4a0db96735bee6f32ca5a2d418650f68be5d5682780349506"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16563850616,
+    "name": "re-res-HG03804",
+    "size_bytes": 2636062,
+    "github_expires": "2027-01-10T19:47:34Z",
+    "sha256": "763003b98f245c0b59c3757e8f3b5aab0a54cb093abb47fd4ea5b06e9c3aaa53"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16563811835,
+    "name": "frontier-realistic-rept2",
+    "size_bytes": 16352,
+    "github_expires": "2027-03-11T19:15:53Z",
+    "sha256": "59ea97a25e3b756cbfc0bca7d61de18006163b56d0652777def84ad80ef3a755"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16563640516,
+    "name": "re-res-NA12878",
+    "size_bytes": 2653055,
+    "github_expires": "2027-01-10T19:46:14Z",
+    "sha256": "39257283dc50d765c21743786ad4f5009d9520e8839a21ba9cc9902b5c658d31"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16563606845,
+    "name": "re-res-HG00272",
+    "size_bytes": 2629911,
+    "github_expires": "2027-01-10T19:48:24Z",
+    "sha256": "bd9b78afe55a28c898a1a5cd15d186c69636cff96721bb4b5a57a83ccda33c3f"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16563450766,
+    "name": "re-res-HG02040",
+    "size_bytes": 2627903,
+    "github_expires": "2027-01-10T19:47:16Z",
+    "sha256": "eee6f469b5956a31a9844c6bb34e93079052f296e995ce9c8dc6f6216177c117"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16562841177,
+    "name": "re-res-HG01150",
+    "size_bytes": 2688781,
+    "github_expires": "2027-01-10T19:47:18Z",
+    "sha256": "cd5550bc6b3d535ec3e6997f87634d36705b510692280343c835c6f42d35d339"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16562836475,
+    "name": "re-res-HG02622",
+    "size_bytes": 2667817,
+    "github_expires": "2027-01-10T19:48:46Z",
+    "sha256": "4a1b351849721f528aef5531fae97039edd2ca8589bd55b56e4fa4b29b52fbc7"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16562771782,
+    "name": "re-res-HG03927",
+    "size_bytes": 2639672,
+    "github_expires": "2027-01-10T19:47:18Z",
+    "sha256": "511b672ffee1355a631b2582193f0cd1edbe19b1a07397cb46a8694fe4c6bb06"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16562009651,
+    "name": "re-res-NA20827",
+    "size_bytes": 2644807,
+    "github_expires": "2027-01-10T19:48:10Z",
+    "sha256": "a30e9d1b67dbfca5a6e8e192f482ff238b6a7b3066f357dc79585ebb22aec2fc"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16560210096,
+    "name": "frontier-realistic-rept2",
+    "size_bytes": 12911,
+    "github_expires": "2027-03-11T17:15:34Z",
+    "sha256": "b20254c93915a16f7e1be89ec09daf5c2a85e33210ba5f197a35f499ab5e70fe"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16560045104,
+    "name": "re-res-HG02622",
+    "size_bytes": 2667817,
+    "github_expires": "2027-01-10T18:59:47Z",
+    "sha256": "ea5711808a75c9c3c17320eeb2ef870ffa4910714d9b029e988a5d7f36723d8b"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16559681904,
+    "name": "re-res-HG00272",
+    "size_bytes": 2629911,
+    "github_expires": "2027-01-10T18:59:47Z",
+    "sha256": "109827cf76a73dab0f4bb7ce780f67d273359e9b46b049d04896dc8a4dfbb149"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16559616710,
+    "name": "re-res-HG02040",
+    "size_bytes": 2627903,
+    "github_expires": "2027-01-10T18:58:43Z",
+    "sha256": "7bfc644ca2ac7517f70fe5c866a025e8ec8b649284409bc4e9d5f74535cfe20f"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16559611921,
+    "name": "re-res-HG01150",
+    "size_bytes": 2688781,
+    "github_expires": "2027-01-10T18:59:33Z",
+    "sha256": "258738e3fd06ec1749d035f3abce8ed6cc08b504cb921c645b9dd73fa3023250"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16559516917,
+    "name": "re-res-NA19468",
+    "size_bytes": 2660094,
+    "github_expires": "2027-01-10T18:59:02Z",
+    "sha256": "7e479e04f3f2b68c1565776e237313495d5cc8ae9903998feb83c5644df656b9"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16559184372,
+    "name": "re-res-NA18960",
+    "size_bytes": 2635748,
+    "github_expires": "2027-01-10T18:59:36Z",
+    "sha256": "82e2130ef87a525c5d5fa513d39fcbb843417d0f952c77ede01549085fabc4c3"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16558957904,
+    "name": "re-res-NA20827",
+    "size_bytes": 2644806,
+    "github_expires": "2027-01-10T19:00:12Z",
+    "sha256": "d914939c9cd9f0c42b27a4a1d28e93a62686840ea289202cb3c4df5edcf3d337"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16558533124,
+    "name": "re-res-HG02293",
+    "size_bytes": 2613243,
+    "github_expires": "2027-01-10T19:00:34Z",
+    "sha256": "465b14270c16b74ae131d47b005070de746e66653bb8048a2526555e7082f253"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16552158243,
+    "name": "re-res-index-pathwalk",
+    "size_bytes": 297637,
+    "github_expires": "2027-01-10T17:29:26Z",
+    "sha256": "61271e1f2a0e3293811e6b136e3fb171a132298d629a401f20fa81d0bc94a5d3"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16550822980,
+    "name": "re-res-index-deconstruct",
+    "size_bytes": 2102,
+    "github_expires": "2027-01-10T17:30:09Z",
+    "sha256": "74ca3a1cfff0ccadb6d6409fc88be06a2ca58198e5bb516f22c81a92c935a5e6"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16550656522,
+    "name": "re-truth",
+    "size_bytes": 662724,
+    "github_expires": "2027-01-10T17:17:35Z",
+    "sha256": "7258a05d107cf6006264a59b623dd4de6e44998c941524e0cb446b7293d254d6"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16550386594,
+    "name": "re-res-toy",
+    "size_bytes": 281,
+    "github_expires": "2027-01-10T17:15:54Z",
+    "sha256": "eb6e817581b7c058e72fb0bde48d7788cead506e0f8398c24b7f65cf4851563b"
+   },
+   {
+    "run": 48834212284,
+    "artifact_id": 16549853669,
+    "name": "re-res-kmers",
+    "size_bytes": 256,
+    "github_expires": "2027-01-10T17:25:16Z",
+    "sha256": "a24400c61988e7ae602222671a3b63cc2f7b5f6caf57256fdce8919f12f5c612"
+   }
+  ],
+  "not_recoverable": "Test 2 read shards and index inputs, expired 2026-12-16"
+ },
+ "measured_compute": {
+  "source": "GitHub Actions job start and end times",
+  "runner": "ubuntu-latest, public repository",
+  "vcpu_per_job": 4,
+  "runs": {
+   "46495187304": {
+    "ho-build": {
+     "jobs": 1,
+     "job_hours": 1.8,
+     "max_job_hours": 1.8
+    },
+    "ho-pangenie": {
+     "jobs": 1,
+     "job_hours": 0.004,
+     "max_job_hours": 0.004
+    },
+    "ho-plan": {
+     "jobs": 1,
+     "job_hours": 0.001,
+     "max_job_hours": 0.001
+    },
+    "ho-prep": {
+     "jobs": 20,
+     "job_hours": 0.628,
+     "max_job_hours": 0.041
+    },
+    "index deconstruct": {
+     "jobs": 1,
+     "job_hours": 0.071,
+     "max_job_hours": 0.071
+    },
+    "index pathwalk": {
+     "jobs": 1,
+     "job_hours": 0.065,
+     "max_job_hours": 0.065
+    },
+    "re-plan": {
+     "jobs": 1,
+     "job_hours": 0.002,
+     "max_job_hours": 0.002
+    },
+    "re-summary": {
+     "jobs": 1,
+     "job_hours": 0.003,
+     "max_job_hours": 0.003
+    },
+    "re-truth": {
+     "jobs": 1,
+     "job_hours": 0.022,
+     "max_job_hours": 0.022
+    }
+   },
+   "48834212284": {
+    "genotype": {
+     "jobs": 11,
+     "job_hours": 1.153,
+     "max_job_hours": 0.138
+    },
+    "ho-pangenie": {
+     "jobs": 1,
+     "job_hours": 0.006,
+     "max_job_hours": 0.006
+    },
+    "index deconstruct": {
+     "jobs": 1,
+     "job_hours": 0.081,
+     "max_job_hours": 0.081
+    },
+    "index pathwalk": {
+     "jobs": 1,
+     "job_hours": 0.068,
+     "max_job_hours": 0.068
+    },
+    "re-kmers": {
+     "jobs": 1,
+     "job_hours": 0.155,
+     "max_job_hours": 0.155
+    },
+    "re-plan": {
+     "jobs": 1,
+     "job_hours": 0.002,
+     "max_job_hours": 0.002
+    },
+    "re-summary": {
+     "jobs": 1,
+     "job_hours": 0.003,
+     "max_job_hours": 0.003
+    },
+    "re-truth": {
+     "jobs": 1,
+     "job_hours": 0.033,
+     "max_job_hours": 0.033
+    },
+    "reads": {
+     "jobs": 88,
+     "job_hours": 23.105,
+     "max_job_hours": 0.729
+    }
+   }
+  }
+ }
+}
