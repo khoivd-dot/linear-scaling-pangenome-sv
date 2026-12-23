@@ -140,7 +140,7 @@ The final combination (10 bp, 6, 10 bp) was itself tried in this run. The two ga
 | 3 | none up to 60 | 0.14 |
 | 1 | none up to 60 | 0.09 |
 
-So the number of usable changes per person can decide whether the primary question is answerable. How many SMN changes a development person has is not known yet; B02 is counting them. If the count is near 10 and the gain is no larger than here, the primary comparison would be exploratory at any size tried. The SMN gain and the way the arms disagree there may differ from 22q11.2, so `minimum_families` stays unset until SMN development results exist.
+So the number of usable changes per person can decide whether the primary question is answerable. How many SMN changes a development person has was not known when this was written; the third run below uses the real count. If the count is near 10 and the gain is no larger than here, the primary comparison would be exploratory at any size tried. The SMN gain and the way the arms disagree there may differ from 22q11.2, so `minimum_families` stays unset until SMN development results exist.
 
 ### Third run, planned 2026-12-23: the real number of SMN changes
 
@@ -149,6 +149,30 @@ This paragraph was written before the run. B02 counted usable SMN changes in 38 
 The run also reports the smallest true gain, in steps of 1 point from 2 to 50, that 50 and 59 families would show with 90% power. 59 is the largest number of candidates with a usable assembly at both SMN haplotypes. The gain is raised by scaling every development person's gain. The share of changes on which the arms disagree stays as on 22q11.2 unless the gain needs more.
 
 Three things make these numbers optimistic. The margin may end up above 1 point once rerun noise is known. Neighboring changes on one haplotype tend to be found or missed together, and the simulation treats them as independent. Some of the 59 will drop out at later checks.
+
+### Third result: SMN counts, 2026-12-23
+
+The run used commit fd5d842. Files: `constants_22q_run3.json`, `families_smn_counts_both.json` and `families_smn_counts_without_partner.json`. The number of changes per person is real SMN data. The gain and the way the arms disagree still come from 22q11.2, so this is not an SMN result.
+
+No size up to 60 families meets the targets at the simulated gain of 2.9 points, so `minimum_families` stays unset.
+
+| Families | Power, all usable changes | Power, without partner-gene bases |
+|---|---|---|
+| 30 | 40% | 34% |
+| 40 | 52% | 44% |
+| 50 | 57% | 50% |
+| 59 | 62% | 53% |
+
+| Smallest gain shown with 90% power | All usable changes | Without partner-gene bases |
+|---|---|---|
+| 50 families | 4 points | 5 points |
+| 59 families | 4 points | 5 points |
+
+Gains were tried in steps of 1 point. A normal approximation, calculated separately from the simulation, gives 90% power at 59 families and 4 points without partner-gene bases. The real limit there is close to 4, and the gap between the two columns is mostly rounding. With 59 families, 95% of studies have at least 38 (all changes) or 37 (without partner-gene bases) families in which the arms differ.
+
+The ten 22q11.2 people showed a gain of 5.8 points before halving. An SMN gain of that size could be shown with 50 families under these assumptions, and one half as large probably could not. If changes were gained or lost in pairs, the same approximation puts the smallest gain at 59 families near 5 points in both columns. A margin above 1 point raises it by about as much as the margin rises.
+
+The matching settings were also tested around the final combination for the first time. The rules give 10 bp, 6 and 10 bp again. The largest number of matches, 95,375, is 11 above the final setting, and the rule allows 113.
 
 ## Adjudication plan (for B12)
 
