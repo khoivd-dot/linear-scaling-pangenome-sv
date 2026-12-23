@@ -117,7 +117,7 @@ If the minimum number of families is larger than the number B01 finds eligible, 
 
 As a check on the matcher, path-walk's recall inside segmental duplications exceeds the standard panel's by 6.0 points here (77.1% to 83.1%), against 6.4 points in the committed vcfeval results for the same people (71.5% to 77.9%). vcfeval also requires the right genotype, so its levels are expected to be lower.
 
-**Families, first version.** With about 2,000 changes per person, 20 families met both targets. With 1, 3 or 10 changes per person, no size up to 60 did, and power stayed at or below 14%. This version drew the two arms' errors independently. That is wrong for two methods run on the same reads, and it understates power, so the numbers are not used.
+**Families, first version.** With about 2,000 changes per person, 20 families met both targets. With 1, 3 or 10 changes per person, no size up to 60 did, and power stayed at or below 14%. This version drew the two arms' errors independently. That is wrong for two methods run on the same reads, and it understates power. **Do not use or quote the family numbers in `families_22q_run1.json`.** The file is kept only as a record of the first run.
 
 **Correction made after seeing that result.** The simulation now takes the events on which the two arms really disagree and keeps that share when the gain is halved. It also tries 30 and 100 changes per person. The targets are unchanged. It has to be run again.
 
