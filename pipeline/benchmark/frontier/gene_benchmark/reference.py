@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """B02 of the gene benchmark: rules for an independent reference, fixed before any label is opened.
 
-    name_smn_copies(haplotype)      which gene each SMN copy of one assembled haplotype is, from its place
+    name_smn_copies(haplotype)      which gene each SMN copy of one assembled haplotype is, from what follows it
     name_cyp2d6_copy(...)           the schema copy key of one CYP2D copy, from the origin of its two ends
     grade(facts)                    what a piece of evidence may support, from what it shares with the tested methods
     callable_mask(...)              where a donor's reference is complete enough to call a change absent
@@ -26,34 +26,21 @@ FACTS = ("synthetic", "donor_or_relative_in_panel", "uses_tested_reads", "uses_t
 
 
 def name_smn_copies(haplotype):
-    """[(copy_key or None, reason, flags)] for the copies of one haplotype, in GRCh38 order (centromere to telomere).
+    """[(copy_key or None, reason, flags)] for the copies of one haplotype.
 
     haplotype: {"anchored": the contig reaches non-duplicated sequence on both sides without a flagged error,
-    "copies": [{"strand", "left", "right", "marker"}]}. left and right name the gene whose usual surroundings that
-    flank matches, or None. marker is the gene its exon 7 base suggests, or None. The marker never decides.
+    "copies": [{"downstream", "place", "marker"}]}. downstream is the gene whose GRCh38 sequence just past the 3' end
+    the copy matches, and names it. place is the gene that GRCh38 has at that end of a two-copy chromosome, marker the
+    gene its exon 7 base suggests; both only raise flags. None means undecided.
     """
     copies = haplotype["copies"]
-    for c in copies:
-        if c["strand"] not in ("+", "-") or {c["left"], c["right"], c["marker"]} - {*SMN, None}:
-            raise ValueError("bad copy description")
+    if any({c["downstream"], c["place"], c["marker"]} - {*SMN, None} for c in copies):
+        raise ValueError("bad copy description")
     if not haplotype["anchored"]:
         return [(None, "contig_not_anchored", []) for _ in copies]
-    # Two copies in the reference order are named by place, SMN2 first and SMN1 last, unless both flanks of a copy match
-    # the other gene: a deleted SMN1 beside a doubled SMN2 looks the same from the order alone.
-    placed = ("SMN2", "SMN1") if [c["strand"] for c in copies] == ["+", "+"] else (None,) * len(copies)
-    out = []
-    for c, place in zip(copies, placed):
-        flanks = {c["left"], c["right"]}
-        if place and None not in flanks and place not in flanks:
-            out.append((None, "place_and_flanks_disagree", []))
-            continue
-        gene = place or (flanks.pop() if len(flanks) == 1 else None)
-        if gene is None:
-            out.append((None, "flank_unknown" if None in (c["left"], c["right"]) else "flanks_disagree", []))
-            continue
-        flags = [f"{k}_of_other_gene" for k in ("left", "right", "marker") if c[k] not in (gene, None)]
-        out.append((gene, "place" if place else "both_flanks", flags))
-    return out
+    return [(c["downstream"], "downstream_flank",
+             [f"{k}_of_other_gene" for k in ("place", "marker") if c[k] not in (c["downstream"], None)])
+            if c["downstream"] else (None, "flank_unknown", []) for c in copies]
 
 
 def name_cyp2d6_copy(five_prime, three_prime, spanned):
