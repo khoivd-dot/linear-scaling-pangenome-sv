@@ -108,6 +108,14 @@ F1 is the mean over the 11 people, in genotype-match mode. The gain is path-walk
 
 The published check above compared each haplotype on one strand. The same exports were checked again with `--both-strands`. Besides the 289 segments, this reports 1,009 more misrepresented segments for B that lie inside the stretch it did compare, all in duplicated blocks. **They are unexplained.** The check may have matched GRCh38 to another copy than path-walk did, and it is not known which one is right. The table above therefore stays as it is, and the new totals are not a count of errors.
 
+**Answer, 23 December 2026.** Each disputed segment was taken as the arm spells it, with 500 bases on both sides, and searched for in the haplotype. The totals are in [`export_causes.json`](../results/gene_benchmark/export_causes.json).
+
+- In D, 996 of the 1,008 newly disputed segments inside its compared stretch are exact pieces of the haplotype. Another 11 are not, and one reaches outside what D compared once the 500 bases are added. D wrote sequence that the haplotype has, and the check compared it with another copy. This is a limit of the check and no fault of the arm.
+- In B, 566 of 1,010 are exact pieces too. Another 443 are not. B and D differ only in how they write their records, and D has 11 such segments, so nearly all of the 443 come from [B's known record faults](#does-the-export-spell-the-assembly). The last one reaches outside.
+- D's 11 segments are not explained.
+
+An exact piece does not show that it stands in the right place, because two copies can be equal over that length. The table above stays as it is.
+
 ## The development pilot for SMN and CYP2D6
 
 Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). It has run from start to end on invented sequence only. Two runs on real data stopped at the SMN input.
@@ -143,9 +151,49 @@ Until the first run, a person who failed was to be left out. The B02 task advise
 
 **What the arms do with an inversion.** This was tested on invented sequence through real graphs, with one haplotype inverted over 100 or 180 kb of 300 kb. No arm writes the inversion itself. All four report the small changes inside and outside a 100 kb inversion correctly. When the inverted part is the larger one, B and D turn the whole haplotype round and lose what lies outside it. They write it as GRCh38, which was wrong in 113 segments; A had 2 wrong segments and C none. Only path-walk's coverage file (`--covered`) says that this part was never compared, so **anyone who uses B's or D's VCF without that file is misled**. The readout uses the file and treats the part as unknown. In a more extreme case, with only 30 kb left on each side, A and C marked those parts as missing.
 
-The check of the exports used to compare one strand of each haplotype. In the pilot it also compares what the main chain leaves out (`--both-strands`) and counts it apart. The export check of 22q11.2 above was made without this option; [what the option adds there](#an-open-point-in-the-export-check) is not explained yet, so the pilot's totals need the same care.
+The check of the exports used to compare one strand of each haplotype. In the pilot it also compares what the main chain leaves out (`--both-strands`) and counts it apart. The export check of 22q11.2 above was made without this option; [most of what the option adds there](#an-open-point-in-the-export-check) comes from the check, so the pilot's totals need the same care.
 
 **How much of the panel's gene copies each arm leaves open.** `locus_pilot.py unknown` prints this per locus, arm and build, written on 23 December 2026 before any call of the pilot was read. The share is the unknown bases of partly unknown copies plus the full length of dropped copies, divided by haplotypes times gene length on GRCh38, over both genes. It depends on the exports alone, so it is the same for the thresholds and the test people. The two arms do not report gaps in the same way. B has a file of what it compared, so a stretch it left out counts in full. A only marks single records as missing, and the bases between two missing records look known. A second share, `joined_unknown_share`, therefore also counts the bases between neighbouring records that are both unknown. A haplotype that truly lacks a gene is in the count too, and arms may write that differently.
+
+### What the exports do with the SMN genes
+
+Written on 23 December 2026, after the shares of the first graph were known and before any call of the pilot was read. The gate asks for a written cause when the shares of A and B differ by more than 5 points. **At SMN they differ by 20 points. The cause is known and it is no code fault.** At CYP2D6 the share is 0 in every arm on both builds.
+
+These figures are for the first SMN graph. They come from a script that was not committed. Its tidied successor, [`export_causes.py`](../../pipeline/benchmark/frontier/gene_benchmark/export_causes.py), will be run on both graphs, and its output will replace [`export_causes.json`](../results/gene_benchmark/export_causes.json). The panel has 40 haplotypes, so there are 80 gene windows. The assemblies hold 71 gene copies: 31 haplotypes have two and 9 have one.
+
+| Arm | Share left open | Windows given, of 80 | Haplotypes with one copy that are given two | Windows without a wrong known base | Wrong known bases in all windows |
+|---|---|---|---|---|---|
+| A | 0.02% | 80 | 9 of 9 | 4 | 1,764 |
+| B | 20.0% | 65 | 0 | 43 | 65 |
+| C | 40.0% | 48 | 0 | 48 | 0 |
+| D | 20.0% | 65 | 0 | 64 | 0 |
+
+A wrong base is a difference from the nearest gene copy of the same haplotype, with unknown bases left out. For comparison, plain GRCh38 has 3,283 in the 80 windows. One window of B and D has only 281 known bases and could not be scored, so 64 of their 65 windows have a count. C and D come from the assemblies they are checked against, so their zeros are no evidence of accuracy.
+
+**What causes B's share.** B drops 15 windows. In each of them one record deletes the gene.
+
+- *Nine true absences.* The haplotype has only one gene copy, and B says so. The share counts them as unknown because the readout treats any call that reaches across an end of a gene as unknown (`unknown_spans` in `copy_evidence.py`). This is how the readout works, for all arms alike.
+- *Six inverted copies.* The haplotype has two copies, and one of them lies on the opposite strand. Path-walk takes no anchors on the opposite strand (the shortcuts at the top of `pathwalk_call.py`). It writes such a copy as inserted sequence at the left end of the block and deletes the gene's place in GRCh38. The sequence is in the export, but the readout looks only at the gene windows and does not use it. The window that is almost wholly unknown has the same cause. This is how path-walk works.
+
+The place of the inverted copies was read from D's export: 7 haplotypes have an insertion of 207 to 314 kb there, each with one gene copy on the opposite strand. D has the same dropped windows as B. If true absences counted as known, B's share would still be about 8.7%, so the gate would still have asked for a cause.
+
+**Why A's share is low.** It does not mean that A describes the genes better.
+
+- *Both genes share their nodes.* GRCh38 itself walks 27,901 bases of each gene twice in this graph. A haplotype then passes the same site more than once. Where its passes disagree, `vg deconstruct` writes a missing genotype marked as a conflict. That is the mark on every missing genotype in the gene windows. The gaps are short, so the share stays small.
+- *Large deletions are removed.* A's settings (`vcfbub -a 10000`) leave out records over 10 kb. No record can then say that a gene is absent, and all 9 haplotypes with one copy look as if they had two.
+- *Wrong known bases.* The median is 19 per window at SMN1 and 17 at SMN2; plain GRCh38 has 32.5 and 41. Which part comes from the shared nodes and which from the removed records was not separated.
+
+All three are properties of A's tools and settings, which stay as they were fixed.
+
+**C's share.** C compared only sequence that aligns uniquely enough, and 32 windows lie outside that. This is how C works.
+
+**The one code fault here does not touch the share.** B drops records that overlap ([above](#does-the-export-spell-the-assembly)). In the gene windows this costs 65 wrong bases, at most 5 per window. D repairs them all and leaves open the same windows.
+
+**What this means for the comparison.** Two effects work in opposite ways. B+ cannot use a real gene copy in 7 of 40 panel haplotypes, which puts B+ at a disadvantage. A+ is given 9 gene copies that do not exist, and wrong bases in most windows, which puts A+ at a disadvantage. The share shows only the first effect. The pilot's report therefore has to print two more totals per arm: windows given against copies assembled, and wrong known bases. A result for B+ against A+ at SMN is a result for these exports with these settings, not for graphs in general.
+
+**What stays unexplained.** In the whole SMN interval, 84 disputed segments of D (4.6 Mb) are neither exact pieces of the haplotype nor beside a gap. None of them makes a gene window wrong. An inversion that no record states would produce such segments at its ends, and `export_causes.py` tests that.
+
+**Not changed.** The arms and the readout stay as they are for the pilot. Reading gene copies from inserted sequence would be a new version of the readout, for all arms.
 
 ### Who sets the thresholds
 
