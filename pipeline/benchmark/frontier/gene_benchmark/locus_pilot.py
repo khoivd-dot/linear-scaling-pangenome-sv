@@ -15,7 +15,8 @@ PEOPLE.tsv: sample, family_cluster, partition, role, reads. role is panel, thres
 development. The thresholds people choose the readout's thresholds and are never scored; test people are scored with the
 thresholds the others chose. reads is a CRAM or BAM of whole-genome reads on GRCh38, empty for the panel.
 HAPS.tsv: locus, sample, hap, contig, start, end, url, for the panel only: an assembly (bgzipped FASTA), the contig that
-crosses the locus and where the gene copies lie on it (0-based). A haplotype that does not reach both ends of the locus stops the run; it is not left out quietly.
+crosses the locus and where the gene copies lie on it (0-based). A haplotype that does not reach both ends of the locus
+stops the run; it is not left out quietly.
 Both tables name people: keep them, WORK and every per-person output out of the repository. PILOT_LOCI may name a JSON
 file that replaces LOCI, for tests on invented sequence.
 """
