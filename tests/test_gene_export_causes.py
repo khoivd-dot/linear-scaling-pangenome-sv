@@ -53,6 +53,7 @@ def test_causes_on_invented_sequence(tmp_path):
     assert w["B"]["G1"]["exact"] == 4 and w["B"]["copies_in_inserted_sequence_by_strand"] == {"-": 1}
     assert w["B"]["dropped_windows"] == {"a_record_deletes_it, assembly has 1, inserted sequence holds 0": 1,
                                          "a_record_deletes_it, assembly has 2, inserted sequence holds 1": 1}
+    assert w["A"]["assembled_copies_lost"] == 0 and w["B"]["assembled_copies_lost"] == 1   # the one turned round
     assert r["graph"]["G1"] == {"bp_walked_more_than_once": 6000}
 
 
