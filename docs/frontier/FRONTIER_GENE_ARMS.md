@@ -91,10 +91,12 @@ There are nine candidate rules for each locus: k-mers of 31, 51 or 71 bases, eac
 
 The choice uses the first graph build, the thresholds group's reference variants and small variants only. B06 reviewed the steps on 23 December 2026, before any run, and applies them with its scorer. Terms are those of [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md).
 
-1. **Errors.** For each rule and arm, the error share is (wrong copy + contradicted) / (correct + wrong copy + unassigned + contradicted). It is counted in claims, with the people and both genes of a locus pooled. A call on both genes when one carries the change already adds a contradicted claim, so it is not counted again. A rule stays in when each of A+, B+ and C+ has at least 60 judged claims and their mean error share is at most 5%.
+1. **Errors.** For each rule and arm, the error share is (wrong copy + contradicted) / (correct + wrong copy + unassigned + contradicted). It is counted in claims, with the people and both genes of a locus pooled. A claim counts only where the person's mask is open on the gene it names (added on 23 December 2026, before any pilot call was scored). Where the mask is closed, a right claim can still be confirmed but a wrong one cannot, so counting those claims would make errors look too rare. A call on both genes when one carries the change already adds a contradicted claim, so it is not counted again. A rule stays in when each of A+, B+ and C+ has at least 60 judged claims and their mean error share is at most 5%.
 2. **Recovery.** Of those, take the rule with the highest share of variants on the correct copy, among present variants whose copy is known. The share is taken per person, then averaged over people, then over the three arms.
 3. **Ties.** Rules within 2 percentage points of the best count as tied, which is about one standard error by B06's estimate. Of those, take the smallest k, then the largest number of molecules.
 4. **No choice.** If no rule passes step 1, no rule is chosen and the readout stays exploratory at that locus.
+
+`calibrate.py readout` carries out these steps.
 
 The three arms have equal weight and D is left out, so that the rule does not favour one arm. The report prints the counts for each arm, the unresolved claims that the error share leaves out, and the rule that each arm alone would choose, with the same minimum of 60 claims. If those differ, the test group is read with each of them, and B+ minus A+ is reported under each.
 
