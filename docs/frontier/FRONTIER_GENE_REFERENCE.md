@@ -154,6 +154,58 @@ SMN haplotypes at 20 kb failed first on a NucFlag mark (66 of 288), copies on se
 
 These are not eligible donors. Permission, sample identity, kinship and label review are open for all of them. The annotation can miss a copy, and the copy total has not been checked against an independent measurement.
 
+## An independent copy total
+
+A gene is opened for scoring only when the number of copies in the assembly agrees with a measurement that used other data. In the pilot that measurement comes from the short reads the arms are tested on, so it cannot serve the final people. On 23 December 2026 the ID lists of public sources were compared with the people whose haplotypes are both anchored. Only membership was counted. No copy number, call or variant of a candidate was read.
+
+| Source | SMN, of 52 / 55 / 59 | CYP2D6, of 97 / 131 / 132 |
+|---|---|---|
+| MLPA workbook (exons 1-6 and 7-8) | 14 / 15 / 16 | does not cover it |
+| GeT-RM consensus | 0 | 3 / 5 / 5 |
+| 1000 Genomes phase 3 low-coverage genomes | 29 / 30 / 32 | 37 / 56 / 57 |
+| HPRC Omni-C reads, at least 20x, assembly phased by the parents | 21 / 23 / 24 | 52 / 66 / 66 |
+| One of the last two | 50 / 53 / 56 | 89 / 122 / 123 |
+| HPRC optical maps | 8 / 8 / 9 | 13 / 16 / 16 |
+| 1000 Genomes ONT from Vienna | 13 / 14 / 16 | 16 / 27 / 27 |
+
+The three numbers are for 100, 20 and 5 kb of non-duplicated sequence beside the genes. Sources: [phase 3 alignment index](https://1000genomes.s3.amazonaws.com/alignment_indices/20130502.low_coverage.alignment.index), [HPRC sequencing tables](https://github.com/human-pangenomics/hprc_intermediate_assembly/tree/main/data_tables/sequencing_data), [MLPA](https://pmc.ncbi.nlm.nih.gov/articles/PMC6655720/), [Vienna ONT](https://1kg-ont-vienna.s3.amazonaws.com/README_1KG_ONT_VIENNA.md).
+
+SMNCopyNumberCaller and Parascopy totals were made from the same 30x reads, so they are not independent. Single optical-map molecules cannot cross the 1.48 Mb block: their N50 was 262 kb in [a study of 154 people](https://pmc.ncbi.nlm.nih.gov/articles/PMC6399254/).
+
+The two large sources share no reads with the arms. They do share the cell lines, so a copy gained or lost in culture would go unnoticed. In people whose assembly was phased with Hi-C, the Omni-C reads did the phasing, so those people have to use the low-coverage genomes. No final candidate has both a parent-phased assembly and a low-coverage genome. Whether Omni-C depth can count gene copies has not been shown in any source found so far. Its even coverage is the manufacturer's claim.
+
+### The test on development people
+
+[`copy_total.py`](../../pipeline/benchmark/frontier/gene_benchmark/copy_total.py) counts 31-base words that both genes of a locus share and that occur nowhere else in GRCh38 or GRCh37. It compares them with control words from 200 random autosomal windows of 1,000 bases with the same share of G and C, within 2 points. The low-coverage genomes are read where those words lie in GRCh37, including the decoy sequence. From Omni-C it takes the first 12.4 billion bases of each mate, about 8x in total.
+
+At SMN, 21 development people have low-coverage genomes and 37 have Omni-C, 13 of them parent-phased. At CYP2D6 the numbers are 34, 72 and 34. All people with a low-coverage genome also have Omni-C.
+
+The phase 3 genomes have a [mean depth of 7.4x](https://pmc.ncbi.nlm.nih.gov/articles/PMC4750478/). If reads fell at random, the standard deviation of one total in a person with four copies would be as follows (`copy_total.py expect`). Uneven amplification and G and C content come on top.
+
+| Reads | SMN | CYP2D6 |
+|---|---|---|
+| Low coverage, 7.4x, reads of 76 to 100 bases | 0.06 copies | 0.18 to 0.20 copies |
+| Omni-C, 8x, reads of 150 bases | 0.08 copies | 0.23 copies |
+
+By chance alone, 97% to 99% of the CYP2D6 totals and nearly all SMN totals would fall within half a copy. Words that also occur elsewhere are dropped later, which raises these errors. The `words` step prints them for the final list.
+
+The rule was committed before any of these totals was measured. It is applied to each source at each locus. The limit is half a copy from the assembly's number, and it does not change afterwards.
+
+| Outcome | Condition |
+|---|---|
+| Too few | fewer than 20 people, or fewer than 5 whose assembly does not have four copies |
+| Passes | at least 90% of totals are within half a copy, at least 80% in people without four copies, and the spread (1.4826 times the median distance from the median) is at most 0.25 copies |
+| Fails | fewer than 80% are within half a copy |
+| In between | everything else |
+
+For Omni-C to pass, there must also be at least 10 parent-phased people with 80% of their totals within half a copy, and their median distance may differ from that of the others by at most 0.25 copies. The final people who would use Omni-C are all parent-phased.
+
+A source that passes at a locus may give the copy total of the final people there. A source in between may not open a gene by itself. The next step would be more depth or a second source, tested again under this rule and reported beside this result. A source that fails is dropped at that locus. The 90% line sits below what the 30x reads reached (37 of 37 at SMN, 69 of 73 at CYP2D6), because some assemblies may be wrong. The report counts how many people outside the limit were also outside it, on the same side, with the 30x reads.
+
+The correction is one number for each source and locus: the median of raw total divided by assembly copies over the development people. In the test, each person's total is corrected by the median of the other people. The correction and the word list are then fixed, before any candidate is measured.
+
+The two sources would serve different final people, so they are also compared in the development people who have both, 21 at SMN and 34 at CYP2D6. They count as interchangeable at a locus when at least 80% of the pairs lie within half a copy of each other. That line is lower because the errors of both sources add up. None of these people is parent-phased. The comparison of parent-phased with other people inside Omni-C covers that gap in part.
+
 ## How many variants one person has
 
 [`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner.
