@@ -185,6 +185,8 @@ The place of the inverted copies was read from D's export: 7 haplotypes have an 
 
 [`arm_a_deletions.py`](../../pipeline/benchmark/frontier/gene_benchmark/arm_a_deletions.py) will answer both points on the saved graphs. It also writes a side version of A, called A-keep, which adds the removed sites at which a haplotype loses a gene. A-keep never replaces A. B06 has added a rule for it to [the gate](FRONTIER_GENE_PILOT_GATE.md).
 
+*When A-keep counts as a fair comparison* (set by B06 on 23 December 2026, before the job that makes A-keep ran, and after the shares above were known). A raw site can span both genes. The readout then treats both windows as unknown, and A-keep loses a real copy together with the missing one. That would make B look better than it is. So A-keep is used only if at most 5% of the gene copies that the assemblies really hold are left unknown, on both graph builds. For each haplotype, the copies lost are its assembled copies minus the windows given, and never less than zero. Above 5%, the large sites have to be split first, and the SMN test people are not read until then.
+
 **C's share.** C compared only sequence that aligns uniquely enough, and 32 windows lie outside that. This is how C works.
 
 **The one code fault here does not touch the share.** B drops records that overlap ([above](#does-the-export-spell-the-assembly)). In the gene windows this costs 65 wrong bases, at most 5 per window. D repairs them all and leaves open the same windows.
