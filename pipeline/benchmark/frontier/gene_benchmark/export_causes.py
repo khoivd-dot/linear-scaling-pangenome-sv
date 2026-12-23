@@ -131,6 +131,12 @@ def nearest(s, q, copies):
     return best
 
 
+def spell(R, g, x, gaps):
+    """The gene window as a haplotype's calls spell it, with N for the gaps."""
+    calls = [c for c in x["calls"] if g.start <= c[0] and c[1] <= g.end and not any(c[0] < q and p < c[1] for p, q in gaps)]
+    return compose(R, g.start, g.end, sorted(calls + [(p, q, R[p:q], "N" * (q - p)) for p, q in gaps], key=lambda c: c[:2]))[0]
+
+
 def spread(v):
     known = sorted(x for x in v if x is not None)
     out = {"windows": len(v), "exact": known.count(0), "no_copy_aligns": len(v) - len(known)}
@@ -177,9 +183,7 @@ def windows(R, H, exports, covered, genes):
                 if sum(q - p for p, q in gaps) > (g.end - g.start) / 2:
                     mostly[also] += 1
                     continue
-                calls = [c for c in x["calls"] if g.start <= c[0] and c[1] <= g.end and not any(c[0] < q and p < c[1] for p, q in gaps)]
-                s = compose(R, g.start, g.end, sorted(calls + [(p, q, R[p:q], "N" * (q - p)) for p, q in gaps], key=lambda c: c[:2]))[0]
-                d, i = nearest(s, H[h][0], have[h])
+                d, i = nearest(spell(R, g, x, gaps), H[h][0], have[h])
                 wrong[g.name].append(d)
                 holds[g.name]["no copy" if i is None else names[h][i]] += 1
             per[f"assembly has {len(have[h])}, windows give {given}, inserted sequence holds {len(extra)}"] += 1

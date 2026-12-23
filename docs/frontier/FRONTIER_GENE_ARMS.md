@@ -157,7 +157,7 @@ The check of the exports used to compare one strand of each haplotype. In the pi
 
 ### What the exports do with the SMN genes
 
-Written on 23 December 2026, after the shares of the first graph were known and before any call of the pilot was read. The gate asks for a written cause when the shares of A and B differ by more than 5 points. **At SMN they differ by 20 points. The cause is known and it is no code fault.** At CYP2D6 the share is 0 in every arm on both builds.
+Written on 23 December 2026, after the shares of the first graph were known and before any call of the pilot was read. The gate asks for a written cause when the shares of A and B differ by more than 5 points. **At SMN they differ by 20 points. On B's side the cause is known and it is no code fault. On A's side one step still has to be checked.** At CYP2D6 the share is 0 in every arm on both builds.
 
 These figures are for the first SMN graph. They come from a script that was not committed. Its tidied successor, [`export_causes.py`](../../pipeline/benchmark/frontier/gene_benchmark/export_causes.py), will be run on both graphs, and its output will replace [`export_causes.json`](../results/gene_benchmark/export_causes.json). The panel has 40 haplotypes, so there are 80 gene windows. The assemblies hold 71 gene copies: 31 haplotypes have two and 9 have one.
 
@@ -180,10 +180,10 @@ The place of the inverted copies was read from D's export: 7 haplotypes have an 
 **Why A's share is low.** It does not mean that A describes the genes better.
 
 - *Both genes share their nodes.* GRCh38 itself walks 27,901 bases of each gene twice in this graph. A haplotype then passes the same site more than once. Where its passes disagree, `vg deconstruct` writes a missing genotype marked as a conflict. That is the mark on every missing genotype in the gene windows. The gaps are short, so the share stays small.
-- *Large deletions are removed.* A's settings (`vcfbub -a 10000`) leave out records over 10 kb. No record can then say that a gene is absent, and all 9 haplotypes with one copy look as if they had two.
-- *Wrong known bases.* The median is 19 per window at SMN1 and 17 at SMN2; plain GRCh38 has 32.5 and 41. Which part comes from the shared nodes and which from the removed records was not separated.
+- *Large sites are removed.* A's filter `vcfbub -a 10000` leaves out every site with an allele over 10 kb. So A cannot have a record that deletes a 28 kb gene, and all 9 haplotypes with one copy look as if they had two. This project chose that limit on 22q11.2, where `-a 100000` lost most calls (see [AGENTS.md](../../AGENTS.md)). It is not known yet whether the output of `vg deconstruct`, before the filter, has a deletion for these 9 haplotypes.
+- *Wrong known bases.* The median is 19 per window at SMN1 and 17 at SMN2; plain GRCh38 has 32.5 and 41. Which part comes from the shared nodes and which from the removed sites is not known yet.
 
-All three are properties of A's tools and settings, which stay as they were fixed.
+[`arm_a_deletions.py`](../../pipeline/benchmark/frontier/gene_benchmark/arm_a_deletions.py) will answer both points on the saved graphs. It also writes a side version of A, called A-keep, which adds the removed sites at which a haplotype loses a gene. A-keep never replaces A. B06 has added a rule for it to [the gate](FRONTIER_GENE_PILOT_GATE.md).
 
 **C's share.** C compared only sequence that aligns uniquely enough, and 32 windows lie outside that. This is how C works.
 
