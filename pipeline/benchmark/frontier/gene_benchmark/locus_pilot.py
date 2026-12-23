@@ -14,8 +14,9 @@
 PEOPLE.tsv: sample, family_cluster, partition, role, reads. role is panel, thresholds or test; partition is panel or
 development. The thresholds people choose the readout's thresholds and are never scored; test people are scored with the
 thresholds the others chose. reads is a CRAM or BAM of whole-genome reads on GRCh38, empty for the panel.
-HAPS.tsv: locus, sample, hap, contig, url, for the panel only: an assembly (bgzipped FASTA) and the contig that crosses
-the locus. A haplotype that does not reach both ends of the locus stops the run; it is not left out quietly.
+HAPS.tsv: locus, sample, hap, contig, start, end, url, for the panel only: an assembly (bgzipped FASTA), the contig that
+crosses the locus and where the gene copies lie on it (0-based). A haplotype that does not reach both ends of the locus
+stops the run; it is not left out quietly.
 Both tables name people: keep them, WORK and every per-person output out of the repository. PILOT_LOCI may name a JSON
 file that replaces LOCI, for tests on invented sequence.
 """
@@ -37,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "..")]
 from gene_benchmark import copy_evidence, schema  # noqa: E402
 from pathwalk_call import revcomp  # noqa: E402
-from pipeline.prepare.project_chunks import chained_alignment, projector, write_record  # noqa: E402
+from pipeline.prepare.project_chunks import _read_paf as read_paf, write_record  # noqa: E402
 
 LOCI = {
     # the whole duplicated block (69,533,889-71,009,585) and the next one, with unique sequence at both ends: tier4 r5
@@ -52,6 +53,10 @@ LOCI = {
 if os.environ.get("PILOT_LOCI"):
     with open(os.environ["PILOT_LOCI"]) as _fh:
         LOCI = json.load(_fh)
+HAPS_COLUMNS = ("locus", "sample", "hap", "contig", "start", "end", "url")
+AROUND_BP = 5_000_000         # of the contig, on each side of the gene copies: a whole chromosome is slow to fetch and to align
+ALIGN_SECONDS = 1_800         # for one haplotype
+END_BP = 10_000               # shortest alignment that places an end of the locus
 EDGE_BP = 2_000               # an assembly must align to within this distance of both ends of the locus
 CONTROLS, CONTROL_BP, CONTROL_STEP = 5, 10_000, 1_000_000
 K = (31, 51, 71)              # candidate k-mer lengths, for reads of about 150 bases
@@ -120,10 +125,11 @@ def tables(ids, out_dir):
             genes = anchors.read_genes(io.TextIOWrapper(raw))
         out = []
         for locus, names in anchors.GENES.items():
-            on = {c for g in names for c, _, _ in genes.get(g, [])}
+            copies = [x for g in names for x in genes.get(g, [])]
+            on = {c for c, _, _ in copies}
             if len(on) != 1:
                 raise SystemExit(f"FATAL: a panel haplotype has its {locus} copies on {len(on)} contigs")
-            out.append((locus, sample, hap, on.pop(), anchors.BUCKET + keys["fasta"]))
+            out.append((locus, sample, hap, on.pop(), min(a for _, a, _ in copies), max(b for _, _, b in copies), anchors.BUCKET + keys["fasta"]))
         return out
 
     with concurrent.futures.ThreadPoolExecutor(8) as pool:
@@ -132,14 +138,14 @@ def tables(ids, out_dir):
              "" if p["role"] == "panel" else crams.get(p["id"], "")) for p in people]
     os.makedirs(out_dir, exist_ok=True)
     for name, head, body in (("people.tsv", "sample family_cluster partition role reads", rows),
-                             ("haps.tsv", "locus sample hap contig url", sorted(haps))):
+                             ("haps.tsv", " ".join(HAPS_COLUMNS), sorted(haps))):
         with open(os.path.join(out_dir, name), "w") as fh:
             fh.writelines("\t".join(map(str, r)) + "\n" for r in [head.split(), *body])
     print(f"{len(rows)} people, {len(haps)} haplotypes, {sum(r[1].startswith('unlisted_') for r in rows)} people not in the pedigree")
 
 
-def fetch(url, contig, tries=4):
-    """(full name, sequence) of one contig of a bgzipped assembly, local or remote."""
+def fetch(url, contig, start, end, tries=4):
+    """(full name, length, start, sequence) of one contig around [start, end), of a bgzipped assembly, local or remote."""
     import pysam
     for t in range(tries):
         try:
@@ -147,33 +153,59 @@ def fetch(url, contig, tries=4):
                 name = [n for n in f.references if n == contig or n.endswith("#" + contig)]
                 if len(name) != 1:
                     raise SystemExit("FATAL: a contig of HAPS.tsv is not in its assembly exactly once")
-                return name[0], f.fetch(name[0]).upper()
+                n = f.get_reference_length(name[0])
+                start, end = max(0, start - AROUND_BP), min(n, end + AROUND_BP)
+                return name[0], n, start, f.fetch(name[0], start, end).upper()
         except (OSError, ValueError):
             if t == tries - 1:
                 raise
             time.sleep(15 * (t + 1))
 
 
+def ends(paf):
+    """(start, end, strand) of the stretch between the two ends of the locus, on the locus's strand; a reason when there is none.
+
+    Each end is placed by its own primary alignment, because what lies between may be inverted: the longest chain on one
+    strand can then be the inverted part, which leaves out both ends. Exactly one stretch of the contig may reach each
+    end. The mapping quality is not asked: it is low where the end resembles other parts of the locus, even when only
+    one stretch reaches it."""
+    alns = [x for x in read_paf(paf, 0) if x["te"] - x["ts"] >= END_BP]
+    if not alns:
+        return "no alignment"
+    n, size = alns[0]["qlen"], alns[0]["tlen"]
+    at = {"left": [x for x in alns if x["ts"] <= EDGE_BP], "right": [x for x in alns if x["te"] >= size - EDGE_BP]}
+    for side, found in at.items():
+        if len(found) != 1:
+            return f"{len(found)} alignments reach the {side} end of the locus"
+    left, right = at["left"][0], at["right"][0]
+    if left["strand"] != right["strand"]:
+        return "the two ends of the locus lie on different strands"
+    a, b = (left["qs"], right["qe"]) if left["strand"] == "+" else (n - left["qe"], n - right["qs"])
+    if not size / 2 <= b - a <= size * 2:
+        return f"the ends lie {b - a} bp apart, {size} in GRCh38"
+    return a, b, left["strand"]
+
+
 def one_hap(locus, region_fa, work, row):
     """(record name, sequence) of one haplotype over the locus, on GRCh38's strand; None with a reason when it fails."""
     prefix = f"{row['sample']}#{row['hap']}"
-    name, seq = fetch(row["url"], row["contig"])
+    name, length, off, seq = fetch(row["url"], row["contig"], int(row["start"]), int(row["end"]))
     base = os.path.join(work, f"{locus}.{prefix.replace('#', '_')}")
     with open(base + ".fa", "w") as fh:
         write_record(fh, name, seq)
     with open(base + ".paf", "w") as fh:   # as tier4/prep_sample.sh
         subprocess.run(["minimap2", "-x", "asm5", "-c", "--eqx", "-t", "2", region_fa, base + ".fa"], stdout=fh, check=True,
-                       stderr=subprocess.DEVNULL)
+                       stderr=subprocess.DEVNULL, timeout=ALIGN_SECONDS)
     os.remove(base + ".fa")
-    aln = chained_alignment(base + ".paf")
-    if aln["ts"] > EDGE_BP or aln["te"] < aln["tlen"] - EDGE_BP:
-        return None, f"the alignment covers {aln['ts']}-{aln['te']} of {aln['tlen']}"
-    f = projector(aln)
-    a, b = f(0), f(aln["tlen"])
-    if aln["strand"] == "-":
+    cut = ends(base + ".paf")
+    if isinstance(cut, str):
+        return None, cut
+    a, b, strand = cut
+    if strand == "-":
         seq = revcomp(seq)
         name += "_rc"
-    return f"{name if name.count('#') >= 2 else prefix + '#' + name}:{a}-{b}", seq[a:b]
+        off = length - off - len(seq)
+    return f"{name if name.count('#') >= 2 else prefix + '#' + name}:{a + off}-{b + off}", seq[a:b]
 
 
 def fasta(locus, haps_tsv, ref_fa, work, out):
@@ -185,7 +217,7 @@ def fasta(locus, haps_tsv, ref_fa, work, out):
     ref_name, region_fa = f"GRCh38#0#{x['chrom']}:{x['start']}-{x['end']}", os.path.join(work, f"{locus}.region.fa")
     with open(region_fa, "w") as fh:
         write_record(fh, ref_name, R)
-    rows = [r for r in table(haps_tsv, ("locus", "sample", "hap", "contig", "url")) if r["locus"] == locus]
+    rows = [r for r in table(haps_tsv, HAPS_COLUMNS) if r["locus"] == locus]
     rows.sort(key=lambda r: (r["sample"], r["hap"]))
     with concurrent.futures.ProcessPoolExecutor(max(1, (os.cpu_count() or 2) // 2)) as ex:
         got = list(ex.map(functools.partial(one_hap, locus, region_fa, work), rows))
@@ -339,7 +371,7 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.cmd == "check":
         bad = check(table(a.people, ("sample", "family_cluster", "partition", "role", "reads")),
-                    table(a.haps, ("locus", "sample", "hap", "contig", "url")))
+                    table(a.haps, HAPS_COLUMNS))
         if bad:
             raise SystemExit("FATAL: " + "; ".join(bad))
     elif a.cmd == "tables":

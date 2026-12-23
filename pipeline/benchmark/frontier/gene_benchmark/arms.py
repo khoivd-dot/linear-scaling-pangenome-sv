@@ -12,7 +12,7 @@
         is in any of them. It reads the graph's input, because dropping a VCF column leaves the person in the graph.
         ROSTER.tsv: columns sample, family_cluster, partition (schema.PARTITION).
     arms.py reconstruct --source IN.fa --export A=a.vcf --export B=b.vcf --out OUT.json [--covered B=covered.tsv]
-                        [--anchor 31] [--step 25] [--rows ROWS.tsv]
+                        [--anchor 31] [--step 25] [--rows ROWS.tsv] [--both-strands]
         Applies each haplotype's calls to GRCh38 and compares the result with the haplotype's own assembly.
 
 IN.fa holds the graph's input: GRCh38#0#CHROM:START-END and one SAMPLE#HAP#CONTIG record per donor contig.
@@ -22,6 +22,8 @@ between consecutive colinear anchors tile the haplotype. The tiling depends on t
 difference that every arm missed is still counted. Boundaries inside a call of any arm, or inside the repeat an
 indel can slide along, are removed, so all arms answer for the same segments and none is marked down for placing an
 indel elsewhere in a repeat. Calls are applied as heldout.py bubbles applies them, which is what the panel gets.
+A haplotype is compared on the strand where it has the longest chain of anchors. --both-strands also compares the
+stretches that chain leaves out, such as either side of a large inversion, and counts them apart as well.
 Each segment gets one status and one reason (DISPOSITIONS). This shows whether an export is faithful to the
 assembly. It says nothing about whether the assembly is right, and cannot validate copy placement in a new person.
 
@@ -64,6 +66,7 @@ PRESETS = {
     "C": {"tools": "minimap2 (mappy) asm5, unique alignment >= 10 kb, called >= 50 kb, MAPQ >= 5", "uses_graph": False},
     "D": {"tools": "pathwalk_call.py --exact", "uses_graph": True},
 }
+MIN_PIECE_BP, MIN_PIECE_ANCHORS = 1_000, 40   # tile_both: a gap worth searching, and what a piece on the other strand needs
 MIN_COV_LEN, MIN_CALL_LEN, MIN_MAPQ = 10_000, 50_000, 5   # tier3/truth_calls.py's (dipcall's) rule for callable sequence
 DISPOSITIONS = {
     # reason: (status, meaning)
@@ -497,9 +500,8 @@ def reach_of(R, call):
     return min(a, x), max(b, y)
 
 
-def tile(contigs, anchors, k):
-    """[(sequence, [(R position, position in sequence)])] for the contigs of one haplotype, on GRCh38's strand.
-    Contigs whose GRCh38 span overlaps that of a better anchored contig are left out and counted."""
+def placed(contigs, anchors, k):
+    """{(contig, strand): [(R position, position in the contig on that strand)]} for the anchors a haplotype has once."""
     seen = collections.defaultdict(list)
     rc = {revcomp(x): x for x in anchors}
     for name, H in contigs.items():
@@ -514,7 +516,13 @@ def tile(contigs, anchors, k):
         if len(hits) == 1:
             name, strand, i = hits[0]
             by[(name, strand)].append((anchors[x], i))
-    cands = []
+    return by
+
+
+def tile(contigs, anchors, k):
+    """[(sequence, [(R position, position in sequence)])] for the contigs of one haplotype, on GRCh38's strand.
+    Contigs whose GRCh38 span overlaps that of a better anchored contig are left out and counted."""
+    by, cands = placed(contigs, anchors, k), []
     for name, H in contigs.items():
         chains = {d: rising(sorted(by[(name, d)])) for d in "+-"}
         d = "+" if len(chains["+"]) >= len(chains["-"]) else "-"
@@ -525,6 +533,39 @@ def tile(contigs, anchors, k):
         if all(ch[-1][0] <= o[0][0] or o[-1][0] <= ch[0][0] for _, o in kept):
             kept.append((H, ch))
     return sorted(kept, key=lambda x: x[1][0][0]), len(contigs) - len(kept)
+
+
+def tile_both(contigs, anchors, k):
+    """As tile, but a stretch of GRCh38 that the best chain leaves out is looked for on the other strand and on the other
+    contigs, and so on inside it. [(sequence, chain, on the best chain's contig and strand)] and the contigs not used."""
+    by = {x: sorted(v) for x, v in placed(contigs, anchors, k).items()}
+
+    def fill(lo, hi):
+        best, key = [], None
+        for x, v in sorted(by.items()):
+            ch = rising(v[bisect.bisect_left(v, (lo,)):bisect.bisect_left(v, (hi,))])
+            if len(ch) > len(best):
+                best, key = ch, x
+        if len(best) < MIN_PIECE_ANCHORS:
+            return []
+        out, run = [], []
+        for p, q in zip([None, *best], [*best, None]):
+            a, b = lo if p is None else p[0] + 1, hi if q is None else q[0]
+            inner = fill(a, b) if b - a >= MIN_PIECE_BP else []
+            if inner and run:
+                out.append((key, run)); run = []
+            out += inner
+            if q is not None:
+                run.append(q)
+        return out + ([(key, run)] if run else [])
+
+    pieces = fill(0, max(anchors.values()) + 1)
+    size = collections.Counter()
+    for key, ch in pieces:
+        size[key] += len(ch)
+    main = max(size, key=lambda x: (size[x], x), default=None)
+    seqs = {x: contigs[x[0]] if x[1] == "+" else revcomp(contigs[x[0]]) for x in size}
+    return [(seqs[x], ch, x == main) for x, ch in pieces], len(contigs) - len({x[0] for x in size})
 
 
 def strict(R, a, b, calls):
@@ -586,9 +627,10 @@ def settle(segs, H, verdicts):
     return out
 
 
-def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
+def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None, both=False):
     """haps: {(sample, hap): {contig: sequence}}; exports: {arm: read_export()}; covered: {arm: {(sample, hap): spans}}.
-    rows: a list to fill with (arm, sample, hap, start, end, reason) for every segment that is not matches_reference."""
+    rows: a list to fill with (arm, sample, hap, start, end, reason) for every segment that is not matches_reference.
+    both: also compare what lies on the other strand (tile_both), and count it apart as well."""
     covered = covered or {}
     for arm, ex in exports.items():
         if {s for s, _ in ex} != {s for s, _ in haps}:
@@ -601,7 +643,7 @@ def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
     total, per = collections.Counter(), {arm: collections.defaultdict(collections.Counter) for arm in exports}
     paired = collections.defaultdict(collections.Counter)
     for hap, contigs in sorted(haps.items()):
-        chains, dropped = tile(contigs, anchors, k)
+        chains, dropped = tile_both(contigs, anchors, k) if both else tile(contigs, anchors, k)
         total["haplotypes"] += 1
         total["contigs_not_compared"] += dropped
         total["reference_bp"] += len(R)
@@ -613,11 +655,15 @@ def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
         def cut_ok(p):   # no call of any arm, wherever it could slide, starts before p and ends after it
             i = bisect.bisect_left(starts, p)
             return i == 0 or reach[i - 1] <= p
-        for H, ch in chains:
+        for H, ch, *main in chains:
+            other = both and not main[0]
             cuts = [x for x in ch if cut_ok(x[0])]
             total["anchors_inside_calls"] += len(ch) - len(cuts)
             if len(cuts) < 2:
-                total["contigs_not_compared"] += 1; continue
+                total["pieces_not_compared" if both else "contigs_not_compared"] += 1; continue
+            if other:
+                total["other_strand_or_contig_pieces"] += 1
+                total["other_strand_or_contig_bp"] += cuts[-1][0] - cuts[0][0]
             total["reference_bp_compared"] += cuts[-1][0] - cuts[0][0]
             total["source_bp_compared"] += cuts[-1][1] - cuts[0][1]
             def verdicts(a, b, S):
@@ -636,6 +682,8 @@ def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
                     per[arm]["segments"][reason] += 1
                     per[arm]["reference_bp"][reason] += b - a
                     per[arm]["calls_skipped"][reason] += n
+                    if other:
+                        per[arm]["other_strand_or_contig"][reason] += 1
                     if n:
                         per[arm]["disputed_segments"][DISPOSITIONS[reason][0]] += 1
                     if rows is not None and reason != "matches_reference":
@@ -654,8 +702,9 @@ def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
         if sum(status.values()) != total["segments"]:
             raise SystemExit(f"FATAL: arm {arm} has segments without a disposition")
         out[arm] = {"status": dict(status), **{f: {r: n for r, n in t[f].items() if n} for f in
-                                               ("segments", "reference_bp", "calls_skipped", "disputed_segments")}}
-    return {"schema_version": schema.SCHEMA_VERSION, "evidence": "source_assembly", "settings": {"anchor": k, "step": step},
+                                               ("segments", "reference_bp", "calls_skipped", "disputed_segments",
+                                                *(["other_strand_or_contig"] if both else []))}}
+    return {"schema_version": schema.SCHEMA_VERSION, "evidence": "source_assembly", "settings": {"anchor": k, "step": step, **({"both_strands": True} if both else {})},
             "totals": dict(total), "arms": out,
             "paired_status_where_source_or_export_differs": {x: dict(v) for x, v in paired.items()}}
 
@@ -680,6 +729,7 @@ def main(argv=None):
     d = sub.add_parser("donors"); d.add_argument("--graph", required=True); d.add_argument("--roster", required=True)
     r = sub.add_parser("reconstruct"); r.add_argument("--covered", type=pair, action="append", default=[])
     r.add_argument("--anchor", type=int, default=31); r.add_argument("--step", type=int, default=25); r.add_argument("--rows")
+    r.add_argument("--both-strands", action="store_true")
     e = sub.add_parser("export"); e.add_argument("--graph", required=True); e.add_argument("--out-dir", required=True)
     e.add_argument("--arms", default="A,B,C")
     o = sub.add_parser("readout"); o.add_argument("--reads", nargs="+"); o.add_argument("--replicate", type=int, default=0)
@@ -709,7 +759,7 @@ def main(argv=None):
         chrom, start, R, haps = split_source(read_fasta(a.source), a.region_start)
         rows = [] if a.rows else None
         res = reconstruct(R, haps, {arm: read_export(v, chrom, start, len(R)) for arm, v in a.export}, a.anchor, a.step,
-                          {arm: read_covered(p, start) for arm, p in a.covered}, rows)
+                          {arm: read_covered(p, start) for arm, p in a.covered}, rows, a.both_strands)
         if a.rows:
             with open(a.rows, "w") as fh:
                 fh.write("arm\tsample\thap\tstart0\tend0\treason\n")

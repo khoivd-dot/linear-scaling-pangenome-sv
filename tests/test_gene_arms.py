@@ -288,3 +288,36 @@ def test_reason_codes_are_plain_and_have_a_known_status():
     assert all(k == k.lower() and k.replace("_", "").isalpha() for k in arms.DISPOSITIONS)
     assert {s for s, _ in arms.DISPOSITIONS.values()} == {"verified", "equivalent", "misrepresented", "unresolved"}
     assert set("ABC") <= set(schema.ARMS)
+
+
+@pytest.mark.parametrize("outer,middle", [(70_000, 60_000), (55_000, 140_000)])
+def test_what_b_c_and_d_do_with_a_large_inversion_is_counted_on_both_strands(tmp_path, outer, middle):
+    """An inverted middle is read by every arm, and no arm writes the inversion. When it is the larger part, path-walk
+    turns the haplotype round and writes what lies outside as GRCh38; the comparison must not leave that out."""
+    pytest.importorskip("mappy")
+    local = random.Random(4)
+    seq = lambda n: "".join(local.choice("ACGT") for _ in range(n))  # noqa: E731
+    segs, ref, hap = {}, [], []
+    for part, n in (("l", outer), ("m", middle), ("r", outer)):
+        x = seq(1)
+        segs |= {part + "0": seq(n // 2), part + "x": x, part + "y": other(x), part + "1": seq(n // 2)}
+        ref += [part + "0+", part + "x+", part + "1+"]
+        hap += [part + "1-", part + "y-", part + "0-"] if part == "m" else [part + "0+", part + "y+", part + "1+"]
+    spell = lambda steps: "".join(segs[s[:-1]] if s[-1] == "+" else arms.revcomp(segs[s[:-1]]) for s in steps)  # noqa: E731
+    size = 2 * outer + middle + 3
+    name = f"GRCh38#0#chrT:{START}-{START + size}"
+    paths = {name: ref, "S1#1#c": hap, "S1#2#c": ref}
+    (tmp_path / "g.gfa").write_text("".join(f"S\t{k}\t{v}\n" for k, v in segs.items())
+                                    + "".join(f"P\t{k}\t{','.join(v)}\t*\n" for k, v in paths.items()))
+    (tmp_path / "in.fa").write_text("".join(f">{k}\n{spell(v)}\n" for k, v in paths.items()))
+    arms.main(["export", "--source", str(tmp_path / "in.fa"), "--graph", str(tmp_path / "g.gfa"), "--arms", "B,C,D", "--out-dir", str(tmp_path)])
+    ex = [x for arm in "BCD" for x in ("--export", f"{arm}={tmp_path / arm}.vcf", "--covered", f"{arm}={tmp_path / arm}.covered.tsv")]
+    arms.main(["reconstruct", "--source", str(tmp_path / "in.fa"), *ex, "--both-strands", "--out", str(tmp_path / "o.json")])
+    res = json.loads((tmp_path / "o.json").read_text())
+    assert res["totals"]["segments_source_differs"] == 3 and res["totals"]["reference_bp_compared"] > 2 * size - 1000
+    assert res["totals"]["other_strand_or_contig_pieces"] == (1 if middle < outer else 2)
+    lost = {} if middle < 2 * outer else {"reference_by_default": 2}
+    for arm, want in (("B", lost), ("C", {}), ("D", lost)):
+        assert reasons(res, arm) == {"matches_source": 3 - sum(want.values()), **want}
+        text = (tmp_path / f"{arm}.vcf").read_text()
+        assert max(len(line.split("\t")[3]) for line in text.splitlines() if line[0] != "#") < 1000   # no record of the inversion

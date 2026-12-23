@@ -108,7 +108,63 @@ def test_a_haplotype_is_cut_at_the_locus_and_one_that_stops_short_fails(genome, 
     for name, seq in (("whole", revcomp(chrom[s - 9000:s + 27000])), ("short", chrom[s - 9000:s + 14000])):
         (tmp_path / name).write_text(f">p#1#{name}\n{seq}\n")
         pysam.faidx(str(tmp_path / name))
-    row = lambda c: dict(sample="p", hap="1", contig=c, url=str(tmp_path / c))  # noqa: E731
+    row = lambda c: dict(sample="p", hap="1", contig=c, start="12000", end="15000", url=str(tmp_path / c))  # noqa: E731
     name, seq = pilot.one_hap("SMN", str(region), str(tmp_path), row("whole"))
     assert seq == chrom[s:s + 20000] and name == "p#1#whole_rc:9000-29000"
     assert pilot.one_hap("SMN", str(region), str(tmp_path), row("short"))[0] is None
+
+
+@pytest.mark.parametrize("flip", [False, True])
+def test_only_the_contig_around_the_genes_is_used_and_the_names_keep_the_contigs_positions(genome, tmp_path, monkeypatch, flip):
+    if subprocess.run(["which", "minimap2"], capture_output=True).returncode:
+        pytest.skip("needs minimap2")
+    fa, chrom, *_ = genome
+    s, a, b = 1_000_000, 900_000, 1_050_000
+    region = tmp_path / "r.fa"
+    region.write_text(f">GRCh38#0#chr5:{s}-{s + 20000}\n{chrom[s:s + 20000]}\n")
+    contig = chrom[a:b]
+    (tmp_path / "c").write_text(f">p#1#c\n{revcomp(contig) if flip else contig}\n")
+    pysam.faidx(str(tmp_path / "c"))
+    genes = (s + 5000 - a, s + 9000 - a)
+    start, end = (b - a - genes[1], b - a - genes[0]) if flip else genes
+    row = dict(sample="p", hap="1", contig="c", start=str(start), end=str(end), url=str(tmp_path / "c"))
+    whole = pilot.one_hap("SMN", str(region), str(tmp_path), row)
+    monkeypatch.setattr(pilot, "AROUND_BP", 30_000)
+    assert len(pilot.fetch(row["url"], "c", start, end)[3]) == 64_000
+    part = pilot.one_hap("SMN", str(region), str(tmp_path), row)
+    assert part == whole == (f"p#1#c{'_rc' if flip else ''}:{s - a}-{s - a + 20000}", chrom[s:s + 20000])
+
+
+@pytest.mark.parametrize("flip", [False, True])
+def test_a_haplotype_whose_middle_is_inverted_is_cut_at_the_two_ends(genome, tmp_path, flip):
+    if subprocess.run(["which", "minimap2"], capture_output=True).returncode:
+        pytest.skip("needs minimap2")
+    fa, chrom, *_ = genome
+    s, n = 1_000_000, 200_000
+    region = tmp_path / "r.fa"
+    region.write_text(f">GRCh38#0#chr5:{s}-{s + n}\n{chrom[s:s + n]}\n")
+    locus = chrom[s:s + 20_000] + revcomp(chrom[s + 20_000:s + 170_000]) + chrom[s + 170_000:s + n]
+    contig = chrom[s - 5_000:s] + locus + chrom[s + n:s + n + 7_000]
+    (tmp_path / "c").write_text(f">p#1#c\n{revcomp(contig) if flip else contig}\n")
+    pysam.faidx(str(tmp_path / "c"))
+    row = dict(sample="p", hap="1", contig="c", start="60000", end="90000", url=str(tmp_path / "c"))
+    name, seq = pilot.one_hap("SMN", str(region), str(tmp_path), row)
+    assert (name, seq) == (f"p#1#c{'_rc' if flip else ''}:5000-{5000 + n}", locus)
+
+
+def paf(path, *rows, size=100_000):
+    path.write_text("".join(f"c\t200000\t{qs}\t{qe}\t{strand}\tr\t{size}\t{ts}\t{te}\t{te - ts}\t{te - ts}\t{q}\ttp:A:P\tcg:Z:{te - ts}=\n"
+                            for ts, te, strand, qs, qe, q in rows))
+    return str(path)
+
+
+def test_an_end_is_placed_by_the_only_alignment_there_whatever_its_quality(tmp_path):
+    left, right = (0, 30_000, "+", 5_000, 35_000, 60), (70_000, 100_000, "+", 75_000, 105_000, 6)
+    middle, stray = (30_000, 70_000, "-", 35_000, 75_000, 60), (90_000, 100_000, "+", 180_000, 190_000, 1)
+    p = tmp_path / "x.paf"
+    assert pilot.ends(paf(p, left, middle, right)) == (5_000, 105_000, "+")
+    assert pilot.ends(paf(p, left, middle, right, stray)) == "2 alignments reach the right end of the locus"
+    assert pilot.ends(paf(p, left, middle)) == "0 alignments reach the right end of the locus"
+    assert "different strands" in pilot.ends(paf(p, left, (*right[:2], "-", *right[3:])))
+    assert "bp apart" in pilot.ends(paf(p, left, (70_000, 100_000, "+", 40_000, 50_000, 60)))
+    assert pilot.ends(paf(p)) == "no alignment"
