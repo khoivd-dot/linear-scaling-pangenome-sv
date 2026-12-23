@@ -59,7 +59,7 @@ def test_constants_change_one_at_a_time_and_are_restored(person):
         (str(person / "t"), str(person / "sd.bed"), {"x": str(person / "x.vcf"), "y": str(person / "y.vcf")})], rows)
     assert rows == [{"pairs": [2, 0, 0, 0]}]                   # both arms found both units in the duplication
     assert {k: getattr(match, k) for k in calibrate.GRID} == out["base"] == \
-        {"CLUSTER_GAP": 10, "MAX_ITEMS": 8, "JOIN_GAP": 10}
+        {"CLUSTER_GAP": 10, "MAX_ITEMS": 6, "JOIN_GAP": 10}
     base, wide = out["settings"][0]["arms"], out["settings"][1]
     assert base["x"] == {"sd": {"correct_copy": 2},
                          "other": {"correct_copy": 2, "false_call": 1, "unverified_call": 1}}   # 35000 is outside the mask

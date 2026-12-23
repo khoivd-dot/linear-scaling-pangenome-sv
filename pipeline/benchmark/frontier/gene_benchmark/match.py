@@ -21,7 +21,7 @@ COMP = str.maketrans("ACGTN", "TGCAN")
 SV_MIN = 50        # bp; the longer allele decides small variant or SV
 # the next three were chosen on 22q11.2 development calls (FRONTIER_GENE_SCORING.md) and are checked again on SMN
 CLUSTER_GAP = 10   # bp; changes further apart than this (after shifting) are never matched jointly
-MAX_ITEMS = 8      # changes per side in one joint search; larger clusters are flagged, never guessed
+MAX_ITEMS = 6      # changes per side in one joint search; larger clusters are flagged, never guessed
 JOIN_GAP = 10      # unmatched calls this close on one copy count as one false call
 SV_RULE = {"refdist": 500, "pctsize": 0.7, "pctseq": 0.7}   # the repository's Truvari settings, here one to one
 FOUND = ("correct_copy", "wrong_copy", "over_placed", "placement_unverified", "unassigned", "detected")

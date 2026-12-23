@@ -26,7 +26,7 @@ N*ᵢ* includes events the arm missed, did not call, put on the wrong copy or lo
 - Several records match one unit jointly only if they are known to share a haplotype. If they would match but are unphased, the unit is `missed.unphased` and the calls are unverified.
 - Two different edits that touch the same bases of one haplotype earn no credit (`missed.conflict`, `conflict_call`).
 - A change moves between copies only where the copies align and have the same reference bases. At a position where SMN1 and SMN2 differ, a change on one is a different change on the other.
-- Joint search stops at 8 changes per side within one cluster. Units beyond that are `missed.search_limit` and counted separately.
+- Joint search stops at 6 changes per side within one cluster. Units beyond that are `missed.search_limit` and counted separately.
 
 **Copy second, one to one.** Each reference unit ends in one class:
 
@@ -113,13 +113,34 @@ If the minimum number of families is larger than the number B01 finds eligible, 
 | Changes per joint search | over the limit: 0.64% at 6, 0.46% at 8, 0.33% at 10, 0.21% at 12 | 8 |
 | False-call gap | the standard panel makes more false calls than path-walk at 0, 10, 30 and 50 bp | 10 bp |
 
-`match.py` now uses these values. They were tested one at a time from the old settings. Together they cannot put more units over the limit than 8 changes did at 50 bp, because a smaller gap only splits clusters. The settings hardly matter here: they move at most 70 of 112,726 matches.
+These values went into `match.py` that day. The second run below changed the joint search to 6. They were tested one at a time from the old settings. Together they cannot put more units over the limit than 8 changes did at 50 bp, because a smaller gap only splits clusters. The settings hardly matter here: they move at most 70 of 112,726 matches.
 
 As a check on the matcher, path-walk's recall inside segmental duplications exceeds the standard panel's by 6.0 points here (77.1% to 83.1%), against 6.4 points in the committed vcfeval results for the same people (71.5% to 77.9%). vcfeval also requires the right genotype, so its levels are expected to be lower.
 
 **Families, first version.** With about 2,000 changes per person, 20 families met both targets. With 1, 3 or 10 changes per person, no size up to 60 did, and power stayed at or below 14%. This version drew the two arms' errors independently. That is wrong for two methods run on the same reads, and it understates power. **Do not use or quote the family numbers in `families_22q_run1.json`.** The file is kept only as a record of the first run.
 
-**Correction made after seeing that result.** The simulation now takes the events on which the two arms really disagree and keeps that share when the gain is halved. It also tries 30 and 100 changes per person. The targets are unchanged. It has to be run again.
+**Correction made after seeing that result.** The simulation now takes the events on which the two arms really disagree and keeps that share when the gain is halved. It also tries 30 and 100 changes per person. The targets are unchanged. The second run below uses it.
+
+### Second result: 22q11.2, 2026-12-23
+
+The same job ran again on the same ten people, from the first run's settings and with the corrected simulation. Files: `constants_22q_run2.json` and `families_22q_run2.json`.
+
+**Joint search is now 6 (dated change, 2026-12-23).** The written rule takes the smallest value that leaves at most 0.5% of units over the limit. At the old 50 bp gap that was 8. At the 10 bp gap now in force, 6 leaves 0.24%, so the rule gives 6. The rule did not say what to do when one setting changes the answer for another. It is now applied again from the chosen settings until none changes. The cluster gap and false-call gap came out the same. Moving from 8 to 6 loses 11 of 95,375 matches and flags 117 more units.
+
+The final combination (10 bp, 6, 10 bp) was itself tried in this run. The two gaps were not varied around it. The cluster gap is expected to hold, because this combination gives 95,364 matches and the best of every setting tried in either run is 95,375, which is inside the allowed 113.
+
+**Families.** The interval must hold the true mean in at least 93% of simulated studies from that size on, and 90% of studies must clear the 1-point margin. The simulated gain is 2.9 points, half of what these ten people showed.
+
+| Changes per person | Smallest size that meets both | Power at 60 families |
+|---|---|---|
+| all (about 2,000) | 25 families | 1.00 |
+| 100 | 40 | 0.98 |
+| 30 | none up to 60 | 0.64 |
+| 10 | none up to 60 | 0.28 |
+| 3 | none up to 60 | 0.14 |
+| 1 | none up to 60 | 0.09 |
+
+So the number of usable changes per person can decide whether the primary question is answerable. How many SMN changes a development person has is not known yet; B02 is counting them. If the count is near 10 and the gain is no larger than here, the primary comparison would be exploratory at any size tried. The SMN gain and the way the arms disagree there may differ from 22q11.2, so `minimum_families` stays unset until SMN development results exist.
 
 ## Adjudication plan (for B12)
 
@@ -159,6 +180,6 @@ The run stops on a family that crosses partitions, two specimens of one donor, a
 
 - Phase between separate events (cis or trans) is not scored for small variants. `phase_supported` is always null.
 - One graph replicate is scored per run. A rule for combining replicates must be registered first if graph variability turns out to matter.
-- The 10 bp cluster gap, the limit of 8 changes and the 10 bp false-call gap come from 22q11.2, where joint matches are rare. SMN calls may need other values.
+- The 10 bp cluster gap, the limit of 6 changes and the 10 bp false-call gap come from 22q11.2, where joint matches are rare. SMN calls may need other values.
 - The family simulation draws one donor per family, so it does not model relatives in the same study. It reuses the no-call and failure rates of the development donors and adds none.
 - A hybrid copy has no window of its own unless B02 supplies one. Until then, extra claims on it are unverified.
