@@ -43,6 +43,8 @@ N*ᵢ* includes events the arm missed, did not call, put on the wrong copy or lo
 
 `over_placed` is stricter than the plan's text. Without it, a method could report every change on both paralogs and score full copy-correct recovery. The plan says equally supported placements stay ambiguous, and this rule applies that to a method's own output. It costs nothing when the extra claim sits where the reference is incomplete. The report also prints the lenient result, where `over_placed` counts as correct (`copy_correct_lenient`, `effect_lenient`). No decision uses it.
 
+The readout can also read a change on both genes when it has a place on only one of them, because the genes differ there. It then writes one row with the flag `also_on_a_gene_without_position`. Such a call counts as `over_placed` too, unless the reference has the change on both copies or has no open mask on the other gene. The method has again not decided between the genes, and one row must not earn more than two. There is no second row that a reference could contradict, so the flagged call adds nothing to the false calls or to the error share. This was added on 23 December 2026, before any pilot call was scored.
+
 **Structural variants** first use the same exact comparison. Remaining SVs match one to one under a tolerant rule: same kind (deletion, insertion, inversion, substitution), both ends within 500 bp, size ratio at least 0.7 and sequence similarity at least 0.7. These are the thresholds `tier3/score_vs_truth.py` passes to Truvari. The exact-only result is always printed beside it. An SV call between 30 and 49 bp cannot match a 50 bp event here, unlike in the Tier 3 scoring.
 
 ## Measures

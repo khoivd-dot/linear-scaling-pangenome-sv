@@ -24,6 +24,7 @@ CLUSTER_GAP = 10   # bp; changes further apart than this (after shifting) are ne
 MAX_ITEMS = 6      # changes per side in one joint search; larger clusters are flagged, never guessed
 JOIN_GAP = 10      # unmatched calls this close on one copy count as one false call
 SV_RULE = {"refdist": 500, "pctsize": 0.7, "pctseq": 0.7}   # the repository's Truvari settings, here one to one
+ALSO = "also_on_a_gene_without_position"   # copy_evidence.py: read on another gene too, where the change has no place
 FOUND = ("correct_copy", "wrong_copy", "over_placed", "placement_unverified", "unassigned", "detected")
 
 
@@ -346,6 +347,7 @@ def match_window(wins, reference, predictions, masks, status="called", sv=False,
 
     calls, twin, bad = collapse([p for p in said if p["row"]["value"] == "present"])
     quiet = [p for p in said if p["row"]["value"] != "present"]
+    marked = {p["key"] for p in said if ALSO in (p["row"].get("qc_flags") or ())}
     must(not any(q["row"]["value"] == "absent" and q["copy"] in (None, c["copy"]) and q["coords"] == c["coords"]
                  and same(q, c) for q in quiet for c in calls), "one change is called both present and absent")
 
@@ -458,7 +460,9 @@ def match_window(wins, reference, predictions, masks, status="called", sv=False,
                 else:
                     emit("missed." + silence(t), t)
         for c in own:   # with one placement too many, nothing says which one the method got right
-            emit("over_placed" if extra else "correct_copy", at[c], group(at[c], c))
+            also = not loose and len(at) == 1 and marked & {x for k1 in group(at[c], c)[1] for x in (k1, *twin.get(k1, ()))} \
+                and any(o != c and m[0] == w.contig and m[1] < w.end and w.start < m[2] for o, w in wins.items() for m in masks)
+            emit("over_placed" if extra or also else "correct_copy", at[c], group(at[c], c))
         for t in loose:
             x = next((x for x in unsure if group(t, x)), None)
             y = next((y for y in spare if group(t, None, y)), None)

@@ -274,6 +274,18 @@ def test_calling_every_copy_earns_no_copy_credit():
     assert {r["class"] for r in ledger if r["arm"] == "B+"} == {"correct_copy", "unverified_call"}
 
 
+def test_one_row_that_was_read_on_both_copies_earns_no_copy_credit_either():
+    flagged = [call("a", "SMN1", var("SMN1", 200), qc_flags=[match.ALSO])]
+    one = [truth("t1", "SMN1", var("SMN1", 200))]
+    assert classes(one, flagged) == {"t1": "over_placed"}
+    assert classes(one, [call("a", "SMN1", var("SMN1", 200), qc_flags=["phase_not_established"])]) == {"t1": "correct_copy"}
+    both = one + [truth("t2", "SMN2", var("SMN2", 200))]
+    assert classes(both, flagged) == {"t1": "correct_copy", "t2": "missed.no_record"}
+    b = bundle(one, flagged)
+    b["masks"][0]["intervals"] = [["c5", START["SMN1"], START["SMN1"] + 600]]      # nothing is known about SMN2
+    assert [r["class"] for r in run(b)[1] if r["arm"] == "B+"] == ["correct_copy"]
+
+
 def test_change_at_a_paralog_difference_does_not_move_between_copies():
     t = truth("t", "SMN1", var("SMN1", PSV, "C", "T"))   # SMN2 already has T here
     assert classes([t], [call("c", "SMN2", var("SMN2", PSV, "T", "A"))]) == {"t": "missed.no_record", "c": "false_call"}
