@@ -26,7 +26,10 @@ def test_a_site_over_the_limit_that_loses_a_gene(tmp_path):
     (tmp_path / "raw.vcf").write_text(head + f"GRCh38#0#chr5\t15000\t.\t{x + g1 + b + g2}\t{x + g1},{x + g2},{x + g2 + b + g2}\t60\t.\tLV=0\tGT\t0|1\t2|3\n")
     ex, out = tmp_path / "ex", tmp_path / "out"
     ex.mkdir()
-    (ex / "A.vcf").write_text(head)   # what vcfbub -a 10000 leaves: nothing
+    # what vcfbub -a 10000 leaves: a change inside the site, here also given to p#2, and one outside it
+    inner, outer = 14999 + 25500, 500
+    snp = lambda p, gt: f"chr5\t{1000 + p + 1}\t.\t{R[p]}\t{'A' if R[p] != 'A' else 'C'}\t60\t.\t.\tGT\t{gt}\n"  # noqa: E731
+    (ex / "A.vcf").write_text(head + snp(outer, "0|1\t0|0") + snp(inner, "0|1\t.|1"))
     (tmp_path / "g.gfa").write_text("")
     (ex / "exports.json").write_text(json.dumps({"schema_version": "1", "source_sha256": arms.sha256(tmp_path / "in.fa"), "arms": {"A": {
         "vcf": "A.vcf", "vcf_sha256": arms.sha256(ex / "A.vcf"), "tools": arms.PRESETS["A"]["tools"], "covered": None,
@@ -39,10 +42,26 @@ def test_a_site_over_the_limit_that_loses_a_gene(tmp_path):
                             "assembly has 2, raw sites say: other_sequence_with_the_genes": 2}
     assert r["wrong_bases_of_A_by_what_the_raw_sites_say"]["deletes_a_gene"]["wrong_bases"] == 2
     new = arms.read_export(out / "A.vcf", "chr5", 1000, len(R))
-    assert [len(new["pq"[i // 2], str(i % 2 + 1)]["calls"]) for i in range(4)] == [0, 1, 1, 0]
-    call = new["p", "2"]["calls"][0]
-    assert R[:call[0]] + call[3] + R[call[1]:] == H["p#2"]
+    calls = {h: new[h[0], h[2]]["calls"] for h in H}
+    spelled = {h: arm_a_deletions.compose(R, 0, len(R), v) for h, v in calls.items()}
+    assert spelled["q#1"][::2] == (H["q#1"], []) and not new["q", "1"]["missing"]
+    assert calls["p#2"][0][0] == outer and spelled["p#2"][0][outer + 1:] == H["p#2"][outer + 1:]   # A's word stays outside the site
+    assert not calls["p#1"] and [x[0] for x in calls["q#2"]] == [inner]   # and for a haplotype that loses nothing
+    assert r["records_they_were_split_into"] >= 2
     locus_pilot.unknown(v[0], str(out / "exports.json"), v[3], str(tmp_path / "u.json"))   # the readout's checks accept the folder
-    assert json.loads((tmp_path / "u.json").read_text())["arms"]["A"]["unknown_share"] == 0.5
+    assert json.loads((tmp_path / "u.json").read_text())["arms"]["A"]["unknown_share"] == pytest.approx(0.25, abs=1e-4)   # one window each, not both
     with pytest.raises(SystemExit):
         arm_a_deletions.main(v[:4] + [str(ex)])
+
+
+def test_a_split_allele_is_the_allele():
+    rnd = random.Random(8)
+    seq = lambda n: "".join(rnd.choice("ACGT") for _ in range(n))  # noqa: E731
+    flip = lambda s, i: s[:i] + ("A" if s[i] != "A" else "C") + s[i + 1:]  # noqa: E731
+    g, b, c, d = seq(28000), seq(40000), seq(20000), seq(9000)
+    g2 = flip(flip(g, 7000), 21000)
+    ref = c + g + b + g2 + d
+    for alt, most in ((c + g + d, 1), (c + g2 + d, 3), (c + flip(g, 9000)[:15000] + seq(300) + g[15000:] + d, 3),
+                      (c + g + arm_a_deletions.revcomp(b) + g2 + d, 2), (seq(5000), 1)):
+        got = arm_a_deletions.split(ref, alt)   # raises when the records do not give back the allele
+        assert 1 <= len(got) <= most + 2

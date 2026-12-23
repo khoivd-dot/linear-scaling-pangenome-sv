@@ -1,894 +1,2334 @@
 {
  "schema_version": "1",
- "status": "Figures of 23 December 2026 from job 19, whose script is not in the repository; its tidied successor is export_causes.py. To be replaced by that script's output for both graph builds.",
- "script_sha256": "ca31f9c4b5d32193f1f26b5d2a4be1697f5cf62b4d784b75ba40ecceb00e4bc1",
+ "status": "Output of export_causes.py, arm_a_deletions.py and `locus_pilot.py unknown` (job 20, 23 December 2026). A_keep is a side version of arm A with the sites over 10 kb at which a haplotype loses a gene; it never replaces A.",
+ "commit": "9a45408a32e83d8dc1f104df0001f4e8ebbe9eac",
  "reads_or_calls_used": false,
+ "22q11.2": {
+  "causes": {
+   "schema_version": "1",
+   "haplotypes": 40,
+   "local": {
+    "A": {
+     "new": {
+      "altered a_missing_genotype_beside_it": 68,
+      "altered exact_piece_of_the_haplotype": 13,
+      "altered not_in_the_haplotype": 41,
+      "altered pieces_joined_across_strands": 5,
+      "altered pieces_joined_on_one_strand": 3,
+      "bp altered a_missing_genotype_beside_it": 73850,
+      "bp altered exact_piece_of_the_haplotype": 12250,
+      "bp altered not_in_the_haplotype": 76950,
+      "bp altered pieces_joined_across_strands": 8625,
+      "bp altered pieces_joined_on_one_strand": 5100,
+      "bp false_variant a_missing_genotype_beside_it": 9325,
+      "bp false_variant exact_piece_of_the_haplotype": 26350,
+      "bp false_variant not_in_the_haplotype": 6300,
+      "bp false_variant pieces_joined_across_strands": 10775,
+      "bp false_variant pieces_joined_on_one_strand": 10050,
+      "bp variant_omitted a_missing_genotype_beside_it": 8400,
+      "bp variant_omitted not_in_the_haplotype": 560300,
+      "bp variant_omitted pieces_joined_across_strands": 1050,
+      "bp variant_omitted pieces_joined_on_one_strand": 1400,
+      "false_variant a_missing_genotype_beside_it": 104,
+      "false_variant exact_piece_of_the_haplotype": 73,
+      "false_variant not_in_the_haplotype": 29,
+      "false_variant pieces_joined_across_strands": 7,
+      "false_variant pieces_joined_on_one_strand": 11,
+      "variant_omitted a_missing_genotype_beside_it": 14,
+      "variant_omitted not_in_the_haplotype": 349,
+      "variant_omitted pieces_joined_across_strands": 2,
+      "variant_omitted pieces_joined_on_one_strand": 5
+     },
+     "in_the_older_check": {
+      "altered a_missing_genotype_beside_it": 148,
+      "altered exact_piece_of_the_haplotype": 22,
+      "altered not_in_the_haplotype": 237,
+      "altered pieces_joined_across_strands": 49,
+      "altered pieces_joined_on_one_strand": 65,
+      "bp altered a_missing_genotype_beside_it": 242850,
+      "bp altered exact_piece_of_the_haplotype": 31825,
+      "bp altered not_in_the_haplotype": 612400,
+      "bp altered pieces_joined_across_strands": 75350,
+      "bp altered pieces_joined_on_one_strand": 77625,
+      "bp false_variant a_missing_genotype_beside_it": 99075,
+      "bp false_variant exact_piece_of_the_haplotype": 153150,
+      "bp false_variant not_in_the_haplotype": 62325,
+      "bp false_variant pieces_joined_across_strands": 40350,
+      "bp false_variant pieces_joined_on_one_strand": 66275,
+      "bp variant_omitted a_missing_genotype_beside_it": 4500,
+      "bp variant_omitted not_in_the_haplotype": 863475,
+      "bp variant_omitted pieces_joined_across_strands": 3250,
+      "bp variant_omitted pieces_joined_on_one_strand": 10175,
+      "false_variant a_missing_genotype_beside_it": 405,
+      "false_variant exact_piece_of_the_haplotype": 403,
+      "false_variant not_in_the_haplotype": 209,
+      "false_variant pieces_joined_across_strands": 89,
+      "false_variant pieces_joined_on_one_strand": 122,
+      "variant_omitted a_missing_genotype_beside_it": 14,
+      "variant_omitted not_in_the_haplotype": 439,
+      "variant_omitted pieces_joined_across_strands": 3,
+      "variant_omitted pieces_joined_on_one_strand": 21
+     }
+    },
+    "B": {
+     "new": {
+      "altered exact_piece_of_the_haplotype": 182,
+      "altered not_in_the_haplotype": 79,
+      "altered pieces_joined_across_strands": 9,
+      "altered pieces_joined_on_one_strand": 11,
+      "altered reaches_outside_what_the_arm_compared": 1,
+      "altered_with_skipped_calls not_in_the_haplotype": 99,
+      "altered_with_skipped_calls pieces_joined_across_strands": 3,
+      "altered_with_skipped_calls pieces_joined_on_one_strand": 11,
+      "bp altered exact_piece_of_the_haplotype": 246700,
+      "bp altered not_in_the_haplotype": 36400,
+      "bp altered pieces_joined_across_strands": 38725,
+      "bp altered pieces_joined_on_one_strand": 20575,
+      "bp altered reaches_outside_what_the_arm_compared": 8525,
+      "bp altered_with_skipped_calls not_in_the_haplotype": 221725,
+      "bp altered_with_skipped_calls pieces_joined_across_strands": 13800,
+      "bp altered_with_skipped_calls pieces_joined_on_one_strand": 17825,
+      "bp false_variant exact_piece_of_the_haplotype": 106925,
+      "bp false_variant not_in_the_haplotype": 17200,
+      "bp false_variant pieces_joined_across_strands": 100,
+      "bp false_variant pieces_joined_on_one_strand": 18350,
+      "bp lost_in_conversion not_in_the_haplotype": 25,
+      "bp reference_by_default reaches_outside_what_the_arm_compared": 493775,
+      "bp variant_omitted exact_piece_of_the_haplotype": 125,
+      "false_variant exact_piece_of_the_haplotype": 383,
+      "false_variant not_in_the_haplotype": 171,
+      "false_variant pieces_joined_across_strands": 1,
+      "false_variant pieces_joined_on_one_strand": 58,
+      "lost_in_conversion not_in_the_haplotype": 1,
+      "reference_by_default reaches_outside_what_the_arm_compared": 288,
+      "variant_omitted exact_piece_of_the_haplotype": 1
+     },
+     "in_the_older_check": {
+      "altered exact_piece_of_the_haplotype": 115,
+      "altered not_in_the_haplotype": 193,
+      "altered pieces_joined_on_one_strand": 86,
+      "altered reaches_outside_what_the_arm_compared": 4,
+      "altered_with_skipped_calls not_in_the_haplotype": 690,
+      "altered_with_skipped_calls pieces_joined_across_strands": 15,
+      "altered_with_skipped_calls pieces_joined_on_one_strand": 270,
+      "altered_with_skipped_calls reaches_outside_what_the_arm_compared": 1,
+      "bp altered exact_piece_of_the_haplotype": 107050,
+      "bp altered not_in_the_haplotype": 281675,
+      "bp altered pieces_joined_on_one_strand": 37125,
+      "bp altered reaches_outside_what_the_arm_compared": 74125,
+      "bp altered_with_skipped_calls not_in_the_haplotype": 4017650,
+      "bp altered_with_skipped_calls pieces_joined_across_strands": 158400,
+      "bp altered_with_skipped_calls pieces_joined_on_one_strand": 564225,
+      "bp altered_with_skipped_calls reaches_outside_what_the_arm_compared": 575,
+      "bp false_variant exact_piece_of_the_haplotype": 33200,
+      "bp false_variant not_in_the_haplotype": 8900,
+      "bp false_variant pieces_joined_on_one_strand": 7775,
+      "bp lost_in_conversion not_in_the_haplotype": 831500,
+      "bp lost_in_conversion pieces_joined_across_strands": 16950,
+      "bp lost_in_conversion pieces_joined_on_one_strand": 1514675,
+      "bp reference_by_default reaches_outside_what_the_arm_compared": 21325,
+      "false_variant exact_piece_of_the_haplotype": 153,
+      "false_variant not_in_the_haplotype": 51,
+      "false_variant pieces_joined_on_one_strand": 8,
+      "lost_in_conversion not_in_the_haplotype": 376,
+      "lost_in_conversion pieces_joined_across_strands": 3,
+      "lost_in_conversion pieces_joined_on_one_strand": 637,
+      "reference_by_default reaches_outside_what_the_arm_compared": 1
+     }
+    },
+    "D": {
+     "new": {
+      "altered exact_piece_of_the_haplotype": 385,
+      "altered pieces_joined_across_strands": 8,
+      "altered reaches_outside_what_the_arm_compared": 1,
+      "bp altered exact_piece_of_the_haplotype": 536800,
+      "bp altered pieces_joined_across_strands": 54225,
+      "bp altered reaches_outside_what_the_arm_compared": 8525,
+      "bp false_variant exact_piece_of_the_haplotype": 142350,
+      "bp false_variant pieces_joined_across_strands": 100,
+      "bp false_variant pieces_joined_on_one_strand": 125,
+      "bp reference_by_default reaches_outside_what_the_arm_compared": 493775,
+      "bp variant_omitted exact_piece_of_the_haplotype": 125,
+      "false_variant exact_piece_of_the_haplotype": 610,
+      "false_variant pieces_joined_across_strands": 1,
+      "false_variant pieces_joined_on_one_strand": 2,
+      "reference_by_default reaches_outside_what_the_arm_compared": 288,
+      "variant_omitted exact_piece_of_the_haplotype": 1
+     },
+     "in_the_older_check": {
+      "altered exact_piece_of_the_haplotype": 168,
+      "altered reaches_outside_what_the_arm_compared": 3,
+      "bp altered exact_piece_of_the_haplotype": 408775,
+      "bp altered reaches_outside_what_the_arm_compared": 73550,
+      "bp false_variant exact_piece_of_the_haplotype": 49000,
+      "bp reference_by_default reaches_outside_what_the_arm_compared": 21325,
+      "false_variant exact_piece_of_the_haplotype": 205,
+      "reference_by_default reaches_outside_what_the_arm_compared": 1
+     }
+    },
+    "C": {
+     "new": {
+      "altered a_missing_genotype_beside_it": 4,
+      "altered exact_piece_of_the_haplotype": 77,
+      "bp altered a_missing_genotype_beside_it": 8350,
+      "bp altered exact_piece_of_the_haplotype": 106250,
+      "bp false_variant a_missing_genotype_beside_it": 250,
+      "bp false_variant exact_piece_of_the_haplotype": 28925,
+      "bp false_variant reaches_outside_what_the_arm_compared": 125,
+      "bp reference_by_default a_missing_genotype_beside_it": 53925,
+      "bp reference_by_default reaches_outside_what_the_arm_compared": 109300,
+      "false_variant a_missing_genotype_beside_it": 3,
+      "false_variant exact_piece_of_the_haplotype": 121,
+      "false_variant reaches_outside_what_the_arm_compared": 2,
+      "reference_by_default a_missing_genotype_beside_it": 89,
+      "reference_by_default reaches_outside_what_the_arm_compared": 118
+     },
+     "in_the_older_check": {
+      "altered a_missing_genotype_beside_it": 5,
+      "altered exact_piece_of_the_haplotype": 15,
+      "altered pieces_joined_across_strands": 2,
+      "altered reaches_outside_what_the_arm_compared": 19,
+      "bp altered a_missing_genotype_beside_it": 1050,
+      "bp altered exact_piece_of_the_haplotype": 42525,
+      "bp altered pieces_joined_across_strands": 525,
+      "bp altered reaches_outside_what_the_arm_compared": 69225,
+      "bp false_variant a_missing_genotype_beside_it": 375,
+      "bp false_variant exact_piece_of_the_haplotype": 2950,
+      "bp false_variant reaches_outside_what_the_arm_compared": 75,
+      "bp reference_by_default a_missing_genotype_beside_it": 26300,
+      "bp reference_by_default reaches_outside_what_the_arm_compared": 44625,
+      "bp variant_omitted a_missing_genotype_beside_it": 125,
+      "bp variant_omitted not_in_the_haplotype": 150,
+      "false_variant a_missing_genotype_beside_it": 9,
+      "false_variant exact_piece_of_the_haplotype": 28,
+      "false_variant reaches_outside_what_the_arm_compared": 1,
+      "reference_by_default a_missing_genotype_beside_it": 21,
+      "reference_by_default reaches_outside_what_the_arm_compared": 91,
+      "variant_omitted a_missing_genotype_beside_it": 1,
+      "variant_omitted not_in_the_haplotype": 2
+     }
+    }
+   }
+  }
+ },
  "SMN build 1": {
-  "local": {
-   "B": {
-    "lost_in_conversion": {
-     "NOT in the haplotype": 170,
-     "bp NOT in the haplotype": 1573000
+  "causes": {
+   "schema_version": "1",
+   "haplotypes": 40,
+   "local": {
+    "B": {
+     "": {
+      "altered exact_piece_of_the_haplotype": 367,
+      "altered not_in_the_haplotype": 141,
+      "altered pieces_joined_across_strands": 51,
+      "altered pieces_joined_on_one_strand": 40,
+      "altered_with_skipped_calls not_in_the_haplotype": 328,
+      "altered_with_skipped_calls pieces_joined_across_strands": 15,
+      "altered_with_skipped_calls pieces_joined_on_one_strand": 205,
+      "bp altered exact_piece_of_the_haplotype": 1442275,
+      "bp altered not_in_the_haplotype": 1202100,
+      "bp altered pieces_joined_across_strands": 584550,
+      "bp altered pieces_joined_on_one_strand": 540300,
+      "bp altered_with_skipped_calls not_in_the_haplotype": 20894400,
+      "bp altered_with_skipped_calls pieces_joined_across_strands": 849125,
+      "bp altered_with_skipped_calls pieces_joined_on_one_strand": 2637875,
+      "bp false_variant exact_piece_of_the_haplotype": 774750,
+      "bp false_variant not_in_the_haplotype": 31825,
+      "bp false_variant pieces_joined_across_strands": 3775,
+      "bp false_variant pieces_joined_on_one_strand": 45000,
+      "bp lost_in_conversion not_in_the_haplotype": 396850,
+      "bp lost_in_conversion pieces_joined_across_strands": 64175,
+      "bp lost_in_conversion pieces_joined_on_one_strand": 1111975,
+      "false_variant exact_piece_of_the_haplotype": 1292,
+      "false_variant not_in_the_haplotype": 32,
+      "false_variant pieces_joined_across_strands": 4,
+      "false_variant pieces_joined_on_one_strand": 40,
+      "lost_in_conversion not_in_the_haplotype": 38,
+      "lost_in_conversion pieces_joined_across_strands": 1,
+      "lost_in_conversion pieces_joined_on_one_strand": 131
+     }
     },
-    "altered_with_skipped_calls": {
-     "NOT in the haplotype": 548,
-     "bp NOT in the haplotype": 24381400
+    "A": {
+     "": {
+      "altered a_missing_genotype_beside_it": 39,
+      "altered exact_piece_of_the_haplotype": 24,
+      "altered not_in_the_haplotype": 148,
+      "altered pieces_joined_across_strands": 23,
+      "altered pieces_joined_on_one_strand": 63,
+      "bp altered a_missing_genotype_beside_it": 241875,
+      "bp altered exact_piece_of_the_haplotype": 36650,
+      "bp altered not_in_the_haplotype": 1613400,
+      "bp altered pieces_joined_across_strands": 146000,
+      "bp altered pieces_joined_on_one_strand": 246800,
+      "bp false_variant a_missing_genotype_beside_it": 51425,
+      "bp false_variant exact_piece_of_the_haplotype": 96700,
+      "bp false_variant not_in_the_haplotype": 15000,
+      "bp false_variant pieces_joined_across_strands": 35700,
+      "bp false_variant pieces_joined_on_one_strand": 21300,
+      "bp variant_omitted not_in_the_haplotype": 1522975,
+      "bp variant_omitted pieces_joined_across_strands": 7425,
+      "bp variant_omitted pieces_joined_on_one_strand": 44850,
+      "false_variant a_missing_genotype_beside_it": 43,
+      "false_variant exact_piece_of_the_haplotype": 183,
+      "false_variant not_in_the_haplotype": 26,
+      "false_variant pieces_joined_across_strands": 30,
+      "false_variant pieces_joined_on_one_strand": 26,
+      "variant_omitted not_in_the_haplotype": 357,
+      "variant_omitted pieces_joined_across_strands": 4,
+      "variant_omitted pieces_joined_on_one_strand": 16
+     }
     },
-    "altered": {
-     "NOT in the haplotype": 232,
-     "bp NOT in the haplotype": 2326950,
-     "exact piece of the haplotype": 367,
-     "bp exact piece of the haplotype": 1442275
+    "D": {
+     "": {
+      "altered exact_piece_of_the_haplotype": 513,
+      "altered pieces_joined_across_strands": 60,
+      "altered pieces_joined_on_one_strand": 9,
+      "bp altered exact_piece_of_the_haplotype": 7837750,
+      "bp altered pieces_joined_across_strands": 4322325,
+      "bp altered pieces_joined_on_one_strand": 311375,
+      "bp false_variant exact_piece_of_the_haplotype": 843450,
+      "bp false_variant pieces_joined_across_strands": 3275,
+      "bp false_variant pieces_joined_on_one_strand": 8625,
+      "false_variant exact_piece_of_the_haplotype": 1353,
+      "false_variant pieces_joined_across_strands": 3,
+      "false_variant pieces_joined_on_one_strand": 12
+     }
     },
-    "false_variant": {
-     "exact piece of the haplotype": 1292,
-     "bp exact piece of the haplotype": 774750,
-     "NOT in the haplotype": 76,
-     "bp NOT in the haplotype": 80600
+    "C": {
+     "": {
+      "altered exact_piece_of_the_haplotype": 232,
+      "bp altered exact_piece_of_the_haplotype": 1472625,
+      "bp false_variant a_missing_genotype_beside_it": 750,
+      "bp false_variant exact_piece_of_the_haplotype": 218475,
+      "bp reference_by_default a_missing_genotype_beside_it": 1100,
+      "false_variant a_missing_genotype_beside_it": 1,
+      "false_variant exact_piece_of_the_haplotype": 544,
+      "reference_by_default a_missing_genotype_beside_it": 15
+     }
     }
    },
-   "A": {
-    "altered": {
-     "NOT in the haplotype": 234,
-     "bp NOT in the haplotype": 2006200,
-     "a missing genotype beside it": 39,
-     "bp a missing genotype beside it": 241875,
-     "exact piece of the haplotype": 24,
-     "bp exact piece of the haplotype": 36650
+   "naming": {
+    "kmers_only_one_gene_has": {
+     "SMN1": 983,
+     "SMN2": 1002
     },
-    "variant_omitted": {
-     "NOT in the haplotype": 377,
-     "bp NOT in the haplotype": 1575250
+    "control_GRCh38": {
+     "copy at SMN1": "SMN1",
+     "copy at SMN2": "SMN2"
     },
-    "false_variant": {
-     "exact piece of the haplotype": 183,
-     "bp exact piece of the haplotype": 96700,
-     "a missing genotype beside it": 43,
-     "bp a missing genotype beside it": 51425,
-     "NOT in the haplotype": 82,
-     "bp NOT in the haplotype": 72000
+    "assembled_copies": {
+     "SMN2": 25,
+     "SMN1": 43,
+     "unclear": 3
+    },
+    "haplotypes_by_names": {
+     "SMN1 + SMN2": 21,
+     "SMN1": 6,
+     "SMN2 + SMN2": 1,
+     "SMN1 + unclear": 2,
+     "SMN1 + SMN1": 7,
+     "unclear": 1,
+     "SMN2": 2
     }
    },
-   "D": {
-    "altered": {
-     "NOT in the haplotype": 69,
-     "bp NOT in the haplotype": 4633700,
-     "exact piece of the haplotype": 513,
-     "bp exact piece of the haplotype": 7837750
+   "assemblies": {
+    "copies": 71,
+    "haplotypes_by_copies": {
+     "2": 31,
+     "1": 9
     },
-    "false_variant": {
-     "exact piece of the haplotype": 1353,
-     "bp exact piece of the haplotype": 843450,
-     "NOT in the haplotype": 15,
-     "bp NOT in the haplotype": 11900
+    "haplotypes_with_copies_on_both_strands": 23
+   },
+   "windows": {
+    "GRCh38 as it is": {
+     "SMN1": {
+      "windows": 40,
+      "exact": 0,
+      "no_copy_aligns": 0,
+      "median": 32.5,
+      "lowest": 2,
+      "highest": 87,
+      "sum": 1539
+     },
+     "SMN2": {
+      "windows": 40,
+      "exact": 0,
+      "no_copy_aligns": 0,
+      "median": 41.0,
+      "lowest": 1,
+      "highest": 81,
+      "sum": 1744
+     }
+    },
+    "A": {
+     "SMN1": {
+      "windows": 40,
+      "exact": 3,
+      "no_copy_aligns": 0,
+      "median": 19.0,
+      "lowest": 0,
+      "highest": 41,
+      "sum": 768
+     },
+     "SMN2": {
+      "windows": 40,
+      "exact": 1,
+      "no_copy_aligns": 0,
+      "median": 17.0,
+      "lowest": 0,
+      "highest": 72,
+      "sum": 996
+     },
+     "window_holds_copy_named": {
+      "SMN1": {
+       "SMN1": 34,
+       "SMN2": 3,
+       "unclear": 3
+      },
+      "SMN2": {
+       "SMN2": 24,
+       "SMN1": 14,
+       "unclear": 2
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {},
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 31,
+      "assembly has 1, windows give 2, inserted sequence holds 0": 9
+     },
+     "assembled_copies_lost": 0
+    },
+    "B": {
+     "SMN1": {
+      "windows": 29,
+      "exact": 18,
+      "no_copy_aligns": 0,
+      "median": 0,
+      "lowest": 0,
+      "highest": 5,
+      "sum": 26
+     },
+     "SMN2": {
+      "windows": 35,
+      "exact": 25,
+      "no_copy_aligns": 0,
+      "median": 0,
+      "lowest": 0,
+      "highest": 5,
+      "sum": 39
+     },
+     "window_holds_copy_named": {
+      "SMN1": {
+       "SMN1": 22,
+       "SMN2": 7
+      },
+      "SMN2": {
+       "SMN2": 18,
+       "SMN1": 14,
+       "unclear": 3
+      }
+     },
+     "dropped_windows": {
+      "a_record_deletes_it, assembly has 2, inserted sequence holds 1": 6,
+      "a_record_deletes_it, assembly has 1, inserted sequence holds 0": 9
+     },
+     "kept_windows_more_than_half_unknown": {
+      "assembly has 2, inserted sequence holds 1": 1
+     },
+     "copies_in_inserted_sequence_by_strand": {
+      "-": 7
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 24,
+      "assembly has 2, windows give 1, inserted sequence holds 1": 7,
+      "assembly has 1, windows give 1, inserted sequence holds 0": 9
+     },
+     "assembled_copies_lost": 7
+    },
+    "C": {
+     "SMN1": {
+      "windows": 22,
+      "exact": 22,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "SMN2": {
+      "windows": 26,
+      "exact": 26,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "SMN1": {
+       "SMN1": 20,
+       "SMN2": 2
+      },
+      "SMN2": {
+       "SMN2": 12,
+       "SMN1": 11,
+       "unclear": 3
+      }
+     },
+     "dropped_windows": {
+      "not_compared, assembly has 2, inserted sequence holds 0": 23,
+      "not_compared, assembly has 1, inserted sequence holds 0": 9
+     },
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {},
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 0, inserted sequence holds 0": 11,
+      "assembly has 2, windows give 2, inserted sequence holds 0": 19,
+      "assembly has 1, windows give 1, inserted sequence holds 0": 9,
+      "assembly has 2, windows give 1, inserted sequence holds 0": 1
+     },
+     "assembled_copies_lost": 23
+    },
+    "D": {
+     "SMN1": {
+      "windows": 29,
+      "exact": 29,
+      "no_copy_aligns": 0,
+      "median": 0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "SMN2": {
+      "windows": 35,
+      "exact": 35,
+      "no_copy_aligns": 0,
+      "median": 0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "SMN1": {
+       "SMN1": 22,
+       "SMN2": 7
+      },
+      "SMN2": {
+       "SMN2": 18,
+       "SMN1": 14,
+       "unclear": 3
+      }
+     },
+     "dropped_windows": {
+      "a_record_deletes_it, assembly has 2, inserted sequence holds 1": 6,
+      "a_record_deletes_it, assembly has 1, inserted sequence holds 0": 9
+     },
+     "kept_windows_more_than_half_unknown": {
+      "assembly has 2, inserted sequence holds 1": 1
+     },
+     "copies_in_inserted_sequence_by_strand": {
+      "-": 7
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 24,
+      "assembly has 2, windows give 1, inserted sequence holds 1": 7,
+      "assembly has 1, windows give 1, inserted sequence holds 0": 9
+     },
+     "assembled_copies_lost": 7
     }
    },
-   "C": {
-    "reference_by_default": {
-     "a missing genotype beside it": 15,
-     "bp a missing genotype beside it": 1100
+   "graph": {
+    "SMN1": {
+     "bp_walked_once": 28,
+     "bp_walked_more_than_once": 27901
     },
-    "false_variant": {
-     "exact piece of the haplotype": 544,
-     "bp exact piece of the haplotype": 218475,
-     "a missing genotype beside it": 1,
-     "bp a missing genotype beside it": 750
-    },
-    "altered": {
-     "exact piece of the haplotype": 232,
-     "bp exact piece of the haplotype": 1472625
+    "SMN2": {
+     "bp_walked_once": 26,
+     "bp_walked_more_than_once": 27901
     }
    }
   },
-  "naming": {
-   "kmers_only_one_gene_has": {
-    "SMN1": 983,
-    "SMN2": 1002
-   },
-   "control_GRCh38": [
-    [
-     70049668,
-     "SMN2"
-    ],
-    [
-     70925086,
-     "SMN1"
-    ]
-   ],
-   "assembled": {
-    "SMN2": 25,
-    "SMN1": 43,
-    "unclear": 3
-   }
-  },
-  "assembled": {
-   "haplotypes_by_copies": {
-    "2": 31,
-    "1": 9
-   },
-   "haplotypes_with_an_inverted_copy": 23
-  },
-  "windows": {
-   "GRCh38 as it is": {
-    "SMN1": {
-     "windows": 40,
-     "exact": 0,
-     "median": 32.5,
-     "lowest": 2,
-     "highest": 87,
-     "sum": 1539
+  "open_share": {
+   "schema_version": "1",
+   "unit": "panel haplotypes times gene copies on GRCh38",
+   "arms": {
+    "A": {
+     "genes": {
+      "SMN1": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 24,
+       "bp": 1117160,
+       "unknown_bp": 142,
+       "joined_unknown_bp": 144
+      },
+      "SMN2": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 30,
+       "bp": 1117080,
+       "unknown_bp": 282,
+       "joined_unknown_bp": 300
+      }
+     },
+     "unknown_share": 0.00019,
+     "joined_unknown_share": 0.0002
     },
-    "SMN2": {
-     "windows": 40,
-     "exact": 0,
-     "median": 41.0,
-     "lowest": 1,
-     "highest": 81,
-     "sum": 1744
-    }
-   },
-   "A": {
-    "SMN1": {
-     "windows": 40,
-     "exact": 3,
-     "median": 19.0,
-     "lowest": 0,
-     "highest": 41,
-     "sum": 768
+    "B": {
+     "genes": {
+      "SMN1": {
+       "copies": 40,
+       "copies_dropped": 10,
+       "copies_partly_unknown": 1,
+       "bp": 1117160,
+       "unknown_bp": 306938,
+       "joined_unknown_bp": 306938
+      },
+      "SMN2": {
+       "copies": 40,
+       "copies_dropped": 5,
+       "copies_partly_unknown": 0,
+       "bp": 1117080,
+       "unknown_bp": 139635,
+       "joined_unknown_bp": 139635
+      }
+     },
+     "unknown_share": 0.19988,
+     "joined_unknown_share": 0.19988
     },
-    "SMN2": {
-     "windows": 40,
-     "exact": 1,
-     "median": 17.0,
-     "lowest": 0,
-     "highest": 72,
-     "sum": 996
+    "C": {
+     "genes": {
+      "SMN1": {
+       "copies": 40,
+       "copies_dropped": 18,
+       "copies_partly_unknown": 0,
+       "bp": 1117160,
+       "unknown_bp": 502722,
+       "joined_unknown_bp": 502722
+      },
+      "SMN2": {
+       "copies": 40,
+       "copies_dropped": 14,
+       "copies_partly_unknown": 0,
+       "bp": 1117080,
+       "unknown_bp": 390978,
+       "joined_unknown_bp": 390978
+      }
+     },
+     "unknown_share": 0.4,
+     "joined_unknown_share": 0.4
     },
-    "dropped_windows": {},
-    "copies_per_haplotype": {
-     "assembly has 2, the arm gives 2": 31,
-     "assembly has 1, the arm gives 2": 9
-    }
-   },
-   "B": {
-    "SMN1": {
-     "windows": 29,
-     "exact": 18,
-     "median": 0,
-     "lowest": 0,
-     "highest": 5,
-     "sum": 26
-    },
-    "SMN2": {
-     "windows": 35,
-     "exact": 25,
-     "median": 0,
-     "lowest": 0,
-     "highest": 5,
-     "sum": 39
-    },
-    "dropped_windows": {
-     "a record deletes the gene; the assembly has 2 copies": 6,
-     "a record deletes the gene; the assembly has 1 copies": 9
-    },
-    "copies_per_haplotype": {
-     "assembly has 2, the arm gives 2": 25,
-     "assembly has 2, the arm gives 1": 6,
-     "assembly has 1, the arm gives 1": 9
-    }
-   },
-   "C": {
-    "SMN1": {
-     "windows": 22,
-     "exact": 22,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "SMN2": {
-     "windows": 26,
-     "exact": 26,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "dropped_windows": {
-     "outside what the arm compared; the assembly has 2 copies": 23,
-     "outside what the arm compared; the assembly has 1 copies": 9
-    },
-    "copies_per_haplotype": {
-     "assembly has 2, the arm gives 0": 11,
-     "assembly has 2, the arm gives 2": 19,
-     "assembly has 1, the arm gives 1": 9,
-     "assembly has 2, the arm gives 1": 1
-    }
-   },
-   "D": {
-    "SMN1": {
-     "windows": 29,
-     "exact": 29,
-     "median": 0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "SMN2": {
-     "windows": 35,
-     "exact": 35,
-     "median": 0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "dropped_windows": {
-     "a record deletes the gene; the assembly has 2 copies": 6,
-     "a record deletes the gene; the assembly has 1 copies": 9
-    },
-    "copies_per_haplotype": {
-     "assembly has 2, the arm gives 2": 25,
-     "assembly has 2, the arm gives 1": 6,
-     "assembly has 1, the arm gives 1": 9
+    "D": {
+     "genes": {
+      "SMN1": {
+       "copies": 40,
+       "copies_dropped": 10,
+       "copies_partly_unknown": 1,
+       "bp": 1117160,
+       "unknown_bp": 306938,
+       "joined_unknown_bp": 306938
+      },
+      "SMN2": {
+       "copies": 40,
+       "copies_dropped": 5,
+       "copies_partly_unknown": 0,
+       "bp": 1117080,
+       "unknown_bp": 139635,
+       "joined_unknown_bp": 139635
+      }
+     },
+     "unknown_share": 0.19988,
+     "joined_unknown_share": 0.19988
     }
    }
   },
-  "graph": {
-   "SMN1": {
-    "once": 28,
-    "twice": 27901
+  "sites_that_delete_a_gene": {
+   "schema_version": "1",
+   "limit": 10000,
+   "raw_sites_that_span_a_gene": {
+    "level 0, 2 genes inside, removed by the limit": 1
    },
-   "SMN2": {
-    "once": 26,
-    "twice": 27901
+   "windows": {
+    "assembly has 2, raw sites say: other_sequence_with_the_genes": 62,
+    "assembly has 1, raw sites say: deletes_a_gene": 18
+   },
+   "wrong_bases_of_A_by_what_the_raw_sites_say": {
+    "other_sequence_with_the_genes": {
+     "windows": 62,
+     "wrong_bases": 1348,
+     "windows_without_one": 3
+    },
+    "deletes_a_gene": {
+     "windows": 18,
+     "wrong_bases": 416,
+     "windows_without_one": 1
+    }
+   },
+   "sites_added": 1,
+   "haplotypes_that_lose_a_gene_at_them": 9
+  },
+  "A_keep": {
+   "causes": {
+    "schema_version": "1",
+    "haplotypes": 40,
+    "local": {},
+    "naming": {
+     "kmers_only_one_gene_has": {
+      "SMN1": 983,
+      "SMN2": 1002
+     },
+     "control_GRCh38": {
+      "copy at SMN1": "SMN1",
+      "copy at SMN2": "SMN2"
+     },
+     "assembled_copies": {
+      "SMN2": 25,
+      "SMN1": 43,
+      "unclear": 3
+     },
+     "haplotypes_by_names": {
+      "SMN1 + SMN2": 21,
+      "SMN1": 6,
+      "SMN2 + SMN2": 1,
+      "SMN1 + unclear": 2,
+      "SMN1 + SMN1": 7,
+      "unclear": 1,
+      "SMN2": 2
+     }
+    },
+    "assemblies": {
+     "copies": 71,
+     "haplotypes_by_copies": {
+      "2": 31,
+      "1": 9
+     },
+     "haplotypes_with_copies_on_both_strands": 23
+    },
+    "windows": {
+     "GRCh38 as it is": {
+      "SMN1": {
+       "windows": 40,
+       "exact": 0,
+       "no_copy_aligns": 0,
+       "median": 32.5,
+       "lowest": 2,
+       "highest": 87,
+       "sum": 1539
+      },
+      "SMN2": {
+       "windows": 40,
+       "exact": 0,
+       "no_copy_aligns": 0,
+       "median": 41.0,
+       "lowest": 1,
+       "highest": 81,
+       "sum": 1744
+      }
+     },
+     "A": {
+      "SMN1": {
+       "windows": 31,
+       "exact": 2,
+       "no_copy_aligns": 0,
+       "median": 19,
+       "lowest": 0,
+       "highest": 41,
+       "sum": 621
+      },
+      "SMN2": {
+       "windows": 31,
+       "exact": 1,
+       "no_copy_aligns": 0,
+       "median": 14,
+       "lowest": 0,
+       "highest": 72,
+       "sum": 727
+      },
+      "window_holds_copy_named": {
+       "SMN1": {
+        "SMN1": 28,
+        "SMN2": 1,
+        "unclear": 2
+       },
+       "SMN2": {
+        "SMN2": 22,
+        "unclear": 1,
+        "SMN1": 8
+       }
+      },
+      "dropped_windows": {
+       "a_record_replaces_it_by_a_gene_copy, assembly has 1, inserted sequence holds 1": 18
+      },
+      "kept_windows_more_than_half_unknown": {},
+      "copies_in_inserted_sequence_by_strand": {
+       "+": 7,
+       "-": 2
+      },
+      "copies_per_haplotype": {
+       "assembly has 2, windows give 2, inserted sequence holds 0": 31,
+       "assembly has 1, windows give 0, inserted sequence holds 1": 9
+      },
+      "assembled_copies_lost": 9
+     }
+    }
+   },
+   "open_share": {
+    "schema_version": "1",
+    "unit": "panel haplotypes times gene copies on GRCh38",
+    "arms": {
+     "A": {
+      "genes": {
+       "SMN1": {
+        "copies": 40,
+        "copies_dropped": 9,
+        "copies_partly_unknown": 22,
+        "bp": 1117160,
+        "unknown_bp": 251490,
+        "joined_unknown_bp": 251491
+       },
+       "SMN2": {
+        "copies": 40,
+        "copies_dropped": 9,
+        "copies_partly_unknown": 28,
+        "bp": 1117080,
+        "unknown_bp": 251616,
+        "joined_unknown_bp": 251634
+       }
+      },
+      "unknown_share": 0.22518,
+      "joined_unknown_share": 0.22519
+     }
+    }
+   }
+  }
+ },
+ "SMN build 2": {
+  "causes": {
+   "schema_version": "1",
+   "haplotypes": 40,
+   "local": {
+    "B": {
+     "": {
+      "altered exact_piece_of_the_haplotype": 374,
+      "altered not_in_the_haplotype": 114,
+      "altered pieces_joined_across_strands": 53,
+      "altered pieces_joined_on_one_strand": 70,
+      "altered_with_skipped_calls not_in_the_haplotype": 337,
+      "altered_with_skipped_calls pieces_joined_across_strands": 10,
+      "altered_with_skipped_calls pieces_joined_on_one_strand": 229,
+      "bp altered exact_piece_of_the_haplotype": 1500000,
+      "bp altered not_in_the_haplotype": 939325,
+      "bp altered pieces_joined_across_strands": 654900,
+      "bp altered pieces_joined_on_one_strand": 696100,
+      "bp altered_with_skipped_calls not_in_the_haplotype": 21332775,
+      "bp altered_with_skipped_calls pieces_joined_across_strands": 720575,
+      "bp altered_with_skipped_calls pieces_joined_on_one_strand": 2884275,
+      "bp false_variant exact_piece_of_the_haplotype": 765650,
+      "bp false_variant not_in_the_haplotype": 27175,
+      "bp false_variant pieces_joined_across_strands": 3775,
+      "bp false_variant pieces_joined_on_one_strand": 49225,
+      "bp lost_in_conversion not_in_the_haplotype": 419200,
+      "bp lost_in_conversion pieces_joined_across_strands": 64175,
+      "bp lost_in_conversion pieces_joined_on_one_strand": 994375,
+      "false_variant exact_piece_of_the_haplotype": 1282,
+      "false_variant not_in_the_haplotype": 29,
+      "false_variant pieces_joined_across_strands": 4,
+      "false_variant pieces_joined_on_one_strand": 37,
+      "lost_in_conversion not_in_the_haplotype": 37,
+      "lost_in_conversion pieces_joined_across_strands": 1,
+      "lost_in_conversion pieces_joined_on_one_strand": 120
+     }
+    },
+    "A": {
+     "": {
+      "altered a_missing_genotype_beside_it": 36,
+      "altered exact_piece_of_the_haplotype": 21,
+      "altered not_in_the_haplotype": 138,
+      "altered pieces_joined_across_strands": 27,
+      "altered pieces_joined_on_one_strand": 86,
+      "bp altered a_missing_genotype_beside_it": 196275,
+      "bp altered exact_piece_of_the_haplotype": 44375,
+      "bp altered not_in_the_haplotype": 1520250,
+      "bp altered pieces_joined_across_strands": 172700,
+      "bp altered pieces_joined_on_one_strand": 269600,
+      "bp false_variant a_missing_genotype_beside_it": 54525,
+      "bp false_variant exact_piece_of_the_haplotype": 108600,
+      "bp false_variant not_in_the_haplotype": 21325,
+      "bp false_variant pieces_joined_across_strands": 40750,
+      "bp false_variant pieces_joined_on_one_strand": 31250,
+      "bp variant_omitted not_in_the_haplotype": 1529925,
+      "bp variant_omitted pieces_joined_across_strands": 10725,
+      "bp variant_omitted pieces_joined_on_one_strand": 64750,
+      "false_variant a_missing_genotype_beside_it": 44,
+      "false_variant exact_piece_of_the_haplotype": 199,
+      "false_variant not_in_the_haplotype": 27,
+      "false_variant pieces_joined_across_strands": 37,
+      "false_variant pieces_joined_on_one_strand": 55,
+      "variant_omitted not_in_the_haplotype": 377,
+      "variant_omitted pieces_joined_across_strands": 7,
+      "variant_omitted pieces_joined_on_one_strand": 24
+     }
+    },
+    "D": {
+     "": {
+      "altered exact_piece_of_the_haplotype": 509,
+      "altered pieces_joined_across_strands": 60,
+      "altered pieces_joined_on_one_strand": 9,
+      "bp altered exact_piece_of_the_haplotype": 7844800,
+      "bp altered pieces_joined_across_strands": 4324775,
+      "bp altered pieces_joined_on_one_strand": 311400,
+      "bp false_variant exact_piece_of_the_haplotype": 834050,
+      "bp false_variant pieces_joined_across_strands": 3275,
+      "bp false_variant pieces_joined_on_one_strand": 8500,
+      "false_variant exact_piece_of_the_haplotype": 1339,
+      "false_variant pieces_joined_across_strands": 3,
+      "false_variant pieces_joined_on_one_strand": 10
+     }
+    },
+    "C": {
+     "": {
+      "altered exact_piece_of_the_haplotype": 232,
+      "bp altered exact_piece_of_the_haplotype": 1472625,
+      "bp false_variant a_missing_genotype_beside_it": 750,
+      "bp false_variant exact_piece_of_the_haplotype": 218475,
+      "bp reference_by_default a_missing_genotype_beside_it": 1100,
+      "false_variant a_missing_genotype_beside_it": 1,
+      "false_variant exact_piece_of_the_haplotype": 544,
+      "reference_by_default a_missing_genotype_beside_it": 15
+     }
+    }
+   },
+   "naming": {
+    "kmers_only_one_gene_has": {
+     "SMN1": 983,
+     "SMN2": 1002
+    },
+    "control_GRCh38": {
+     "copy at SMN1": "SMN1",
+     "copy at SMN2": "SMN2"
+    },
+    "assembled_copies": {
+     "SMN2": 25,
+     "SMN1": 43,
+     "unclear": 3
+    },
+    "haplotypes_by_names": {
+     "SMN1 + SMN2": 21,
+     "SMN1": 6,
+     "SMN2 + SMN2": 1,
+     "SMN1 + unclear": 2,
+     "SMN1 + SMN1": 7,
+     "unclear": 1,
+     "SMN2": 2
+    }
+   },
+   "assemblies": {
+    "copies": 71,
+    "haplotypes_by_copies": {
+     "2": 31,
+     "1": 9
+    },
+    "haplotypes_with_copies_on_both_strands": 23
+   },
+   "windows": {
+    "GRCh38 as it is": {
+     "SMN1": {
+      "windows": 40,
+      "exact": 0,
+      "no_copy_aligns": 0,
+      "median": 32.5,
+      "lowest": 2,
+      "highest": 87,
+      "sum": 1539
+     },
+     "SMN2": {
+      "windows": 40,
+      "exact": 0,
+      "no_copy_aligns": 0,
+      "median": 41.0,
+      "lowest": 1,
+      "highest": 81,
+      "sum": 1744
+     }
+    },
+    "A": {
+     "SMN1": {
+      "windows": 40,
+      "exact": 3,
+      "no_copy_aligns": 0,
+      "median": 19.5,
+      "lowest": 0,
+      "highest": 41,
+      "sum": 782
+     },
+     "SMN2": {
+      "windows": 40,
+      "exact": 3,
+      "no_copy_aligns": 0,
+      "median": 16.0,
+      "lowest": 0,
+      "highest": 72,
+      "sum": 974
+     },
+     "window_holds_copy_named": {
+      "SMN1": {
+       "SMN1": 34,
+       "SMN2": 3,
+       "unclear": 3
+      },
+      "SMN2": {
+       "SMN2": 24,
+       "SMN1": 14,
+       "unclear": 2
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {},
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 31,
+      "assembly has 1, windows give 2, inserted sequence holds 0": 9
+     },
+     "assembled_copies_lost": 0
+    },
+    "B": {
+     "SMN1": {
+      "windows": 29,
+      "exact": 19,
+      "no_copy_aligns": 0,
+      "median": 0,
+      "lowest": 0,
+      "highest": 4,
+      "sum": 24
+     },
+     "SMN2": {
+      "windows": 35,
+      "exact": 26,
+      "no_copy_aligns": 0,
+      "median": 0,
+      "lowest": 0,
+      "highest": 4,
+      "sum": 33
+     },
+     "window_holds_copy_named": {
+      "SMN1": {
+       "SMN1": 22,
+       "SMN2": 7
+      },
+      "SMN2": {
+       "SMN2": 18,
+       "SMN1": 14,
+       "unclear": 3
+      }
+     },
+     "dropped_windows": {
+      "a_record_deletes_it, assembly has 2, inserted sequence holds 1": 6,
+      "a_record_deletes_it, assembly has 1, inserted sequence holds 0": 9
+     },
+     "kept_windows_more_than_half_unknown": {
+      "assembly has 2, inserted sequence holds 1": 1
+     },
+     "copies_in_inserted_sequence_by_strand": {
+      "-": 7
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 24,
+      "assembly has 2, windows give 1, inserted sequence holds 1": 7,
+      "assembly has 1, windows give 1, inserted sequence holds 0": 9
+     },
+     "assembled_copies_lost": 7
+    },
+    "C": {
+     "SMN1": {
+      "windows": 22,
+      "exact": 22,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "SMN2": {
+      "windows": 26,
+      "exact": 26,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "SMN1": {
+       "SMN1": 20,
+       "SMN2": 2
+      },
+      "SMN2": {
+       "SMN2": 12,
+       "SMN1": 11,
+       "unclear": 3
+      }
+     },
+     "dropped_windows": {
+      "not_compared, assembly has 2, inserted sequence holds 0": 23,
+      "not_compared, assembly has 1, inserted sequence holds 0": 9
+     },
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {},
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 0, inserted sequence holds 0": 11,
+      "assembly has 2, windows give 2, inserted sequence holds 0": 19,
+      "assembly has 1, windows give 1, inserted sequence holds 0": 9,
+      "assembly has 2, windows give 1, inserted sequence holds 0": 1
+     },
+     "assembled_copies_lost": 23
+    },
+    "D": {
+     "SMN1": {
+      "windows": 29,
+      "exact": 29,
+      "no_copy_aligns": 0,
+      "median": 0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "SMN2": {
+      "windows": 35,
+      "exact": 35,
+      "no_copy_aligns": 0,
+      "median": 0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "SMN1": {
+       "SMN1": 22,
+       "SMN2": 7
+      },
+      "SMN2": {
+       "SMN2": 18,
+       "SMN1": 14,
+       "unclear": 3
+      }
+     },
+     "dropped_windows": {
+      "a_record_deletes_it, assembly has 2, inserted sequence holds 1": 6,
+      "a_record_deletes_it, assembly has 1, inserted sequence holds 0": 9
+     },
+     "kept_windows_more_than_half_unknown": {
+      "assembly has 2, inserted sequence holds 1": 1
+     },
+     "copies_in_inserted_sequence_by_strand": {
+      "-": 7
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 24,
+      "assembly has 2, windows give 1, inserted sequence holds 1": 7,
+      "assembly has 1, windows give 1, inserted sequence holds 0": 9
+     },
+     "assembled_copies_lost": 7
+    }
+   },
+   "graph": {
+    "SMN1": {
+     "bp_walked_once": 28,
+     "bp_walked_more_than_once": 27901
+    },
+    "SMN2": {
+     "bp_walked_once": 26,
+     "bp_walked_more_than_once": 27901
+    }
+   }
+  },
+  "open_share": {
+   "schema_version": "1",
+   "unit": "panel haplotypes times gene copies on GRCh38",
+   "arms": {
+    "A": {
+     "genes": {
+      "SMN1": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 26,
+       "bp": 1117160,
+       "unknown_bp": 150,
+       "joined_unknown_bp": 1930
+      },
+      "SMN2": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 26,
+       "bp": 1117080,
+       "unknown_bp": 134,
+       "joined_unknown_bp": 138
+      }
+     },
+     "unknown_share": 0.00013,
+     "joined_unknown_share": 0.00093
+    },
+    "B": {
+     "genes": {
+      "SMN1": {
+       "copies": 40,
+       "copies_dropped": 10,
+       "copies_partly_unknown": 1,
+       "bp": 1117160,
+       "unknown_bp": 306938,
+       "joined_unknown_bp": 306938
+      },
+      "SMN2": {
+       "copies": 40,
+       "copies_dropped": 5,
+       "copies_partly_unknown": 0,
+       "bp": 1117080,
+       "unknown_bp": 139635,
+       "joined_unknown_bp": 139635
+      }
+     },
+     "unknown_share": 0.19988,
+     "joined_unknown_share": 0.19988
+    },
+    "C": {
+     "genes": {
+      "SMN1": {
+       "copies": 40,
+       "copies_dropped": 18,
+       "copies_partly_unknown": 0,
+       "bp": 1117160,
+       "unknown_bp": 502722,
+       "joined_unknown_bp": 502722
+      },
+      "SMN2": {
+       "copies": 40,
+       "copies_dropped": 14,
+       "copies_partly_unknown": 0,
+       "bp": 1117080,
+       "unknown_bp": 390978,
+       "joined_unknown_bp": 390978
+      }
+     },
+     "unknown_share": 0.4,
+     "joined_unknown_share": 0.4
+    },
+    "D": {
+     "genes": {
+      "SMN1": {
+       "copies": 40,
+       "copies_dropped": 10,
+       "copies_partly_unknown": 1,
+       "bp": 1117160,
+       "unknown_bp": 306938,
+       "joined_unknown_bp": 306938
+      },
+      "SMN2": {
+       "copies": 40,
+       "copies_dropped": 5,
+       "copies_partly_unknown": 0,
+       "bp": 1117080,
+       "unknown_bp": 139635,
+       "joined_unknown_bp": 139635
+      }
+     },
+     "unknown_share": 0.19988,
+     "joined_unknown_share": 0.19988
+    }
+   }
+  },
+  "sites_that_delete_a_gene": {
+   "schema_version": "1",
+   "limit": 10000,
+   "raw_sites_that_span_a_gene": {
+    "level 0, 2 genes inside, removed by the limit": 1
+   },
+   "windows": {
+    "assembly has 2, raw sites say: other_sequence_with_the_genes": 62,
+    "assembly has 1, raw sites say: deletes_a_gene": 18
+   },
+   "wrong_bases_of_A_by_what_the_raw_sites_say": {
+    "other_sequence_with_the_genes": {
+     "windows": 62,
+     "wrong_bases": 1340,
+     "windows_without_one": 5
+    },
+    "deletes_a_gene": {
+     "windows": 18,
+     "wrong_bases": 416,
+     "windows_without_one": 1
+    }
+   },
+   "sites_added": 1,
+   "haplotypes_that_lose_a_gene_at_them": 9
+  },
+  "A_keep": {
+   "causes": {
+    "schema_version": "1",
+    "haplotypes": 40,
+    "local": {},
+    "naming": {
+     "kmers_only_one_gene_has": {
+      "SMN1": 983,
+      "SMN2": 1002
+     },
+     "control_GRCh38": {
+      "copy at SMN1": "SMN1",
+      "copy at SMN2": "SMN2"
+     },
+     "assembled_copies": {
+      "SMN2": 25,
+      "SMN1": 43,
+      "unclear": 3
+     },
+     "haplotypes_by_names": {
+      "SMN1 + SMN2": 21,
+      "SMN1": 6,
+      "SMN2 + SMN2": 1,
+      "SMN1 + unclear": 2,
+      "SMN1 + SMN1": 7,
+      "unclear": 1,
+      "SMN2": 2
+     }
+    },
+    "assemblies": {
+     "copies": 71,
+     "haplotypes_by_copies": {
+      "2": 31,
+      "1": 9
+     },
+     "haplotypes_with_copies_on_both_strands": 23
+    },
+    "windows": {
+     "GRCh38 as it is": {
+      "SMN1": {
+       "windows": 40,
+       "exact": 0,
+       "no_copy_aligns": 0,
+       "median": 32.5,
+       "lowest": 2,
+       "highest": 87,
+       "sum": 1539
+      },
+      "SMN2": {
+       "windows": 40,
+       "exact": 0,
+       "no_copy_aligns": 0,
+       "median": 41.0,
+       "lowest": 1,
+       "highest": 81,
+       "sum": 1744
+      }
+     },
+     "A": {
+      "SMN1": {
+       "windows": 31,
+       "exact": 2,
+       "no_copy_aligns": 0,
+       "median": 20,
+       "lowest": 0,
+       "highest": 41,
+       "sum": 631
+      },
+      "SMN2": {
+       "windows": 31,
+       "exact": 3,
+       "no_copy_aligns": 0,
+       "median": 14,
+       "lowest": 0,
+       "highest": 72,
+       "sum": 709
+      },
+      "window_holds_copy_named": {
+       "SMN1": {
+        "SMN1": 28,
+        "SMN2": 1,
+        "unclear": 2
+       },
+       "SMN2": {
+        "SMN2": 22,
+        "unclear": 1,
+        "SMN1": 8
+       }
+      },
+      "dropped_windows": {
+       "a_record_replaces_it_by_a_gene_copy, assembly has 1, inserted sequence holds 1": 18
+      },
+      "kept_windows_more_than_half_unknown": {},
+      "copies_in_inserted_sequence_by_strand": {
+       "+": 7,
+       "-": 2
+      },
+      "copies_per_haplotype": {
+       "assembly has 2, windows give 2, inserted sequence holds 0": 31,
+       "assembly has 1, windows give 0, inserted sequence holds 1": 9
+      },
+      "assembled_copies_lost": 9
+     }
+    }
+   },
+   "open_share": {
+    "schema_version": "1",
+    "unit": "panel haplotypes times gene copies on GRCh38",
+    "arms": {
+     "A": {
+      "genes": {
+       "SMN1": {
+        "copies": 40,
+        "copies_dropped": 9,
+        "copies_partly_unknown": 24,
+        "bp": 1117160,
+        "unknown_bp": 251501,
+        "joined_unknown_bp": 253281
+       },
+       "SMN2": {
+        "copies": 40,
+        "copies_dropped": 9,
+        "copies_partly_unknown": 24,
+        "bp": 1117080,
+        "unknown_bp": 251471,
+        "joined_unknown_bp": 251475
+       }
+      },
+      "unknown_share": 0.22512,
+      "joined_unknown_share": 0.22592
+     }
+    }
    }
   }
  },
  "CYP2D6 build 1": {
-  "local": {
-   "B": {
-    "lost_in_conversion": {
-     "NOT in the haplotype": 14,
-     "bp NOT in the haplotype": 2100
+  "causes": {
+   "schema_version": "1",
+   "haplotypes": 40,
+   "local": {
+    "B": {
+     "": {
+      "altered_with_skipped_calls not_in_the_haplotype": 5,
+      "altered_with_skipped_calls pieces_joined_on_one_strand": 1,
+      "bp altered_with_skipped_calls not_in_the_haplotype": 975,
+      "bp altered_with_skipped_calls pieces_joined_on_one_strand": 225,
+      "bp lost_in_conversion pieces_joined_on_one_strand": 2100,
+      "lost_in_conversion pieces_joined_on_one_strand": 14
+     }
     },
-    "altered_with_skipped_calls": {
-     "NOT in the haplotype": 6,
-     "bp NOT in the haplotype": 1200
+    "A": {
+     "": {
+      "altered exact_piece_of_the_haplotype": 1,
+      "altered pieces_joined_on_one_strand": 3,
+      "bp altered exact_piece_of_the_haplotype": 5350,
+      "bp altered pieces_joined_on_one_strand": 37100,
+      "bp false_variant pieces_joined_on_one_strand": 225,
+      "bp variant_omitted not_in_the_haplotype": 350,
+      "false_variant pieces_joined_on_one_strand": 6,
+      "variant_omitted not_in_the_haplotype": 5
+     }
     }
    },
-   "A": {
-    "variant_omitted": {
-     "NOT in the haplotype": 5,
-     "bp NOT in the haplotype": 350
+   "naming": {
+    "kmers_only_one_gene_has": {
+     "CYP2D6": 7301,
+     "CYP2D7": 7301
     },
-    "altered": {
-     "NOT in the haplotype": 3,
-     "bp NOT in the haplotype": 37100,
-     "exact piece of the haplotype": 1,
-     "bp exact piece of the haplotype": 5350
+    "control_GRCh38": {
+     "copy at CYP2D6": "CYP2D6",
+     "copy at CYP2D7": "CYP2D7"
     },
-    "false_variant": {
-     "NOT in the haplotype": 6,
-     "bp NOT in the haplotype": 225
+    "assembled_copies": {
+     "CYP2D6": 40,
+     "CYP2D7": 43
+    },
+    "haplotypes_by_names": {
+     "CYP2D6 + CYP2D7": 37,
+     "CYP2D6 + CYP2D7 + CYP2D7": 3
+    }
+   },
+   "assemblies": {
+    "copies": 83,
+    "haplotypes_by_copies": {
+     "2": 37,
+     "3": 3
+    },
+    "haplotypes_with_copies_on_both_strands": 0
+   },
+   "windows": {
+    "GRCh38 as it is": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 10,
+      "no_copy_aligns": 0,
+      "median": 9.0,
+      "lowest": 0,
+      "highest": 22,
+      "sum": 314
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 1,
+      "no_copy_aligns": 0,
+      "median": 29.5,
+      "lowest": 0,
+      "highest": 63,
+      "sum": 942
+     }
+    },
+    "A": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 38,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 1,
+      "sum": 2
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 33,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 16,
+      "sum": 52
+     },
+     "window_holds_copy_named": {
+      "CYP2D6": {
+       "CYP2D6": 40
+      },
+      "CYP2D7": {
+       "CYP2D7": 40
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {},
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+      "assembly has 3, windows give 2, inserted sequence holds 0": 3
+     },
+     "assembled_copies_lost": 3
+    },
+    "B": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "CYP2D6": {
+       "CYP2D6": 40
+      },
+      "CYP2D7": {
+       "CYP2D7": 40
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {
+      "+": 3
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+      "assembly has 3, windows give 2, inserted sequence holds 1": 3
+     },
+     "assembled_copies_lost": 3
+    },
+    "C": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "CYP2D6": {
+       "CYP2D6": 40
+      },
+      "CYP2D7": {
+       "CYP2D7": 40
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {
+      "+": 3
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+      "assembly has 3, windows give 2, inserted sequence holds 1": 3
+     },
+     "assembled_copies_lost": 3
+    },
+    "D": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "CYP2D6": {
+       "CYP2D6": 40
+      },
+      "CYP2D7": {
+       "CYP2D7": 40
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {
+      "+": 3
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+      "assembly has 3, windows give 2, inserted sequence holds 1": 3
+     },
+     "assembled_copies_lost": 3
+    }
+   },
+   "graph": {
+    "CYP2D6": {
+     "bp_walked_once": 4312
+    },
+    "CYP2D7": {
+     "bp_walked_once": 4908
     }
    }
   },
-  "naming": {
-   "kmers_only_one_gene_has": {
-    "CYP2D6": 7301,
-    "CYP2D7": 7301
-   },
-   "control_GRCh38": [
-    [
-     42126498,
-     "CYP2D6"
-    ],
-    [
-     42139575,
-     "CYP2D7"
-    ]
-   ],
-   "assembled": {
-    "CYP2D6": 40,
-    "CYP2D7": 43
-   }
-  },
-  "assembled": {
-   "haplotypes_by_copies": {
-    "2": 37,
-    "3": 3
-   },
-   "haplotypes_with_an_inverted_copy": 0
-  },
-  "windows": {
-   "GRCh38 as it is": {
-    "CYP2D6": {
-     "windows": 40,
-     "exact": 10,
-     "median": 9.0,
-     "lowest": 0,
-     "highest": 22,
-     "sum": 314
+  "open_share": {
+   "schema_version": "1",
+   "unit": "panel haplotypes times gene copies on GRCh38",
+   "arms": {
+    "A": {
+     "genes": {
+      "CYP2D6": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 172480,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      },
+      "CYP2D7": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 196320,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      }
+     },
+     "unknown_share": 0.0,
+     "joined_unknown_share": 0.0
     },
-    "CYP2D7": {
-     "windows": 40,
-     "exact": 1,
-     "median": 29.5,
-     "lowest": 0,
-     "highest": 63,
-     "sum": 942
-    }
-   },
-   "A": {
-    "CYP2D6": {
-     "windows": 40,
-     "exact": 38,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 1,
-     "sum": 2
+    "B": {
+     "genes": {
+      "CYP2D6": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 172480,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      },
+      "CYP2D7": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 196320,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      }
+     },
+     "unknown_share": 0.0,
+     "joined_unknown_share": 0.0
     },
-    "CYP2D7": {
-     "windows": 40,
-     "exact": 33,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 16,
-     "sum": 52
+    "C": {
+     "genes": {
+      "CYP2D6": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 172480,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      },
+      "CYP2D7": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 196320,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      }
+     },
+     "unknown_share": 0.0,
+     "joined_unknown_share": 0.0
     },
-    "dropped_windows": {},
-    "copies_per_haplotype": {
-     "assembly has 2, the arm gives 2": 37,
-     "assembly has 3, the arm gives 2": 3
-    }
-   },
-   "B": {
-    "CYP2D6": {
-     "windows": 40,
-     "exact": 40,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "CYP2D7": {
-     "windows": 40,
-     "exact": 40,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "dropped_windows": {},
-    "copies_per_haplotype": {
-     "assembly has 2, the arm gives 2": 37,
-     "assembly has 3, the arm gives 2": 3
-    }
-   },
-   "C": {
-    "CYP2D6": {
-     "windows": 40,
-     "exact": 40,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "CYP2D7": {
-     "windows": 40,
-     "exact": 40,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "dropped_windows": {},
-    "copies_per_haplotype": {
-     "assembly has 2, the arm gives 2": 37,
-     "assembly has 3, the arm gives 2": 3
-    }
-   },
-   "D": {
-    "CYP2D6": {
-     "windows": 40,
-     "exact": 40,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "CYP2D7": {
-     "windows": 40,
-     "exact": 40,
-     "median": 0.0,
-     "lowest": 0,
-     "highest": 0,
-     "sum": 0
-    },
-    "dropped_windows": {},
-    "copies_per_haplotype": {
-     "assembly has 2, the arm gives 2": 37,
-     "assembly has 3, the arm gives 2": 3
+    "D": {
+     "genes": {
+      "CYP2D6": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 172480,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      },
+      "CYP2D7": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 196320,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      }
+     },
+     "unknown_share": 0.0,
+     "joined_unknown_share": 0.0
     }
    }
   },
-  "graph": {
-   "CYP2D6": {
-    "once": 4312
+  "sites_that_delete_a_gene": {
+   "schema_version": "1",
+   "limit": 10000,
+   "raw_sites_that_span_a_gene": {},
+   "windows": {
+    "assembly has 2, raw sites say: no_site_spans_it": 74,
+    "assembly has 3, raw sites say: no_site_spans_it": 6
    },
-   "CYP2D7": {
-    "once": 4908
+   "wrong_bases_of_A_by_what_the_raw_sites_say": {
+    "no_site_spans_it": {
+     "windows": 80,
+     "wrong_bases": 54,
+     "windows_without_one": 71
+    }
+   },
+   "sites_added": 0,
+   "haplotypes_that_lose_a_gene_at_them": 0
+  },
+  "A_keep": {
+   "causes": {
+    "schema_version": "1",
+    "haplotypes": 40,
+    "local": {},
+    "naming": {
+     "kmers_only_one_gene_has": {
+      "CYP2D6": 7301,
+      "CYP2D7": 7301
+     },
+     "control_GRCh38": {
+      "copy at CYP2D6": "CYP2D6",
+      "copy at CYP2D7": "CYP2D7"
+     },
+     "assembled_copies": {
+      "CYP2D6": 40,
+      "CYP2D7": 43
+     },
+     "haplotypes_by_names": {
+      "CYP2D6 + CYP2D7": 37,
+      "CYP2D6 + CYP2D7 + CYP2D7": 3
+     }
+    },
+    "assemblies": {
+     "copies": 83,
+     "haplotypes_by_copies": {
+      "2": 37,
+      "3": 3
+     },
+     "haplotypes_with_copies_on_both_strands": 0
+    },
+    "windows": {
+     "GRCh38 as it is": {
+      "CYP2D6": {
+       "windows": 40,
+       "exact": 10,
+       "no_copy_aligns": 0,
+       "median": 9.0,
+       "lowest": 0,
+       "highest": 22,
+       "sum": 314
+      },
+      "CYP2D7": {
+       "windows": 40,
+       "exact": 1,
+       "no_copy_aligns": 0,
+       "median": 29.5,
+       "lowest": 0,
+       "highest": 63,
+       "sum": 942
+      }
+     },
+     "A": {
+      "CYP2D6": {
+       "windows": 40,
+       "exact": 38,
+       "no_copy_aligns": 0,
+       "median": 0.0,
+       "lowest": 0,
+       "highest": 1,
+       "sum": 2
+      },
+      "CYP2D7": {
+       "windows": 40,
+       "exact": 33,
+       "no_copy_aligns": 0,
+       "median": 0.0,
+       "lowest": 0,
+       "highest": 16,
+       "sum": 52
+      },
+      "window_holds_copy_named": {
+       "CYP2D6": {
+        "CYP2D6": 40
+       },
+       "CYP2D7": {
+        "CYP2D7": 40
+       }
+      },
+      "dropped_windows": {},
+      "kept_windows_more_than_half_unknown": {},
+      "copies_in_inserted_sequence_by_strand": {},
+      "copies_per_haplotype": {
+       "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+       "assembly has 3, windows give 2, inserted sequence holds 0": 3
+      },
+      "assembled_copies_lost": 3
+     }
+    }
+   },
+   "open_share": {
+    "schema_version": "1",
+    "unit": "panel haplotypes times gene copies on GRCh38",
+    "arms": {
+     "A": {
+      "genes": {
+       "CYP2D6": {
+        "copies": 40,
+        "copies_dropped": 0,
+        "copies_partly_unknown": 0,
+        "bp": 172480,
+        "unknown_bp": 0,
+        "joined_unknown_bp": 0
+       },
+       "CYP2D7": {
+        "copies": 40,
+        "copies_dropped": 0,
+        "copies_partly_unknown": 0,
+        "bp": 196320,
+        "unknown_bp": 0,
+        "joined_unknown_bp": 0
+       }
+      },
+      "unknown_share": 0.0,
+      "joined_unknown_share": 0.0
+     }
+    }
    }
   }
  },
- "22q11.2": {
-  "local": {
-   "A": {
-    "variant_omitted | new with both strands": {
-     "NOT in the haplotype": 356,
-     "bp NOT in the haplotype": 562750,
-     "a missing genotype beside it": 14,
-     "bp a missing genotype beside it": 8400
+ "CYP2D6 build 2": {
+  "causes": {
+   "schema_version": "1",
+   "haplotypes": 40,
+   "local": {
+    "B": {
+     "": {
+      "altered_with_skipped_calls not_in_the_haplotype": 5,
+      "altered_with_skipped_calls pieces_joined_on_one_strand": 1,
+      "bp altered_with_skipped_calls not_in_the_haplotype": 975,
+      "bp altered_with_skipped_calls pieces_joined_on_one_strand": 225,
+      "bp lost_in_conversion pieces_joined_on_one_strand": 2100,
+      "lost_in_conversion pieces_joined_on_one_strand": 14
+     }
     },
-    "false_variant | in the one-strand check": {
-     "NOT in the haplotype": 420,
-     "bp NOT in the haplotype": 168950,
-     "a missing genotype beside it": 405,
-     "bp a missing genotype beside it": 99075,
-     "exact piece of the haplotype": 403,
-     "bp exact piece of the haplotype": 153150
-    },
-    "altered | in the one-strand check": {
-     "NOT in the haplotype": 351,
-     "bp NOT in the haplotype": 765375,
-     "a missing genotype beside it": 148,
-     "bp a missing genotype beside it": 242850,
-     "exact piece of the haplotype": 22,
-     "bp exact piece of the haplotype": 31825
-    },
-    "variant_omitted | in the one-strand check": {
-     "NOT in the haplotype": 463,
-     "bp NOT in the haplotype": 876900,
-     "a missing genotype beside it": 14,
-     "bp a missing genotype beside it": 4500
-    },
-    "altered | new with both strands": {
-     "a missing genotype beside it": 68,
-     "bp a missing genotype beside it": 73850,
-     "NOT in the haplotype": 49,
-     "bp NOT in the haplotype": 90675,
-     "exact piece of the haplotype": 13,
-     "bp exact piece of the haplotype": 12250
-    },
-    "false_variant | new with both strands": {
-     "NOT in the haplotype": 47,
-     "bp NOT in the haplotype": 27125,
-     "a missing genotype beside it": 104,
-     "bp a missing genotype beside it": 9325,
-     "exact piece of the haplotype": 73,
-     "bp exact piece of the haplotype": 26350
+    "A": {
+     "": {
+      "altered exact_piece_of_the_haplotype": 1,
+      "altered pieces_joined_on_one_strand": 3,
+      "bp altered exact_piece_of_the_haplotype": 5350,
+      "bp altered pieces_joined_on_one_strand": 37100,
+      "bp false_variant pieces_joined_on_one_strand": 225,
+      "bp variant_omitted not_in_the_haplotype": 350,
+      "false_variant pieces_joined_on_one_strand": 6,
+      "variant_omitted not_in_the_haplotype": 5
+     }
     }
    },
-   "B": {
-    "reference_by_default | new with both strands": {
-     "reaches outside what the arm compared": 288,
-     "bp reaches outside what the arm compared": 493775
+   "naming": {
+    "kmers_only_one_gene_has": {
+     "CYP2D6": 7301,
+     "CYP2D7": 7301
     },
-    "lost_in_conversion | in the one-strand check": {
-     "NOT in the haplotype": 1016,
-     "bp NOT in the haplotype": 2363125
+    "control_GRCh38": {
+     "copy at CYP2D6": "CYP2D6",
+     "copy at CYP2D7": "CYP2D7"
     },
-    "altered_with_skipped_calls | in the one-strand check": {
-     "NOT in the haplotype": 975,
-     "bp NOT in the haplotype": 4740275,
-     "reaches outside what the arm compared": 1,
-     "bp reaches outside what the arm compared": 575
+    "assembled_copies": {
+     "CYP2D6": 40,
+     "CYP2D7": 43
     },
-    "altered | in the one-strand check": {
-     "NOT in the haplotype": 279,
-     "bp NOT in the haplotype": 318800,
-     "exact piece of the haplotype": 115,
-     "bp exact piece of the haplotype": 107050,
-     "reaches outside what the arm compared": 4,
-     "bp reaches outside what the arm compared": 74125
-    },
-    "altered | new with both strands": {
-     "exact piece of the haplotype": 182,
-     "bp exact piece of the haplotype": 246700,
-     "NOT in the haplotype": 99,
-     "bp NOT in the haplotype": 95700,
-     "reaches outside what the arm compared": 1,
-     "bp reaches outside what the arm compared": 8525
-    },
-    "false_variant | new with both strands": {
-     "exact piece of the haplotype": 383,
-     "bp exact piece of the haplotype": 106925,
-     "NOT in the haplotype": 230,
-     "bp NOT in the haplotype": 35650
-    },
-    "altered_with_skipped_calls | new with both strands": {
-     "NOT in the haplotype": 113,
-     "bp NOT in the haplotype": 253350
-    },
-    "false_variant | in the one-strand check": {
-     "exact piece of the haplotype": 153,
-     "bp exact piece of the haplotype": 33200,
-     "NOT in the haplotype": 59,
-     "bp NOT in the haplotype": 16675
-    },
-    "reference_by_default | in the one-strand check": {
-     "reaches outside what the arm compared": 1,
-     "bp reaches outside what the arm compared": 21325
-    },
-    "lost_in_conversion | new with both strands": {
-     "NOT in the haplotype": 1,
-     "bp NOT in the haplotype": 25
-    },
-    "variant_omitted | new with both strands": {
-     "exact piece of the haplotype": 1,
-     "bp exact piece of the haplotype": 125
+    "haplotypes_by_names": {
+     "CYP2D6 + CYP2D7": 37,
+     "CYP2D6 + CYP2D7 + CYP2D7": 3
     }
    },
-   "D": {
-    "reference_by_default | new with both strands": {
-     "reaches outside what the arm compared": 288,
-     "bp reaches outside what the arm compared": 493775
+   "assemblies": {
+    "copies": 83,
+    "haplotypes_by_copies": {
+     "2": 37,
+     "3": 3
     },
-    "altered | new with both strands": {
-     "exact piece of the haplotype": 385,
-     "bp exact piece of the haplotype": 536800,
-     "NOT in the haplotype": 8,
-     "bp NOT in the haplotype": 54225,
-     "reaches outside what the arm compared": 1,
-     "bp reaches outside what the arm compared": 8525
+    "haplotypes_with_copies_on_both_strands": 0
+   },
+   "windows": {
+    "GRCh38 as it is": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 10,
+      "no_copy_aligns": 0,
+      "median": 9.0,
+      "lowest": 0,
+      "highest": 22,
+      "sum": 314
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 1,
+      "no_copy_aligns": 0,
+      "median": 29.5,
+      "lowest": 0,
+      "highest": 63,
+      "sum": 942
+     }
     },
-    "false_variant | new with both strands": {
-     "exact piece of the haplotype": 610,
-     "bp exact piece of the haplotype": 142350,
-     "NOT in the haplotype": 3,
-     "bp NOT in the haplotype": 225
+    "A": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 38,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 1,
+      "sum": 2
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 33,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 16,
+      "sum": 52
+     },
+     "window_holds_copy_named": {
+      "CYP2D6": {
+       "CYP2D6": 40
+      },
+      "CYP2D7": {
+       "CYP2D7": 40
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {},
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+      "assembly has 3, windows give 2, inserted sequence holds 0": 3
+     },
+     "assembled_copies_lost": 3
     },
-    "altered | in the one-strand check": {
-     "exact piece of the haplotype": 168,
-     "bp exact piece of the haplotype": 408775,
-     "reaches outside what the arm compared": 3,
-     "bp reaches outside what the arm compared": 73550
+    "B": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "CYP2D6": {
+       "CYP2D6": 40
+      },
+      "CYP2D7": {
+       "CYP2D7": 40
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {
+      "+": 3
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+      "assembly has 3, windows give 2, inserted sequence holds 1": 3
+     },
+     "assembled_copies_lost": 3
     },
-    "false_variant | in the one-strand check": {
-     "exact piece of the haplotype": 205,
-     "bp exact piece of the haplotype": 49000
+    "C": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "CYP2D6": {
+       "CYP2D6": 40
+      },
+      "CYP2D7": {
+       "CYP2D7": 40
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {
+      "+": 3
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+      "assembly has 3, windows give 2, inserted sequence holds 1": 3
+     },
+     "assembled_copies_lost": 3
     },
-    "reference_by_default | in the one-strand check": {
-     "reaches outside what the arm compared": 1,
-     "bp reaches outside what the arm compared": 21325
-    },
-    "variant_omitted | new with both strands": {
-     "exact piece of the haplotype": 1,
-     "bp exact piece of the haplotype": 125
+    "D": {
+     "CYP2D6": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "CYP2D7": {
+      "windows": 40,
+      "exact": 40,
+      "no_copy_aligns": 0,
+      "median": 0.0,
+      "lowest": 0,
+      "highest": 0,
+      "sum": 0
+     },
+     "window_holds_copy_named": {
+      "CYP2D6": {
+       "CYP2D6": 40
+      },
+      "CYP2D7": {
+       "CYP2D7": 40
+      }
+     },
+     "dropped_windows": {},
+     "kept_windows_more_than_half_unknown": {},
+     "copies_in_inserted_sequence_by_strand": {
+      "+": 3
+     },
+     "copies_per_haplotype": {
+      "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+      "assembly has 3, windows give 2, inserted sequence holds 1": 3
+     },
+     "assembled_copies_lost": 3
     }
    },
-   "C": {
-    "reference_by_default | new with both strands": {
-     "reaches outside what the arm compared": 118,
-     "bp reaches outside what the arm compared": 109300,
-     "a missing genotype beside it": 89,
-     "bp a missing genotype beside it": 53925
+   "graph": {
+    "CYP2D6": {
+     "bp_walked_once": 4312
     },
-    "reference_by_default | in the one-strand check": {
-     "reaches outside what the arm compared": 91,
-     "bp reaches outside what the arm compared": 44625,
-     "a missing genotype beside it": 21,
-     "bp a missing genotype beside it": 26300
-    },
-    "false_variant | new with both strands": {
-     "exact piece of the haplotype": 121,
-     "bp exact piece of the haplotype": 28925,
-     "a missing genotype beside it": 3,
-     "bp a missing genotype beside it": 250,
-     "reaches outside what the arm compared": 2,
-     "bp reaches outside what the arm compared": 125
-    },
-    "altered | in the one-strand check": {
-     "reaches outside what the arm compared": 19,
-     "bp reaches outside what the arm compared": 69225,
-     "exact piece of the haplotype": 15,
-     "bp exact piece of the haplotype": 42525,
-     "a missing genotype beside it": 5,
-     "bp a missing genotype beside it": 1050,
-     "NOT in the haplotype": 2,
-     "bp NOT in the haplotype": 525
-    },
-    "altered | new with both strands": {
-     "exact piece of the haplotype": 77,
-     "bp exact piece of the haplotype": 106250,
-     "a missing genotype beside it": 4,
-     "bp a missing genotype beside it": 8350
-    },
-    "false_variant | in the one-strand check": {
-     "exact piece of the haplotype": 28,
-     "bp exact piece of the haplotype": 2950,
-     "a missing genotype beside it": 9,
-     "bp a missing genotype beside it": 375,
-     "reaches outside what the arm compared": 1,
-     "bp reaches outside what the arm compared": 75
-    },
-    "variant_omitted | in the one-strand check": {
-     "a missing genotype beside it": 1,
-     "bp a missing genotype beside it": 125,
-     "NOT in the haplotype": 2,
-     "bp NOT in the haplotype": 150
+    "CYP2D7": {
+     "bp_walked_once": 4908
     }
    }
-  }
- },
- "shares SMN build 1": {
-  "A": {
-   "genes": {
-    "SMN1": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 24,
-     "bp": 1117160,
-     "unknown_bp": 142,
-     "joined_unknown_bp": 144
-    },
-    "SMN2": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 30,
-     "bp": 1117080,
-     "unknown_bp": 282,
-     "joined_unknown_bp": 300
-    }
-   },
-   "unknown_share": 0.00019,
-   "joined_unknown_share": 0.0002
   },
-  "B": {
-   "genes": {
-    "SMN1": {
-     "copies": 40,
-     "copies_dropped": 10,
-     "copies_partly_unknown": 1,
-     "bp": 1117160,
-     "unknown_bp": 306938,
-     "joined_unknown_bp": 306938
+  "open_share": {
+   "schema_version": "1",
+   "unit": "panel haplotypes times gene copies on GRCh38",
+   "arms": {
+    "A": {
+     "genes": {
+      "CYP2D6": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 172480,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      },
+      "CYP2D7": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 196320,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      }
+     },
+     "unknown_share": 0.0,
+     "joined_unknown_share": 0.0
     },
-    "SMN2": {
-     "copies": 40,
-     "copies_dropped": 5,
-     "copies_partly_unknown": 0,
-     "bp": 1117080,
-     "unknown_bp": 139635,
-     "joined_unknown_bp": 139635
+    "B": {
+     "genes": {
+      "CYP2D6": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 172480,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      },
+      "CYP2D7": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 196320,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      }
+     },
+     "unknown_share": 0.0,
+     "joined_unknown_share": 0.0
+    },
+    "C": {
+     "genes": {
+      "CYP2D6": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 172480,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      },
+      "CYP2D7": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 196320,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      }
+     },
+     "unknown_share": 0.0,
+     "joined_unknown_share": 0.0
+    },
+    "D": {
+     "genes": {
+      "CYP2D6": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 172480,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      },
+      "CYP2D7": {
+       "copies": 40,
+       "copies_dropped": 0,
+       "copies_partly_unknown": 0,
+       "bp": 196320,
+       "unknown_bp": 0,
+       "joined_unknown_bp": 0
+      }
+     },
+     "unknown_share": 0.0,
+     "joined_unknown_share": 0.0
     }
-   },
-   "unknown_share": 0.19988,
-   "joined_unknown_share": 0.19988
+   }
   },
-  "C": {
-   "genes": {
-    "SMN1": {
-     "copies": 40,
-     "copies_dropped": 18,
-     "copies_partly_unknown": 0,
-     "bp": 1117160,
-     "unknown_bp": 502722,
-     "joined_unknown_bp": 502722
-    },
-    "SMN2": {
-     "copies": 40,
-     "copies_dropped": 14,
-     "copies_partly_unknown": 0,
-     "bp": 1117080,
-     "unknown_bp": 390978,
-     "joined_unknown_bp": 390978
+  "sites_that_delete_a_gene": {
+   "schema_version": "1",
+   "limit": 10000,
+   "raw_sites_that_span_a_gene": {},
+   "windows": {
+    "assembly has 2, raw sites say: no_site_spans_it": 74,
+    "assembly has 3, raw sites say: no_site_spans_it": 6
+   },
+   "wrong_bases_of_A_by_what_the_raw_sites_say": {
+    "no_site_spans_it": {
+     "windows": 80,
+     "wrong_bases": 54,
+     "windows_without_one": 71
     }
    },
-   "unknown_share": 0.4,
-   "joined_unknown_share": 0.4
+   "sites_added": 0,
+   "haplotypes_that_lose_a_gene_at_them": 0
   },
-  "D": {
-   "genes": {
-    "SMN1": {
-     "copies": 40,
-     "copies_dropped": 10,
-     "copies_partly_unknown": 1,
-     "bp": 1117160,
-     "unknown_bp": 306938,
-     "joined_unknown_bp": 306938
+  "A_keep": {
+   "causes": {
+    "schema_version": "1",
+    "haplotypes": 40,
+    "local": {},
+    "naming": {
+     "kmers_only_one_gene_has": {
+      "CYP2D6": 7301,
+      "CYP2D7": 7301
+     },
+     "control_GRCh38": {
+      "copy at CYP2D6": "CYP2D6",
+      "copy at CYP2D7": "CYP2D7"
+     },
+     "assembled_copies": {
+      "CYP2D6": 40,
+      "CYP2D7": 43
+     },
+     "haplotypes_by_names": {
+      "CYP2D6 + CYP2D7": 37,
+      "CYP2D6 + CYP2D7 + CYP2D7": 3
+     }
     },
-    "SMN2": {
-     "copies": 40,
-     "copies_dropped": 5,
-     "copies_partly_unknown": 0,
-     "bp": 1117080,
-     "unknown_bp": 139635,
-     "joined_unknown_bp": 139635
+    "assemblies": {
+     "copies": 83,
+     "haplotypes_by_copies": {
+      "2": 37,
+      "3": 3
+     },
+     "haplotypes_with_copies_on_both_strands": 0
+    },
+    "windows": {
+     "GRCh38 as it is": {
+      "CYP2D6": {
+       "windows": 40,
+       "exact": 10,
+       "no_copy_aligns": 0,
+       "median": 9.0,
+       "lowest": 0,
+       "highest": 22,
+       "sum": 314
+      },
+      "CYP2D7": {
+       "windows": 40,
+       "exact": 1,
+       "no_copy_aligns": 0,
+       "median": 29.5,
+       "lowest": 0,
+       "highest": 63,
+       "sum": 942
+      }
+     },
+     "A": {
+      "CYP2D6": {
+       "windows": 40,
+       "exact": 38,
+       "no_copy_aligns": 0,
+       "median": 0.0,
+       "lowest": 0,
+       "highest": 1,
+       "sum": 2
+      },
+      "CYP2D7": {
+       "windows": 40,
+       "exact": 33,
+       "no_copy_aligns": 0,
+       "median": 0.0,
+       "lowest": 0,
+       "highest": 16,
+       "sum": 52
+      },
+      "window_holds_copy_named": {
+       "CYP2D6": {
+        "CYP2D6": 40
+       },
+       "CYP2D7": {
+        "CYP2D7": 40
+       }
+      },
+      "dropped_windows": {},
+      "kept_windows_more_than_half_unknown": {},
+      "copies_in_inserted_sequence_by_strand": {},
+      "copies_per_haplotype": {
+       "assembly has 2, windows give 2, inserted sequence holds 0": 37,
+       "assembly has 3, windows give 2, inserted sequence holds 0": 3
+      },
+      "assembled_copies_lost": 3
+     }
     }
    },
-   "unknown_share": 0.19988,
-   "joined_unknown_share": 0.19988
-  }
- },
- "shares CYP2D6 build 1": {
-  "A": {
-   "genes": {
-    "CYP2D6": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 172480,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    },
-    "CYP2D7": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 196320,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
+   "open_share": {
+    "schema_version": "1",
+    "unit": "panel haplotypes times gene copies on GRCh38",
+    "arms": {
+     "A": {
+      "genes": {
+       "CYP2D6": {
+        "copies": 40,
+        "copies_dropped": 0,
+        "copies_partly_unknown": 0,
+        "bp": 172480,
+        "unknown_bp": 0,
+        "joined_unknown_bp": 0
+       },
+       "CYP2D7": {
+        "copies": 40,
+        "copies_dropped": 0,
+        "copies_partly_unknown": 0,
+        "bp": 196320,
+        "unknown_bp": 0,
+        "joined_unknown_bp": 0
+       }
+      },
+      "unknown_share": 0.0,
+      "joined_unknown_share": 0.0
+     }
     }
-   },
-   "unknown_share": 0.0,
-   "joined_unknown_share": 0.0
-  },
-  "B": {
-   "genes": {
-    "CYP2D6": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 172480,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    },
-    "CYP2D7": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 196320,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    }
-   },
-   "unknown_share": 0.0,
-   "joined_unknown_share": 0.0
-  },
-  "C": {
-   "genes": {
-    "CYP2D6": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 172480,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    },
-    "CYP2D7": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 196320,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    }
-   },
-   "unknown_share": 0.0,
-   "joined_unknown_share": 0.0
-  },
-  "D": {
-   "genes": {
-    "CYP2D6": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 172480,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    },
-    "CYP2D7": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 196320,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    }
-   },
-   "unknown_share": 0.0,
-   "joined_unknown_share": 0.0
-  }
- },
- "shares CYP2D6 build 2": {
-  "A": {
-   "genes": {
-    "CYP2D6": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 172480,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    },
-    "CYP2D7": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 196320,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    }
-   },
-   "unknown_share": 0.0,
-   "joined_unknown_share": 0.0
-  },
-  "B": {
-   "genes": {
-    "CYP2D6": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 172480,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    },
-    "CYP2D7": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 196320,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    }
-   },
-   "unknown_share": 0.0,
-   "joined_unknown_share": 0.0
-  },
-  "C": {
-   "genes": {
-    "CYP2D6": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 172480,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    },
-    "CYP2D7": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 196320,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    }
-   },
-   "unknown_share": 0.0,
-   "joined_unknown_share": 0.0
-  },
-  "D": {
-   "genes": {
-    "CYP2D6": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 172480,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    },
-    "CYP2D7": {
-     "copies": 40,
-     "copies_dropped": 0,
-     "copies_partly_unknown": 0,
-     "bp": 196320,
-     "unknown_bp": 0,
-     "joined_unknown_bp": 0
-    }
-   },
-   "unknown_share": 0.0,
-   "joined_unknown_share": 0.0
+   }
   }
  }
 }
