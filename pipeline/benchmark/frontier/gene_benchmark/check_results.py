@@ -115,7 +115,8 @@ def check(bundle, report, ledger):
             continue
         w = window_of(bundle, t["variant"])
         if cls in FOUND:
-            fits = {"correct_copy": copies == {t["copy_key"]}, "over_placed": copies == {t["copy_key"]} and cell in over,
+            fits = {"correct_copy": copies == {t["copy_key"]}, "over_placed": copies == {t["copy_key"]} and (cell in over or any(
+                        "also_on_a_gene_without_position" in (x["qc_flags"] or ()) for x in ps)),
                     "wrong_copy": len(copies) == 1 and not copies & {None, t["copy_key"]},
                     "placement_unverified": len(copies) == 1 and not copies & {None, t["copy_key"]},
                     "unassigned": copies == {None}, "detected": t["copy_key"] is None}[cls]
