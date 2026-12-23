@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-23, 14:40 UTC: jobs 1 to 6 have passed, jobs 7 and 9 are running, and job 8 waits. The first start of job 7 stopped after 90 seconds because the machine had no C compiler; nothing had been computed. All jobs so far come to an estimated $1 or less; the bill has not been checked.
+State on 2026-12-23, 14:55 UTC: jobs 1 to 6 have passed, job 7 is running and job 8 waits. Job 9 finished, but its count is not usable: the naming rule left 51 of the 91 SMN copies in fully anchored people without a gene name, in 41 cases because the two flanks point to different genes. B02 is checking whether the rule or the code is at fault. The first start of job 7 stopped after 90 seconds because the machine had no C compiler; nothing had been computed. All jobs so far come to an estimated $1 or less; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
