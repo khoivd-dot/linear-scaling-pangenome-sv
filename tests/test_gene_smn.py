@@ -183,6 +183,43 @@ def test_parascopy_wrong_build_stops(tmp_path):
         run_bed(tmp_path, {"start": 70220000, "end": 70249000})   # the GRCh37 place of SMN1
 
 
+# ---- Paraphase ----
+def hifi(tmp_path, name="p.json", **kw):
+    call = {"genome_depth": 31.0, "failed_for_coverage": False, "two_copy_haplotypes": [],
+            "region_specific_info": {"smn1_cn": 2, "smn2_cn": 1, "smn_del78_cn": 1}}
+    p = tmp_path / name
+    p.write_text(json.dumps({"smn1": dict(call, **kw)}))
+    return p
+
+
+def run_hifi(tmp_path, **kw):
+    return {r["endpoint"]: r for r in smn.parse_paraphase({"s": hifi(tmp_path, **kw)}, "r1")}
+
+
+def test_paraphase_counts_never_claim_a_location_or_a_dosage(tmp_path):
+    rows = run_hifi(tmp_path)
+    g = rows["smn.gene_cn"]
+    assert (g["value"], g["resolution"], g["qc_flags"], g["copy_key"]) == (cn(2, 1, 1), "resolved", None, None)
+    assert all(rows[e]["status"] == "unsupported" for e in smn.ENDPOINTS if e != "smn.gene_cn")
+
+
+def test_paraphase_open_counts_and_flags(tmp_path):
+    g = run_hifi(tmp_path, region_specific_info={"smn1_cn": None, "smn2_cn": 2, "smn_del78_cn": 0})["smn.gene_cn"]
+    assert (g["value"], g["resolution"], g["reason_code"]) == (cn(None, 2, 0), "partial", "one_or_two_copies")
+    g = run_hifi(tmp_path, genome_depth=12.0, two_copy_haplotypes=["smn1_smn1hap1"])["smn.gene_cn"]
+    assert g["qc_flags"] == ["below_documented_depth", "identical_copies_inferred_from_depth"]
+    assert run_hifi(tmp_path, genome_depth=None)["smn.gene_cn"]["qc_flags"] == ["qc_not_reported"]
+    g = run_hifi(tmp_path, failed_for_coverage=True, region_specific_info={})["smn.gene_cn"]
+    assert (g["status"], g["reason_code"]) == ("no_call", "region_coverage_too_low")
+
+
+def test_paraphase_missing_output_fails(tmp_path):
+    empty = tmp_path / "empty.json"
+    empty.write_text("{}")
+    rows = smn.parse_paraphase({"a": None, "b": empty, "c": hifi(tmp_path)}, "r1")
+    assert [r["status"] for r in rows if r["endpoint"] == "smn.gene_cn"] == ["failed", "failed", "called"]
+
+
 # ---- rules ----
 def test_swapped_counts_share_a_total_and_still_differ():
     truth, swap, part = cn(1, 3, 0), cn(3, 1, 0), cn(1, 2, 1)
@@ -233,6 +270,8 @@ def test_capability_table_matches_the_adapters(tmp_path):
     p = tmp_path / "out.json"
     p.write_text(json.dumps({"a": native()}))
     rows = smn.parse_smncopynumbercaller(p, {"a": "s"}, "r1") + smn.parse_parascopy(bed(tmp_path, {}), {"a": "s"}, "r1")
+    rows += smn.parse_paraphase({"s": hifi(tmp_path)}, "r1")
+    assert {(r["arm"], r["endpoint"]) for r in rows} == set(table)
     for r in rows:
         supported = table[r["arm"], r["endpoint"]]["supported"]
         assert (r["status"] == "unsupported") == (supported in ("no", "not built")), (r["arm"], r["endpoint"])
