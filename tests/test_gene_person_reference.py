@@ -4,6 +4,7 @@ import os
 import random
 import subprocess
 import sys
+from types import SimpleNamespace
 
 import pytest
 
@@ -42,8 +43,8 @@ def windows(monkeypatch):
 def hap(*copies):
     """copies: (gene, flags, differences); every copy is read from end to end."""
     whole = {g: [list(w)] for g, w in LOCUS["genes"].items()}
-    return {"copies": [(g, "", flags, diffs) for g, flags, diffs in copies], "readable": [whole.get(g, []) for g, _, _ in copies],
-            "extra": 0}
+    return {"copies": [(g, "", flags, diffs) for g, flags, diffs in copies], "extra": 0,
+            "readable": [whole.get(g, []) for g, _, _ in copies]}
 
 
 def snv(at, why="usable"):
@@ -70,10 +71,11 @@ def test_rows_give_dose_copy_and_an_honest_state(windows):
     haps[1]["readable"][0] = [[10000, 10250], [10350, 11700], [11900, 12199], [12201, 13000]]
     x = p.describe("SMN", haps, {"SMN1": [(11490, 11510)], "SMN2": []}, 4)
     refs, mask = p.rows("SMN", "c0de", x, windows, "r")
-    got = {r["variant"]["start"]: (r["resolution"], r["value"], r["dose"], r["haplotypes"], r["uncertainty"]) for r in refs}
+    fields = ("resolution", "value", "dose", "haplotypes", "uncertainty")
+    got = {r["variant"]["start"]: tuple(r[f] for f in fields) for r in refs}
     flag = "marker_of_other_gene"
     assert got == {10100: ("resolved", "present", 2, ["1.1", "2.1"], flag),
-                   10300: ("partial", "present", None, ["1.1"], "flagged," + flag),     # the second copy was not readable
+                   10300: ("partial", "present", None, ["1.1"], "flagged," + flag),   # the second copy is flagged
                    11500: ("out_of_scope", None, None, None, flag + ",repeat"),
                    11800: ("unresolved", None, None, None, "flagged," + flag),
                    12400: ("resolved", "present", 1, ["2.1"], flag)}
@@ -81,8 +83,9 @@ def test_rows_give_dose_copy_and_an_honest_state(windows):
                                  ["chr5", 11900, 12199], ["chr5", 12201, 13000], ["chr5", 1000, 3998]]
 
 
-@pytest.mark.parametrize("total,change,reason", [(None, None, "copy_number_not_checked"), (3, None, "copy_number_disagrees"),
-                                                 (4, "hybrid", "copy_without_a_gene"), (4, "extra", "copy_not_annotated")])
+@pytest.mark.parametrize("total,change,reason", [
+    (None, None, "copy_number_not_checked"), (3, None, "copy_number_disagrees"),
+    (4, "hybrid", "copy_without_a_gene"), (4, "extra", "copy_not_annotated")])
 def test_a_doubtful_copy_number_closes_the_mask_and_the_dose(windows, total, change, reason):
     haps = [hap(("SMN1", [], [snv(10100)]), ("SMN2", [], [])), hap(("SMN1", [], []), ("SMN2", [], []))]
     if change == "hybrid":
@@ -113,11 +116,12 @@ def test_the_scorer_accepts_the_rows_and_finds_every_kind_of_call(windows):
 
     def call(key, at, gene):
         ref, alt = snv(at)[1:3]
-        return {"prediction_key": key, "endpoint": "smn.small_variant", "status": "called", "value": "present", "dose": 2,
-                "copy_key": gene, "phase_set": None, "haplotypes": None,
+        return {"prediction_key": key, "endpoint": "smn.small_variant", "status": "called", "value": "present",
+                "dose": 2, "copy_key": gene, "phase_set": None, "haplotypes": None,
                 "variant": {"build": "GRCh38", "contig": "chr5", "start": at, "end": at + 1, "ref": ref, "alt": alt,
                             "strand": "+"}}
-    said = [call("right", 10100, "SMN1"), call("other copy", 1000 + 1493, "SMN2"), call("nothing there", 12000, "SMN1")]
+    said = [call("right", 10100, "SMN1"), call("other copy", 1000 + 1493, "SMN2"),
+            call("nothing there", 12000, "SMN1")]
     out = match.match_window(score.load_windows(windows)["SMN"], refs, said, mask["intervals"])
     assert {tuple(r["prediction_keys"]): r["class"] for r in out} == {
         ("right",): "correct_copy", ("other copy",): "wrong_copy", ("nothing there",): "false_call"}
@@ -129,7 +133,7 @@ def test_readable_follows_the_alignment_on_both_strands():
     diffs = [(400, "ACG", ""), (900, "", "T" * 60), (1500, "", "TT")]           # window positions, gene starts at 100
     size = 3200 - 3 + 60 + 2
     for on_contig in (lambda q: 5000 + q, lambda q: 5000 + size - 1 - q):
-        bad = sorted((on_contig(1200), on_contig(1299)))                       # 57 bases after the insertion: 1143 to 1243
+        bad = sorted((on_contig(1200), on_contig(1299)))     # window bases 1143 to 1243
         good = [[0, bad[0]], [bad[1] + 1, 99999]]
         got = v.readable(locus, "SMN1", diffs, [(2000, 2100, 0)], 0, on_contig, good)
         assert got == [[10000, 10799], [10801, 11043], [11143, 11900], [12000, 13000]]
@@ -147,12 +151,13 @@ def test_read_counts_are_corrected_together_and_a_missing_copy_is_seen():
 
 def test_hand_over_names_nobody(windows, tmp_path):
     haps = [hap(("SMN1", [], [snv(10100)]), ("SMN2", [], []))] * 2
-    people = [{"id": f"person{i}", "locus": name, **p.describe("SMN", haps, NONE, 4)} for i in range(3) for name in ("SMN",)]
+    people = [{"id": f"person{i}", "locus": "SMN", **p.describe("SMN", haps, NONE, 4)} for i in range(3)]
     (tmp_path / "in").mkdir()
     p.write_jsonl(tmp_path / "in" / "people.jsonl", people)
     p.write_jsonl(tmp_path / "in" / "windows_SMN.jsonl", windows)
     (tmp_path / "roles.tsv").write_text("id\trole\nperson0\tthresholds\nperson1\ttest\nperson2\tthresholds\n")
-    code = ("import sys; sys.path.insert(0, sys.argv.pop(1)); from gene_benchmark import person_reference as p, variant_count as v; "
+    code = ("import sys; sys.path.insert(0, sys.argv.pop(1)); "
+            "from gene_benchmark import person_reference as p, variant_count as v; "
             f"v.LOCI = {{'SMN': {LOCUS!r}}}; p.main()")
     cmd = [sys.executable, "-c", code, os.path.join(os.path.dirname(p.__file__), ".."), "hand-over", "--people",
            str(tmp_path / "in/people.jsonl"), "--roles", str(tmp_path / "roles.tsv"), "--role", "thresholds", "--codes",
@@ -164,3 +169,28 @@ def test_hand_over_names_nobody(windows, tmp_path):
     assert set(first) == {"cohort.jsonl", "windows_SMN.jsonl", "reference_SMN.jsonl", "masks_SMN.jsonl"}
     assert "person" not in "".join(first.values())
     assert len({json.loads(x)["specimen_key"] for x in first["reference_SMN.jsonl"].splitlines()}) == 2
+
+
+def test_recode_keeps_rules_apart_and_refuses_a_missing_person(tmp_path):
+    for name, role in (("person0", "thresholds"), ("person1", "thresholds")):
+        for rule in ("k31m2", "k51m3"):
+            d = tmp_path / "work/SMN/readout/thresholds/build1" / rule / name
+            d.mkdir(parents=True)
+            for arm, slug in (("A+", "A_plus"), ("B+", "B_plus"), ("C+", "C_plus"), ("D", "D")):
+                row = {"schema_version": "1", "run_id": "r", "specimen_key": name, "locus": "SMN",
+                       "endpoint": "smn.small_variant", "arm": arm, "replicate": 0,
+                       "status": "called", "reason_code": None}
+                (d / f"{slug}.predictions.jsonl").write_text("")
+                p.write_jsonl(d / f"{slug}.execution.jsonl", [row])
+    (tmp_path / "roles.tsv").write_text("id\trole\nperson0\tthresholds\nperson1\tthresholds\nperson2\ttest\n")
+    (tmp_path / "codes.tsv").write_text("person0\tc0\nperson1\tc1\n")
+    a = SimpleNamespace(calls=tmp_path / "work", roles=tmp_path / "roles.tsv", role="thresholds",
+                        codes=tmp_path / "codes.tsv", out=tmp_path / "out")
+    p.recode(a)
+    got = sorted(str(f.relative_to(a.out)) for f in a.out.rglob("*.jsonl"))
+    assert got == [f"SMN/build1/{r}.{t}.jsonl" for r in ("k31m2", "k51m3") for t in ("execution", "prediction")]
+    text = (a.out / got[0]).read_text()
+    assert "person" not in text and len(text.splitlines()) == 8
+    a.roles.write_text(a.roles.read_text() + "person3\tthresholds\n")
+    with pytest.raises(ValueError, match="not exactly"):
+        p.recode(a)

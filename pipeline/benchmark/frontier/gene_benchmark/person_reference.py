@@ -4,12 +4,14 @@
     person_reference.py build --donors development_ids.txt --genome GRCh38.fa --out private/ [--reads crams.tsv]
     person_reference.py hand-over --people private/people.jsonl --roles roles.tsv --role thresholds
                                   --codes codes.tsv --run-id ID --out private/
+    person_reference.py recode --calls work/ --roles roles.tsv --role thresholds --codes codes.tsv --out private/
 
 build reads the assemblies of people this project already used (variant_count.py does the work), counts each person's
 gene copies a second time from short reads, and prints totals only. hand-over writes score.py's windows, cohort, masks
 and reference for the people of one role, under random codes. Both write people's variants, so --out must lie outside
-the repository. The rules are in docs/frontier/FRONTIER_GENE_REFERENCE.md. The rows are for development: they come from
-the same kind of assembly as the panel and cannot support a claim about accuracy.
+the repository. recode puts the same codes into the finished calls of locus_pilot.sh, one pair of files for each locus,
+graph build and rule. The rules are in docs/frontier/FRONTIER_GENE_REFERENCE.md. The rows are for development: they come
+from the same kind of assembly as the panel and cannot support a claim about accuracy.
 """
 import argparse
 import csv
@@ -200,11 +202,41 @@ def write_jsonl(path, records):
     path.write_text("".join(json.dumps(r) + "\n" for r in records))
 
 
+def with_role(a):
+    with open(a.roles, newline="") as f:
+        return sorted(r["id"] for r in csv.DictReader(f, delimiter="\t") if r["role"] == a.role)
+
+
+def recode(a):
+    """Folders are LOCUS/readout/ROLE/BUILD/RULE/PERSON. The rows do not name their rule, so rules stay apart."""
+    outside_repo(a.out, Path(__file__).resolve().parents[4])
+    codes = dict(line.split() for line in a.codes.read_text().splitlines())
+    ids = with_role(a)
+    for rule in sorted(a.calls.glob(f"*/readout/{a.role}/*/*")):
+        if sorted(d.name for d in rule.iterdir()) != ids:
+            raise ValueError(f"{rule}: not exactly the {a.role} people")
+        for table in ("prediction", "execution"):
+            out = []
+            for i in ids:
+                files = sorted((rule / i).glob(f"*.{table}{'s' * (table == 'prediction')}.jsonl"))
+                if len(files) != 4:
+                    raise ValueError(f"{rule}: a person has {len(files)} {table} files, not one for each of 4 arms")
+                for r in (json.loads(x) for f in files for x in f.read_text().splitlines()):
+                    if r["specimen_key"] != i:
+                        raise ValueError(f"{rule}: a row belongs to someone else")
+                    out.append({**r, "specimen_key": codes[i]})
+            schema.validate_table(table, out)
+            if any(i in json.dumps(r) for r in out for i in codes):
+                raise ValueError(f"{rule}: an ID is left in the rows")
+            where = a.out / rule.parts[-5] / rule.parts[-2]
+            where.mkdir(parents=True, exist_ok=True)
+            write_jsonl(where / f"{rule.name}.{table}.jsonl", out)
+
+
 def hand_over(a):
     outside_repo(a.out, Path(__file__).resolve().parents[4])
     outside_repo(a.codes, Path(__file__).resolve().parents[4])
-    with open(a.roles, newline="") as f:
-        ids = sorted(r["id"] for r in csv.DictReader(f, delimiter="\t") if r["role"] == a.role)
+    ids = with_role(a)
     codes = dict(line.split() for line in a.codes.read_text().splitlines()) if a.codes.exists() else {}
     for i in ids:
         codes.setdefault(i, secrets.token_hex(4))
@@ -236,8 +268,12 @@ def main():
         p.add_argument(f"--{x}", type=Path, required=True)
     p.add_argument("--role", required=True)
     p.add_argument("--run-id", required=True)
+    p = sub.add_parser("recode")
+    for x in ("calls", "roles", "codes", "out"):
+        p.add_argument(f"--{x}", type=Path, required=True)
+    p.add_argument("--role", required=True)
     a = ap.parse_args()
-    build(a) if a.cmd == "build" else hand_over(a)
+    {"build": build, "hand-over": hand_over, "recode": recode}[a.cmd](a)
 
 
 if __name__ == "__main__":
