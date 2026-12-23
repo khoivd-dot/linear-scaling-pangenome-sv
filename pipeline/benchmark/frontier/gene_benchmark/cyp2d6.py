@@ -144,9 +144,12 @@ def build_table(pharmvar_zip, chr22, cyrius_table, aldy_yml, out):
     add("57", "absent", "36", "inferred", EXON9, "1110")
     rows.sort(key=lambda r: [int(x) for x in r[0].split(".")])
     with open(out, "w") as fh:
-        fh.write(f"# PharmVar CYP2D6 {version}, https://www.pharmvar.org. Licence CC BY-SA 4.0 as HL7 Terminology reports it, and this "
-                 "file keeps it; PharmVar's own page (https://www.pharmvar.org/terms-and-conditions) is still to be read. "
-                 f"Zip sha256 {hashlib.sha256(open(pharmvar_zip, 'rb').read()).hexdigest()}\n"
+        fh.write(f"# Adapted from the PharmVar database, CYP2D6 {version}, Pharmacogene Variation Consortium, https://www.pharmvar.org\n"
+                 "# Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), for this file too; the repository's MIT "
+                 "licence does not cover it.\n# PharmVar's terms (https://www.pharmvar.org/terms-and-conditions, modified 2023-03-24, "
+                 "read 2026-12-23) also limit the data to research use and forbid selling it. PharmVar has not endorsed this file.\n"
+                 f"# Changes: one row per star name, variants reduced to signatures, structural and retired names added. Zip sha256 "
+                 f"{hashlib.sha256(open(pharmvar_zip, 'rb').read()).hexdigest()}\n"
                  "# derived by cyp2d6.py table. signatures: one per suballele group, |-separated; the variants with a stated "
                  "impact, GRCh38 chr22, 0-based, + strand, left-aligned; ref = none, - = defined by structure\n")
         w = csv.writer(fh, delimiter="\t", lineterminator="\n")

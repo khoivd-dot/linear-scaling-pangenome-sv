@@ -1,4 +1,7 @@
-# PharmVar CYP2D6 6.2.30, https://www.pharmvar.org. Licence CC BY-SA 4.0 as HL7 Terminology reports it, and this file keeps it; PharmVar's own page (https://www.pharmvar.org/terms-and-conditions) is still to be read. Zip sha256 34ff89477befc007635997f4a51db075a9ef186c1bc46a7863c73c76d64ea284
+# Adapted from the PharmVar database, CYP2D6 6.2.30, Pharmacogene Variation Consortium, https://www.pharmvar.org
+# Licence: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/), for this file too; the repository's MIT licence does not cover it.
+# PharmVar's terms (https://www.pharmvar.org/terms-and-conditions, modified 2023-03-24, read 2026-12-23) also limit the data to research use and forbid selling it. PharmVar has not endorsed this file.
+# Changes: one row per star name, variants reduced to signatures, structural and retired names added. Zip sha256 34ff89477befc007635997f4a51db075a9ef186c1bc46a7863c73c76d64ea284
 # derived by cyp2d6.py table. signatures: one per suballele group, |-separated; the variants with a stated impact, GRCh38 chr22, 0-based, + strand, left-aligned; ref = none, - = defined by structure
 star	status	current	basis	kind	segments	cyrius	aldy	signatures
 1	active	1	database	CYP2D6	1111	yes	yes	ref
