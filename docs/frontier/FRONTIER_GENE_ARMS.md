@@ -230,6 +230,19 @@ Steps 1 to 4 need the paired gene windows and each person's callable mask from B
 
 The readout used to drop a panel copy of a gene when the export had a single missing genotype anywhere in it. SMN genes are 28 kb long, and on 22q11.2 arm A leaves unresolved segments over more than a third of the duplicated sequence. Arm A could have lost most of its SMN copies to this rule alone, which would have looked like an advantage of path-walk. Now only the missing stretch is unknown. It is never read as reference, and it never counts as evidence that the copy lacks something. The rule is the same for every arm, and a copy is dropped only when nothing in it is known. The totals say how many copies were partly unknown.
 
+### One change, one row
+
+Written on 23 December 2026. The pilot stopped at its first readout, at CYP2D6. The schema refuses two rows for one change, and arms A+ and B+ both had two for a one-base deletion in CYP2D7. No reading of a real person had been completed, and **no accuracy figure had been seen** when the rules below were set. They are the same for every arm.
+
+- *The cause.* The reads showed the deletion on both genes, but its place in CYP2D7 has no match in CYP2D6. The readout then wrote a stand-in row on the first gene of the panel, for the gene without a place. That first gene was CYP2D7 itself, which also got its own row. This was a fault in the readout, not in an arm's export.
+- *The repair.* A gene with a place gets one row, from the molecules placed on it. If the change was also read on a gene without a place, that row carries the flag `also_on_a_gene_without_position`. The stand-in row is written only when no gene with a place was read.
+- *Equal records.* Exports can write one deletion or insertion at different places of a repeat, and arms do so differently. These are now one change, reported at its first place. All records add the sequence around them as evidence, and a molecule still counts once. Before, they gave two rows with different positions, which the scorer would have had to merge, or would have refused if one said present and the other absent.
+- *A check before the reads.* `arms.py outcomes` sends every answer the reads could give, for every change of a panel, through the readout's own checks. The run does this for all arms, both builds, both loci and all nine rules before it opens a read, and lists every problem at once.
+
+The second repair changes which k-mers are looked for, so the genome-wide count is repeated. The graphs, exports and extracted reads stay as they were.
+
+One limit was seen on invented sequence and left alone. The number of copies that carry a change often stays open when the genes differ near it, because the estimate also uses the sequence that only the other gene has there.
+
 ## What is still open
 
 - The pilot itself, and with it the readout's thresholds, the genome-wide k-mer count and the export check at SMN and CYP2D6.

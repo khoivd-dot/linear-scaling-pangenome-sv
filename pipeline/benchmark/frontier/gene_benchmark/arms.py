@@ -409,6 +409,28 @@ def read_genes(path, chrom, start, rlen):
     return out
 
 
+def run_outcomes(a):
+    """Every arm's panel under one rule, with every answer the reads could give, through the readout's own checks."""
+    chrom, start, R, _ = split_source(read_fasta(a.source), a.region_start)
+    genes = read_genes(a.genes, chrom, start, len(R))
+    with open(a.rule) as fh:
+        rule = copy_evidence.Rule(**json.load(fh))
+    fasta = lambda p: tuple(read_fasta(p).values()) if p else ()  # noqa: E731
+    bad, _, ex, cov = matched(a.source, a.exports, a.region_start)
+    res = {"schema_version": schema.SCHEMA_VERSION, "rule_sha256": rule.digest(), "not_matched": [list(b) for b in bad], "arms": {}}
+    for arm in ex:
+        arm_id = arm + "+" if arm + "+" in schema.ARMS else arm
+        row = dict(schema_version=schema.SCHEMA_VERSION, run_id="outcomes", specimen_key="none", arm=arm_id, replicate=0)
+        tried, problems = copy_evidence.outcomes(R, chrom, start, genes, ex[arm], rule, row, covered=cov[arm],
+                                                 controls=fasta(a.controls), convertible=fasta(a.convertible))
+        res["arms"][arm_id] = {"answers_tried": tried, "problems": problems}
+    with open(a.out, "w") as fh:
+        json.dump(res, fh, indent=1)
+    n = len(bad) + sum(len(x["problems"]) for x in res["arms"].values())
+    print(f"outcomes: {len(ex)} arms, {n} problems; see {a.out}")
+    raise SystemExit(1 if n else 0)
+
+
 def run_readout(a):
     bad, counts, ex, cov = matched(a.source, a.exports, a.region_start)
     os.makedirs(a.out_dir, exist_ok=True)
@@ -737,13 +759,20 @@ def main(argv=None):
         o.add_argument(x, required=True)
     for x in ("--controls", "--background", "--background-kmers", "--wanted", "--convertible"):
         o.add_argument(x)
-    for p in (d, r, e, o):
+    c = sub.add_parser("outcomes")
+    for x in ("--exports", "--genes", "--rule", "--out"):
+        c.add_argument(x, required=True)
+    for x in ("--controls", "--convertible"):
+        c.add_argument(x)
+    for p in (d, r, e, o, c):
         p.add_argument("--source", required=True); p.add_argument("--region-start", type=int)
     for p in (d, r):
         p.add_argument("--out", required=True); p.add_argument("--export", type=pair, action="append", required=True)
     a = ap.parse_args(argv)
     if a.cmd == "readout":
         return run_readout(a)
+    if a.cmd == "outcomes":
+        return run_outcomes(a)
     if a.cmd == "export":
         arms = a.arms.split(",")
         if set(arms) - set(PRESETS) or len(set(arms)) != len(arms):
