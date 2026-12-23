@@ -1,0 +1,65 @@
+# Gene benchmark: how the pilot will be read (B09, gate G2)
+
+Written on 23 December 2026, before any pilot call existed. The cutoffs are Claude's proposals. Khoa has not approved them, and any later change gets a date and a reason here.
+
+The pilot tests four people per locus, on two graph builds. Four people cannot show that B+ is better than A+. The checks below therefore ask whether the comparison works at all: did everything finish, are there enough claims to judge, how many are wrong, how much is found, and does a second build give the same answer. How large the gain is decides nothing.
+
+SMN and CYP2D6 are read separately, each with small variants on both of its genes. Terms are those of [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md).
+
+## Before the test people are read
+
+The four thresholds people come first, with the [steps written for them](FRONTIER_GENE_ARMS.md#who-sets-the-thresholds).
+
+| Result | What follows at that locus |
+|---|---|
+| A rule is chosen | The test people are read with it |
+| No rule, and none of the nine has 60 judged claims in each of A+, B+ and C+ | **Exploratory.** There is too little evidence to judge errors |
+| No rule, although at least one has enough claims | **Back to development.** The readout makes too many errors |
+
+Without a rule the test people are not read, and B02 keeps their reference closed. They can then still serve once, after a repair. The minimum of 60 and the 5% are not changed after the calls are seen.
+
+## The checks on the test people
+
+`calibrate.py gate` computes them. Values are means over the two builds unless stated otherwise.
+
+| Check | Passes when | Otherwise | Why this cutoff |
+|---|---|---|---|
+| Every cell finished | each person, arm and build has a result for A+, B+ and C+ | Back to development | A failed run is not a missing person. It may be repeated once with the same code and input, and both attempts are reported |
+| Enough claims | A+ and B+ each have at least 60 judged claims on each build | Exploratory | The same minimum as for the rule. The two error checks are then not judged |
+| Errors | at most 10% of the judged claims of A+, and of B+, are wrong | Back to development | With 60 to 110 independent claims, a true rate of 5% fails 1 to 3% of the time, and one of 15% fails 82 to 91% |
+| Added errors | the error share of B+ is at most 5 points above that of A+ | Back to development | The same ceiling as for the harm limits |
+| Recovery | A+ or B+ finds at least half of the present variants on the correct copy, as a mean over people | Back to development | Below that, the comparison is about a minority of the variants |
+| Everyone gets an answer | each person has at least one variant on the correct copy, in A+ or B+ | Back to development | A kind of person for whom the readout never works would otherwise hide in the mean |
+| Equal loss of panel copies | the part of the panel's gene copies that the readout must treat as unknown differs by at most 5 points between A and B | Back to development, see below | A gap as large as the gain the study could show may produce that gain by itself |
+| Stable over builds | the mean change in B+ minus A+ from one build to the other is at most 5 points | Back to development | Above that, one graph is not enough, and a rule for combining builds has to be written first |
+| Some gain | B+ minus A+ is above zero, as a mean over people and builds | Hold | See below |
+
+If several checks fail, all of them are reported and the strictest outcome counts: back to development, then exploratory, then hold.
+
+**Panel copies lost by one arm.** Path-walk does not compare a haplotype outside its main strand, so B may lose many SMN copies there. The readout treats those parts as unknown. Deconstruction leaves other parts open. A difference above 5 points in either direction stops the locus until B07 has named the cause. If it is a fault in the code, the repaired export becomes a new version of that arm and needs a new pilot. If it is how the method normally works, the locus may go on: the loss is then a real part of the comparison and is reported beside every result.
+
+**A gain of zero or below.** The normal approximation used for the study size puts the standard error of a four-person mean near 3 points, and probably too low. With a true gain of 5 points, four people would still show zero or less about 5% of the time; with 2.9 points, about 17%. Zero or less is therefore a warning and no proof. The locus is on hold until Khoa chooses to keep the question, change it or call it exploratory. Results on test people are not used to look for a setting that turns the sign.
+
+A gain above zero is no proof either. It passes this check and is reported with all four people's wins, losses and ties. No interval is given.
+
+If the thresholds step names different rules for the arms, the joint rule decides. The checks are also run with the other rules. If B+ minus A+ is above zero under one and not under another, the gain depends on the setting and the locus is on hold.
+
+## What each outcome means
+
+| Outcome | What it allows |
+|---|---|
+| **Go on** | The locus may be written into a protocol for Khoa to approve. It opens no final case |
+| **Hold** | Nothing is frozen until Khoa decides |
+| **Exploratory** | Results may be described and compared, with no claim of added value |
+| **Back to development** | The cause is found and repaired on development people. The test people have then been seen and cannot test the repair. B02 finds 38 people who qualify for the pilot, and 28 are in it, so at most 10 are left |
+
+## What gate G2 still needs after "go on"
+
+1. Khoa's approval of the margins and limits in [FRONTIER_GENE_DECISIONS.csv](FRONTIER_GENE_DECISIONS.csv). The pilot's rerun noise comes from four families and fills in none of them.
+2. A study size that is still worthwhile. The family simulation is run again with the way the arms disagree at this locus. If the smallest gain that the confirmed families can show is above 5 points, the question goes back to Khoa, who kept it on the basis of 4 to 5.
+3. Confirmed eligible families. So far nobody is confirmed; at most 59 people are possible for SMN and 132 for CYP2D6.
+4. A reference independent of the reads that the arms use. The pilot's is not.
+5. Both reviewers passing control packets made from real reads. Their results are labelled "AI-reviewed".
+6. A signed registration (B10).
+
+B+ against C+ is reported at both loci and decides nothing here. If C+ does as well, the plan prefers it, because it is simpler. A claim that they are equal needs its own margin, which is not set.

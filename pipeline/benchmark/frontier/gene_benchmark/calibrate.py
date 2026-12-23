@@ -21,6 +21,9 @@
     calibrate.py readout OUT.json k31m2=BUNDLE.json [k51m3=BUNDLE.json ...] [--endpoint E]
         The same development donors read with several candidate rules of the readout: counts per arm, and the rule that
         "Who sets the thresholds" in FRONTIER_GENE_ARMS.md selects, for the three arms together and for each alone.
+    calibrate.py gate BUNDLE.json RERUN.json OUT.json --unknown A=SHARE B=SHARE [--endpoint E]
+        The pilot's test people on both graph builds, read by docs/frontier/FRONTIER_GENE_PILOT_GATE.md. SHARE is the
+        part of the panel's gene copies that the readout had to treat as unknown for that arm.
 
 How each number turns into a rule is fixed in docs/frontier/FRONTIER_GENE_SCORING.md, "How the open rules are chosen".
 Development people only: no command may see a final case. DONORS.json has one row per person without a name and stays
@@ -45,6 +48,8 @@ FAMILIES = (5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 59, 60)
 FLOOR = {"effect": 0.01, "wrong_copy": 0.01, "lost_coverage": 0.01, "false_calls": 0.1}   # smallest margin or limit used
 CEILING = {"wrong_copy": 0.05, "lost_coverage": 0.05, "false_calls": 0.5}   # a noisier harm gets no limit
 READOUT_ARMS, JUDGED, ERRORS, TIE = ("A+", "B+", "C+"), 60, 0.05, 0.02   # claims per arm, error share, recovery
+GATE = {"error_share": 0.10, "added_errors": 0.05, "recovery": 0.50, "unknown_difference": 0.05, "rerun_noise": 0.05}
+OUTCOMES = ("go_on", "hold", "exploratory", "development")   # the last one that any check gives is the result
 WINDOW, EDGE = 10_000, 1_000   # bp; windows are cut only where no record lies within EDGE
 
 
@@ -315,6 +320,45 @@ def readout(bundles, e):
             "choice_of_each_arm": {a: pick(rules, (a,)) for a in READOUT_ARMS}}
 
 
+def gate(b, again, unknown, e):
+    """The pilot's checks and their joint result. No check looks at how large a gain is, only whether there is one."""
+    x, y = b["protocol"]["contrast"]
+    match.must(set(unknown) == {x[0], y[0]} and all(0 <= v <= 1 for v in unknown.values()),
+               f"--unknown needs one share each for {y[0]} and {x[0]}")
+    noise, builds = limits(b, again, e)["noise"], (b, again)
+    seen, cells = [reading(z, e) for z in builds], [r for z in builds for r in z["execution"] if r["endpoint"] == e]
+    diffs = [contrast(z, e) for z in builds]
+    n = len(diffs[0][0]["effect"])
+    match.must(n, "no person has a present change with a known copy")
+
+    def mean(arm, field):
+        v = [s[arm][field] for s in seen]
+        return None if None in v else sum(v) / len(v)
+    errors = {a: mean(a, "error_share") for a in (x, y)}
+    answered = {s for _, per, _ in diffs for s, vs in per.items() if any(v[a] in score.CORRECT for v in vs for a in (x, y))}
+    gain = sum(sum(d["effect"].values()) / n for d, _, _ in diffs) / 2
+    checks = []
+
+    def check(name, value, ok, outcome):   # ok is None when the claims are too few to say
+        checks.append({"check": name, "value": value, "result": "not_judged" if ok is None else "go_on" if ok else outcome})
+    judged = min(s[a]["judged"] for s in seen for a in (x, y))
+    enough = judged >= JUDGED
+    check("cells_that_did_not_finish", bad := sum(r["status"] != "called" for r in cells), not bad, "development")
+    check("fewest_judged_claims", judged, enough, "exploratory")
+    check("error_share", errors, max(errors.values()) <= GATE["error_share"] + 1e-9 if enough else None, "development")
+    check("added_errors", errors[x] - errors[y] if enough else None,
+          errors[x] - errors[y] <= GATE["added_errors"] + 1e-9 if enough else None, "development")
+    recovery = {a: mean(a, "recovery") for a in (x, y)}
+    check("recovery", recovery, max(recovery.values()) >= GATE["recovery"] - 1e-9, "development")
+    check("people_without_a_correct_variant", n - len(answered), len(answered) == n, "development")
+    check("unknown_panel_share", unknown,
+          abs(unknown[x[0]] - unknown[y[0]]) <= GATE["unknown_difference"] + 1e-9, "development")
+    check("rerun_noise", noise["effect"]["estimate"], noise["effect"]["estimate"] <= GATE["rerun_noise"] + 1e-9, "development")
+    check("gain", gain, gain > 1e-9, "hold")
+    return {"endpoint": e, "people": n, "checks": checks, "arms": seen, "noise": noise,
+            "result": max((c["result"] for c in checks if c["result"] != "not_judged"), key=OUTCOMES.index)}
+
+
 # ---- number of families ----
 
 def gain(d):
@@ -421,6 +465,10 @@ def main(argv=None):
     r = sub.add_parser("readout")
     r.add_argument("out"), r.add_argument("bundles", nargs="+", metavar="RULE=BUNDLE.json")
     r.add_argument("--endpoint", default="smn.small_variant")
+    g = sub.add_parser("gate")
+    g.add_argument("bundle"), g.add_argument("rerun"), g.add_argument("out")
+    g.add_argument("--unknown", nargs=2, metavar="ARM=SHARE", required=True)
+    g.add_argument("--endpoint", default="smn.small_variant")
     a = p.parse_args(argv)
 
     def load(path):
@@ -442,6 +490,9 @@ def main(argv=None):
     elif a.cmd == "readout":
         match.must(len({x.partition("=")[0] for x in a.bundles}) == len(a.bundles), "a rule is given twice")
         res = readout({n: load(path) for n, _, path in (x.partition("=") for x in a.bundles)}, a.endpoint)
+    elif a.cmd == "gate":
+        unknown = {arm: float(v) for arm, _, v in (z.partition("=") for z in a.unknown)}
+        res = gate(load(a.bundle), load(a.rerun), unknown, a.endpoint)
     elif a.cmd == "donors":
         res = donors(load(a.bundle), a.endpoint)
     else:
