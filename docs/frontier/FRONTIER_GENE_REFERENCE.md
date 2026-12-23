@@ -57,6 +57,12 @@ CYP2D6 (chr22:42,126,498-42,130,810) sits in a duplicated block with 3,307 bp to
 
 A copy is named from the gene of origin of its two ends, 5' first. Different ends give a hybrid, `CYP2D6::CYP2D7` or `CYP2D7::CYP2D6`. A copy that is not spanned, or has an undecided end, stays unnamed.
 
+An end is the last 500 bases of the gene and the 500 bases beside it. It belongs to the gene whose GRCh38 sequence fits it with at least 10 fewer differences. GRCh38's two genes differ at 37 places at the 5' end and 23 at the 3' end.
+
+These limits were set on 23 December 2026 from how the copies look in people the project had already used, before any CYP2D6 variant was counted. On 148 anchored haplotypes with 316 copies, every end is decided. At the 3' end the better gene leads by at least 15 places, at the 5' end by at least 21. 149 copies have both ends from CYP2D6 and 148 both from CYP2D7. The other 19 start as CYP2D6 and end as CYP2D7, and all of them are annotated as CYP2D6. The flanks separate the genes here, unlike the upstream flank of SMN.
+
+A small variant is counted on a copy with both ends from one gene, against that gene. A hybrid is reported as a hybrid and adds no small variants, because its differences follow from its structure. A copy that has only its last exon from CYP2D7 but a CYP2D6 flank can leave the 3' end undecided, and none was seen.
+
 Unnamed copies remain in the results as unresolved. Removing them would make the hardest donors disappear.
 
 ## Where a change can be called absent
@@ -150,7 +156,7 @@ These are not eligible donors. Permission, sample identity, kinship and label re
 
 ## How many variants one person has
 
-[`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated SMN copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner.
+[`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner.
 
 A variant is usable when it is shorter than 50 bases, lies outside the repeat mask, has no Flagger or NucFlag mark (including NucFlag's HET mark), and lies where Flagger could judge with HiFi or ONT. The count has two known gaps. It does not check read depth, whose threshold is not set, or the copy total against an independent measurement.
 
@@ -167,7 +173,40 @@ Nobody reached 100. Counting every difference, including those in repeats and un
 
 Of the 184 copies on 103 anchored haplotypes, 113 were named SMN1, 70 SMN2 and one stayed unnamed. The place on the chromosome pointed to the other gene for 35 copies, and the exon 7 base did for 8. Three SMN2 copies have the same 6,310-base deletion, which removes the exon 7 base.
 
+### CYP2D6
+
+Run the same day at commit f2dd227 ([`cyp2d6_variant_count.json`](../results/gene_benchmark/cyp2d6_variant_count.json)). 74 of the 78 people had both haplotypes anchored at 20 kb, against 38 for SMN.
+
+| Gene | Minimum | Quartiles | Maximum | None | At least 10 | At least 30 | At least 100 |
+|---|---|---|---|---|---|---|---|
+| CYP2D6 | 0 | 9, 12, 16.75 | 26 | 8 | 53 | 0 | 0 |
+| CYP2D7 | 0 | 25.25, 31.5, 34 | 42 | 4 | 62 | 44 | 0 |
+| Both | 0 | 40, 43, 49 | 67 | 4 | 62 | 60 | 0 |
+| Both, without bases that only match the other gene | 0 | 24, 26.5, 32 | 43 | 4 | 61 | 22 | 0 |
+
+Most of these variants lie on CYP2D7, which does not make a working enzyme. On CYP2D6 the median is 12, and 7 once bases that only match CYP2D7 are left out. The four people with no usable variant at either gene have copies that Flagger could not judge. Four of the eight without a usable CYP2D6 variant have no difference from GRCh38 there at all.
+
+Every copy was named. 12 people carry a hybrid that starts as CYP2D6 and ends as CYP2D7, 19 copies in all. The same run repeated the SMN count and gave the same numbers.
+
+### Limits of both counts
+
 These people were chosen for this project's panels. They are not a random sample, and the candidates may differ.
+
+## Who takes part in the development pilot
+
+This rule was written on 23 December 2026, before it was applied. [`pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/pilot.py) carries it out. It uses only people the project has already used, and it does not look at how many variants they have.
+
+1. A person qualifies when both haplotypes are anchored at 20 kb at both loci, so the same people serve SMN and CYP2D6.
+2. At each locus a person is routine when there are two copies of each gene, all are named, no SMN copy has the other gene's exon 7 base, and no copy has a change of 50 bases or more. Everyone else is difficult. A person with a copy that Flagger could not fully judge is set aside for this step, because an absent change could not be told there.
+3. That gives four groups: routine or difficult for SMN, combined with routine or difficult for CYP2D6. One test person comes from each group, so each locus gets two routine and two difficult people. A second person from each group is kept for setting thresholds.
+4. Test and threshold people need public high-coverage short reads from the 1000 Genomes Project. Nobody whose CYP2D6 labels or SMN calls were read during software checks can take these roles.
+5. The graph panel is up to 20 other people who qualify under point 1. Those set aside in point 2 may be in it.
+6. No two people in the pilot, in any role, belong to the same family. Families come from the 1000 Genomes pedigree, and uncertain relationships count as related.
+7. Within each step, people are taken in the order of a keyed digest of their ID, which nobody can predict or adjust without the custodian's key. A group with too few people is reported and not filled from another group.
+
+Applied on 23 December 2026: 38 people qualify under point 1. By SMN and CYP2D6 group, 9 are routine at both, 2 are difficult only at CYP2D6, 14 only at SMN, and 6 at both. Seven were set aside under point 2. All four test places, all four threshold places and the 20 panel places were filled, from 28 families. None of the 28 is a candidate for the final evaluation or a known relative of one.
+
+The pilot has no independent reference. Its answers come from the same assemblies that other people of this kind contribute to the panel, so it can measure cost, failures and thresholds, and it cannot support a claim about accuracy.
 
 ## Limits and open questions
 
