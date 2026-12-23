@@ -169,13 +169,40 @@ def test_genes_on_opposite_strands_are_compared_base_for_base():
     assert (v["ref"], v["alt"], v["strand"]) == (rc(G2[NEAR]), rc(other(G2[NEAR])), "-")
 
 
-def test_a_copy_the_export_cannot_describe_is_dropped_not_read_as_reference():
+def test_what_the_export_leaves_open_is_unknown_in_that_copy_and_not_read_as_reference():
+    ex = export([snv(S1, NEAR)], [snv(S1, FAR)])
+    ex[("P", "2")]["missing"] = [(S1 + NEAR, S1 + NEAR + 1)]
+    copies, units, n = ce.panel_hypotheses(R, GENES, ex, 31)
+    assert (n["copies_dropped"], n["copies_used"], n["copies_partly_unknown"], n["unknown_bp"]) == (0, 4, 1, 1)
+    assert {u[1] - S1 for u in units} == {NEAR, FAR}          # the rest of the copy still gives its variant
+    gap = next(c for c in copies if "N" in c.seq)
+    assert gap.seq[NEAR] == "N" and gap.seq.count("N") == 1
+    both = [change(G1, NEAR)[NEAR - 9:NEAR + 22], G1[NEAR - 9:NEAR + 22]]   # it may carry either base
+    assert ce.kmers(both[0], 31) | ce.kmers(both[1], 31) <= gap.maybe
+    m = ce.Markers(copies, 31, 0.9)
+    assert all(gap.key in m.copies.get(x, [gap.key]) for y in both for x in ce.kmers(y, 31))
+
+
+def test_a_copy_is_dropped_only_when_nothing_is_known_about_it():
+    one = export([snv(S1, NEAR)])
+    use = lambda **kw: {x: v for x, v in ce.panel_hypotheses(R, GENES, one, 31, **kw)[2].items() if v}  # noqa: E731
+    assert use(covered={("P", "1"): [(0, S1 + L)]}) == {"copies_dropped": 3, "copies_used": 1}
+    half = [(0, S1 + 1000), (S1 + 500, S1 + 900), (S1 + 3000, len(R))]
+    assert use(covered={("P", "1"): half}) == {"copies_dropped": 2, "copies_used": 2, "copies_partly_unknown": 1, "unknown_bp": 2000}
+    one[("P", "1")]["calls"] = [(S1 - 50, S1 + L + 50, R[S1 - 50:S1 + L + 50], R[S1 - 50])]   # the whole gene deleted
+    assert use() == {"copies_dropped": 1, "copies_used": 3}
+
+
+def test_missing_genotypes_elsewhere_in_the_gene_do_not_change_the_answer():
+    mols = sample(at([G1, G1], NEAR), [G2, G2])
     ex = export([snv(S1, NEAR)])
-    ex[("P", "2")]["missing"] = [(S1 + 10, S1 + 11)]
-    copies, units, n = ce.panel_hypotheses(R, GENES, ex)
-    assert n["copies_dropped"] == 1 and n["copies_used"] == 3 and len(units) == 1
-    _, _, n = ce.panel_hypotheses(R, GENES, export([snv(S1, NEAR)]), covered={("P", "1"): [(0, S1 + L)]})
-    assert n["copies_dropped"] == 3
+    full = run(ex, mols)[0]
+    ex[("P", "1")]["missing"] = [(S1 + 3000, S1 + 3400), (S1 + 100, S1 + 101)]
+    ex[("P", "2")]["missing"] = [(S2 + 200, S2 + 900)]
+    assert run(ex, mols)[0] == full
+    ex[("P", "1")]["missing"] = [(S1 + NEAR + 1, S1 + NEAR + 40)]   # nothing is known right beside the change
+    got, rep, _ = run(ex, mols)
+    assert got == {} and rep["panel"]["calls_beside_unknown"] == 1
 
 
 def test_kmers_found_elsewhere_in_the_genome_stop_being_evidence():

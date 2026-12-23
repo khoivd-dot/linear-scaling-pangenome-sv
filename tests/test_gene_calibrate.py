@@ -163,3 +163,58 @@ def test_donor_rows_have_no_names_and_one_person_per_family():
     out = calibrate.donors(two_builds()[1], kit.E)
     assert out["effect"] == [{"pairs": [1, 0, 0, 1]}, {"pairs": [1, 0, 1, 0]}]
     assert out["false_calls"] == [{"value": 1}, {"value": 0}]
+
+
+THREE = ("A+", "B+", "C+")
+
+
+def test_readout_judges_claims_only_where_the_mask_is_open():
+    ref = [kit.truth("u1", "SMN1", kit.var("SMN1", 50)), kit.truth("u2", "SMN1", kit.var("SMN1", 200)),
+           kit.truth("u3", "SMN1", kit.var("SMN1", 50), s="s2"), kit.truth("u4", "SMN1", kit.var("SMN1", 200), s="s2")]
+    calls = []
+    for a in THREE:
+        calls += [kit.call("c1", "SMN1", kit.var("SMN1", 50), arm=a),                # correct, mask open
+                  kit.call("c2", "SMN2", kit.var("SMN2", 200), arm=a),               # wrong copy
+                  kit.call("c3", "SMN1", kit.var("SMN1", 500), arm=a),               # false call
+                  kit.call("c4", "SMN1", kit.var("SMN1", 50), s="s2", arm=a),        # correct, but this person has no mask
+                  kit.call("c5", "SMN2", kit.var("SMN2", 200), s="s2", arm=a)]       # wrong, and nobody can tell
+    b = kit.bundle(ref, calls, specimens=("s1", "s2"), arms=THREE)
+    b["masks"][1]["intervals"] = []
+    got = calibrate.reading(b, kit.E)["B+"]
+    assert got["claims"] == {"contradicted": 1, "correct": 1, "outside_mask": 1, "unresolved": 1, "wrong_copy": 1}
+    assert (got["judged"], got["people"], got["recovery"]) == (3, 2, 0.5)
+    assert got["error_share"] == pytest.approx(2 / 3)
+    b["protocol"]["partition"] = "final"
+    with pytest.raises(ValueError, match="development"):
+        calibrate.reading(b, kit.E)
+
+
+def test_an_over_placed_call_is_one_error():
+    ref = [kit.truth("u1", "SMN1", kit.var("SMN1", 50))]
+    calls = [kit.call(f"c{g}", g, kit.var(g, 50), arm=a) for a in THREE for g in ("SMN1", "SMN2")]
+    got = calibrate.reading(kit.bundle(ref, calls, arms=THREE), kit.E)["A+"]
+    assert got["claims"] == {"contradicted": 1, "correct": 1} and got["recovery"] == 0
+
+
+def test_readout_rule_is_picked_as_written():
+    def rule(recovery, errors=0.02, judged=100, **other):
+        arm = {"judged": judged, "people": 4, "error_share": errors, "recovery": recovery}
+        return {a: dict(arm, **other.get(a[0], {})) for a in THREE}
+    rules = {"k31m2": rule(0.70), "k51m2": rule(0.80), "k51m3": rule(0.79), "k71m4": rule(0.81),
+             "k31m3": rule(0.95, errors=0.06), "k31m4": rule(0.95, C={"judged": 59})}
+    assert calibrate.pick(rules, THREE) == "k51m3"      # within 2 points of 0.81: the smallest k, then more molecules
+    assert calibrate.pick(rules, ("B+",)) == "k31m4"    # B+ alone has enough claims there
+    assert calibrate.pick({"k31m2": rule(0.9, errors=0.051)}, THREE) is None
+    # the mean over the arms decides, so one arm may be above 5%
+    assert calibrate.pick({"k31m2": rule(0.9, errors=0.04, A={"error_share": 0.07})}, THREE) == "k31m2"
+
+
+def test_readout_command(tmp_path):
+    ref = [kit.truth("u1", "SMN1", kit.var("SMN1", 50))]
+    b = kit.bundle(ref, [kit.call("c1", "SMN1", kit.var("SMN1", 50), arm=a) for a in THREE], arms=THREE)
+    (tmp_path / "b.json").write_text(json.dumps(b))
+    calibrate.main(["readout", str(tmp_path / "o.json"), f"k31m2={tmp_path / 'b.json'}", f"k51m2={tmp_path / 'b.json'}"])
+    out = json.loads((tmp_path / "o.json").read_text())
+    assert out["choice"] is None and out["rules"]["k31m2"]["A+"]["judged"] == 1     # one claim is far below 60
+    with pytest.raises(ValueError, match="k51m3"):
+        calibrate.main(["readout", str(tmp_path / "o.json"), f"first={tmp_path / 'b.json'}"])

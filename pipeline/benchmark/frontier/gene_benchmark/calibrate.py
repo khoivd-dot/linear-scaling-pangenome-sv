@@ -18,6 +18,9 @@
         "false_calls": [{"value": B+ minus A+}, ...]}
     calibrate.py limits BUNDLE.json RERUN.json OUT.json [--endpoint E]
         The same development donors scored with two graph builds: rerun noise, and the margin and limits it gives.
+    calibrate.py readout OUT.json k31m2=BUNDLE.json [k51m3=BUNDLE.json ...] [--endpoint E]
+        The same development donors read with several candidate rules of the readout: counts per arm, and the rule that
+        "Who sets the thresholds" in FRONTIER_GENE_ARMS.md selects, for the three arms together and for each alone.
 
 How each number turns into a rule is fixed in docs/frontier/FRONTIER_GENE_SCORING.md, "How the open rules are chosen".
 Development people only: no command may see a final case. DONORS.json has one row per person without a name and stays
@@ -28,6 +31,7 @@ import collections
 import json
 import os
 import random
+import re
 import sys
 import time
 
@@ -40,6 +44,7 @@ GAINS = [g / 100 for g in range(2, 51)]
 FAMILIES = (5, 8, 10, 12, 15, 20, 25, 30, 40, 50, 59, 60)
 FLOOR = {"effect": 0.01, "wrong_copy": 0.01, "lost_coverage": 0.01, "false_calls": 0.1}   # smallest margin or limit used
 CEILING = {"wrong_copy": 0.05, "lost_coverage": 0.05, "false_calls": 0.5}   # a noisier harm gets no limit
+READOUT_ARMS, JUDGED, ERRORS, TIE = ("A+", "B+", "C+"), 60, 0.05, 0.02   # claims per arm, error share, recovery
 WINDOW, EDGE = 10_000, 1_000   # bp; windows are cut only where no record lies within EDGE
 
 
@@ -237,6 +242,79 @@ def limits(b, again, e):
     return out
 
 
+def reading(b, e):
+    """{arm: counts} of one readout rule. A claim is judged only where the donor's mask is open on the copy it names:
+    elsewhere a right claim could still be confirmed but a wrong one could not, and errors would look too rare."""
+    match.must(b["protocol"]["partition"] == "development", "calibration may only read development donors")
+    match.must(set(READOUT_ARMS) <= set(b["protocol"]["plan"].get(e, ())), f"the plan needs {READOUT_ARMS} for {e}")
+    ledger = [r for r in score.score(b)[1] if r["endpoint"] == e]
+    known = {(r["specimen_key"], r["unit_key"]) for r in b["reference"]
+             if r["endpoint"] == e and r["value"] == "present" and r["copy_key"]}
+    wins = score.load_windows(b["windows"])
+    preds = {(r["specimen_key"], r["arm"], r["prediction_key"]): r for r in b["prediction"]
+             if r["endpoint"] == e and r["replicate"] == b["protocol"]["replicate"]}
+    masks = collections.defaultdict(list)
+    for m in b["masks"]:
+        if m["endpoint"] == e:
+            masks[m["specimen_key"]] += m["intervals"]
+
+    def is_open(s, p):
+        w, at = next((w, at) for w in wins.values() for at in [match.locate(p["variant"], w)] if at)
+        for c in [p["copy_key"]] if p["copy_key"] else w:
+            change = match.transfer(match.trim(w[at], p["variant"]), w[at], w[c]) if c in w else None
+            if change is None:
+                if p["copy_key"]:
+                    return False
+                continue   # an open claim cannot mean a copy on which the change does not exist
+            lo, hi = match.span(w[c].seq, change)
+            if not any(x == w[c].contig and a <= w[c].start + lo and w[c].start + hi <= z
+                       for x, a, z in score.merged(masks[s])):
+                return False
+        return True
+    out = {}
+    for arm in READOUT_ARMS:
+        n, right = collections.Counter(), collections.defaultdict(list)
+        for r in (r for r in ledger if r["arm"] == arm):
+            s = r["specimen_key"]
+            if r["class"] in score.CLAIM:
+                kind = score.CLAIM[r["class"]]
+                n[kind if kind == "unresolved" or all(is_open(s, preds[(s, arm, k)]) for k in r["prediction_keys"])
+                  else "outside_mask"] += 1
+            for t in r["truth_keys"]:
+                if (s, t) in known:
+                    right[s].append(r["class"] in score.CORRECT)
+        judged = n["correct"] + n["wrong_copy"] + n["unassigned"] + n["contradicted"]
+        out[arm] = {"claims": dict(sorted(n.items())), "judged": judged, "people": len(right),
+                    "error_share": (n["wrong_copy"] + n["contradicted"]) / judged if judged else None,
+                    "recovery": sum(sum(v) / len(v) for v in right.values()) / len(right) if right else None}
+    return out
+
+
+def pick(rules, arms):
+    """The written rule: enough judged claims and few errors, then recovery, then the smallest k and most molecules."""
+    def mean(name, field):
+        return sum(rules[name][a][field] for a in arms) / len(arms)
+    ok = [n for n, r in rules.items() if all(r[a]["judged"] >= JUDGED and r[a]["people"] for a in arms)
+          and mean(n, "error_share") <= ERRORS + 1e-9]
+    best = max((mean(n, "recovery") for n in ok), default=None)
+
+    def order(name):
+        k, molecules = map(int, re.findall(r"\d+", name))
+        return k, -molecules
+    return min((n for n in ok if mean(n, "recovery") >= best - TIE - 1e-9), key=order, default=None)
+
+
+def readout(bundles, e):
+    match.must(bundles and all(re.fullmatch(r"k\d+m\d+", n) for n in bundles), "name each rule like k51m3")
+    one = next(iter(bundles.values()))
+    for k in ("cohort", "reference", "masks", "windows"):
+        match.must(all(sorted(map(str, b[k])) == sorted(map(str, one[k])) for b in bundles.values()),
+                   f"the rules differ in {k}")
+    rules = {n: reading(b, e) for n, b in bundles.items()}
+    return {"endpoint": e, "rules": rules, "choice": pick(rules, READOUT_ARMS),
+            "choice_of_each_arm": {a: pick(rules, (a,)) for a in READOUT_ARMS}}
+
+
 # ---- number of families ----
 
 def gain(d):
@@ -340,6 +418,9 @@ def main(argv=None):
         for name in (*files, "out"):
             q.add_argument(name)
         q.add_argument("--endpoint", default="smn.small_variant")
+    r = sub.add_parser("readout")
+    r.add_argument("out"), r.add_argument("bundles", nargs="+", metavar="RULE=BUNDLE.json")
+    r.add_argument("--endpoint", default="smn.small_variant")
     a = p.parse_args(argv)
 
     def load(path):
@@ -358,6 +439,9 @@ def main(argv=None):
                    "COUNTS.json must be a list of whole numbers, not all 0")
         res = families(load(a.donors)[a.measure], a.measure, [counts] if counts else [None, *a.events], a.shrink,
                        a.margin, a.studies, a.reps, detect=a.detect)
+    elif a.cmd == "readout":
+        match.must(len({x.partition("=")[0] for x in a.bundles}) == len(a.bundles), "a rule is given twice")
+        res = readout({n: load(path) for n, _, path in (x.partition("=") for x in a.bundles)}, a.endpoint)
     elif a.cmd == "donors":
         res = donors(load(a.bundle), a.endpoint)
     else:

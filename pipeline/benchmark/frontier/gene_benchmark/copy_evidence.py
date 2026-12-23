@@ -165,7 +165,8 @@ class Rule:
 class Copy:
     key: str       # one copy sequence in the hypothesis, e.g. "SMN1.2"
     paralog: str   # its gene, a schema.COPY_KEYS value
-    seq: str
+    seq: str       # N where the export does not say what the copy carries
+    maybe: frozenset = frozenset()   # k-mers other copies of the gene have at those places: this one may have them too
 
 
 @dataclasses.dataclass(frozen=True)
@@ -225,7 +226,7 @@ class Markers:
         size = collections.Counter(self.gene.values())
         where = collections.defaultdict(set)
         for c in copies:
-            for x in kmers(c.seq, k):
+            for x in kmers(c.seq, k) | c.maybe:
                 where[x].add(c.key)
         self.copies, self.genes = {}, {}
         for x, ks in where.items():
@@ -296,12 +297,13 @@ def telling(events, k):
 def scan(molecules, wanted, k):
     """({molecule id: its wanted k-mers}, {molecule id: evidence group}, how often each wanted k-mer was read)"""
     hits, groups, depth = collections.defaultdict(set), {}, collections.Counter()
-    seen = {}
+    seen, either = {}, {y: x for x in wanted for y in (x, x.translate(COMP)[::-1])}   # both strands: no k-mer of a read is turned
     for m in molecules:   # a molecule given twice is one piece of evidence
         if groups.setdefault(m.id, m.evidence_group) != m.evidence_group:
             raise ValueError("one molecule id in two evidence groups")
         for s in m.seqs:
-            got = [x for x in kmer_list(s, k) if x in wanted]
+            u = s.upper()
+            got = [either[x] for i in range(len(u) - k + 1) if (x := u[i:i + k]) in either]
             if got and s not in seen.setdefault(m.id, set()):
                 seen[m.id].add(s)
                 hits[m.id].update(got); depth.update(got)
@@ -422,35 +424,74 @@ def lift(R, table, s, e, alt):
     return (pos[0] + 1, pos[-1], alt) if same else (pos[-1] + 1, pos[0], alt.translate(COMP)[::-1])
 
 
-def panel_hypotheses(R, genes, export, covered=None):
+def unknown_spans(g, x, spans):
+    """Where, inside gene g, the export does not say what a haplotype carries: missing, unphased or unresolved
+    genotypes, calls that reach across an end of the gene, and what lies outside `spans` when that is known."""
+    out = [y[:2] for f in ("missing", "unphased", "unusable") for y in x[f]]
+    out += [c[:2] for c in x["calls"] if c[0] < g.start < c[1] or c[0] < g.end < c[1]]
+    if spans is not None:
+        at = g.start
+        for a, b in [*sorted(spans), (g.end, g.end)]:
+            if at < a:
+                out.append((at, a))
+            at = max(at, b)
+    merged = []
+    for a, b in sorted((max(a, g.start), min(b, g.end)) for a, b in out if a < g.end and g.start < b):
+        if merged and a <= merged[-1][1]:
+            merged[-1][1] = max(b, merged[-1][1])
+        else:
+            merged.append([a, b])
+    return merged
+
+
+def panel_hypotheses(R, genes, export, k, covered=None):
     """(copies, {(gene, start, end, alt): {(left, right) flanks}}, counts) that one arm's export implies.
 
-    export: arms.read_export(). A panel haplotype gives a copy of a gene only where the export says what it carries:
-    a missing, unphased or unresolved genotype inside the gene, or a gene outside `covered`, drops that copy."""
-    seqs, units, n = {}, collections.defaultdict(set), collections.Counter(copies_dropped=0, copies_used=0, calls_skipped=0)
+    export: arms.read_export(). Where the export does not say what a panel haplotype carries, its copy holds N, and
+    Copy.maybe holds what the gene's other copies have there, so the gap never counts as evidence that the copy lacks
+    a k-mer. Only a copy that is unknown from end to end is dropped. Arms differ in how much they leave open, and
+    dropping a 28 kb copy for one missing genotype would turn that into a loss of whole copies."""
+    seqs, units = {}, collections.defaultdict(set)
+    n = collections.Counter(copies_dropped=0, copies_used=0, copies_partly_unknown=0, unknown_bp=0, calls_skipped=0,
+                            calls_beside_unknown=0)
     for g in genes:
-        seqs[(g.name, R[g.start:g.end])] = None   # GRCh38 is a hypothesis too
+        seqs[(g.name, R[g.start:g.end], frozenset())] = None   # GRCh38 is a hypothesis too
+        known, gaps_of = [[]], [[]]   # each haplotype's calls, with unknown stretches as N, and those stretches
         for hap, x in sorted(export.items()):
-            touch = lambda spans, g=g: any(a[0] < g.end and g.start < a[1] for a in spans)  # noqa: E731
-            calls = [c for c in x["calls"] if c[0] < g.end and g.start < c[1]]
-            spans = None if covered is None else covered.get(hap, [])
-            if (touch(x["missing"]) or touch(x["unphased"]) or touch(x["unusable"])
-                    or any(c[0] < g.start or c[1] > g.end for c in calls)
-                    or spans is not None and not any(a <= g.start and g.end <= b for a, b in spans)):
+            gaps = unknown_spans(g, x, None if covered is None else covered.get(hap, []))
+            if gaps == [[g.start, g.end]]:
                 n["copies_dropped"] += 1; continue
+            calls = [c for c in x["calls"] if g.start <= c[0] and c[1] <= g.end
+                     and not any(c[0] < b and a < c[1] for a, b in gaps)]
+            known.append(sorted(calls + [(a, b, R[a:b], "N" * (b - a)) for a, b in gaps], key=lambda c: c[:2]))
+            gaps_of.append(gaps)
+            n["copies_used"] += 1; n["copies_partly_unknown"] += bool(gaps)
+            n["unknown_bp"] += sum(b - a for a, b in gaps)
+        there = {}
+        for a, b in {tuple(y) for gaps in gaps_of for y in gaps}:
+            lo, hi = max(g.start, a - k + 1), min(g.end, b + k - 1)
+            there[(a, b)] = union(kmers(x, k) for x in {
+                compose(R, lo, hi, [c for c in calls if lo <= c[0] and c[1] <= hi])[0] for calls in known})
+        for calls, gaps in zip(known[1:], gaps_of[1:]):
             seq, used, skipped = compose(R, g.start, g.end, calls)
-            n["copies_used"] += 1; n["calls_skipped"] += len(skipped)
-            seqs[(g.name, seq)] = None
+            n["calls_skipped"] += len(skipped)
+            seqs[(g.name, seq, frozenset(union(there[tuple(y)] for y in gaps)))] = None
             shift = -g.start
             for c in used:
                 s, e, alt = trim(c[0], c[2], c[3])
                 at = s + shift
-                units[(g.name, s, e, alt)].add((seq[max(0, at - FLANK):at], seq[at + len(alt):at + len(alt) + FLANK]))
                 shift += len(c[3]) - len(c[2])
+                if "N" in alt:
+                    continue
+                left = seq[max(0, at - FLANK):at].rpartition("N")[2]
+                right = seq[at + len(alt):at + len(alt) + FLANK].partition("N")[0]
+                if min(len(left), len(right)) < EDGE:
+                    n["calls_beside_unknown"] += 1; continue
+                units[(g.name, s, e, alt)].add((left, right))
     num = collections.Counter()
     copies = []
-    for name, seq in seqs:
-        copies.append(Copy(f"{name}.{num[name]}", name, seq)); num[name] += 1
+    for name, seq, maybe in seqs:
+        copies.append(Copy(f"{name}.{num[name]}", name, seq, maybe)); num[name] += 1
     return copies, dict(units), dict(n)
 
 
@@ -492,7 +533,7 @@ def prepare(R, genes, export, rule, covered=None, controls=(), background=(), ba
     """Everything the readout looks for, before any read is opened. prepare(...)["wanted"], built without
     background_kmers, is the list to count genome-wide."""
     k = rule.k
-    copies, units, stats = panel_hypotheses(R, genes, export, covered)
+    copies, units, stats = panel_hypotheses(R, genes, export, k, covered)
     fams = families(R, genes, units)
     rest, at = [], 0
     for g in sorted(genes, key=lambda g: g.start):
