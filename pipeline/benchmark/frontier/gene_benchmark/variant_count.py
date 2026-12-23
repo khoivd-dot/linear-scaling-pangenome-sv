@@ -245,6 +245,43 @@ def sort_differences(locus, gene, diffs, unread, query_start, checks, repeats):
     return out
 
 
+def aligned(size, diffs, unread, start=0):
+    """[(ref position, query position, length)]: ungapped pieces of an alignment from differences()."""
+    out, r, q = [], 0, start
+    for p, a, b in sorted([(p, len(a), len(b)) for p, a, b in diffs if len(a) != len(b)]
+                          + [(s, e - s, e - s + change) for s, e, change in unread]) + [(size, 0, 0)]:
+        if p > r:
+            out.append((r, q, p - r))
+        r, q = p + a, q + p - r + b
+    return out
+
+
+def readable(locus, gene, diffs, unread, start, on_contig, good):
+    """Where on GRCh38 one copy was read and checked, as sorted intervals inside the gene.
+
+    on_contig: query position -> contig position. good: checked, unflagged contig intervals. A small insertion or
+    deletion with good bases on both sides does not interrupt an interval. Unread stretches, changes of SMALL bases or
+    more and changes that cross an end of the gene do.
+    """
+    lo, hi = locus["genes"][gene]
+    at0, pieces, along = lo - locus["flank"], [], on_contig(1) > on_contig(0)
+    for r, q, n in aligned(hi - lo + 2 * locus["flank"], diffs, unread, start):
+        s, e = sorted((on_contig(q), on_contig(q + n - 1)))
+        for t, f in reference.intersect([[s, e + 1]], good):
+            i, j = (t - s, f - s) if along else (e + 1 - f, e + 1 - t)
+            pieces.append([at0 + r + i, at0 + r + j])
+    spans = [(at0 + p, at0 + p + len(a), max(len(a), len(b)) < SMALL) for p, a, b in diffs if len(a) != len(b)]
+    small = {(s, e) for s, e, ok in spans if ok}
+    out = []
+    for s, e in sorted(pieces):
+        if out and (out[-1][1] == s or (out[-1][1], s) in small):
+            out[-1][1] = e
+        else:
+            out.append([s, e])
+    closed = [(s - 1, e + 1) for s, e, ok in spans if not ok or s < lo < e or s < hi < e]
+    return reference.subtract(reference.intersect(out, [[lo, hi]]), closed)
+
+
 def spread(values):
     """Minimum, quartiles, maximum, zeros and how many reach 10, 30 and 100. Fewer than 5 people: the size alone."""
     if len(values) < 5:
@@ -256,7 +293,8 @@ def spread(values):
 
 
 def haplotype(locus, donor, hap, min_unique, windows, repeats):
-    """{"reason", "copies": [(gene or None, naming reason, flags, differences)], "extra": copies not annotated}"""
+    """{"reason", "copies": [(gene or None, naming reason, flags, differences)], "extra": copies not annotated,
+    "readable": for each copy, where on GRCh38 it was read and checked}"""
     data = anchors.load(donor, hap)
     if not data:
         return {"reason": "missing_file", "copies": []}
@@ -283,6 +321,13 @@ def haplotype(locus, donor, hap, min_unique, windows, repeats):
         if inside("flagger_hifi", "flagger_ont", "nucflag"):
             return "flagged"
         return None if inside("mappable_hifi", "mappable_ont") else "not_checked"
+
+    def unflagged(role, a=lo, b=hi):
+        return reference.subtract([[a, b]], [(s, e) for s, e, _ in data[role].get(contig, []) if s < b and a < e])
+    good = [[lo, hi]]
+    for role in ("flagger_hifi", "flagger_ont", "nucflag"):
+        good = reference.intersect(good, unflagged(role))
+    good = reference.subtract(good, reference.intersect(unflagged("mappable_hifi"), unflagged("mappable_ont")))
     own, compared, contig_place, inverted = words(windows[first]), [], [], []
     for _, s, e in sorted(copies):
         s, e = max(lo, s - flank - 5000), min(hi, e + flank + 5000)
@@ -292,13 +337,14 @@ def haplotype(locus, donor, hap, min_unique, windows, repeats):
         compared.append(None if None in by_gene.values() else by_gene)
         contig_place.append(lambda q, s=s, e=e, along=along: s + q if along else e - 1 - q)
         inverted.append(sign is not None and along != (sign == "+"))
-    out = []
+    out, read = [], []
     for (gene, why, flags), by_gene, on_contig, turned in zip(
             name_copies(locus, compared, places or (None,) * len(copies)), compared, contig_place, inverted):
         diffs = sort_differences(locus, gene, *by_gene[gene], lambda q, f=on_contig: check(f(q)),
                                  repeats[gene]) if gene in locus["genes"] else []    # a hybrid is not one gene
         out.append((gene, why if by_gene else "ends_not_matched", flags + ["inverted"] * turned, diffs))
-    return {"reason": "passes", "direction": sign, "copies": out, "extra": found - len(copies)}
+        read.append(readable(locus, gene, *by_gene[gene], on_contig, good) if gene in locus["genes"] else [])
+    return {"reason": "passes", "direction": sign, "copies": out, "readable": read, "extra": found - len(copies)}
 
 
 def person(locus, min_unique, windows, repeats, donor):

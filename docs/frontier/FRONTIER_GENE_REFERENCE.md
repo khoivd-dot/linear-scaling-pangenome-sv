@@ -158,7 +158,7 @@ These are not eligible donors. Permission, sample identity, kinship and label re
 
 [`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner.
 
-A variant is usable when it is shorter than 50 bases, lies outside the repeat mask, has no Flagger or NucFlag mark (including NucFlag's HET mark), and lies where Flagger could judge with HiFi or ONT. The count has two known gaps. It does not check read depth, whose threshold is not set, or the copy total against an independent measurement.
+A variant is usable when it is shorter than 50 bases, lies outside the repeat mask, has no Flagger or NucFlag mark (including NucFlag's HET mark), and lies where Flagger could judge with HiFi or ONT. The count has two known gaps. It does not check read depth, whose threshold is not set, or the copy total against an independent measurement. (The totals were later compared with the people's short reads, see [First run](#first-run).)
 
 Run on 23 December 2026 at commit 2dd49eb, on Google Cloud ([`smn_variant_count.json`](../results/gene_benchmark/smn_variant_count.json)). Of 78 people, 38 had both haplotypes anchored at 20 kb. The table counts distinct usable variants in those 38, once per gene and person.
 
@@ -207,6 +207,59 @@ This rule was written on 23 December 2026, before it was applied. [`pilot.py`](.
 Applied on 23 December 2026: 38 people qualify under point 1. By SMN and CYP2D6 group, 9 are routine at both, 2 are difficult only at CYP2D6, 14 only at SMN, and 6 at both. Seven were set aside under point 2. All four test places, all four threshold places and the 20 panel places were filled, from 28 families. None of the 28 is a candidate for the final evaluation or a known relative of one.
 
 The pilot has no independent reference. Its answers come from the same assemblies that other people of this kind contribute to the panel, so it can measure cost, failures and thresholds, and it cannot support a claim about accuracy.
+
+## The reference for the development pilot
+
+Written on 23 December 2026, before any pilot person's reference was made. [`person_reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/person_reference.py) carries it out on the copies that `variant_count.py` reads and names. B06 confirmed that its scorer takes the format.
+
+**Windows.** Each locus has one window of two sequences, the GRCh38 spans of its two genes. They are aligned the same way as a person's copies. Only bases that the alignment pairs are treated as the same place, so a stretch it cannot read has no partner.
+
+**Changes.** There is one row for each change on each gene. Its dose is the number of physical copies that carry it, and `haplotypes` names those copies.
+
+| What the assembly shows | Row |
+|---|---|
+| The change on a copy without a flag, and every copy of the gene readable there | `resolved`, with its dose |
+| The same, but another copy is not readable there or the mask is closed | `partial`: present on this gene, dose unknown |
+| The change only in flagged or unchecked sequence | `unresolved` |
+| The change in the shared repeat mask | `out_of_scope` |
+| 50 bases or more, crossing an end of the gene, or on a hybrid copy | No row |
+
+**Mask.** A gene is open where all of its copies were read, checked and not flagged. It is closed in the repeat mask, at changes of 50 bases or more and at changes that cross an end of the gene. A gene the person does not have stays open, because any call on it is wrong. The whole locus is closed when a copy has no name or is a hybrid, when the annotation missed a copy, or when the copy total is in doubt.
+
+**Copy total.** The rules above ask for a measurement that the assembly did not contribute to. For the pilot it comes from the person's 1000 Genomes short reads:
+
+1. Take the 31-base words that occur once in each of the two GRCh38 genes, and count how often the reads hold each one. Reads mapped to the two genes, to 200 kb of single-copy sequence beside the SMN block and to the chromosome's alternate contigs are used, whatever their mapping quality.
+2. Twice the median count, divided by the median count of the words of the single-copy sequence, is the uncorrected number of copies.
+3. Divide it by the median, over everyone measured at that locus, of the uncorrected number over the assembly's number. This removes shifts that all people share, such as GC content. It assumes that most assemblies have the right number, and it needs at least five people.
+4. The total agrees when the result is less than half a copy from the assembly's number.
+
+These are the same reads that the arms are tested on. No arm's calls are used, but the check is not independent evidence in the sense of the plan. Each row says so in `dependence` and carries the class `shared_molecules`, which cannot support a claim about accuracy. The final set needs another source.
+
+**Who sees it.** People appear under random codes, and the custodian keeps the table of codes. The reference of the four thresholds people goes to the scoring thread. The reference of the four test people stays with the custodian until the calls for them are finished and their checksums are recorded.
+
+### First run
+
+Run on 23 December 2026 at commit 56a4e3d on Google Cloud, on the 78 people used for the counts above ([`person_reference.json`](../results/gene_benchmark/person_reference.json)). All changes it lists are the same as in the earlier counts.
+
+| | SMN | CYP2D6 |
+|---|---|---|
+| People with both haplotypes anchored | 38 | 74 |
+| With short reads | 37 | 73 |
+| Correction for everyone | 1.04 | 1.19 |
+| Copy total agrees | 37 | 69 |
+| Furthest from the assembly's number, in copies | 0.24 | 0.73 |
+| Mask open | 36 | 59 |
+| Closed: hybrid or unnamed copy | 1 | 10 |
+| Closed: totals disagree | 0 | 4 |
+| Closed: no short reads | 1 | 1 |
+
+An open mask can still have nothing open on a gene, when the assembly checks could not judge one of its copies. That leaves 32 of 38 people with some open sequence on SMN1, 34 on SMN2, and 54 of 74 on each CYP2D gene. The largest open share is 24,674 of 27,929 bases for SMN1, because the repeat mask takes the rest.
+
+The correction is nearly the same for people with two, three and four SMN copies (1.04 to 1.06), and lies between 1.17 and 1.23 for three to seven CYP2D copies. A shift that everyone shares therefore describes the reads well. The limit of half a copy was fixed before the run and stays. At CYP2D6 it is narrow: three of the four people beyond it are within 0.6 of a copy of the assembly's number. The remaining one is 0.73 away.
+
+The GRCh38 windows pair 27,921 bases of SMN1 and SMN2, of which 99.93% are equal, and 4,256 bases of CYP2D6 and CYP2D7, of which 95.8% are equal.
+
+When a person's mask is closed, a wrong call there cannot be counted as wrong. Error shares must therefore be taken over open masks only, and CYP2D6 has fewer of them.
 
 ## Limits and open questions
 
