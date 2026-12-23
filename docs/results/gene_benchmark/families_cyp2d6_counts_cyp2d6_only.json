@@ -1,0 +1,161 @@
+{
+ "measure": "effect",
+ "donors": 10,
+ "studies": 2000,
+ "reps": 1000,
+ "seed": 20261223,
+ "true_mean": 0.029089942947507802,
+ "margin": 0.01,
+ "shrink": 0.5,
+ "missed_by_a": 0.22136746838541788,
+ "disagreement": 0.12156988280822874,
+ "cells": [
+  {
+   "events": "counts",
+   "families": 5,
+   "coverage": 0.8265,
+   "power": 0.147,
+   "informative_families": 1
+  },
+  {
+   "events": "counts",
+   "families": 8,
+   "coverage": 0.875,
+   "power": 0.147,
+   "informative_families": 2
+  },
+  {
+   "events": "counts",
+   "families": 10,
+   "coverage": 0.896,
+   "power": 0.1315,
+   "informative_families": 3
+  },
+  {
+   "events": "counts",
+   "families": 12,
+   "coverage": 0.89,
+   "power": 0.1255,
+   "informative_families": 4
+  },
+  {
+   "events": "counts",
+   "families": 15,
+   "coverage": 0.9095,
+   "power": 0.1445,
+   "informative_families": 5
+  },
+  {
+   "events": "counts",
+   "families": 20,
+   "coverage": 0.915,
+   "power": 0.155,
+   "informative_families": 7
+  },
+  {
+   "events": "counts",
+   "families": 25,
+   "coverage": 0.914,
+   "power": 0.169,
+   "informative_families": 10
+  },
+  {
+   "events": "counts",
+   "families": 30,
+   "coverage": 0.918,
+   "power": 0.199,
+   "informative_families": 12
+  },
+  {
+   "events": "counts",
+   "families": 40,
+   "coverage": 0.926,
+   "power": 0.2095,
+   "informative_families": 17
+  },
+  {
+   "events": "counts",
+   "families": 50,
+   "coverage": 0.9235,
+   "power": 0.248,
+   "informative_families": 21
+  },
+  {
+   "events": "counts",
+   "families": 59,
+   "coverage": 0.917,
+   "power": 0.266,
+   "informative_families": 26
+  },
+  {
+   "events": "counts",
+   "families": 60,
+   "coverage": 0.9235,
+   "power": 0.268,
+   "informative_families": 26
+  },
+  {
+   "events": "counts",
+   "families": 80,
+   "coverage": 0.9245,
+   "power": 0.3145,
+   "informative_families": 36
+  },
+  {
+   "events": "counts",
+   "families": 97,
+   "coverage": 0.926,
+   "power": 0.346,
+   "informative_families": 45
+  },
+  {
+   "events": "counts",
+   "families": 115,
+   "coverage": 0.9325,
+   "power": 0.352,
+   "informative_families": 54
+  },
+  {
+   "events": "counts",
+   "families": 132,
+   "coverage": 0.9225,
+   "power": 0.4065,
+   "informative_families": 62
+  }
+ ],
+ "choice": {
+  "counts": null
+ },
+ "smallest_detectable_gain": [
+  {
+   "events": "counts",
+   "families": 50,
+   "gain": 0.08
+  },
+  {
+   "events": "counts",
+   "families": 59,
+   "gain": 0.08
+  },
+  {
+   "events": "counts",
+   "families": 80,
+   "gain": 0.07
+  },
+  {
+   "events": "counts",
+   "families": 97,
+   "gain": 0.06
+  },
+  {
+   "events": "counts",
+   "families": 115,
+   "gain": 0.06
+  },
+  {
+   "events": "counts",
+   "families": 132,
+   "gain": 0.06
+  }
+ ]
+}
