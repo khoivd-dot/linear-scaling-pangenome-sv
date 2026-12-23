@@ -1,0 +1,112 @@
+{
+ "settings": {
+  "gap": 31,
+  "max_missing": 1.0
+ },
+ "input": {
+  "missing_genotype": 260862,
+  "records": 37448,
+  "usable_alt": 216257,
+  "contigs": 1
+ },
+ "panel": {
+  "schema_version": 1,
+  "unit": "one call on one carrier haplotype",
+  "carrier_applications": 216257,
+  "dispositions": {
+   "in_alt_allele": 201182,
+   "composes_to_reference": 100,
+   "skipped_overlap": 0,
+   "haplotype_masked_missing": 14975,
+   "bubble_dropped_missing": 0
+  },
+  "skipped_by_kind": {
+   "identical_duplicate": 0,
+   "shared_padding_only": 0,
+   "same_interval": 0,
+   "nested": 0,
+   "partial_overlap": 0
+  },
+  "by": {
+   "missingness": {
+    "complete": {
+     "in_alt_allele": 171661,
+     "composes_to_reference": 36
+    },
+    "with_missing": {
+     "in_alt_allele": 29521,
+     "haplotype_masked_missing": 14975,
+     "composes_to_reference": 64
+    }
+   },
+   "span_zone": {
+    "non_sd": {
+     "in_alt_allele": 98904,
+     "haplotype_masked_missing": 2912,
+     "composes_to_reference": 18
+    },
+    "sd_boundary": {
+     "haplotype_masked_missing": 3,
+     "in_alt_allele": 7
+    },
+    "sd_interior": {
+     "in_alt_allele": 102271,
+     "composes_to_reference": 82,
+     "haplotype_masked_missing": 12060
+    }
+   },
+   "start_position_zone": {
+    "other": {
+     "in_alt_allele": 98911,
+     "haplotype_masked_missing": 2912,
+     "composes_to_reference": 18
+    },
+    "sd": {
+     "in_alt_allele": 102271,
+     "composes_to_reference": 82,
+     "haplotype_masked_missing": 12063
+    }
+   },
+   "variant_class": {
+    "complex": {
+     "haplotype_masked_missing": 2
+    },
+    "deletion": {
+     "in_alt_allele": 15419,
+     "composes_to_reference": 50,
+     "haplotype_masked_missing": 3077
+    },
+    "insertion": {
+     "in_alt_allele": 16248,
+     "composes_to_reference": 50,
+     "haplotype_masked_missing": 1734
+    },
+    "mnv": {
+     "in_alt_allele": 2400,
+     "haplotype_masked_missing": 379
+    },
+    "snv": {
+     "in_alt_allele": 166342,
+     "haplotype_masked_missing": 9376
+    },
+    "sv": {
+     "in_alt_allele": 773,
+     "haplotype_masked_missing": 407
+    }
+   }
+  },
+  "denominators": {
+   "distinct_calls": 28621,
+   "distinct_calls_skipped": 0,
+   "bubbles": 15536,
+   "bubbles_with_skips": 0,
+   "bubbles_dropped_missing": 0,
+   "bubbles_without_alt": 9,
+   "haplotypes": 40,
+   "haplotypes_with_skips": 0,
+   "haplotype_bubbles_with_calls": 162639,
+   "haplotype_bubbles_with_skips": 0
+  },
+  "alt_alleles_with_several_encodings": 6
+ }
+}

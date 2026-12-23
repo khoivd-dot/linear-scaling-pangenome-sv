@@ -53,7 +53,9 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_E3.md](frontier/FRONTIER_E3.md) | Orthology filter on alignments, pre-registered; claim dropped. Addendum: path-walk on the chunked arm | `frontier_runs/frontier_e3_*.json`, `frontier_runs/frontier_e3c_pathwalk_*.json` |
 | [FRONTIER_E4.md](frontier/FRONTIER_E4.md) | Excess-copy map (E4), released-graph locus consistency (E2b), HPRC partition reconstruction (E2c, not run); pre-registered, frozen and run 2026-12-13: E4 passes narrowly, no gain over the SD annotation | `frontier_runs/frontier_e4_*.json` |
 | [FRONTIER_E6.md](frontier/FRONTIER_E6.md) | Cost of 100-haplotype builds at 17q21.31 (monolithic, `-x auto`, chunked), stitch memory, and the reproducibility floor as graph edit distance; analysis plan fixed 2026-12-13 before the runs; run the same day | `tier4_runs/tier4_e6_*.json`, `frontier_runs/frontier_e6.json` |
-| [FRONTIER_GENE_BENCHMARK.md](frontier/FRONTIER_GENE_BENCHMARK.md) | Does a recovered variant belong to the reported copy of SMN1/SMN2 or CYP2D6? Protocol 0.1, baseline and plan changes; no results yet | `gene_benchmark/baseline.json` |
+| [FRONTIER_GENE_BENCHMARK.md](frontier/FRONTIER_GENE_BENCHMARK.md) | Does a recovered variant belong to the reported copy of SMN1/SMN2 or CYP2D6? Protocol 0.1, baseline and plan changes; no accuracy results yet | `gene_benchmark/baseline.json`, `audit_22q_*.json` |
+| [FRONTIER_GENE_REFERENCE.md](frontier/FRONTIER_GENE_REFERENCE.md) | Gene benchmark: what counts as reference evidence for a gene copy (draft, no label opened) | none |
+| [FRONTIER_GENE_SCORING.md](frontier/FRONTIER_GENE_SCORING.md) | Gene benchmark: matching and scoring rules (draft, not frozen) | `gene_benchmark/constants_22q.json`, `families_22q.json` (calibration) |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper
