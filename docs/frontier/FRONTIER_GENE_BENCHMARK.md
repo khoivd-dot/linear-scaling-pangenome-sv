@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-23, 20:30 UTC: jobs 1 to 7 and 9 to 11 have passed. Job 12, the development pilot, is running since 20:28 UTC and includes job 8. Two earlier starts stopped before any graph was built. Everything up to that start comes to about $2.20 by estimate; the bill has not been checked.
+State on 2026-12-23, 22:10 UTC: jobs 1 to 7, 9 to 11 and 14 to 19 have passed. Job 12, the development pilot, is running since 20:28 UTC and includes job 8. Two earlier starts stopped before any graph was built. Job 21 is running beside it. Jobs 20 and 22 wait for free CPUs. Everything up to 21:20 UTC comes to about $3 by estimate; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -112,8 +112,13 @@ State on 2026-12-23, 20:30 UTC: jobs 1 to 7 and 9 to 11 have passed. Job 12, the
 | 11 | B02: the same count for CYP2D6 and CYP2D7, then job 10 for CYP2D6 | It writes the distribution over people, and the repeated SMN count equals job 9 |
 | 12 | B07: first part of the SMN and CYP2D6 pilot ([`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh) at 12f08a1): both graphs twice, all arms, the k-mer count and the readout of four thresholds people | Every step finishes, or a set limit stops the run and is recorded |
 | 13 | B07: second part, the four test people on both graph builds, with the readout rules chosen from job 12 | B02's reference and masks exist, the rules are named first, and the calls are checksummed before anyone compares them |
-| 14 | B07: repeat the export check of job 7 on both strands (`--both-strands`), on the saved 22q11.2 exports | It reports, for each arm, how many segments outside the main strand are wrong or were never compared. Done; 1,009 further segments are unexplained |
+| 14 | B07: repeat the export check of job 7 on both strands (`--both-strands`), on the saved 22q11.2 exports | It reports, for each arm, how many segments outside the main strand are wrong or were never compared. Done; job 19 explains nearly all of the 1,009 further segments |
 | 15, 16 | B07: count how much of Test 2 lies in stretches that path-walk had not compared, then score the saved calls again without them | The original counts repeat exactly, and both scores are reported. Done: path-walk stays ahead in 11 of 11 people inside duplications ([details](FRONTIER_GENE_ARMS.md#stretches-that-path-walk-did-not-compare-and-test-2)) |
+| 17 | B07: how much of the panel's gene copies each arm leaves open (`locus_pilot.py unknown`) | One share per arm, locus and build. Done for both CYP2D6 builds and the first SMN build |
+| 18, 19 | B07: why the shares and the export check differ between the arms, from assemblies and exports alone | A cause is named for each arm. Done for path-walk; open for deconstruct ([details](FRONTIER_GENE_ARMS.md#what-the-exports-do-with-the-smn-genes)) |
+| 20 | B07: the same from committed code on every build, and whether the 10 kb filter hides missing SMN genes in arm A | The raw deconstruct output is compared with the filtered one, and the side version A-keep is written |
+| 21 | B02: total gene copies from 1000 Genomes low-coverage and HPRC Omni-C reads, development people only | The rule written before the run gives an outcome for each source and locus ([rule](FRONTIER_GENE_REFERENCE.md#the-test-on-development-people)) |
+| 22 | B02: real HG002 reads at both loci for the reviewers' practice cases | 12 cases per locus exist, with the answer key worked out by the written rules |
 
 #### Results of the first jobs
 
@@ -161,6 +166,8 @@ Khoa decided on 2026-12-23, 18:11 UTC, to keep the SMN question on these terms a
 The pilot stopped twice at the first step, at 19:14 and 19:56 UTC, because not all 40 SMN haplotypes could be cut out of their assemblies. In seven of them large parts of the SMN block are inverted, and in two others the aligner lost one end. The assemblies themselves are complete. The step now places each haplotype by the two outer ends of the interval only. A separate short run at 20:12 UTC cut all 40 haplotypes at both loci within 100 bp of the expected place, so nobody had to be left out.
 
 The tests that followed showed a fault in path-walk (arms B and D). When the larger part of a haplotype is inverted, path-walk turns the whole haplotype round, does not compare what lies outside the inversion, and writes it as GRCh38. Only its coverage file shows this. The copy readout uses that file and treats such stretches as unknown. Whoever uses the VCF alone is misled. This was seen on invented sequence. The pilot counts how often it happens at SMN. At 22q11.2 (jobs 14 to 16) path-walk left out 3.8% of the sequence, and that does not explain its gain in Test 2. Details: [`FRONTIER_GENE_ARMS.md`](FRONTIER_GENE_ARMS.md).
+
+The first SMN graph took 46 minutes. Its exports show that the two graph methods lose different things at SMN. In the graph, SMN1 and SMN2 share nearly all their nodes. The deconstruct export (arm A) gives two gene copies to all nine haplotypes that have one, and most of its copies contain wrong bases. The path-walk export (arm B) gets the copies it reports almost right, but it leaves out an inverted copy in seven of 40 haplotypes. The two effects work in opposite directions. The SMN test people are therefore not read until job 20 is done and its result is written down. At CYP2D6 neither arm leaves a gene copy open, on either build. No call of the pilot had been read when this was written.
 
 The reference for the pilot people is ready. As a check on it, B02 counted the gene copies a second time from short reads. The counts match the assemblies in 37 of 37 people at SMN and 69 of 73 at CYP2D6. The arms read the same short reads, so this is no independent evidence. Counts: [`person_reference.json`](../results/gene_benchmark/person_reference.json).
 
@@ -268,3 +275,5 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B00 | Test the pilot's input step alone on a small machine before the long run | Two starts stopped at that step. The separate test took five minutes |
 | 2026-12-23 | B09 | Write down how the pilot will be judged before any of its calls exist. No check rests on the size of the gain | Four people cannot show a gain, but they can show that a comparison does not work |
 | 2026-12-23 | B02 | Look for the total copy number of the final people in read sets that neither the assembly nor the arms use | The rules demand it, and lab measurements cover too few of the candidates |
+| 2026-12-23 | B09, B07 | Stop a locus when the two graph arms leave different shares of the gene copies open, until the cause is written down | A gap larger than the gain under study could produce that gain. The limit of 5 points was fixed before the SMN shares were known |
+| 2026-12-23 | B06, B07 | Read path-walk also against a side version of arm A that keeps deletions of whole genes | The project's own 10 kb filter may be why arm A never shows a missing gene. Added after the SMN shares were known, before any call was read |
