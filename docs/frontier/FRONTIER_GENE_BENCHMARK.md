@@ -63,7 +63,7 @@ One `execution` row per planned cell records whether a method ran, so a donor wi
 | B03, B07 graph | `arms.py`, `copy_evidence.py` | No |
 | B04 SMN | `smn.py` | No |
 | B05 CYP2D6 | `cyp2d6.py` | No |
-| B06, B09, B13 evaluator | `score.py`, `match.py` | Only after predictions are sealed |
+| B06, B09, B13 evaluator | `score.py`, `match.py`, `check_results.py` | Only after predictions are sealed |
 
 The task threads share one project folder, so this separation is a working rule and has no technical enforcement. Under the plan, results stay exploratory until someone independent holds the evaluation labels.
 
@@ -91,6 +91,16 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
     --usd-per-vcpu-hour 0.0655 --fixed-usd 12 --ceiling-usd 50
 ```
 
+### Jobs waiting for a connection
+
+None of these has run. Each needs one CPU machine and no graph build.
+
+| Order | Job | Pass when |
+|---|---|---|
+| 1 | B03: convert the two archived 22q11.2 panels with the audit counters on | The output equals the archived bubbles VCF, and path-walk shows 3,957 skipped edits |
+| 2 | B01: replay the roster screen in a private notebook, run by the custodian | The aggregate counts equal the kit's `roster_counts.json` |
+| 3 | B04: SMNCopyNumberCaller v1.1.2 unit tests, then one public CRAM (14.9 GB, plus 3.3 GB of reference) | The caller's tests pass and the run finishes, with its time and memory recorded |
+
 ## Protocol skeleton
 
 | Item | State | Decided by |
@@ -116,6 +126,10 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B00 | Require a callable mask for every negative reference label | Five of the 12 earlier marker checks had noncallable truth and a path-walk output of `ref` |
 | 2026-12-23 | B00 | Hold back 20% of any cost ceiling for verification and reruns | Leaves money to check a result after the main runs; the idea comes from Khoa's Life-Science-Research-Skill repository, with no code copied |
 | 2026-12-23 | B00 | Correct the archive status: 26 result files from Test 2 were still available | The plan reported only that the read shards and index inputs were gone |
+| 2026-12-23 | B03 | Take reconstruction segments from the assembly and GRCh38, never from an arm's calls | A variant that every arm misses would otherwise never appear in the table |
+| 2026-12-23 | B03 | Write out the interval over which path-walk compared each haplotype | Path-walk writes 0 for a haplotype it never compared, so an unknown site reads as reference |
+| 2026-12-23 | B03 | Check donor exclusion on the graph's input sequences and paths as well as the VCF columns | Dropping a column leaves the person in the graph |
+| 2026-12-23 | B03 | Consider for arm D a repair of two faults seen in synthetic cases | Path-walk can write one change as two records at one base, of which the panel converter drops the second, and can left-align an indel past the haplotype's own SNV. Their real frequency is unknown |
 | 2026-12-23 | B01 | Record eligibility per endpoint, and leave the partition empty until the split is drawn | A person can be eligible for dosage and not for variant assignment |
 | 2026-12-23 | B01 | Use keyed digests (HMAC) for sample lists and pseudonyms | Public sample IDs can be enumerated, so a plain hash can be reversed by trying them all |
 | 2026-12-23 | B01 | Count each eligibility stage as confirmed and as possible | An ID match leaves specimen, coverage and kinship unknown |
@@ -129,3 +143,6 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B04 | Hold Paraphase until Khoa decides on its licence | B04 reports that it limits use to PacBio data and treats downloading as acceptance |
 | 2026-12-23 | B06 | Record how many copies carry a variant, and on which haplotypes | Without dose, a homozygous variant can be counted as two events |
 | 2026-12-23 | B06 | Add one execution row per planned cell | A method that found nothing looked the same as a missing job |
+| 2026-12-23 | B06 | Give detection credit and no copy credit when a method reports a change on both paralogs and only one carries it | Calling everything on both copies would otherwise score full copy-correct recovery |
+| 2026-12-23 | B06 | When every donor shows the same difference, let the interval allow for families not yet seen | Resampling identical values gives an interval of width zero, which would pass a harm limit without real evidence |
+| 2026-12-23 | B06 | Recheck each score report with a separate program | One bug cannot hide in both |
