@@ -58,8 +58,50 @@ In the new build, the wrong sequence also sits mainly in duplications: 2,226 of 
 
 **These shares are not the rerun noise of the scoring rules.** [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md) defines that noise per donor, as the change in the difference between arms when only the graph build changes. It needs reads genotyped against both builds. No margin may be filled in from this table. It does show that a result from a single graph build carries some variation of its own, more so in duplications.
 
+## The development pilot for SMN and CYP2D6
+
+Written on 23 December 2026, before the pilot ran. The script is [`pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/pilot.sh), with [`pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/pilot.py). It has run from start to end on invented sequence only.
+
+| Locus | GRCh38 interval | Contents |
+|---|---|---|
+| SMN | chr5:69,400,000-71,500,000 | The whole duplicated block with both genes, the next duplicated block, and unique sequence at both ends |
+| CYP2D6 | chr22:42,080,000-42,200,000 | CYP2D6, CYP2D7 and CYP2D8P |
+
+1. Each locus gets one graph of the panel's assemblies, with the settings of the 22q11.2 graph. A haplotype that does not reach both ends of the interval stops the run.
+2. Arms A to D are exported and checked against the assemblies, as above. The run also checks that no test or thresholds person, and no relative listed for them, is in the graph.
+3. The graph is built a second time with the same settings, and the exports are repeated.
+4. The k-mers that the readout looks for are counted in the rest of GRCh38 (without alternate loci and HLA records). One that also occurs elsewhere is not used as evidence.
+5. Short reads of people outside the panel are read with the same rule for every arm.
+
+A graph build stops when it takes more than three hours, or when free memory falls below 4 GB or free disk below 10 GB. The run then ends with a report. Results in the repository are totals only.
+
+### Who sets the thresholds
+
+Two separate groups of development people are used. The *thresholds* group chooses the readout's rule. The *test* group is read afterwards with the chosen rule, on both graph builds. Its results give the rerun noise for the margins. Nobody is in both groups or related to someone in the other one.
+
+There are nine candidate rules for each locus: k-mers of 31, 51 or 71 bases, each with at least 2, 3 or 4 molecules. The other settings are fixed in advance and are not tuned.
+
+| Setting | Value |
+|---|---|
+| Molecules that may contradict an answer | 10% |
+| Share of a gene's known copies that must have a k-mer for it to mark the gene | 90% |
+| Reference molecules needed to call a change absent | 5 |
+| Largest distance from a whole number of copies | 0.25 |
+| K-mers needed for a depth estimate | 50 |
+
+The choice uses the first graph build and the thresholds group's reference variants. It gives arms A+, B+ and C+ equal weight and leaves out D, so that the rule does not favour one arm.
+
+1. Keep the rules whose wrong-copy, over-placed and false calls together make up at most 5% of the calls, averaged over the three arms.
+2. Of those, take the rule with the highest share of variants found on the correct copy, averaged the same way.
+3. Within half a percentage point, take the smaller k, then the larger number of molecules.
+4. If no rule passes the first step, no rule is chosen and the readout stays exploratory at that locus.
+
+### A change to the readout made for this
+
+The readout used to drop a panel copy of a gene when the export had a single missing genotype anywhere in it. SMN genes are 28 kb long, and on 22q11.2 arm A leaves unresolved segments over more than a third of the duplicated sequence. Arm A could have lost most of its SMN copies to this rule alone, which would have looked like an advantage of path-walk. Now only the missing stretch is unknown. It is never read as reference, and it never counts as evidence that the copy lacks something. The rule is the same for every arm, and a copy is dropped only when nothing in it is known. The totals say how many copies were partly unknown.
+
 ## What is still open
 
-- Read-count thresholds for the shared copy-assignment step, set on development donors, and a genome-wide k-mer count to go with them.
-- The same export check on graphs of the SMN and CYP2D6 regions, if those are built.
+- The pilot itself, and with it the readout's thresholds, the genome-wide k-mer count and the export check at SMN and CYP2D6.
+- Extra gene copies that GRCh38 does not have, such as a CYP2D6 duplication, have no position of their own in any arm. The readout can count them by depth but cannot name them.
 - All of this is one region, 20 development donors and two builds of one graph.
