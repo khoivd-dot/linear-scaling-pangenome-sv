@@ -460,3 +460,54 @@ def test_small_alleles_at_one_place_rarely_share_evidence():
         assert own and own <= seen[h]
         shared += sum(o != h and bool(own & seen[o]) for o in alleles)
     assert shared < 0.01 * len(alleles) ** 2   # what is left: C put into a run of A, against an A changed to C there
+
+
+# ---- one change, one row (the pilot stopped here on 23 December 2026) ----
+
+def beside_a_gap():
+    """SMN2 has 5 bases that SMN1 lacks, and a panel copy of SMN2 lacks the base after them: no place on SMN1."""
+    g2 = G2[:NEAR] + "ACGTA" + G2[NEAR:]
+    region = R[:S2] + g2 + R[S2 + L:]
+    p = S2 + NEAR + 2
+    return region, [GENES[0], ce.Gene("SMN2", S2, S2 + L + 5, "+")], export([(p, p + 1, region[p], "")])
+
+
+def test_a_change_read_on_two_genes_that_has_a_place_on_one_gives_one_row():
+    region, genes, ex = beside_a_gap()
+    both = ce.Assignment(True, ("SMN1", "SMN2"), None, (), "variant_on_several_genes", {"SMN1": 5, "SMN2": 5}, {}, ())
+    one = dataclasses.replace(both, paralogs=("SMN1",))
+    for a, want, flag in ((both, ("SMN2", "variant_on_several_genes"), "also_on_a_gene_without_position"),
+                          (one, (None, "no_position_on_assigned_gene"), "phase_not_established")):
+        rows = ce.readout(region, "chr5", START, genes, ex, (), RULE, ROW, answer=lambda f: (a, {}, {}))[0]
+        assert [(r["copy_key"], r["reason_code"]) for r in rows] == [want] and flag in rows[0]["qc_flags"]
+
+
+def test_equal_places_in_a_repeat_are_one_change_with_all_their_evidence():
+    g1 = G1[:NEAR] + "GAAAAAAC" + G1[NEAR + 8:]
+    region = R[:S1] + g1 + R[S1 + L:]
+    p = S1 + NEAR + 1
+    ex = export([(p, p + 1, "A", "")], [(p + 4, p + 5, "A", "")])
+    copies, units, _ = ce.panel_hypotheses(region, GENES, ex, RULE.k)
+    fams = ce.families(region, GENES, units)
+    assert len(units) == 2 and len(fams) == 1 and fams[0]["at"]["SMN1"] == (p, p + 1, "") and len(fams[0]["events"]) >= 2
+    have = g1[:NEAR + 1] + g1[NEAR + 2:]
+    _, _, rows = run(ex, sample([have, g1], [G2, G2]), region=region)
+    assert [(r["copy_key"], r["value"], r["variant"]["start"]) for r in rows] == [("SMN1", "present", START + p)]
+    single = ce.families(region, GENES, ce.panel_hypotheses(region, GENES, export([(p, p + 1, "A", "")]), RULE.k)[1])
+    assert single[0]["at"] == fams[0]["at"]   # the second record adds evidence and no other place
+
+
+def test_every_answer_the_reads_could_give_passes_the_checks():
+    region, genes, ex = beside_a_gap()
+    more = export([snv(S1, NEAR), snv(S1, FAR)], [snv(S2, NEAR), snv(S1, PSV[3])])
+    for reg, gs, e in ((region, genes, ex), (R, GENES, more)):
+        tried, problems = ce.outcomes(reg, "chr5", START, gs, e, RULE, ROW, controls=(CONTROL,))
+        assert tried == 10 and problems == []
+
+
+def test_places_are_equal_and_complete():
+    s = "GATATATC"
+    for a, b, alt, n in ((3, 5, "", 5), (5, 7, "", 5), (7, 7, "AT", 7), (4, 4, "TA", 7), (3, 4, "G", 1)):
+        got = ce.places(s, a, b, alt)
+        assert len(got) == n and {s[:x] + z + s[y:] for x, y, z in got} == {s[:a] + alt + s[b:]}
+    assert ce.places(s, 5, 7, "")[0][:2] == (1, 3) and ce.places(s, 5, 7, "", 3)[0][0] == 3

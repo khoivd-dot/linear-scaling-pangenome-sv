@@ -29,6 +29,7 @@ import collections
 import dataclasses
 import gzip
 import hashlib
+import itertools
 import json
 import os
 import re
@@ -495,23 +496,47 @@ def panel_hypotheses(R, genes, export, k, covered=None):
     return copies, dict(units), dict(n)
 
 
+def places(R, s, e, alt, lo=0, hi=None):
+    """Every equal placement, inside R[lo:hi], of a trimmed insertion or deletion, first to last; any other change as it is."""
+    if (e > s) == bool(alt):
+        return [(s, e, alt)]
+    x, hi = alt or R[s:e], len(R) if hi is None else hi
+    while s > lo and R[s - 1] == x[-1]:
+        x, s, e = x[-1] + x[:-1], s - 1, e - 1
+    out = [(s, e, x if alt else "")]
+    while e < hi and R[e] == x[0]:
+        x, s, e = x[1:] + x[0], s + 1, e + 1
+        out.append((s, e, x if alt else ""))
+    return out
+
+
 def families(R, genes, units):
-    """Join units that are one change seen on homologous places of several genes. Each family is
-    {"at": {gene: (start, end, alt)}, "panel": genes whose panel has it, "native": genes with that sequence in GRCh38}."""
+    """Join units that are one change: written at equal places of a repeat, or seen on homologous places of several genes.
+    Each family is {"at": {gene: (start, end, alt)}, "panel": genes whose panel has it, "native": genes with that
+    sequence in GRCh38, "events": the change with every flank it was seen in}. "at" keeps one position per gene, the
+    first of the equal places, so a change has one row per gene however the exports write it. A change is carried over to
+    another gene from the first of its equal places that has a match there, so equal records go to the same place."""
     by = {g.name: g for g in genes}
     tables = {(a.name, b.name): lift_table(R, a, b) for a in genes for b in genes if a != b}
     out, seen = [], {}
     for (name, s, e, alt), flanks in sorted(units.items()):
-        at = {name: (s, e, alt)}
+        equal = places(R, s, e, alt, by[name].start, by[name].end)
+        at = {name: equal[0]}
         for g in genes:
             if g.name != name:
-                x = lift(R, tables[(name, g.name)], s, e, alt)
+                x = next((x for y in equal for x in [lift(R, tables[(name, g.name)], *y)] if x), None)
                 if x:
-                    at[g.name] = x
-        i = next((seen[(g, x)] for g, x in at.items() if (g, x) in seen), None)
-        if i is None:
-            i = len(out); out.append({"at": {}, "panel": set(), "native": set(), "events": set()})
-        f = out[i]
+                    at[g.name] = places(R, *x, g.start, g.end)[0]
+        same = sorted({seen[y] for y in at.items() if y in seen})
+        if not same:
+            same = [len(out)]; out.append({"at": {}, "panel": set(), "native": set(), "events": set()})
+        i, f = same[0], out[same[0]]
+        for j in same[1:]:   # this unit shows that two families are one
+            for g, x in out[j]["at"].items():
+                f["at"].setdefault(g, x)
+            for part in ("panel", "native", "events"):
+                f[part] |= out[j][part]
+            seen.update({y: i for y, m in seen.items() if m == j}); out[j] = None
         f["panel"].add(name)
         f["events"].update(Event(left, R[s:e], alt, right) for left, right in flanks)
         for g, (s2, e2, alt2) in at.items():
@@ -521,7 +546,7 @@ def families(R, genes, units):
             else:
                 lo, hi = by[g].start, by[g].end
                 f["events"].add(Event(R[max(lo, s2 - FLANK):s2], R[s2:e2], alt2, R[e2:min(hi, e2 + FLANK)]))
-    return out
+    return [f for f in out if f]
 
 
 def whole(x, gap):
@@ -572,18 +597,20 @@ def prepare(R, genes, export, rule, covered=None, controls=(), background=(), ba
 
 
 def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, controls=(), background=(),
-            background_kmers=None, convertible=(), build="GRCh38"):
+            background_kmers=None, convertible=(), build="GRCh38", prepared=None, answer=None):
     """Predictions for every variant of one arm's panel. Returns (prediction rows, execution rows, report).
 
     R, start: the region's reference sequence and its 0-based start on chrom. genes: [Gene], every competing gene.
     row: schema_version, run_id, specimen_key, arm and replicate for the rows. controls: sequences present in two
     copies per person. background: other sequence reads may come from, besides the rest of the region.
-    background_kmers: which of prepare()'s wanted k-mers a genome-wide count found elsewhere; None when not checked."""
+    background_kmers: which of prepare()'s wanted k-mers a genome-wide count found elsewhere; None when not checked.
+    prepared: prepare() of the same input. answer: outcomes() puts its own (Assignment, reference molecules, molecules
+    with a part of the change) for a family here, in place of what the reads say."""
     names = {g.name for g in genes}
     locus = next((x for x in schema.LOCI if names <= set(schema.COPY_KEYS[x])), None)
     if locus is None or len(names) != len(genes):
         raise ValueError("genes must be distinct copy keys of one locus")
-    p = prepare(R, genes, export, rule, covered, controls, background, background_kmers, convertible)
+    p = prepared or prepare(R, genes, export, rule, covered, controls, background, background_kmers, convertible)
     copies, fams, markers, ctl = p["copies"], p["families"], p["markers"], p["controls"]
     hits, groups, depth = scan(molecules, p["wanted"], rule.k)
     having = collections.defaultdict(set)
@@ -610,6 +637,8 @@ def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, 
         reasons[a.reason] += 1
         refs, hints = (collections.Counter(next(iter(g)) for g, _ in placed_with(f[x], f["exclude"]).values()
                                            if len(g) == 1) for x in ("ref_own", "hint"))
+        if answer:
+            a, refs, hints = answer(f)
         base_flags = ["phase_not_established"] + (["background_region_only"] if background_kmers is None else [])
         if "partial" in f["kinds"]:
             base_flags.append("allele_not_spanned")
@@ -651,13 +680,14 @@ def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, 
         if a.detected and not a.paralogs:
             emit(first, "called", a.reason, "present", flags=more)
             continue
-        lost = [g for g in a.paralogs if g not in f["at"]]
-        if lost:   # placed on a gene where the change has no matching position
-            emit(first, "called", "no_position_on_assigned_gene", "present", flags=more)
-        for g in a.paralogs:
-            if g in f["at"]:
-                emit(g, "called", a.reason, "present", True, flags=more, dose=dose)
-        for g in sorted(f["panel"] - set(a.paralogs) - ({first} if lost else set())):
+        here = [g for g in a.paralogs if g in f["at"]]
+        if len(here) < len(a.paralogs):   # placed on a gene where the change has no matching position
+            more += ("also_on_a_gene_without_position",) if here else ()
+            if not here:
+                emit(first, "called", "no_position_on_assigned_gene", "present", flags=more)
+        for g in here:   # one row per gene: a gene with a position is never also the stand-in for one without
+            emit(g, "called", a.reason, "present", True, flags=more, dose=dose)
+        for g in sorted(f["panel"] - set(a.paralogs) - ({first} if a.paralogs and not here else set())):
             if refs[g] >= rule.min_ref_molecules and not a.votes.get(g) and f["own"]:
                 if hints[g] >= rule.min_molecules:   # part of the variant was read there, but not all of it
                     emit(g, "no_call", "similar_allele_seen")
@@ -677,3 +707,29 @@ def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, 
               "background": "region only" if background_kmers is None else "genome-wide k-mer list",
               "rule": dataclasses.asdict(rule), "rule_sha256": rule.digest()}
     return schema.validate_table("prediction", rows), schema.validate_table("execution", execution), report
+
+
+def outcomes(R, chrom, start, genes, export, rule, row, **given):
+    """Send every answer the reads could give for every change of the panel through readout() and its checks, without
+    reads. Returns (answers tried, problems), so that a run cannot stop on a row that no test had."""
+    p = prepare(R, genes, export, rule, **given)
+    names, by = sorted(g.name for g in genes), {g.name: g for g in genes}
+    problems, tried = [], 0
+    if sum(len(f["panel"]) for f in p["families"]) > sum(len(set(f["panel"]) & set(f["at"])) for f in p["families"]):
+        problems.append("a panel change has no position on its own gene")
+    for n in range(len(names) + 1):
+        for on in itertools.combinations(names, n):
+            for detected, seen in itertools.product((True, False) if not on else (True,), (0, rule.min_ref_molecules)):
+                def answer(f):
+                    placed = tuple(g for g in on if g not in f["native"])   # decide() never names a native gene
+                    a = Assignment(detected, placed, None, (), "outcome_check", {g: rule.min_molecules for g in placed}, {}, ())
+                    return a, dict.fromkeys(names, seen), dict.fromkeys(names, 0)
+                tried += 1
+                try:
+                    rows = readout(R, chrom, start, genes, export, (), rule, row, prepared=p, answer=answer, **given)[0]
+                except (ValueError, KeyError) as err:
+                    problems.append(f"genes {on}, detected {detected}: {type(err).__name__}: {err}"); continue
+                keys = collections.Counter((g, *places(R, v["start"] - start, v["end"] - start, v["alt"], by[g].start, by[g].end)[0])
+                                           for r in rows for v in [r["variant"]] for g in [r["prediction_key"].split(":")[0]])
+                problems += [f"genes {on}: one change has two rows: {x[0]}:{start + x[1]}" for x, m in keys.items() if m > 1]
+    return tried, sorted(set(problems))
