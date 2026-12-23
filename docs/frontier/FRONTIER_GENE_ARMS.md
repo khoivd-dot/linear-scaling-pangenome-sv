@@ -67,7 +67,7 @@ Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.s
 | SMN | chr5:69,400,000-71,500,000 | The whole duplicated block with both genes, the next duplicated block, and unique sequence at both ends |
 | CYP2D6 | chr22:42,080,000-42,200,000 | CYP2D6, CYP2D7 and CYP2D8P |
 
-1. Each locus gets one graph of the panel's assemblies, with the settings of the 22q11.2 graph. A haplotype that does not reach both ends of the interval stops the run.
+1. Each locus gets one graph of the panel's assemblies, with the settings of the 22q11.2 graph. Before any graph is built, a haplotype that does not reach both ends of the interval stops the run. That person is then left out at both loci, and the [selection of people](FRONTIER_GENE_REFERENCE.md) is repeated without them.
 2. Arms A to D are exported and checked against the assemblies, as above. The run also checks that no test or thresholds person, and no relative listed for them, is in the graph.
 3. The graph is built a second time with the same settings, and the exports are repeated.
 4. The k-mers that the readout looks for are counted in the rest of GRCh38 (without alternate loci and HLA records). One that also occurs elsewhere is not used as evidence.
