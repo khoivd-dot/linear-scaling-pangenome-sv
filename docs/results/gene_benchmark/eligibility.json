@@ -1,0 +1,898 @@
+{
+ "run": {
+  "date": "2026-12-23",
+  "backend": "gcp",
+  "machine": "e2-standard-4",
+  "commit": "0ecc4986ddaa800ffacdc9b0a758b7dae6bad853",
+  "note": "Aggregate counts only. Per-person rows stay with the custodian."
+ },
+ "screen": {
+  "schema_version": "1",
+  "run_id": "b01-20261223",
+  "roster_counts": {
+   "as_of": "2026-12-18",
+   "interpretation": "Roster intersections only. No labels scored, aliases accepted, kinship or callability verified.",
+   "main": 2504,
+   "extra": 698,
+   "hprc": 234,
+   "repository_list_ids": 79,
+   "mlpa": {
+    "rows": 1255,
+    "unique_ids": 1205,
+    "quarantined_ids": 50,
+    "quarantined_rows": 100
+   },
+   "matches": {
+    "cyp2d6_get_rm": {
+     "unique_ids": 179,
+     "main": 90,
+     "additional": 31,
+     "wgs": 121,
+     "wgs_hprc": 7,
+     "wgs_hprc_outside_checked_lists": 6
+    },
+    "smn_get_rm": {
+     "unique_ids": 15,
+     "main": 2,
+     "additional": 0,
+     "wgs": 2,
+     "wgs_hprc": 0,
+     "wgs_hprc_outside_checked_lists": 0
+    },
+    "smn_unverified_alias_candidates_only": {
+     "unique_ids": 13,
+     "main": 5,
+     "additional": 2,
+     "wgs": 7,
+     "wgs_hprc": 0,
+     "wgs_hprc_outside_checked_lists": 0
+    },
+    "smn_mlpa_before_duplicate_filter": {
+     "unique_ids": 1205,
+     "main": 1109,
+     "additional": 40,
+     "wgs": 1149,
+     "wgs_hprc": 64,
+     "wgs_hprc_outside_checked_lists": 39
+    },
+    "smn_mlpa_singletons": {
+     "unique_ids": 1155,
+     "main": 1064,
+     "additional": 36,
+     "wgs": 1100,
+     "wgs_hprc": 64,
+     "wgs_hprc_outside_checked_lists": 39
+    },
+    "smn_parascopy_source_table1_related": {
+     "unique_ids": 1109,
+     "main": 1109,
+     "additional": 0,
+     "wgs": 1109,
+     "wgs_hprc": 64,
+     "wgs_hprc_outside_checked_lists": 39
+    },
+    "smn_mlpa_singletons_in_related_table": {
+     "unique_ids": 1064,
+     "main": 1064,
+     "additional": 0,
+     "wgs": 1064,
+     "wgs_hprc": 64,
+     "wgs_hprc_outside_checked_lists": 39
+    },
+    "cyp_and_smn_mlpa_singletons": {
+     "unique_ids": 34,
+     "main": 31,
+     "additional": 1,
+     "wgs": 32,
+     "wgs_hprc": 3,
+     "wgs_hprc_outside_checked_lists": 2
+    },
+    "all_hprc": {
+     "unique_ids": 234,
+     "main": 101,
+     "additional": 122,
+     "wgs": 223,
+     "wgs_hprc": 223,
+     "wgs_hprc_outside_checked_lists": 147
+    }
+   }
+  },
+  "endpoints": {
+   "smn.block_dosage": {
+    "source": "smn_mlpa",
+    "flow": [
+     {
+      "stage": "candidate",
+      "confirmed": {
+       "people": 1205,
+       "families": 926
+      },
+      "possible": {
+       "people": 1205,
+       "families": 926
+      }
+     },
+     {
+      "stage": "permission_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 1205,
+       "families": 926
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "not_reviewed": 1205
+      }
+     },
+     {
+      "stage": "same_specimen_confirmed",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 1155,
+       "families": 880
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "repeated_id_in_source": 50
+      },
+      "open": {
+       "id_match_only": 1155
+      }
+     },
+     {
+      "stage": "wgs_usable",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 1100,
+       "families": 844
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "not_in_wgs_index": 55
+      },
+      "open": {
+       "index_entry_only": 1100
+      }
+     },
+     {
+      "stage": "orthogonal_evidence_available",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 1100,
+       "families": 844
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {}
+     },
+     {
+      "stage": "copy_resolved",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 1100,
+       "families": 844
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {}
+     },
+     {
+      "stage": "family_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 1039,
+       "families": 804
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "person_used_in_project": 29,
+       "relative_used_in_project": 32
+      },
+      "open": {
+       "family_named_elsewhere_in_repo": 12,
+       "pedigree_only": 1027
+      }
+     },
+     {
+      "stage": "eligible",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 1039,
+       "families": 804
+      }
+     }
+    ],
+    "possible_already_used_by": {
+     "aldy": 0,
+     "cyrius": 1037,
+     "cyrius_truthset": 28,
+     "paraphase": 55,
+     "parascopy_table1": 1004,
+     "project": 0,
+     "repo_mentions": 4,
+     "repo_sample_lists": 0,
+     "smncopynumbercaller": 1004
+    }
+   },
+   "smn.gene_cn": {
+    "source": "smn_get_rm",
+    "flow": [
+     {
+      "stage": "candidate",
+      "confirmed": {
+       "people": 15,
+       "families": 14
+      },
+      "possible": {
+       "people": 15,
+       "families": 14
+      }
+     },
+     {
+      "stage": "permission_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 15,
+       "families": 14
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "not_reviewed": 15
+      }
+     },
+     {
+      "stage": "same_specimen_confirmed",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 15,
+       "families": 14
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "id_match_only": 2,
+       "unverified_alias": 13
+      }
+     },
+     {
+      "stage": "wgs_usable",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 15,
+       "families": 14
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "index_entry_only": 2,
+       "unverified_alias": 13
+      }
+     },
+     {
+      "stage": "orthogonal_evidence_available",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 15,
+       "families": 14
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {
+       "consensus_basis_unreviewed": 15
+      }
+     },
+     {
+      "stage": "copy_resolved",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 15,
+       "families": 14
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {
+       "label_unreviewed": 15
+      }
+     },
+     {
+      "stage": "family_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 15,
+       "families": 14
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "not_in_pedigree": 13,
+       "pedigree_only": 2
+      }
+     },
+     {
+      "stage": "eligible",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 15,
+       "families": 14
+      }
+     }
+    ],
+    "possible_already_used_by": {
+     "aldy": 0,
+     "cyrius": 2,
+     "cyrius_truthset": 0,
+     "paraphase": 0,
+     "parascopy_table1": 1,
+     "project": 0,
+     "repo_mentions": 0,
+     "repo_sample_lists": 0,
+     "smncopynumbercaller": 2
+    }
+   },
+   "cyp2d6.diplotype": {
+    "source": "cyp2d6_get_rm",
+    "flow": [
+     {
+      "stage": "candidate",
+      "confirmed": {
+       "people": 179,
+       "families": 154
+      },
+      "possible": {
+       "people": 179,
+       "families": 154
+      }
+     },
+     {
+      "stage": "permission_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 179,
+       "families": 154
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "not_reviewed": 179
+      }
+     },
+     {
+      "stage": "same_specimen_confirmed",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 179,
+       "families": 154
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "id_match_only": 179
+      }
+     },
+     {
+      "stage": "wgs_usable",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 121,
+       "families": 96
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "not_in_wgs_index": 58
+      },
+      "open": {
+       "index_entry_only": 121
+      }
+     },
+     {
+      "stage": "orthogonal_evidence_available",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 121,
+       "families": 96
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {
+       "consensus_basis_unreviewed": 121
+      }
+     },
+     {
+      "stage": "copy_resolved",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 121,
+       "families": 96
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {
+       "label_unreviewed": 121
+      }
+     },
+     {
+      "stage": "family_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 98,
+       "families": 80
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "person_used_in_project": 12,
+       "relative_used_in_project": 11
+      },
+      "open": {
+       "pedigree_only": 98
+      }
+     },
+     {
+      "stage": "eligible",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 98,
+       "families": 80
+      }
+     }
+    ],
+    "possible_already_used_by": {
+     "aldy": 0,
+     "cyrius": 98,
+     "cyrius_truthset": 90,
+     "paraphase": 3,
+     "parascopy_table1": 26,
+     "project": 0,
+     "repo_mentions": 0,
+     "repo_sample_lists": 0,
+     "smncopynumbercaller": 74
+    }
+   },
+   "smn.small_variant": {
+    "source": "hprc",
+    "flow": [
+     {
+      "stage": "candidate",
+      "confirmed": {
+       "people": 232,
+       "families": 230
+      },
+      "possible": {
+       "people": 232,
+       "families": 230
+      }
+     },
+     {
+      "stage": "permission_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 232,
+       "families": 230
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "not_reviewed": 232
+      }
+     },
+     {
+      "stage": "same_specimen_confirmed",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 232,
+       "families": 230
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "id_match_only": 232
+      }
+     },
+     {
+      "stage": "wgs_usable",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 223,
+       "families": 222
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "not_in_wgs_index": 9
+      },
+      "open": {
+       "index_entry_only": 223
+      }
+     },
+     {
+      "stage": "orthogonal_evidence_available",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 223,
+       "families": 222
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {
+       "assembly_not_verified": 223
+      }
+     },
+     {
+      "stage": "copy_resolved",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 223,
+       "families": 222
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {
+       "locus_unreviewed": 223
+      }
+     },
+     {
+      "stage": "family_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 144,
+       "families": 143
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "person_used_in_project": 78,
+       "relative_used_in_project": 1
+      },
+      "open": {
+       "family_named_elsewhere_in_repo": 10,
+       "pedigree_only": 134
+      }
+     },
+     {
+      "stage": "eligible",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 144,
+       "families": 143
+      }
+     }
+    ],
+    "possible_already_used_by": {
+     "aldy": 0,
+     "cyrius": 144,
+     "cyrius_truthset": 5,
+     "paraphase": 59,
+     "parascopy_table1": 39,
+     "project": 0,
+     "repo_mentions": 10,
+     "repo_sample_lists": 0,
+     "smncopynumbercaller": 64
+    }
+   },
+   "cyp2d6.small_variant": {
+    "source": "hprc",
+    "flow": [
+     {
+      "stage": "candidate",
+      "confirmed": {
+       "people": 232,
+       "families": 230
+      },
+      "possible": {
+       "people": 232,
+       "families": 230
+      }
+     },
+     {
+      "stage": "permission_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 232,
+       "families": 230
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "not_reviewed": 232
+      }
+     },
+     {
+      "stage": "same_specimen_confirmed",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 232,
+       "families": 230
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {},
+      "open": {
+       "id_match_only": 232
+      }
+     },
+     {
+      "stage": "wgs_usable",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 223,
+       "families": 222
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "not_in_wgs_index": 9
+      },
+      "open": {
+       "index_entry_only": 223
+      }
+     },
+     {
+      "stage": "orthogonal_evidence_available",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 223,
+       "families": 222
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {
+       "assembly_not_verified": 223
+      }
+     },
+     {
+      "stage": "copy_resolved",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 223,
+       "families": 222
+      },
+      "loss_class": "unresolved_reference",
+      "lost": {},
+      "open": {
+       "locus_unreviewed": 223
+      }
+     },
+     {
+      "stage": "family_cleared",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 144,
+       "families": 143
+      },
+      "loss_class": "excluded_before_enrollment",
+      "lost": {
+       "person_used_in_project": 78,
+       "relative_used_in_project": 1
+      },
+      "open": {
+       "family_named_elsewhere_in_repo": 10,
+       "pedigree_only": 134
+      }
+     },
+     {
+      "stage": "eligible",
+      "confirmed": {
+       "people": 0,
+       "families": 0
+      },
+      "possible": {
+       "people": 144,
+       "families": 143
+      }
+     }
+    ],
+    "possible_already_used_by": {
+     "aldy": 0,
+     "cyrius": 144,
+     "cyrius_truthset": 5,
+     "paraphase": 59,
+     "parascopy_table1": 39,
+     "project": 0,
+     "repo_mentions": 10,
+     "repo_sample_lists": 0,
+     "smncopynumbercaller": 64
+    }
+   }
+  },
+  "matches_expected_roster_counts": true,
+  "identity_sha256": "a63df36e002b200f81984e669b2307deb8db178009d15612e5a0e363e60f0345",
+  "eligibility_sha256": "00bd5faf2539c3fb74aef5213c6350aad12faf5bdc712937c39434380573c159"
+ },
+ "anchors": {
+  "counts_haplotypes_by_first_reason_for_each_min_unique_length": {
+   "CYP2D6": {
+    "5000": {
+     "missing_file": 20,
+     "gene_not_annotated": 0,
+     "copies_on_several_contigs": 0,
+     "unique_sequence_not_reached": 0,
+     "gap": 0,
+     "flagger_hifi": 0,
+     "flagger_ont": 0,
+     "nucflag": 2,
+     "passes": 266,
+     "donors": 144,
+     "donors_both_pass": 132,
+     "donors_both_pass_and_90pct_mappable_in_hifi_or_ont": 115,
+     "donors_both_pass_and_90pct_mappable_in_hifi_and_ont": 104
+    },
+    "20000": {
+     "missing_file": 20,
+     "gene_not_annotated": 0,
+     "copies_on_several_contigs": 0,
+     "unique_sequence_not_reached": 0,
+     "gap": 0,
+     "flagger_hifi": 0,
+     "flagger_ont": 0,
+     "nucflag": 3,
+     "passes": 265,
+     "donors": 144,
+     "donors_both_pass": 131,
+     "donors_both_pass_and_90pct_mappable_in_hifi_or_ont": 114,
+     "donors_both_pass_and_90pct_mappable_in_hifi_and_ont": 104
+    },
+    "100000": {
+     "missing_file": 20,
+     "gene_not_annotated": 0,
+     "copies_on_several_contigs": 0,
+     "unique_sequence_not_reached": 0,
+     "gap": 0,
+     "flagger_hifi": 10,
+     "flagger_ont": 0,
+     "nucflag": 34,
+     "passes": 224,
+     "donors": 144,
+     "donors_both_pass": 97,
+     "donors_both_pass_and_90pct_mappable_in_hifi_or_ont": 89,
+     "donors_both_pass_and_90pct_mappable_in_hifi_and_ont": 85
+    }
+   },
+   "SMN": {
+    "5000": {
+     "missing_file": 20,
+     "gene_not_annotated": 0,
+     "copies_on_several_contigs": 16,
+     "unique_sequence_not_reached": 1,
+     "gap": 14,
+     "flagger_hifi": 3,
+     "flagger_ont": 3,
+     "nucflag": 60,
+     "passes": 171,
+     "donors": 144,
+     "donors_both_pass": 59,
+     "donors_both_pass_and_90pct_mappable_in_hifi_or_ont": 52,
+     "donors_both_pass_and_90pct_mappable_in_hifi_and_ont": 32
+    },
+    "20000": {
+     "missing_file": 20,
+     "gene_not_annotated": 0,
+     "copies_on_several_contigs": 16,
+     "unique_sequence_not_reached": 2,
+     "gap": 15,
+     "flagger_hifi": 3,
+     "flagger_ont": 3,
+     "nucflag": 66,
+     "passes": 163,
+     "donors": 144,
+     "donors_both_pass": 55,
+     "donors_both_pass_and_90pct_mappable_in_hifi_or_ont": 48,
+     "donors_both_pass_and_90pct_mappable_in_hifi_and_ont": 30
+    },
+    "100000": {
+     "missing_file": 20,
+     "gene_not_annotated": 0,
+     "copies_on_several_contigs": 16,
+     "unique_sequence_not_reached": 4,
+     "gap": 15,
+     "flagger_hifi": 6,
+     "flagger_ont": 3,
+     "nucflag": 69,
+     "passes": 155,
+     "donors": 144,
+     "donors_both_pass": 52,
+     "donors_both_pass_and_90pct_mappable_in_hifi_or_ont": 46,
+     "donors_both_pass_and_90pct_mappable_in_hifi_and_ont": 28
+    }
+   }
+  }
+ }
+}
