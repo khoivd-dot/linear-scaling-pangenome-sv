@@ -21,9 +21,10 @@
     calibrate.py readout OUT.json k31m2=BUNDLE.json [k51m3=BUNDLE.json ...] [--endpoint E]
         The same development donors read with several candidate rules of the readout: counts per arm, and the rule that
         "Who sets the thresholds" in FRONTIER_GENE_ARMS.md selects, for the three arms together and for each alone.
-    calibrate.py gate BUNDLE.json RERUN.json OUT.json --unknown A=SHARE B=SHARE [--endpoint E]
-        The pilot's test people on both graph builds, read by docs/frontier/FRONTIER_GENE_PILOT_GATE.md. SHARE is the
-        part of the panel's gene copies that the readout had to treat as unknown for that arm.
+    calibrate.py gate BUNDLE.json RERUN.json OUT.json --unknown BUILD1.json BUILD2.json [--cause TEXT] [--endpoint E]
+        The pilot's test people on both graph builds, read by docs/frontier/FRONTIER_GENE_PILOT_GATE.md. --unknown
+        takes the output of `locus_pilot.py unknown` for each build. --cause: why the arms differ there, only if it was
+        written down before the test people were read and is how the method works, not a fault.
 
 How each number turns into a rule is fixed in docs/frontier/FRONTIER_GENE_SCORING.md, "How the open rules are chosen".
 Development people only: no command may see a final case. DONORS.json has one row per person without a name and stays
@@ -320,11 +321,12 @@ def readout(bundles, e):
             "choice_of_each_arm": {a: pick(rules, (a,)) for a in READOUT_ARMS}}
 
 
-def gate(b, again, unknown, e):
+def gate(b, again, unknown, e, cause=None):
     """The pilot's checks and their joint result. No check looks at how large a gain is, only whether there is one."""
     x, y = b["protocol"]["contrast"]
-    match.must(set(unknown) == {x[0], y[0]} and all(0 <= v <= 1 for v in unknown.values()),
-               f"--unknown needs one share each for {y[0]} and {x[0]}")
+    shares = [{a: {k: u["arms"][a[0]][k] for k in ("unknown_share", "joined_unknown_share")} for a in (y, x)} for u in unknown]
+    match.must(len(shares) == 2, "--unknown needs one file for each of the two builds")
+    apart = max(abs(s[x][k] - s[y][k]) for s in shares for k in s[x])
     noise, builds = limits(b, again, e)["noise"], (b, again)
     seen, cells = [reading(z, e) for z in builds], [r for z in builds for r in z["execution"] if r["endpoint"] == e]
     diffs = [contrast(z, e) for z in builds]
@@ -351,8 +353,8 @@ def gate(b, again, unknown, e):
     recovery = {a: mean(a, "recovery") for a in (x, y)}
     check("recovery", recovery, max(recovery.values()) >= GATE["recovery"] - 1e-9, "development")
     check("people_without_a_correct_variant", n - len(answered), len(answered) == n, "development")
-    check("unknown_panel_share", unknown,
-          abs(unknown[x[0]] - unknown[y[0]]) <= GATE["unknown_difference"] + 1e-9, "development")
+    check("unknown_panel_share", {"largest_difference": apart, "builds": shares, "cause": cause},
+          apart <= GATE["unknown_difference"] + 1e-9 or bool(cause), "development")
     check("rerun_noise", noise["effect"]["estimate"], noise["effect"]["estimate"] <= GATE["rerun_noise"] + 1e-9, "development")
     check("gain", gain, gain > 1e-9, "hold")
     return {"endpoint": e, "people": n, "checks": checks, "arms": seen, "noise": noise,
@@ -467,7 +469,8 @@ def main(argv=None):
     r.add_argument("--endpoint", default="smn.small_variant")
     g = sub.add_parser("gate")
     g.add_argument("bundle"), g.add_argument("rerun"), g.add_argument("out")
-    g.add_argument("--unknown", nargs=2, metavar="ARM=SHARE", required=True)
+    g.add_argument("--unknown", nargs=2, metavar="UNKNOWN.json", required=True)
+    g.add_argument("--cause")
     g.add_argument("--endpoint", default="smn.small_variant")
     a = p.parse_args(argv)
 
@@ -491,8 +494,7 @@ def main(argv=None):
         match.must(len({x.partition("=")[0] for x in a.bundles}) == len(a.bundles), "a rule is given twice")
         res = readout({n: load(path) for n, _, path in (x.partition("=") for x in a.bundles)}, a.endpoint)
     elif a.cmd == "gate":
-        unknown = {arm: float(v) for arm, _, v in (z.partition("=") for z in a.unknown)}
-        res = gate(load(a.bundle), load(a.rerun), unknown, a.endpoint)
+        res = gate(load(a.bundle), load(a.rerun), [load(z) for z in a.unknown], a.endpoint, a.cause)
     elif a.cmd == "donors":
         res = donors(load(a.bundle), a.endpoint)
     else:

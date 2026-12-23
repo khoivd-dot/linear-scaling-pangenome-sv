@@ -2,6 +2,8 @@
 
 Written on 23 December 2026, before any pilot call existed. The cutoffs are Claude's proposals. Khoa has not approved them, and any later change gets a date and a reason here.
 
+Changed the same day, still before any call was read: the check on lost panel copies now uses two shares instead of one. Arm A marks only single records as missing, so the first share alone would make it look more complete than it is. The cause of a gap must now also be written down before the test people are read.
+
 The pilot tests four people per locus, on two graph builds. Four people cannot show that B+ is better than A+. The checks below therefore ask whether the comparison works at all: did everything finish, are there enough claims to judge, how many are wrong, how much is found, and does a second build give the same answer. How large the gain is decides nothing.
 
 SMN and CYP2D6 are read separately, each with small variants on both of its genes. Terms are those of [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md).
@@ -30,13 +32,21 @@ Without a rule the test people are not read, and B02 keeps their reference close
 | Added errors | the error share of B+ is at most 5 points above that of A+ | Back to development | The same ceiling as for the harm limits |
 | Recovery | A+ or B+ finds at least half of the present variants on the correct copy, as a mean over people | Back to development | Below that, the comparison is about a minority of the variants |
 | Everyone gets an answer | each person has at least one variant on the correct copy, in A+ or B+ | Back to development | A kind of person for whom the readout never works would otherwise hide in the mean |
-| Equal loss of panel copies | the part of the panel's gene copies that the readout must treat as unknown differs by at most 5 points between A and B | Back to development, see below | A gap as large as the gain the study could show may produce that gain by itself |
+| Equal loss of panel copies | the part of the panel's gene copies that the readout must treat as unknown differs by at most 5 points between A and B, in both shares and on both builds | Back to development, see below | A gap as large as the gain the study could show may produce that gain by itself |
 | Stable over builds | the mean change in B+ minus A+ from one build to the other is at most 5 points | Back to development | Above that, one graph is not enough, and a rule for combining builds has to be written first |
 | Some gain | B+ minus A+ is above zero, as a mean over people and builds | Hold | See below |
 
 If several checks fail, all of them are reported and the strictest outcome counts: back to development, then exploratory, then hold.
 
-**Panel copies lost by one arm.** Path-walk does not compare a haplotype outside its main strand, so B may lose many SMN copies there. The readout treats those parts as unknown. Deconstruction leaves other parts open. A difference above 5 points in either direction stops the locus until B07 has named the cause. If it is a fault in the code, the repaired export becomes a new version of that arm and needs a new pilot. If it is how the method normally works, the locus may go on: the loss is then a real part of the comparison and is reported beside every result.
+**Panel copies lost by one arm.** Path-walk does not compare a haplotype outside its main strand, so B may lose many SMN copies there. The readout treats those parts as unknown. Deconstruction leaves other parts open.
+
+`locus_pilot.py unknown` gives two shares for each arm and build, both reported. The plain share counts the bases the readout itself treats as unknown. The joined share also counts what lies between neighbouring records that are both missing, because A marks records and B marks stretches. The first may understate A's loss, the second may overstate it.
+
+A difference above 5 points, in either share, on either build and in either direction, stops the locus. The numbers depend on the graph exports alone, so they are known before the test people are read, and the cause has to be written down before then as well:
+
+- If it is a fault in the code, the test people are not read. The repaired export becomes a new version of that arm and needs a new pilot.
+- If it is how the method normally works, the locus may go on. The loss is then a real part of the comparison and is reported beside every result, with the written cause. One example is a haplotype that truly lacks SMN2, which one arm may write as a deletion and the other as missing.
+- If nobody can name the cause, the locus goes back to development and the test people are not read either.
 
 **A gain of zero or below.** The normal approximation used for the study size puts the standard error of a four-person mean near 3 points, and probably too low. With a true gain of 5 points, four people would still show zero or less about 5% of the time; with 2.9 points, about 17%. Zero or less is therefore a warning and no proof. The locus is on hold until Khoa chooses to keep the question, change it or call it exploratory. Results on test people are not used to look for a setting that turns the sign.
 
