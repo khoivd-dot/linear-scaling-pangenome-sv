@@ -30,8 +30,8 @@ GitHub deletes the panel files of run 46495187304 on 30 December 2026. All six o
 |---|---|
 | A, B, C | Deconstruction, path-walk, and direct assembly alignment without a graph, from the same donors |
 | A+, B+, C+ | The same three panels with one shared copy-evidence readout on held-out reads |
-| S:tool | A specialist: SMNCopyNumberCaller, Paraphase, Parascopy, Cyrius, Aldy or Stargazer |
-| D, E | Exploratory candidates from the 14 December plan, outside the main comparison |
+| S:tool | A specialist: SMNCopyNumberCaller, Parascopy, Cyrius, Aldy or Stargazer |
+| D, E | Exploratory. D is path-walk with two export faults repaired; E is the regional candidate from the 14 December plan |
 
 | Endpoint | Value | Notes |
 |---|---|---|
@@ -41,7 +41,7 @@ GitHub deletes the panel files of run 46495187304 on 30 December 2026. All six o
 | `smn.gene_cn` | whole counts: SMN1 full, SMN2 full, partial | |
 | `smn.phase` | copies on each homolog | 1+1 and 2+0 are different values |
 | `cyp2d6.small_variant`, `cyp2d6.sv` | present or absent, with a copy | |
-| `cyp2d6.region_cn` | whole counts by segment | Segment names come from the CYP2D6 module |
+| `cyp2d6.region_cn` | whole counts by segment | `5utr`, `intron2`, `intron6`, `exon9` |
 | `cyp2d6.structure`, `cyp2d6.diplotype` | two ordered haplotypes | Homologs may swap; tandem order and repeats may not |
 
 The checks reject a row in the cases that would make missing evidence look like a result:
@@ -58,12 +58,12 @@ One `execution` row per planned cell records whether a method ran, so a donor wi
 
 | Task | Files | May see evaluation labels |
 |---|---|---|
-| B00, B08, B10, B11, B14 lead | `schema.py`, `budget.py`, this document, README, workflow | No |
-| B01, B02, B12 custodian | `eligibility.py` | Yes, in a private workspace |
+| B00, B08, B10, B11, B14 lead | `schema.py`, `budget.py`, `bundle.py`, this document, README, workflow | No |
+| B01, B02, B12 custodian | `eligibility.py`, `reference.py` | Yes, in a private workspace |
 | B03, B07 graph | `arms.py`, `copy_evidence.py` | No |
 | B04 SMN | `smn.py` | No |
 | B05 CYP2D6 | `cyp2d6.py` | No |
-| B06, B09, B13 evaluator | `score.py`, `match.py` | Only after predictions are sealed |
+| B06, B09, B13 evaluator | `score.py`, `match.py`, `check_results.py` | Only after predictions are sealed |
 
 The task threads share one project folder, so this separation is a working rule and has no technical enforcement. Under the plan, results stay exploratory until someone independent holds the evaluation labels.
 
@@ -73,7 +73,7 @@ This repository is public. Sample-level labels, calls and identities stay out of
 
 Khoa's rule is that experiments run on their Kaggle notebook or Google Cloud credit. The `run` table accepts only `kaggle`, `gcp` and `local_synthetic` as a backend. Synthetic unit tests also run in the working container and in CI.
 
-Neither service was connected on 2026-12-23. Kaggle comes first because it costs nothing: its [documentation](https://www.kaggle.com/docs/notebooks) lists 4 CPU cores, 30 GB of memory and 12-hour sessions. Those figures came from a search summary and have not been checked in a session. The 22q11.2 jobs ran on 4-core, 16 GB GitHub machines. Whether the pinned PGGB container can run on Kaggle is still open.
+Neither service had been shown to work on 2026-12-23. Kaggle comes first because it costs nothing: its [documentation](https://www.kaggle.com/docs/notebooks) lists 4 CPU cores, 30 GB of memory and 12-hour sessions. Those figures came from a search summary and have not been checked in a session. The 22q11.2 jobs ran on 4-core, 16 GB GitHub machines. Whether the pinned PGGB container can run on Kaggle is still open.
 
 `budget.py` scales the measured 22q11.2 job hours to a planned stage. For a pilot of four development donors, two loci and two graph builds each:
 
@@ -82,14 +82,48 @@ Neither service was connected on 2026-12-23. Kaggle comes first because it costs
 | Compute, with every job run twice to allow for retries | 143 vCPU hours |
 | Kaggle | about 36 session hours, free |
 | Google Cloud, if needed | about $21: $9.37 of compute at $0.0655 per vCPU hour, plus $12 for a 500 GB disk for one week |
-| Proposed ceiling | $50, with 20% held back |
+| Ceiling for the pilot, set by Khoa on 2026-12-23 | $50, with 20% held back |
 
-The unit costs come from another locus, so the first development donor has to be measured before the rest are launched. Arm C, the new readout and the specialist callers have not been measured and are not in the estimate. The compute price is the n2-highmem-16 on-demand rate in us-central1 ($1.048 an hour for 16 vCPUs) from third-party price lists, and the disk price also needs checking against the calculator. No paid run starts until Khoa agrees a ceiling.
+The two graph builds also supply the rerun noise that B06 needs for its margins. A second sample of reads would cost extra.
+
+The unit costs come from another locus, so the first development donor has to be measured before the rest are launched. Arm C, the new readout and the specialist callers have not been measured and are not in the estimate. The compute price is the n2-highmem-16 on-demand rate in us-central1 ($1.048 an hour for 16 vCPUs) from third-party price lists, and the disk price also needs checking against the calculator. Anything beyond the pilot needs a new ceiling.
 
 ```bash
 python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2 --graph-replicates 2 \
     --usd-per-vcpu-hour 0.0655 --fixed-usd 12 --ceiling-usd 50
 ```
+
+### Jobs waiting for a connection
+
+None of these has run. Each needs one CPU machine. Jobs 1 and 2 are ready as one private notebook, tried only on made-up files; it can also be uploaded to Kaggle and run by hand. Job 7 also needs a graph file, which the saved archives do not hold.
+
+| Order | Job | Pass when |
+|---|---|---|
+| 1 | B03: convert the two archived 22q11.2 panels with the audit counters on | The output equals the archived bubbles VCF, and path-walk shows 3,957 skipped edits |
+| 2 | B06: `calibrate_22q.sh` (PR 25) on the saved Test 2 calls of ten people already used in the project | It writes `constants_22q.json` and `families_22q.json` for ten people |
+| 3 | B01: replay the roster screen in a private notebook, run by the custodian | The aggregate counts equal the kit's `roster_counts.json` |
+| 4 | B02: `anchors.py` (PR 21) in the same private notebook, on the private candidate list and the public HPRC Release 2 checks | It prints counts by first failing reason for SMN and CYP2D6 |
+| 5 | B04: SMNCopyNumberCaller v1.1.2 unit tests, then one public CRAM (14.9 GB, plus 3.3 GB of reference) | The caller's tests pass and the run finishes, with its time and memory recorded |
+| 6 | B05: Cyrius v1.1.1 on one whole-genome GRCh38 CRAM of a development donor | The run finishes and its output parses, with its time and memory recorded |
+| 7 | B07: arm A's vg, vcfbub and vcfwave step through `arms.py export` | The step runs with the pinned tools and its output passes the audit |
+| 8 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
+
+## Synthetic integration (B08)
+
+On 2026-12-23 the branches of PRs 21 to 26 were merged in a local test branch, without conflicts. The first round, at 11:23 UTC, found the problems below. The second, at 13:35 UTC with the fixes in, gave 584 passed and 2 skipped (samtools), and 586 passed after the last readout fix. In both, `tests/test_gene_integration.py` took invented donors through the eligibility tables, the arms, the copy readout, two specialist parsers, the scorer and the independent checker. Arm A needs Docker, so arm C's records stood in for it. This shows that the modules fit together and says nothing about accuracy.
+
+| Finding | Owner | State |
+|---|---|---|
+| Nothing assembled the scorer's input, and specialist rows for other endpoints stopped a run | B08 | `bundle.py` added; it counts every row it leaves out |
+| Endpoints have different eligible donors, but the scorer expects one donor set | B08 | One bundle per endpoint, checked |
+| A 60-base replacement is a small variant to the readout and an SV to the matcher, which stops the whole run | B07 | Fixed in PR 23 (`f1aedb4`): the longer allele decides |
+| A donor with four extra bases in a run of A is also called as carrying the panel's two-base form | B07 | Fixed in PR 23 (`f1aedb4`): only k-mers that span the whole repeat count, otherwise no call |
+| A donor missing one base of a run of A is also called as carrying a panel deletion that starts just before that run | B07 | Fixed in PR 23 (`f65f09f`): a k-mer needs three bases beyond the variant on each side. With k = 31 a repeat can then be at most 25 bases long after the change |
+| The Cyrius parser always wrote replicate 0 | B05 | Fixed in PR 26 (`fd1cda4`) |
+
+In 400 random invented donors, weighted towards repeats, no run stopped. The matcher counted 684 of 944 planted changes on the correct copy, 107 without a copy and 150 with no record. The readout only reports changes the panel has. There were 4 false calls at first, 2 after `f1aedb4` and none after `f65f09f`. B07 chose the three bases while looking at these donors, then ran two other random sets: false calls went from 1 and 2 to 0, and each set lost two correct calls. A donor allele that the panel lacks can still be taken for a panel allele it matches over those bases.
+
+The integration tests are skipped until every module is on one branch. They all pass on the merged tree of 13:35 UTC.
 
 ## Protocol skeleton
 
@@ -97,14 +131,14 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 |---|---|---|
 | Primary question: correctly assigned recovery of paralog-resolved SMN small variants, B+ minus A+, mean of within-donor differences | Proposed | B09 |
 | Eligible donors, family groups, partitions | Open | B01 |
-| Reference evidence and callable masks | Open | B02 |
-| Matching and scoring rules | In progress | B06 |
+| Reference evidence and callable masks | Rules drafted in PR 21, thresholds open, no label opened | B02 |
+| Matching and scoring rules | Drafted; open values to be chosen from development data by rules in PR 25 | B06 |
 | Copy-evidence rule and its threshold | Open | B07, on development data only |
 | Specialist versions, licences and required inputs | In progress | B04, B05 |
 | Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | Not started | B10 |
 
-Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. Access to the compute services and an agreed budget are missing.
+Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Working access to the compute services is missing.
 
 ## Changes to the plan
 
@@ -116,6 +150,12 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B00 | Require a callable mask for every negative reference label | Five of the 12 earlier marker checks had noncallable truth and a path-walk output of `ref` |
 | 2026-12-23 | B00 | Hold back 20% of any cost ceiling for verification and reruns | Leaves money to check a result after the main runs; the idea comes from Khoa's Life-Science-Research-Skill repository, with no code copied |
 | 2026-12-23 | B00 | Correct the archive status: 26 result files from Test 2 were still available | The plan reported only that the read shards and index inputs were gone |
+| 2026-12-23 | B03 | Take reconstruction segments from the assembly and GRCh38, never from an arm's calls | A variant that every arm misses would otherwise never appear in the table |
+| 2026-12-23 | B03 | Write out the interval over which path-walk compared each haplotype | Path-walk writes 0 for a haplotype it never compared, so an unknown site reads as reference |
+| 2026-12-23 | B03 | Check donor exclusion on the graph's input sequences and paths as well as the VCF columns | Dropping a column leaves the person in the graph |
+| 2026-12-23 | B03 | Make arm D the path-walk export with two faults repaired (`--exact`, PR 23) | Path-walk can write one change as two records at one base, of which the panel converter drops the second, and can left-align an indel past the haplotype's own SNV. Shown on synthetic cases only; the real frequency is unknown |
+| 2026-12-23 | B07 | Report D against B next to B against C | B against C mixes the effect of using the graph with the effect of how B writes its records; D against B isolates the second |
+| 2026-12-23 | B07 | Check a k-mer against a genome-wide count before using it as evidence for a gene copy | A k-mer that is unique within the locus can still occur elsewhere in the genome |
 | 2026-12-23 | B01 | Record eligibility per endpoint, and leave the partition empty until the split is drawn | A person can be eligible for dosage and not for variant assignment |
 | 2026-12-23 | B01 | Use keyed digests (HMAC) for sample lists and pseudonyms | Public sample IDs can be enumerated, so a plain hash can be reversed by trying them all |
 | 2026-12-23 | B01 | Count each eligibility stage as confirmed and as possible | An ID match leaves specimen, coverage and kinship unknown |
@@ -126,6 +166,27 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B04 | Make no independent accuracy claim for SMNCopyNumberCaller on 1000 Genomes samples | B04 reports that its sites were chosen on them and that its 2020 paper already compares it with MLPA on 1,109 of them |
 | 2026-12-23 | B04 | Flag the caller's cap, where the exon 7-8 count is lowered to the exon 1-6 count | The cap can hide a real disagreement in depth |
 | 2026-12-23 | B04 | Name the caller's third count "partial" | It is a subtraction of two depth counts and does not show which gene lost the exons |
-| 2026-12-23 | B04 | Hold Paraphase until Khoa decides on its licence | B04 reports that it limits use to PacBio data and treats downloading as acceptance |
+| 2026-12-23 | B04 | Leave Paraphase out and remove its arm name; the SMN comparison has no long-read caller | Khoa did not accept its licence terms. The schema version stays at 1, because no table had been written and no module used the name |
+| 2026-12-23 | B05 | Count CYP2D6 copies at the four positions that TaqMan assays measure (5' UTR, intron 2, intron 6, exon 9) | Callers, graphs and assays can then be compared directly |
+| 2026-12-23 | B05 | Add a level of diplotype agreement that ignores how the copies are arranged | B05 reports that the Cyrius paper scores this way, so only this level compares with its published figures |
+| 2026-12-23 | B05 | Report PharmVar alleles *140 and above as a separate stratum | B05 reports that Cyrius cannot return them |
+| 2026-12-23 | B05 | Pin Cyrius at v1.1.1 (commit `7c060db8`) and make no independent accuracy claim for it on GeT-RM samples | B05 reports Apache-2.0 at that tag, PolyForm Strict on master, and that these samples were used to develop it |
+| 2026-12-23 | B05 | Mark diplotypes with more than two copies as partial | The callers do not observe homolog assignment or tandem order |
+| 2026-12-23 | B05 | Run Cyrius as the only CYP2D6 caller for now; hold Aldy and defer Stargazer | Khoa chose Cyrius only on 2026-12-23 and has not accepted Aldy's licence. Stargazer's licence could not be read, because its site is outside the allowed network |
 | 2026-12-23 | B06 | Record how many copies carry a variant, and on which haplotypes | Without dose, a homozygous variant can be counted as two events |
 | 2026-12-23 | B06 | Add one execution row per planned cell | A method that found nothing looked the same as a missing job |
+| 2026-12-23 | B06 | Give detection credit and no copy credit when a method reports a change on both paralogs and only one carries it | Calling everything on both copies would otherwise score full copy-correct recovery |
+| 2026-12-23 | B06 | When every donor shows the same difference, let the interval allow for families not yet seen | Resampling identical values gives an interval of width zero, which would pass a harm limit without real evidence |
+| 2026-12-23 | B06 | Recheck each score report with a separate program | One bug cannot hide in both |
+| 2026-12-23 | B06 | Never count a CYP2D6 diplotype as exact when the tool did not fully resolve it, even if it printed a value | B05 reports that with more than two copies the tools choose the arrangement by convention. Agreement on copies alone is shown beside the exact result |
+| 2026-12-23 | B02 | Name an SMN copy from an assembled contig that crosses the whole duplicated block, never from one long read | B02 reports that in GRCh38 both genes lie in one 1.48 Mb block, so most reads cannot reach unique sequence |
+| 2026-12-23 | B02 | State whether each `smn.gene_cn` reference counts SMN1 by marker or by location, and never score one against the other | Conversion can move the marker bases. The reference row says so in `uncertainty`, and `bundle.py` refuses a mix |
+| 2026-12-23 | B02 | Let one unread copy close a position for negatives, and an unnamed copy close the locus for that donor | The change could sit on that copy |
+| 2026-12-23 | B02 | Consider the HGSVC assemblies as a further reference source | B02 reports 101 haplotypes with SMN resolved (doi:10.1038/s41586-025-09140-6). They are not screened, and 31 of the people were already used by Parascopy and SMNCopyNumberCaller |
+| 2026-12-23 | B08 | Score each endpoint in its own bundle, built by `bundle.py` | Eligible donors differ by endpoint, and rows left out must be counted |
+| 2026-12-23 | B06 | Choose the open scoring rules from real development data, by selection rules written down first | Khoa asked for this on 2026-12-23, and it keeps the choice from following the result |
+| 2026-12-23 | B06 | Take the benefit and harm margins from rerun noise: A+ and B+ on the same development donors with a second graph build | A gain smaller than the pipeline's own variation is not a gain |
+| 2026-12-23 | B06 | Print the lenient copy rule beside the strict one | Readers can see how much the strict rule matters |
+| 2026-12-23 | B06 | Set harm limits from the mean rerun noise, with a ceiling; above the ceiling they stay open | A noisy pipeline would otherwise earn a looser safety limit |
+| 2026-12-23 | B07 | Choose k on development data together with the repeat lengths at each locus | A repeat longer than k cannot be called, so k decides which variants can be measured |
+| 2026-12-23 | B02 | Count a position as checked only inside Flagger's published mappable regions | Outside them a missing flag means the position was never judged, which is likely in the duplicated SMN block |
