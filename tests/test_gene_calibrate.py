@@ -233,16 +233,23 @@ def pilot(per_person=20, right=None, wrong=(), extra=(), people=("s1", "s2", "s3
     return kit.bundle(t, calls, specimens=people, arms=THREE)
 
 
-def results(one, two=None, a=0.3, b=0.3):
-    out = calibrate.gate(one, two or one, {"A": a, "B": b}, kit.E)
+def unknown(a=0.3, b=0.3, joined_a=None):
+    return {"arms": {"A": {"unknown_share": a, "joined_unknown_share": a if joined_a is None else joined_a},
+                     "B": {"unknown_share": b, "joined_unknown_share": b}}}
+
+
+def results(one, two=None, u1=unknown(), u2=unknown(), cause=None):
+    out = calibrate.gate(one, two or one, [u1, u2], kit.E, cause)
     return out["result"], {c["check"] for c in out["checks"] if c["result"] not in ("go_on", "not_judged")}
 
 
 def test_pilot_goes_on_only_when_every_check_passes():
     some = {"A+": 15, "B+": 17}
     assert results(pilot(right=some)) == ("go_on", set())
-    assert results(pilot(right=some), a=0.36) == ("development", {"unknown_panel_share"})        # in either direction
-    assert results(pilot(right=some), b=0.36) == ("development", {"unknown_panel_share"})
+    stopped = ("development", {"unknown_panel_share"})      # in either direction, on either build, for either share
+    for u in (unknown(a=0.36), unknown(b=0.36), unknown(joined_a=0.36)):
+        assert results(pilot(right=some), u1=u) == results(pilot(right=some), u2=u) == stopped
+    assert results(pilot(right=some), u1=unknown(a=0.36), cause="how the method works") == ("go_on", set())
     assert results(pilot(right={"A+": 17, "B+": 17})) == ("hold", {"gain"})                      # no gain
     assert results(pilot(right={"A+": 16, "B+": 15})) == ("hold", {"gain"})
     assert results(pilot(right=some, wrong=("A+", "B+"))) == ("go_on", set())                     # one error in 18
@@ -253,7 +260,7 @@ def test_pilot_goes_on_only_when_every_check_passes():
 
 def test_pilot_with_few_claims_is_exploratory_and_its_errors_are_not_judged():
     one = pilot(per_person=12, right={"A+": 8, "B+": 9})
-    out = calibrate.gate(one, one, {"A": 0, "B": 0}, kit.E)
+    out = calibrate.gate(one, one, [unknown()] * 2, kit.E)
     state = {c["check"]: c["result"] for c in out["checks"]}
     assert out["result"] == "exploratory" and state["fewest_judged_claims"] == "exploratory"
     assert state["error_share"] == state["added_errors"] == "not_judged"
