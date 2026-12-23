@@ -35,8 +35,8 @@ GRCH38 = ("https://1000genomes.s3.amazonaws.com/technical/reference/GRCh38_refer
 REPEATS = ("https://ftp.ncbi.nlm.nih.gov/ReferenceSamples/giab/release/genome-stratifications/v3.6/GRCh38@all/"
            "LowComplexity/GRCh38_AllTandemRepeatsandHomopolymers_slop5.bed.gz")
 GENES = {"SMN1": (70925086, 70953015), "SMN2": (70049668, 70077595)}
-FLANK = 10000            # bases beside the gene that decide which gene's surroundings a copy has
-MARGIN = 10              # how many fewer differences the better flank needs; GRCh38's two copies differ by 29 and 39
+FLANK = 10000            # bases read beside the gene; those past its 3' end name the copy
+MARGIN = 10              # how many fewer differences the better flank needs; GRCh38's two copies differ there by 39
 MARKER = 70951945        # the c.840 base: C in SMN1, T in SMN2
 SIDES = ((69433889, 69533889), (71450397, 71550397))   # chr5 sequence on each side of the duplicated block
 ASIDE = 100000           # bases of the contig read beyond the duplicated block
@@ -164,18 +164,13 @@ def fetch(url, contig, start, end):
 
 def direction(region):
     """"+" or "-" for a contig region that runs along or against chr5, from the unique sequence beside the block."""
-    here = words(region)
-    side = []
+    here, signs = words(region), set()
     for s, e in SIDES:
         seq = fetch(GRCH38, "chr5", s, e)
-        fwd, rev = ([here[w] for w in words(x) if w in here] for x in (seq, revcomp(seq)))
-        side.append((fwd, rev))
-    for sign, k in (("+", 0), ("-", 1)):
-        left, right = side[0][k], side[1][k]
-        if min(len(left), len(right)) > 1000 and max(len(side[0][1 - k]), len(side[1][1 - k])) * 10 < len(left):
-            if (statistics.median(left) < statistics.median(right)) == (sign == "+"):
-                return sign
-    return None
+        fwd, rev = (sum(w in here for w in words(x)) for x in (seq, revcomp(seq)))
+        if max(fwd, rev) > 1000 and max(fwd, rev) > 10 * min(fwd, rev):
+            signs.add("+" if fwd > rev else "-")
+    return signs.pop() if len(signs) == 1 else None      # one side is enough, two sides must agree
 
 
 def compare(ref, query):
@@ -189,18 +184,14 @@ def compare(ref, query):
     return (*differences(ref, query[start:end]), start)
 
 
-def flank_gene(by_gene):
-    """{"left", "right"}: the gene whose flank fits at least MARGIN differences better, or None."""
-    out = {}
-    for side in ("left", "right"):
-        n = {}
-        for g, (diffs, unread, _) in by_gene.items():
-            size = GENES[g][1] - GENES[g][0]
-            lo, hi = (0, FLANK) if side == "left" else (FLANK + size, 2 * FLANK + size)
-            n[g] = float("inf") if any(s < hi and e > lo for s, e, _ in unread) else sum(lo <= d[0] < hi for d in diffs)
-        best, other = sorted(n, key=n.get)
-        out[side] = best if n[best] + MARGIN <= n[other] and n[other] != float("inf") else None
-    return out
+def downstream_gene(by_gene):
+    """The gene whose GRCh38 sequence past the 3' end fits at least MARGIN differences better, or None."""
+    n = {}
+    for g, (diffs, unread, _) in by_gene.items():
+        lo = FLANK + GENES[g][1] - GENES[g][0]
+        n[g] = float("inf") if any(e > lo for _, e, _ in unread) else sum(d[0] >= lo for d in diffs)
+    best, other = sorted(n, key=n.get)
+    return best if n[best] + MARGIN <= n[other] and n[other] != float("inf") else None
 
 
 def sort_differences(gene, diffs, unread, query_start, checks, repeats):
@@ -229,12 +220,13 @@ def sort_differences(gene, diffs, unread, query_start, checks, repeats):
 
 
 def spread(values):
-    """Minimum, quartiles, maximum and zeros. Too few people for quartiles gives the size alone."""
+    """Minimum, quartiles, maximum, zeros and how many reach 10, 30 and 100. Fewer than 5 people: the size alone."""
     if len(values) < 5:
         return {"people": len(values)}
     q = statistics.quantiles(values, n=4, method="inclusive")
     return {"people": len(values), "min": min(values), "q1": q[0], "median": q[1], "q3": q[2], "max": max(values),
-            "none": sum(v == 0 for v in values)}
+            "none": sum(v == 0 for v in values),
+            **{f"at_least_{k}": sum(v >= k for v in values) for k in (10, 30, 100)}}
 
 
 def haplotype(donor, hap, min_unique, windows, repeats):
@@ -252,8 +244,8 @@ def haplotype(donor, hap, min_unique, windows, repeats):
     fasta = {"fasta": (anchors.ASSEMBLY, r"_@_hprc_r2_v1\.0\.1\.fa\.gz")}
     region = fetch(anchors.BUCKET + anchors.find(donor, hap, fasta)["fasta"], contig, lo, hi)
     sign = direction(region)
-    if sign is None:
-        return {"reason": "direction_unknown", "copies": []}
+    # GRCh38 has SMN2 towards the centromere and SMN1 towards the telomere
+    places = {"+": ("SMN2", "SMN1"), "-": ("SMN1", "SMN2")}.get(sign) if len(copies) == 2 else None
     one, two = (words(windows[g][FLANK:-FLANK]) for g in ("SMN1", "SMN2"))
     seen = Counter(region[i:i + K] for i in range(len(region) - K + 1))
     found = round(statistics.median(seen[w] + seen[revcomp(w)] for w in one if w in two))
@@ -265,7 +257,7 @@ def haplotype(donor, hap, min_unique, windows, repeats):
             return "flagged"
         return None if inside("mappable_hifi", "mappable_ont") else "not_checked"
     described = []
-    for _, s, e in sorted(copies, reverse=sign == "-"):
+    for place, (_, s, e) in zip(places or (None,) * len(copies), sorted(copies)):
         s, e = max(lo, s - FLANK - 5000), min(hi, e + FLANK + 5000)
         seq = region[s - lo:e - lo]
         own = words(windows["SMN1"])
@@ -276,19 +268,19 @@ def haplotype(donor, hap, min_unique, windows, repeats):
         if ok:
             there = [d for d in by_gene["SMN1"][0] if d[0] == MARKER - GENES["SMN1"][0] + FLANK]
             marker = "SMN1" if not there else "SMN2" if there[0][1:] == ("C", "T") else None
-        flanks = flank_gene(by_gene) if ok else {"left": None, "right": None}
-        described.append({"strand": "+" if along == (sign == "+") else "-", "marker": marker, **flanks,
+        described.append({"downstream": downstream_gene(by_gene) if ok else None, "place": place, "marker": marker,
+                          "inverted": None if sign is None else along != (sign == "+"),
                           "by_gene": by_gene if ok else None,
-                          "place": (lambda q, s=s, e=e, along=along: s + q if along else e - 1 - q)})
+                          "on_contig": (lambda q, s=s, e=e, along=along: s + q if along else e - 1 - q)})
     names = reference.name_smn_copies({"anchored": True, "copies": described})
     out = []
     for (gene, why, flags), d in zip(names, described):
         if gene and d["by_gene"]:
-            diffs = sort_differences(gene, *d["by_gene"][gene], lambda q, d=d: check(d["place"](q)), repeats[gene])
+            diffs = sort_differences(gene, *d["by_gene"][gene], lambda q, d=d: check(d["on_contig"](q)), repeats[gene])
         else:
             gene, why, diffs = None, why if d["by_gene"] else "ends_not_matched", []
-        out.append((gene, why, flags, diffs))
-    return {"reason": "passes", "copies": out, "extra": found - len(copies)}
+        out.append((gene, why, flags + ["inverted"] * bool(d["inverted"]), diffs))
+    return {"reason": "passes", "direction": sign, "copies": out, "extra": found - len(copies)}
 
 
 def person(min_unique, windows, repeats, donor):
@@ -324,13 +316,17 @@ def summary(people, partner):
         counts["both"].append(len(usable))
         counts["both_without_partner_bases"].append(sum(u[1:] not in partner[u[0]] for u in usable))
         classes.update(d[3] for c in copies for d in c[3])
-        naming.update(f"{c[0] or 'unnamed'}:{c[1]}" for c in copies)
-        flagged.update(f for c in copies for f in c[2])
+    judged = [h for _, haps in people for h in haps if h["reason"] == "passes"]
+    for name, _, flags, _ in (c for h in judged for c in h["copies"]):
+        naming[name or "unnamed"] += 1
+        flagged.update(f"{name or 'unnamed'}:{f}" for f in flags)
     return {"people": len(people), "haplotypes_by_reason": dict(Counter(h["reason"] for _, hs in people for h in hs)),
             "people_with_both_haplotypes_anchored": len(whole),
             "people_with_an_unnamed_copy": sum(any(c[0] is None for h in hs for c in h["copies"]) for hs in whole),
             "haplotypes_with_another_copy_count_by_shared_words": sum(h["extra"] != 0 for hs in whole for h in hs),
-            "copies_by_name_and_reason": dict(naming), "copy_flags": dict(flagged),
+            "judged_haplotypes_by_copy_number": dict(Counter(len(h["copies"]) for h in judged)),
+            "judged_haplotypes_with_unknown_direction": sum(h["direction"] is None for h in judged),
+            "copies_on_judged_haplotypes_by_name": dict(naming), "copy_flags": dict(flagged),
             "differences_on_named_copies_by_class": dict(classes),
             "usable_distinct_variants_per_person": {k: spread(v) for k, v in counts.items()}}
 

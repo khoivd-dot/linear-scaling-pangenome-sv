@@ -33,16 +33,23 @@ In GRCh38, SMN2 (chr5:70,049,668-70,077,595) and SMN1 (chr5:70,925,086-70,953,01
 
 The sequence beyond the right edge is 5,639 bp long, and then another duplicated block begins. A single long read will therefore rarely reach sequence that settles which copy it came from. SMN copies are named from an assembled contig that crosses the whole block, reaches non-duplicated sequence on both sides and has no flagged error in between.
 
-1. Two copies in the reference order, both on the forward strand, are named by place: SMN2 first, SMN1 last.
-2. If both flanks of a copy match the other gene, place and flanks disagree and the copy stays unnamed. A chromosome that lost SMN1 and doubled SMN2 would look like this.
-3. Any other number, order or orientation needs both flanks of a copy to match the same gene.
-4. A copy with a missing or conflicting flank stays unnamed. So does every copy on a contig that is not anchored.
+1. A copy is named by the sequence that follows its 3' end. It gets the gene whose GRCh38 sequence fits the next 10 kb with at least 10 fewer differences. GRCh38's two copies differ there at 39 places.
+2. A copy with fewer than 10 differences between the two fits stays unnamed, and so does every copy on a contig that is not anchored.
+3. Three things are recorded and never decide: the copy's place on the chromosome (GRCh38 has SMN2 towards the centromere and SMN1 towards the telomere), its strand, and its exon 7 base (c.840). A named copy whose place or exon 7 base points to the other gene keeps its name and gets a flag. Flagged copies are reported as their own stratum.
 
-Rule 3 will be needed for real donors. In one HPRC assembly that this project has already used, the annotation puts SMN2 on the opposite strand from SMN1.
+#### Why the rule changed on 23 December 2026
 
-The exon 7 base (c.840) never decides a name. Gene conversion can move it: Zwartkruis et al. (2025) found conversion breakpoints in 42% of SMN2 haplotypes from people with SMA. When a named copy carries the other gene's marker or flank, the copy keeps its name and gets a flag. Flagged copies are reported as their own stratum.
+The first draft named two forward copies by their order and asked every other copy to match one gene on both flanks. A first run on people the project had already used left 51 of 91 copies unnamed. A second look at 184 copies on 103 anchored haplotypes from the same people showed why. No candidate donor was read, and the new rule was written before the variants were counted again.
 
-This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rules above count it by location. The two can differ in a person with a converted copy, so each reference count must say which definition it uses (`counted_by_marker` or `counted_by_location`, in the `uncertainty` field), and a count under one definition must not be scored against a call under the other.
+- The upstream flank says nothing about the gene. In its 10 kb, 92 of the 113 copies with an SMN1 downstream flank resemble GRCh38's SMN2 and only 8 resemble its SMN1. GRCh38's own SMN1 carries an uncommon upstream sequence.
+- Order does not settle it. On the 80 two-copy haplotypes with a known direction, 24 copies nearer the centromere have an SMN1 downstream flank and 11 nearer the telomere have an SMN2 one, so chromosomes with two SMN1 or two SMN2 copies, or the reverse order, are common. Most copies nearer the centromere are also inverted, which GRCh38 does not show.
+- The downstream flank separates the copies into two groups. It decides 183 of 184 copies, and its answer agrees with the exon 7 base in 172 of the 180 copies where both can be read.
+
+Zwartkruis et al. (2025) reached the same result with another method, on public HPRC reads that may include some of the same people. They report 27 single-base differences downstream of the genes that separate SMN1 from SMN2 and place the gene's typical surroundings there.
+
+The rule has a known weakness. Gene conversion can replace the exon 7 base, the downstream flank or both. In the same study, 6 of 51 SMN1 haplotypes in healthy controls had some SMN2 sequence downstream. In people with SMA, 15 of 39 SMN2 haplotypes without a hybrid gene had a full or partial SMN1 downstream sequence, and this rule could name such a copy SMN1. A person with no SMN1 by marker therefore needs reviewers to look at every flagged copy. When conversion has replaced the gene and its downstream flank together, no sequence rule can tell what the copy used to be.
+
+This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rule above counts it by its surroundings. The two can differ in a person with a converted copy, so each reference count must say which definition it uses (`counted_by_marker` or `counted_by_location`, in the `uncertainty` field), and a count under one definition must not be scored against a call under the other.
 
 ### CYP2D6
 
@@ -106,7 +113,8 @@ These values must be chosen on control samples with the reference reviewer, befo
 | Setting | Value |
 |---|---|
 | Minimum supporting HiFi and ONT molecules per copy and position | not set |
-| Minimum aligned length and identity to accept an anchor or a flank match | not set |
+| Minimum aligned length and identity to accept an anchor | not set |
+| Differences by which one gene's downstream flank must fit better | 10, provisional, chosen before the first count |
 | How much of a gene may be masked before the donor is dropped for that endpoint | not set |
 | Reviewer agreement required on practice packets before the real ones are opened | not set |
 
@@ -132,7 +140,7 @@ These are not eligible donors. Permission, sample identity, kinship and label re
 
 ## How many variants one person has
 
-[`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated SMN copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner. A flank matches a gene when it has at least 10 fewer differences from that gene's GRCh38 flank than from the other's, over 10 kb. GRCh38's own two copies differ at 29 places in the left flank, 25 in the gene and 39 in the right flank.
+[`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated SMN copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner.
 
 A variant is usable when it is shorter than 50 bases, lies outside the repeat mask, has no Flagger or NucFlag mark (including NucFlag's HET mark), and lies where Flagger could judge with HiFi or ONT. The count has two known gaps. It does not check read depth, whose threshold is not set, or the copy total against an independent measurement.
 

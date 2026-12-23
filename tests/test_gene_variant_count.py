@@ -77,7 +77,8 @@ def test_a_long_stretch_without_shared_words_is_unread_not_guessed():
 def test_variants_are_counted_on_the_named_copy_with_a_reason_for_every_loss(small_world):
     contig = snvs(CHR, 22000, 46500, 47550, 48000, 48500)           # one in SMN2, four in SMN1
     hap, windows = small_world(contig, [20000, 45000], nucflag={"c": [(48500, 48501, "HET")]})
-    assert [(c[0], c[1]) for c in hap["copies"]] == [("SMN2", "place"), ("SMN1", "place")] and hap["extra"] == 0
+    assert [(c[0], c[1]) for c in hap["copies"]] == [("SMN2", "downstream_flank"), ("SMN1", "downstream_flank")]
+    assert hap["extra"] == 0
     got = [[(d[0], d[3]) for d in c[3]] for c in hap["copies"]]
     assert got == [[(22000, "usable")], [(46500, "usable"), (47550, "repeat"), (48000, "usable"), (48500, "flagged")]]
     s = v.summary([("p", [hap, hap])] * 5, v.other_gene_bases(windows))
@@ -90,18 +91,27 @@ def test_a_contig_on_the_other_strand_gives_the_same_answer(small_world):
     contig = v.revcomp(snvs(CHR, 48000))
     n = len(CHR)
     hap, _ = small_world(contig, [n - 25000, n - 50000], nucflag={"c": [(n - 48001, n - 48000, "HET")]})
-    assert hap["reason"] == "passes" and [c[0] for c in hap["copies"]] == ["SMN2", "SMN1"]
-    assert [d[0::3] for d in hap["copies"][1][3]] == [(48000, "flagged")]
+    assert hap["reason"] == "passes" and [c[:3:2] for c in hap["copies"]] == [("SMN1", []), ("SMN2", [])]
+    assert [d[0::3] for d in hap["copies"][0][3]] == [(48000, "flagged")]
 
 
-def test_inverted_copy_is_named_by_its_flanks_and_a_missed_copy_is_noticed(small_world):
-    contig = LEFT + v.revcomp(GENE2) + MIDDLE + GENE1 + RIGHT
+def test_order_strand_and_upstream_sequence_do_not_name_a_copy(small_world):
+    contig = LEFT + v.revcomp(GENE2) + MIDDLE + GENE2[:1000] + GENE1[1000:] + RIGHT     # SMN1 behind an SMN2 upstream
     hap, _ = small_world(contig, [20000, 45000])
-    assert [(c[0], c[1], c[3]) for c in hap["copies"]] == [("SMN2", "both_flanks", []), ("SMN1", "both_flanks", [])]
+    assert [(c[0], c[2], c[3]) for c in hap["copies"]] == [("SMN2", ["inverted"], []), ("SMN1", [], [])]
+    hap, _ = small_world(LEFT + GENE1 + MIDDLE + GENE2 + RIGHT, [20000, 45000])
+    assert [(c[0], c[2]) for c in hap["copies"]] == [(g, ["place_of_other_gene"]) for g in ("SMN1", "SMN2")]
+
+
+def test_a_missed_copy_and_an_unknown_direction_are_noticed(small_world):
     three = LEFT + GENE2 + MIDDLE[:5000] + GENE2 + MIDDLE[5000:] + GENE1 + RIGHT
     assert small_world(three, [20000, 50000])[0]["extra"] == 1
+    hap, _ = small_world(dna(20000) + GENE2 + MIDDLE + GENE1 + dna(20000), [20000, 45000])
+    assert hap["direction"] is None and [c[0] for c in hap["copies"]] == ["SMN2", "SMN1"]
+    assert small_world(dna(20000) + GENE2 + MIDDLE + GENE1 + RIGHT, [20000, 45000])[0]["direction"] == "+"
 
 
 def test_spread_hides_very_small_groups():
     assert v.spread([1, 2]) == {"people": 2}
-    assert v.spread([0, 1, 2, 3, 4])["none"] == 1
+    s = v.spread([0, 1, 30, 99, 100])
+    assert (s["none"], s["at_least_30"], s["at_least_100"]) == (1, 3, 1)
