@@ -2,6 +2,8 @@
 # Development pilot for SMN and CYP2D6 (B07): two graph builds per locus, arms A to D, one shared readout.
 #   locus_pilot.sh main PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    everything up to the readouts of the thresholds people
 #   locus_pilot.sh input (same arguments)    only the graphs' input, to see whether every haplotype has a clear place
+#   locus_pilot.sh panels (same arguments)   no reads: counts of the finished exports' panels and every answer they could give,
+#                                  and one finished readout made again with this code, which must give the same rows
 #   locus_pilot.sh test PEOPLE.tsv HAPS.tsv GENOME.fa SEGDUPS.bed WORK RESULTS    test people on both builds, with the rules
 #                                  named in RULES_SMN and RULES_CYP2D6, such as "k51m3 k31m2" (names of WORK/rules/*.json)
 # The tables are described in locus_pilot.py. Needs docker, samtools, minimap2 and python with pysam, mappy and pyyaml ($PY).
@@ -129,6 +131,7 @@ readout() {   # readout LOCUS BUILD RULE.json ROLE SAMPLE [--wanted FILE]
   k=$("$PY" -c "import json; print(json.load(open('$rule'))['k'])")
   [ $# -gt 0 ] || x=(--background-kmers "$W/$l/found/found.k$k.txt" --reads "$W/$l/reads/$s.fq.gz")
   [ ! -s "$W/$l/convertible.fa" ] || x+=(--convertible "$W/$l/convertible.fa")
+  [ ! -e "$W/$l/no_veto" ] || x+=(--no-veto)
   "$PY" "$G/arms.py" readout --source "$W/$l/in.fa" --exports "$W/$l/arms$b/exports.json" --genes "$W/$l/genes.tsv" --rule "$rule" \
     --specimen "$s" --run-id "pilot-build$b" --replicate $((b - 1)) --controls "$W/$l/controls.fa" --out-dir "$d" "${x[@]}" "$@"
 }
@@ -142,6 +145,16 @@ outcomes() {   # every answer the reads could give, for every arm, build and rul
   done; done
   for p in "${pids[@]}"; do wait "$p" || bad=$((bad + 1)); done   # all of them first, so that one run shows every problem
   (( bad == 0 )) || { echo "FATAL: $bad of the panels could stop a readout; see the problems in WORK/outcomes"; return 1; }
+  "$PY" "$G/locus_pilot.py" panels "$l" "$d" "$OUT/panels_$l.json"
+  rm -f "$W/$l/no_veto"; grep -q '"unnamed_copies_keep_their_veto": true' "$OUT/panels_$l.json" || touch "$W/$l/no_veto"
+}
+same_rows() {   # one person and rule of the finished thresholds readouts of LOCUS, read again and compared
+  local l=$1 r s url f; read -r s url < <(people thresholds)
+  r=$(ls "$W"/rules/*.json | sed -n 1p)
+  readout "$l" 1 "$r" again "$s"
+  for f in "$W/$l/readout/again/build1/$(basename "$r" .json)/$s"/*.predictions.jsonl; do
+    cmp "$f" "${f/\/readout\/again\//\/readout\/thresholds\/}" > /dev/null || { echo "FATAL: $l: this code gives other rows in $(basename "$f")"; return 1; }
+  done
 }
 kmers() {   # what the readouts of either build look for, then where else in the genome it occurs (job 8)
   local l=$1 b r k pids=(); mkdir -p "$W/$l/wanted"
@@ -182,6 +195,10 @@ if [ "$MODE" = main ] || [ "$MODE" = input ]; then
   for l in $LOCI; do step markers_$l kmers $l; done   # was kmers_*; the lists changed when equal records became one change
   for l in $LOCI; do step reads_thresholds_$l reads $l thresholds; done
   for l in $LOCI; do step readout_thresholds_$l run_readouts $l thresholds 1 "$W"/rules/*.json; done
+elif [ "$MODE" = panels ]; then
+  CODE=$(cat "$G"/{copy_evidence,arms,variant_count}.py | sha256sum | cut -c1-8)   # done again for every version
+  for l in $LOCI; do step "panels_${l}_$CODE" outcomes $l; done
+  for l in CYP2D6 SMN; do [ ! -e "$W/done/readout_thresholds_$l" ] || step "same_rows_${l}_$CODE" same_rows $l; done
 elif [ "$MODE" = test ]; then
   : "${RULES_SMN:?}" "${RULES_CYP2D6:?}"
   for l in $LOCI; do v=RULES_$l; for r in ${!v}; do

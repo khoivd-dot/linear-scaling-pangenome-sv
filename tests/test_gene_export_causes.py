@@ -19,7 +19,11 @@ def test_causes_on_invented_sequence(tmp_path):
     seq = lambda n: "".join(rnd.choice("ACGT") for _ in range(n))  # noqa: E731
     flip = lambda s, i: s[:i] + ("A" if s[i] != "A" else "C") + s[i + 1:]  # noqa: E731
     g1 = seq(6000); g2 = flip(g1, 3000)
-    a, b, c = seq(15000), seq(20000), seq(15000)
+    a, b, c = seq(15000), seq(20000), seq(5000)
+    after = b[:10000]
+    for i in range(125, 10000, 250):   # what follows the two genes differs at 40 places
+        after = flip(after, i)
+    c = after + c
     R = a + g1 + b + g2 + c
     s1, s2 = len(a), len(a + g1 + b)
     lo, hi = s2 - 1000, s2 + 7000
@@ -35,7 +39,7 @@ def test_causes_on_invented_sequence(tmp_path):
     (tmp_path / "A.vcf").write_text(head)   # says GRCh38 everywhere
     (tmp_path / "B.vcf").write_text(head + ins + snp + rec(lo - 1, R[lo - 1:hi], R[lo - 1], "0|1\t1|0"))
     (tmp_path / "exports.json").write_text(json.dumps({"arms": {x: {"vcf": x + ".vcf", "covered": None} for x in "AB"}}))
-    (tmp_path / "genes.tsv").write_text(f"G1\tchr5\t{1000 + s1}\t{1000 + s1 + 6000}\t+\nG2\tchr5\t{1000 + s2}\t{1000 + s2 + 6000}\t+\n")
+    (tmp_path / "genes.tsv").write_text(f"SMN1\tchr5\t{1000 + s1}\t{1000 + s1 + 6000}\t+\nSMN2\tchr5\t{1000 + s2}\t{1000 + s2 + 6000}\t+\n")
     at = 1000 + s1 + 2890
     (tmp_path / "rows.tsv").write_text("arm\tsample\thap\tstart0\tend0\treason\n" + "".join(
         f"{x}\tp\t1\t{at}\t{at + 25}\t{why}\n" for x, why in (("A", "variant_omitted"), ("B", "altered"))))
@@ -44,17 +48,22 @@ def test_causes_on_invented_sequence(tmp_path):
     # A leaves out a change of gene 1 that lies 100 bases from the only base telling the genes apart: a mixture of both copies
     r = json.loads((tmp_path / "o.json").read_text())
     assert r["local"]["A"][""]["variant_omitted pieces_joined_on_one_strand"] == 1 and r["local"]["B"][""]["altered exact_piece_of_the_haplotype"] == 1
-    assert r["naming"]["control_GRCh38"] == {"copy at G1": "G1", "copy at G2": "G2"}
-    assert r["naming"]["haplotypes_by_names"] == {"G1 + G2": 2, "G1": 1, "G1 + unclear": 1}
+    assert r["naming"]["control_GRCh38"] == {"copy at SMN1": "SMN1", "copy at SMN2": "SMN2"}
+    assert r["naming"]["haplotypes_by_names"] == {"SMN1 + SMN2": 2, "SMN1": 1, "SMN1 + unclear": 1}
     assert r["assemblies"] == {"copies": 7, "haplotypes_by_copies": {"2": 3, "1": 1}, "haplotypes_with_copies_on_both_strands": 1}
     w = r["windows"]
-    assert w["A"]["G1"]["sum"] == 1 and w["A"]["copies_per_haplotype"] == {
+    assert w["A"]["SMN1"]["sum"] == 1 and w["A"]["copies_per_haplotype"] == {
         "assembly has 2, windows give 2, inserted sequence holds 0": 3, "assembly has 1, windows give 2, inserted sequence holds 0": 1}
-    assert w["B"]["G1"]["exact"] == 4 and w["B"]["copies_in_inserted_sequence_by_strand"] == {"-": 1}
+    assert w["B"]["SMN1"]["exact"] == 4 and w["B"]["copies_in_inserted_sequence_by_strand"] == {"-": 1}
     assert w["B"]["dropped_windows"] == {"a_record_deletes_it, assembly has 1, inserted sequence holds 0": 1,
                                          "a_record_deletes_it, assembly has 2, inserted sequence holds 1": 1}
     assert w["A"]["assembled_copies_lost"] == 0 and w["B"]["assembled_copies_lost"] == 1   # the one turned round
-    assert r["graph"]["G1"] == {"bp_walked_more_than_once": 6000}
+    said = "{0} window: export says {0}, assembly says {0}"
+    assert w["A"]["names_by_the_readouts_rule"] == {
+        said.format("SMN1"): 4, said.format("SMN2"): 2, "SMN2 window: export says SMN2, assembly says SMN1": 1,
+        "SMN2 window: export says SMN2, assembly says no name": 1}   # A says GRCh38 where the gene is gone or turned round
+    assert w["B"]["names_by_the_readouts_rule"] == {said.format("SMN1"): 4, said.format("SMN2"): 2}
+    assert r["graph"]["SMN1"] == {"bp_walked_more_than_once": 6000}
 
 
 def test_joined_tells_a_junction_from_a_wrong_base():

@@ -98,6 +98,25 @@ def test_totals_add_people_and_drop_what_describes_one(tmp_path):
     assert json.loads(text)["readouts"]["build1/k31m2"]["B+"]["reasons"] == {"gene_resolved": 5} and "depth" not in text
 
 
+@pytest.mark.parametrize("arm, kept, veto", [("B+", 49, False), ("B+", 50, True), ("D", 0, True)])
+def test_the_veto_of_unnamed_copies_ends_when_a_gene_loses_over_half_of_its_markers(tmp_path, arm, kept, veto):
+    """Also on one build and at one k only. D decides nothing, and a gene without markers either way does not count."""
+    for b in "12":
+        for k in pilot.K:
+            for m in pilot.MOLECULES:
+                x = {a: {"panel": {"kmers_that_mark": {"SMN1": 80, "SMN2": 0}, "kmers_that_mark_without_the_veto": {"SMN1": 100, "SMN2": 0}}}
+                     for a in ("A+", "B+", "C+", "D")}
+                if (b, k) == ("2", pilot.K[-1]):
+                    x[arm]["panel"]["kmers_that_mark"]["SMN1"] = kept
+                (tmp_path / f"SMN{b}.k{k}m{m}.json").write_text(json.dumps({"arms": x}))
+    pilot.panels("SMN", str(tmp_path), str(tmp_path / "out.json"))
+    r = json.loads((tmp_path / "out.json").read_text())
+    assert r["unnamed_copies_keep_their_veto"] is veto and r["lowest_share_of_markers_kept"][0] == (kept / 100 if arm == "B+" else 0.8)
+    (tmp_path / f"SMN1.k{pilot.K[0]}m{pilot.MOLECULES[0]}.json").unlink()
+    with pytest.raises(SystemExit, match="17 panel files"):
+        pilot.panels("SMN", str(tmp_path), str(tmp_path / "out.json"))
+
+
 def test_unknown_share_counts_dropped_partly_unknown_and_joined_records(tmp_path, monkeypatch):
     """Gene of 100 bases, two haplotypes. A marks two neighbouring records of haplotype 2; B compared it from 60 on."""
     (tmp_path / "in.fa").write_text(">GRCh38#0#chr5:1000-1400\n" + "ACGT" * 100 + "\n>p#1#c:0-400\n" + "ACGT" * 100 + "\n>p#2#c:0-400\n" + "ACGT" * 100 + "\n")

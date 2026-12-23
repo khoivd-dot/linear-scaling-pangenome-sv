@@ -243,6 +243,32 @@ The second repair changes which k-mers are looked for, so the genome-wide count 
 
 One limit was seen on invented sequence and left alone. The number of copies that carry a change often stays open when the genes differ near it, because the estimate also uses the sequence that only the other gene has there.
 
+### Which gene a panel copy belongs to
+
+Written on 23 December 2026, with **no SMN read opened by the readout, no accuracy figure seen at either locus, and none of the counts below known**. The rule is the same for every arm.
+
+*The problem.* The readout named a panel copy after the GRCh38 window it lies in. The [reference](FRONTIER_GENE_REFERENCE.md) names an SMN copy by the 10 kb after its 3' end, because many people carry the genes in another order. The check of the exports showed that the two often disagree. In D, whose spelling of the genes has no wrong base, 14 of the 35 copies in the SMN2 window and 7 of the 29 in the SMN1 window belong to the other gene by that sequence. In A it is 14 of 40 and 3 of 40, in C 11 of 26 and 2 of 22. (This count used 31-mers that only one gene has there, not the rule below.) The panel would have mixed both genes under each name, and right calls would have been scored as a wrong copy. At CYP2D6 all 80 copies lie in the window of their own gene, in every arm and on both builds.
+
+*The rule for SMN.* A panel copy is named after the gene whose GRCh38 sequence fits the next 10 kb with at least 10 fewer differences. This is the rule and the code of the reference (`variant_count.differences`).
+
+- Only GRCh38 and the arm's own export are used, never the assembly. An export has no contig, so the reference's check that a contig is anchored has no counterpart here.
+- Bases that the export leaves open count for neither gene. Only 39 places tell the genes apart in that stretch, so gaps can leave a copy without a name.
+- A copy that belongs to the other gene is written as changes of that gene's GRCh38 sequence, with the reference's own comparison. What cannot be aligned there becomes unknown and is counted.
+- A haplotype may have two copies of one name. Both are then copies of that gene, and it has none of the other.
+- A's export comes from nodes that both genes share, so its names may be wrong more often. That is part of what the comparison measures.
+
+CYP2D6 stays named by place. The reference uses both ends of a CYP2D6 copy, and that makes no difference in this panel.
+
+*Copies without a name.* Their changes are looked for, but they mark no gene, and a k-mer that one of them carries cannot mark a gene either. So a copy without a name can cost an answer but cannot cause a false name. The price can be high: one unnamed copy that is really SMN1 carries nearly all of SMN1's k-mers and could leave SMN1 with no marker at all.
+
+*The fallback, set by B06 before the counts existed.* The veto ends if it leaves SMN1 or SMN2 fewer than half of the marking k-mers it would have otherwise, in any of A+, B+ and C+, on either build, at any k. Copies without a name then count neither for nor against a k-mer, for all arms, builds and rules alike. A marker may then also lie on a copy that nobody can name, so the report counts the changes that are placed only with such markers. False names would show up as wrong copy in the thresholds people, where the 5% filter applies. If the condition is not met, the veto stays. If a gene has no marker even without the veto, the readout cannot place anything at SMN, and that is the result. `locus_pilot.py panels` applies this rule by itself.
+
+*What is counted before any SMN read is opened* (`locus_pilot.sh panels`): per arm and build, the copies by window and name, the unnamed ones, what could not be written on the named gene, and the k-mers that mark each gene with and without the veto. The same step repeats the check of every possible answer. It also makes one finished CYP2D6 readout again, which must give the same rows, so that both loci stand on one version of the code. `export_causes.py` compares the names with those of the assemblies by the same rule. That comparison changes no name.
+
+If the share of unnamed copies differs by more than 5 points between A and B on either build, [the gate](FRONTIER_GENE_PILOT_GATE.md) asks for a written cause before the test people are read.
+
+One cost was seen on invented sequence. The changes of an unnamed copy can touch every base that tells the genes apart. No k-mer is then left to count gene copies with, so the number of copies stays open.
+
 ## What is still open
 
 - The pilot itself, and with it the readout's thresholds, the genome-wide k-mer count and the export check at SMN and CYP2D6.

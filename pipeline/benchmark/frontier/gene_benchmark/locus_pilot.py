@@ -11,6 +11,8 @@
         which wanted k-mers occur in the genome outside the loci and the control windows (job 8)
     locus_pilot.py same A.gfa B.gfa OUT.json                 are two graph builds the same file?
     locus_pilot.py totals DIR OUT.json                       counts over people from the readouts' matched.json files
+    locus_pilot.py panels LOCUS OUTCOMES_DIR OUT.json        counts of every panel, and whether copies without a name keep
+        their veto over the k-mers that mark a gene (docs/frontier/FRONTIER_GENE_ARMS.md)
     locus_pilot.py unknown IN.fa EXPORTS.json GENES.tsv OUT.json
         how much of the panel's gene copies each arm leaves open (docs/frontier/FRONTIER_GENE_PILOT_GATE.md)
 
@@ -392,8 +394,30 @@ def totals(root, out):
                 raise SystemExit("FATAL: people were read with different panels or rules")
             t["people"] += 1
             t["reasons"].update(r["reasons"])
+            for x in {"changes_placed_only_with_markers_an_unnamed_copy_has"} & set(r):
+                t[x] = t.get(x, 0) + r[x]
     with open(out, "w") as fh:
         json.dump({"schema_version": schema.SCHEMA_VERSION, "unit": "variant families, summed over people", "readouts": res}, fh, indent=1)
+
+
+def panels(locus, root, out):
+    """The panel counts of `arms.py outcomes` over builds and rules, and the rule for copies without a name, set before the
+    counts existed: they keep their veto unless it leaves a gene of any plus arm fewer than half of its marking k-mers."""
+    res, lowest = {}, None
+    for path in sorted(glob.glob(os.path.join(root, f"{locus}[12].*.json"))):
+        with open(path) as fh:
+            res[os.path.basename(path)[:-5]] = {a: x["panel"] for a, x in json.load(fh)["arms"].items()}
+    if len(res) != 2 * len(K) * len(MOLECULES):
+        raise SystemExit(f"FATAL: {len(res)} panel files for {locus}, not {2 * len(K) * len(MOLECULES)}")
+    for name, x in res.items():
+        for arm in sorted(set(x) - {"D"}):
+            for g, n in x[arm]["kmers_that_mark_without_the_veto"].items():
+                share = x[arm]["kmers_that_mark"][g] / n if n else None   # no marker either way: nothing for a veto to take
+                if share is not None and (lowest is None or share < lowest[0]):
+                    lowest = (round(share, 4), name, arm, g)
+    with open(out, "w") as fh:
+        json.dump({"schema_version": schema.SCHEMA_VERSION, "lowest_share_of_markers_kept": lowest,
+                   "unnamed_copies_keep_their_veto": lowest is None or lowest[0] >= 0.5, "panels": res}, fh, indent=1)
 
 
 def joined(sites, spans):
@@ -448,7 +472,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     for cmd, args in (("check", "people haps"), ("tables", "ids out"), ("setup", "locus ref segdups out"), ("fasta", "locus haps ref work out"),
-                      ("rules", "out"), ("same", "a b out"), ("totals", "root out"),
+                      ("rules", "out"), ("same", "a b out"), ("totals", "root out"), ("panels", "locus root out"),
                       ("unknown", "source exports genes out")):
         p = sub.add_parser(cmd)
         for x in args.split():
@@ -474,6 +498,8 @@ def main(argv=None):
         rules(a.out)
     elif a.cmd == "count":
         count(a.genome, a.out, a.wanted, a.keep)
+    elif a.cmd == "panels":
+        panels(a.locus, a.root, a.out)
     elif a.cmd == "totals":
         totals(a.root, a.out)
     else:

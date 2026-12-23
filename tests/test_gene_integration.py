@@ -12,7 +12,7 @@ for m in ("arms", "check_results", "cyp2d6", "eligibility", "smn"):
 import test_gene_readout as syn  # noqa: E402
 from gene_benchmark import arms, bundle, check_results, copy_evidence as ce, cyp2d6, eligibility, schema, score, smn  # noqa: E402
 
-world = syn.world
+world, named_by_place = syn.world, syn.named_by_place
 IDS = {"d1": "NA99990", "d2": "NA99991", "panel": "NA99992"}
 E = "smn.small_variant"
 NATIVE = {"SMN1": 2, "SMN2": 2, "SMN2delta78": 0, "Total_CN_raw": 4.02, "Full_length_CN_raw": 3.98, "Info": "PASS:Majority",
