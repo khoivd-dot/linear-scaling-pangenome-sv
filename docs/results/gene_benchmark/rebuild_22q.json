@@ -1,0 +1,232 @@
+{
+ "unit": "one call on one carrier haplotype",
+ "calls_as_written": {
+  "A": {
+   "all": {
+    "saved": 216257,
+    "new": 214154,
+    "shared": 207383,
+    "share": 0.9299
+   },
+   "non_sd": {
+    "saved": 101834,
+    "new": 101902,
+    "shared": 100550,
+    "share": 0.9745
+   },
+   "sd_boundary": {
+    "saved": 10,
+    "new": 10,
+    "shared": 10,
+    "share": 1.0
+   },
+   "sd_interior": {
+    "saved": 114413,
+    "new": 112242,
+    "shared": 106823,
+    "share": 0.8914
+   },
+   "share_per_haplotype": {
+    "lowest": 0.9176,
+    "median": 0.9302,
+    "highest": 0.9447
+   }
+  },
+  "B": {
+   "all": {
+    "saved": 232674,
+    "new": 232286,
+    "shared": 218019,
+    "share": 0.8829
+   },
+   "non_sd": {
+    "saved": 104192,
+    "new": 104036,
+    "shared": 102226,
+    "share": 0.9644
+   },
+   "sd_boundary": {
+    "saved": 12,
+    "new": 12,
+    "shared": 12,
+    "share": 1.0
+   },
+   "sd_interior": {
+    "saved": 128470,
+    "new": 128238,
+    "shared": 115781,
+    "share": 0.8216
+   },
+   "share_per_haplotype": {
+    "lowest": 0.8184,
+    "median": 0.8857,
+    "highest": 0.9372
+   }
+  }
+ },
+ "calls_left_aligned": {
+  "A": {
+   "all": {
+    "saved": 216140,
+    "new": 214050,
+    "shared": 207864,
+    "share": 0.935
+   },
+   "non_sd": {
+    "saved": 101746,
+    "new": 101825,
+    "shared": 100850,
+    "share": 0.9818
+   },
+   "sd_boundary": {
+    "saved": 10,
+    "new": 10,
+    "shared": 10,
+    "share": 1.0
+   },
+   "sd_interior": {
+    "saved": 114384,
+    "new": 112215,
+    "shared": 107004,
+    "share": 0.8947
+   },
+   "share_per_haplotype": {
+    "lowest": 0.922,
+    "median": 0.9357,
+    "highest": 0.9502
+   }
+  },
+  "B": {
+   "all": {
+    "saved": 232674,
+    "new": 232286,
+    "shared": 218019,
+    "share": 0.8829
+   },
+   "non_sd": {
+    "saved": 104192,
+    "new": 104036,
+    "shared": 102226,
+    "share": 0.9644
+   },
+   "sd_boundary": {
+    "saved": 12,
+    "new": 12,
+    "shared": 12,
+    "share": 1.0
+   },
+   "sd_interior": {
+    "saved": 128470,
+    "new": 128238,
+    "shared": 115781,
+    "share": 0.8216
+   },
+   "share_per_haplotype": {
+    "lowest": 0.8184,
+    "median": 0.8857,
+    "highest": 0.9372
+   }
+  }
+ },
+ "segments": {
+  "total": 3128720,
+  "source_differs": 109175,
+  "status_saved_then_new": {
+   "A non_sd": {
+    "misrepresented|misrepresented": 7,
+    "unresolved|unresolved": 1961,
+    "unresolved|verified": 147,
+    "verified|equivalent": 1,
+    "verified|unresolved": 40,
+    "verified|verified": 83134
+   },
+   "A overlaps_sd": {
+    "misrepresented|misrepresented": 1969,
+    "misrepresented|unresolved": 86,
+    "misrepresented|verified": 110,
+    "unresolved|misrepresented": 83,
+    "unresolved|unresolved": 2693,
+    "unresolved|verified": 46,
+    "verified|misrepresented": 112,
+    "verified|unresolved": 137,
+    "verified|verified": 21144
+   },
+   "B non_sd": {
+    "equivalent|misrepresented": 3,
+    "misrepresented|misrepresented": 922,
+    "misrepresented|verified": 103,
+    "verified|misrepresented": 85,
+    "verified|verified": 84177
+   },
+   "B overlaps_sd": {
+    "equivalent|verified": 1,
+    "misrepresented|misrepresented": 1403,
+    "misrepresented|verified": 87,
+    "unresolved|unresolved": 32,
+    "verified|equivalent": 5,
+    "verified|misrepresented": 215,
+    "verified|verified": 24637
+   }
+  }
+ },
+ "new_build_not_verified_by_zone": {
+  "A": {
+   "non_sd": {
+    "equivalent reference_bp": 200,
+    "equivalent segments": 1,
+    "misrepresented reference_bp": 25,
+    "misrepresented segments": 1,
+    "unresolved reference_bp": 205100,
+    "unresolved segments": 2001
+   },
+   "overlaps_sd": {
+    "misrepresented reference_bp": 2342650,
+    "misrepresented segments": 2226,
+    "unresolved reference_bp": 13874300,
+    "unresolved segments": 2913
+   }
+  },
+  "B": {
+   "non_sd": {
+    "misrepresented reference_bp": 101675,
+    "misrepresented segments": 1012
+   },
+   "overlaps_sd": {
+    "equivalent reference_bp": 20300,
+    "equivalent segments": 5,
+    "misrepresented reference_bp": 9166725,
+    "misrepresented segments": 1622,
+    "unresolved reference_bp": 2527150,
+    "unresolved segments": 32
+   }
+  },
+  "C": {
+   "non_sd": {
+    "misrepresented reference_bp": 3000,
+    "misrepresented segments": 40,
+    "unresolved reference_bp": 300,
+    "unresolved segments": 2
+   },
+   "overlaps_sd": {
+    "misrepresented reference_bp": 184925,
+    "misrepresented segments": 154,
+    "unresolved reference_bp": 10023475,
+    "unresolved segments": 3173
+   }
+  },
+  "D": {
+   "non_sd": {
+    "misrepresented reference_bp": 6125,
+    "misrepresented segments": 140
+   },
+   "overlaps_sd": {
+    "misrepresented reference_bp": 1622225,
+    "misrepresented segments": 246,
+    "unresolved reference_bp": 2527150,
+    "unresolved segments": 32
+   }
+  }
+ },
+ "region_bp": 2900000,
+ "region_bp_in_segdups": 931654
+}

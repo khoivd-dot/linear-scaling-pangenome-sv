@@ -5,20 +5,26 @@
                                   the saved path-walk log, so no assembly has to be aligned to find them.
     paths SOURCE GRAPH OUT        does every graph path spell its input sequence?
     compare SOURCE OLD NEW OUT    calls that a saved VCF and a new one share, one count per carrier haplotype
+    rebuild SOURCE SAVED NEW SEGDUPS OUT    what a second graph build changes in arms A and B, by segmental duplication.
+                                  SAVED: the unzipped ho-panels artifact; NEW: the folder arms.py export wrote, with the
+                                  reconstruct_rows.tsv of arms_22q.sh
 
 fasta reads HPRC assemblies over HTTPS by index. The JSON files hold totals only, no sample names.
 """
 import argparse
+import collections
 import concurrent.futures
 import csv
 import json
 import os
 import re
+import statistics
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "tier4")]
 from gene_benchmark import arms  # noqa: E402
+from heldout import sd_zone, trim  # noqa: E402
 
 LOG_LINE = re.compile(r"(([^#\s]+)#([12])#([^:\s]+)):(\d+)-(\d+): \d+ calls, anchored \d+/(\d+) bp")
 
@@ -77,10 +83,87 @@ def compare(source, old, new):
             "identical_files": arms.sha256(old) == arms.sha256(new)}
 
 
+def left_aligned(R, call):
+    """The change alone, an insertion or deletion at the leftmost place that spells the same sequence."""
+    s, e, ins = trim(call[0], call[2], call[3])
+    if s == e or not ins:
+        seq = ins or R[s:e]
+        while s > 0 and R[s - 1] == seq[-1]:
+            seq = seq[-1] + seq[:-1]; s -= 1; e -= 1
+        ins = seq if ins else ""
+    return s, e, ins
+
+
+def shares(old, new, zone):
+    """old, new: {(haplotype, call)}. Counts and shares by zone; share = shared calls over calls in either build."""
+    out = {}
+    for name, keep in [("all", None)] + [(z, z) for z in sorted({zone(c) for _, c in old | new})]:
+        a, b = ({x for x in y if keep is None or zone(x[1]) == keep} for y in (old, new))
+        out[name] = {"saved": len(a), "new": len(b), "shared": len(a & b), "share": round(len(a & b) / len(a | b), 4)}
+    per = []
+    for h in {h for h, _ in old | new}:
+        a, b = ({c for g, c in y if g == h} for y in (old, new))
+        per.append(len(a & b) / len(a | b))
+    out["share_per_haplotype"] = {k: round(f(per), 4) for k, f in (("lowest", min), ("median", statistics.median), ("highest", max))}
+    return out
+
+
+def rebuild(source, saved, new, segdups):
+    from score_vs_truth import load_bed
+    chrom, start, R, haps = arms.split_source(arms.read_fasta(source))
+    sd = load_bed(segdups, chrom)
+    sd = tuple(zip(*[(a, b) for a, b in zip(*sd) if a < start + len(R) and start < b])) or ((), ())
+    seen = {}
+
+    def zone(s, e):
+        if (s, e) not in seen:   # sd_zone() reads only where the changed bases are
+            seen[(s, e)] = sd_zone(start + s, "A" * (e - s), "" if e > s else "A", sd)
+        return seen[(s, e)]
+
+    files = {"A saved": f"{saved}/deconstruct.vcf", "A new": f"{new}/A.vcf", "B saved": f"{saved}/pathwalk.vcf", "B new": f"{new}/B.vcf"}
+    ex = {k: arms.read_export(p, chrom, start, len(R)) for k, p in files.items()}
+    out = {"unit": "one call on one carrier haplotype", "calls_as_written": {}, "calls_left_aligned": {}}
+    for arm in "AB":
+        a, b = ({(h, c) for h, x in ex[f"{arm} {v}"].items() for c in x["calls"]} for v in ("saved", "new"))
+        out["calls_as_written"][arm] = shares(a, b, lambda c: zone(*trim(c[0], c[2], c[3])[:2]))
+        a, b = ({(h, left_aligned(R, c)) for h, c in x} for x in (a, b))
+        out["calls_left_aligned"][arm] = shares(a, b, lambda c: zone(*c[:2]))
+
+    def place(a, b):   # segments end at unique anchors, so one that touches a duplication usually spans its edge
+        return "non_sd" if zone(a, b) == "non_sd" else "overlaps_sd"
+
+    rows, status = [], lambda why: arms.DISPOSITIONS[why][0]   # noqa: E731
+    total = arms.reconstruct(R, haps, ex, rows=rows)["totals"]
+    seg = collections.defaultdict(dict)
+    for name, s, h, a, b, why in rows:
+        seg[(s, h, a, b)][name] = status(why)
+    pairs = collections.defaultdict(collections.Counter)
+    for (_, _, a, b), got in seg.items():   # segments where the assembly or any of the four exports differs from GRCh38
+        for arm in "AB":   # no row: the assembly and this export both equal GRCh38
+            pairs[f"{arm} {place(a, b)}"]["|".join(got.get(f"{arm} {v}", "verified") for v in ("saved", "new"))] += 1
+    out["segments"] = {"total": total["segments"], "source_differs": total["segments_source_differs"],
+                       "status_saved_then_new": {k: dict(sorted(v.items())) for k, v in sorted(pairs.items())}}
+
+    t = collections.defaultdict(lambda: collections.defaultdict(collections.Counter))
+    with open(f"{new}/reconstruct_rows.tsv") as fh:
+        for r in csv.DictReader(fh, delimiter="\t"):
+            a, b = int(r["start0"]) - start, int(r["end0"]) - start
+            if status(r["reason"]) != "verified":
+                t[r["arm"]][place(a, b)][f"{status(r['reason'])} segments"] += 1
+                t[r["arm"]][place(a, b)][f"{status(r['reason'])} reference_bp"] += b - a
+    out["new_build_not_verified_by_zone"] = {arm: {z: dict(sorted(c.items())) for z, c in sorted(v.items())} for arm, v in sorted(t.items())}
+    inside, at = 0, start
+    for a, b in zip(*sd):
+        inside += max(0, min(b, start + len(R)) - max(a, at)); at = max(at, b)
+    out["region_bp"], out["region_bp_in_segdups"] = len(R), inside
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for cmd, names in (("fasta", "log haps ref out"), ("paths", "source graph out"), ("compare", "source old new out")):
+    for cmd, names in (("fasta", "log haps ref out"), ("paths", "source graph out"), ("compare", "source old new out"),
+                       ("rebuild", "source saved new segdups out")):
         p = sub.add_parser(cmd)
         for n in names.split():
             p.add_argument(n)
@@ -91,7 +174,8 @@ def main(argv=None):
     if a.cmd == "fasta":
         fasta(a.log, a.haps, a.ref, a.out, a.chrom, a.start, a.end)
         return
-    out = paths(a.source, a.graph) if a.cmd == "paths" else compare(a.source, a.old, a.new)
+    out = (paths(a.source, a.graph) if a.cmd == "paths" else compare(a.source, a.old, a.new) if a.cmd == "compare"
+           else rebuild(a.source, a.saved, a.new, a.segdups))
     with open(a.out, "w") as fh:
         json.dump(out, fh, indent=1)
 
