@@ -1,0 +1,119 @@
+{
+ "what": "Usable CYP2D6 and CYP2D7 small variants per person, in 78 people this project had already used. No candidate donor was read. Counts only.",
+ "run": {
+  "date": "2026-12-23",
+  "backend": "gcp",
+  "commit": "f2dd227c8fac185b640637cf27ba765d9d804acc",
+  "script": "pipeline/benchmark/frontier/gene_benchmark/variant_count.py --locus CYP2D6"
+ },
+ "note": "The same run repeated the SMN count of smn_variant_count.json. Every number was the same except the corrected flag described there (8 copies, not 11).",
+ "locus": "CYP2D6",
+ "min_unique": 20000,
+ "margin": 10,
+ "repeat_bases_left_out": {
+  "CYP2D6": 88,
+  "CYP2D7": 50
+ },
+ "gene_bases": {
+  "CYP2D6": 4312,
+  "CYP2D7": 4908
+ },
+ "people": 78,
+ "haplotypes_by_reason": {
+  "passes": 148,
+  "missing_file": 8
+ },
+ "people_with_both_haplotypes_anchored": 74,
+ "people_with_an_unnamed_copy": 0,
+ "haplotypes_with_another_copy_count_by_shared_words": 0,
+ "judged_haplotypes_by_copy_number": {
+  "2": 125,
+  "3": 15,
+  "4": 3,
+  "5": 1,
+  "1": 4
+ },
+ "copies_on_judged_haplotypes_by_name": {
+  "CYP2D6": 149,
+  "CYP2D7": 148,
+  "CYP2D6::CYP2D7": 19
+ },
+ "copy_flags": {},
+ "differences_on_named_copies_by_class": {
+  "usable": 3789,
+  "not_checked": 200,
+  "repeat": 161,
+  "flagged": 57
+ },
+ "usable_distinct_variants_per_person": {
+  "CYP2D6": {
+   "people": 74,
+   "min": 0,
+   "q1": 9.0,
+   "median": 12.0,
+   "q3": 16.75,
+   "max": 26,
+   "none": 8,
+   "at_least_10": 53,
+   "at_least_30": 0,
+   "at_least_100": 0
+  },
+  "CYP2D7": {
+   "people": 74,
+   "min": 0,
+   "q1": 25.25,
+   "median": 31.5,
+   "q3": 34.0,
+   "max": 42,
+   "none": 4,
+   "at_least_10": 62,
+   "at_least_30": 44,
+   "at_least_100": 0
+  },
+  "both": {
+   "people": 74,
+   "min": 0,
+   "q1": 40.0,
+   "median": 43.0,
+   "q3": 49.0,
+   "max": 67,
+   "none": 4,
+   "at_least_10": 62,
+   "at_least_30": 60,
+   "at_least_100": 0
+  },
+  "both_without_partner_bases": {
+   "people": 74,
+   "min": 0,
+   "q1": 24.0,
+   "median": 26.5,
+   "q3": 32.0,
+   "max": 43,
+   "none": 4,
+   "at_least_10": 61,
+   "at_least_30": 22,
+   "at_least_100": 0
+  }
+ },
+ "checks_after_the_run": {
+  "cyp2d6_variants_that_are_not_a_cyp2d7_base_per_person": {
+   "people": 74,
+   "min": 0,
+   "q1": 6,
+   "median": 7,
+   "q3": 8,
+   "max": 12
+  },
+  "distinct_variants_of_every_class_per_person": {
+   "people": 74,
+   "min": 4,
+   "q1": 42.25,
+   "median": 45,
+   "q3": 51.75,
+   "max": 70,
+   "at_least_100": 0
+  },
+  "people_with_a_hybrid": 12,
+  "people_with_no_usable_variant_because_the_copies_were_not_checked": 4
+ }
+}

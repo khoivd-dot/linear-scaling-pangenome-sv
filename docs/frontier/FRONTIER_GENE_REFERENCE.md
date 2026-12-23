@@ -173,6 +173,23 @@ Nobody reached 100. Counting every difference, including those in repeats and un
 
 Of the 184 copies on 103 anchored haplotypes, 113 were named SMN1, 70 SMN2 and one stayed unnamed. The place on the chromosome pointed to the other gene for 35 copies, and the exon 7 base did for 8. Three SMN2 copies have the same 6,310-base deletion, which removes the exon 7 base.
 
+### CYP2D6
+
+Run the same day at commit f2dd227 ([`cyp2d6_variant_count.json`](../results/gene_benchmark/cyp2d6_variant_count.json)). 74 of the 78 people had both haplotypes anchored at 20 kb, against 38 for SMN.
+
+| Gene | Minimum | Quartiles | Maximum | None | At least 10 | At least 30 | At least 100 |
+|---|---|---|---|---|---|---|---|
+| CYP2D6 | 0 | 9, 12, 16.75 | 26 | 8 | 53 | 0 | 0 |
+| CYP2D7 | 0 | 25.25, 31.5, 34 | 42 | 4 | 62 | 44 | 0 |
+| Both | 0 | 40, 43, 49 | 67 | 4 | 62 | 60 | 0 |
+| Both, without bases that only match the other gene | 0 | 24, 26.5, 32 | 43 | 4 | 61 | 22 | 0 |
+
+Most of these variants lie on CYP2D7, which does not make a working enzyme. On CYP2D6 the median is 12, and 7 once bases that only match CYP2D7 are left out. The four people with no usable variant at either gene have copies that Flagger could not judge. Four of the eight without a usable CYP2D6 variant have no difference from GRCh38 there at all.
+
+Every copy was named. 12 people carry a hybrid that starts as CYP2D6 and ends as CYP2D7, 19 copies in all. The same run repeated the SMN count and gave the same numbers.
+
+### Limits of both counts
+
 These people were chosen for this project's panels. They are not a random sample, and the candidates may differ.
 
 ## Who takes part in the development pilot
@@ -186,6 +203,8 @@ This rule was written on 23 December 2026, before it was applied. [`pilot.py`](.
 5. The graph panel is up to 20 other people who qualify under point 1. Those set aside in point 2 may be in it.
 6. No two people in the pilot, in any role, belong to the same family. Families come from the 1000 Genomes pedigree, and uncertain relationships count as related.
 7. Within each step, people are taken in the order of a keyed digest of their ID, which nobody can predict or adjust without the custodian's key. A group with too few people is reported and not filled from another group.
+
+Applied on 23 December 2026: 38 people qualify under point 1. By SMN and CYP2D6 group, 9 are routine at both, 2 are difficult only at CYP2D6, 14 only at SMN, and 6 at both. Seven were set aside under point 2. All four test places, all four threshold places and the 20 panel places were filled, from 28 families. None of the 28 is a candidate for the final evaluation or a known relative of one.
 
 The pilot has no independent reference. Its answers come from the same assemblies that other people of this kind contribute to the panel, so it can measure cost, failures and thresholds, and it cannot support a claim about accuracy.
 
