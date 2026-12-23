@@ -59,7 +59,7 @@ One `execution` row per planned cell records whether a method ran, so a donor wi
 | Task | Files | May see evaluation labels |
 |---|---|---|
 | B00, B08, B10, B11, B14 lead | `schema.py`, `budget.py`, `bundle.py`, this document, README, workflow | No |
-| B01, B02, B12 custodian | `eligibility.py`, `reference.py` | Yes, in a private workspace |
+| B01, B02, B12 custodian | `eligibility.py`, `reference.py`, `anchors.py`, `variant_count.py`, `review.py` | Yes, in a private workspace |
 | B03, B07 graph | `arms.py`, `copy_evidence.py` | No |
 | B04 SMN | `smn.py` | No |
 | B05 CYP2D6 | `cyp2d6.py` | No |
@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-23, 14:55 UTC: jobs 1 to 6 have passed, job 7 is running and job 8 waits. Job 9 finished, but its count is not usable: the naming rule left 51 of the 91 SMN copies in fully anchored people without a gene name, in 41 cases because the two flanks point to different genes. B02 is checking whether the rule or the code is at fault. The first start of job 7 stopped after 90 seconds because the machine had no C compiler; nothing had been computed. All jobs so far come to an estimated $1 or less; the bill has not been checked.
+State on 2026-12-23, 15:35 UTC: jobs 1 to 6 and 9 have passed, job 7 is running and job 8 waits. The first start of job 7 stopped after 90 seconds because the machine had no C compiler; nothing had been computed. All jobs so far come to an estimated $2 or less, counting job 7 in full; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -138,6 +138,12 @@ Sizes above 60 were not tried. The gain at SMN may differ from 22q11.2, so no mi
 
 Jobs 5 and 6 check the installation and say nothing about accuracy.
 
+**Job 9, usable SMN variants per person.** Of 78 people already used in the project, 38 had both SMN haplotypes anchored. They carry a median of 36.5 usable variants in SMN1 and SMN2 together (quartiles 24 and 45.75, from 0 to 59). In 23 people there are at least 30, and in nobody 100. Counts: [`smn_variant_count.json`](../results/gene_benchmark/smn_variant_count.json), made with [`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py).
+
+An earlier count the same day is not used. Its naming rule left 51 of 91 SMN copies without a gene name, because it relied on the sequence upstream of the gene, which does not separate SMN1 from SMN2. B02 wrote the corrected rule down before counting again.
+
+**Jobs 2, 4 and 9 together.** The table above asks for 40 families when each person has 100 variants, and with 30 variants even 60 families give a clear answer in only 64% of studies. Real people have about 37, and at most 59 candidates have both SMN haplotypes anchored. As designed, the primary comparison is therefore likely to be underpowered. B06 is repeating the simulation with the counted distribution. No pilot graph is built for the primary question before that result.
+
 ## Synthetic integration (B08)
 
 On 2026-12-23 the branches of PRs 21 to 26 were merged in a local test branch, without conflicts. The first round, at 11:23 UTC, found the problems below. The second, at 13:35 UTC with the fixes in, gave 584 passed and 2 skipped (samtools), and 586 passed after the last readout fix. In both, `tests/test_gene_integration.py` took invented donors through the eligibility tables, the arms, the copy readout, two specialist parsers, the scorer and the independent checker. Arm A needs Docker, so arm C's records stood in for it. This shows that the modules fit together and says nothing about accuracy.
@@ -168,7 +174,7 @@ All six pull requests were merged to `main` on 2026-12-23, in the order 24, 21, 
 | Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | Not started | B10 |
 
-Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. What is still missing is the number of families needed and a count of usable variants per donor. Together they decide whether the primary question can be answered.
+Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. The usable variants per person have been counted, and the first estimate says the primary comparison is likely to be underpowered. What is still missing is the simulation with the counted distribution, and then Khoa's decision on the primary question.
 
 ## Changes to the plan
 
@@ -224,3 +230,5 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B00 | Count the usable SMN variants per donor before building any pilot graph | SMN1 and SMN2 are small, and too few variants per donor would leave the primary question unanswered however many graphs are built |
 | 2026-12-23 | B06 | Simulate the number of families from the events on which the two arms really disagree | Independent errors understate power for two methods run on the same reads |
 | 2026-12-23 | B06 | Search at most 6 changes together per cluster instead of 8, and apply a selection rule again when one setting changes another's answer | The limit depends on the cluster gap, and that gap had moved from 50 to 10 bp |
+| 2026-12-23 | B02 | Name an SMN copy from the 10 kb downstream of the gene; its place on the chromosome and its exon 7 base only raise flags | In 184 copies from people already used, the upstream flank does not separate the genes, while the downstream flank decides 183 and agrees with the exon 7 base in 172 of 180 |
+| 2026-12-23 | Khoa | Two Opus agents review the reference evidence instead of two qualified people | Khoa's decision. Results must be labelled AI-reviewed, and two agents of one model can share a mistake. Both must pass on real control reads before any real packet |
