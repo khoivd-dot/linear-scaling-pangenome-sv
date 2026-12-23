@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """CYP2D6 specialist (B05): the locus, the star-allele dictionary, and Cyrius and Aldy output as shared prediction rows.
 
-    cyp2d6.py cyrius RUN.json SAMPLES.tsv RUN_ID OUTDIR       Cyrius 1.1.1 JSON (the TSV drops copy numbers and alternatives)
+    cyp2d6.py cyrius RUN.json SAMPLES.tsv RUN_ID OUTDIR [REPLICATE]   Cyrius 1.1.1 JSON, not its TSV; replicate 0 if omitted
     cyp2d6.py aldy   RUN_ID OUTDIR SAMPLES.tsv FILE.aldy ...  Aldy 4 decomposition files, one per sample
         SAMPLES.tsv: native_sample <tab> specimen_key, one line per sample that was submitted, no header
     cyp2d6.py table  PHARMVAR.zip CHR22.fa[.gz] CYRIUS_star_table.txt ALDY_cyp2d6.yml OUT.tsv    rebuild the dictionary
@@ -282,11 +282,11 @@ def digest(native):
     return hashlib.sha256(json.dumps(native, sort_keys=True).encode()).hexdigest()
 
 
-def _row(run_id, specimen, arm, endpoint, native, status="called", value=None, alternatives=None, resolution="resolved",
+def _row(run_id, specimen, arm, replicate, endpoint, native, status="called", value=None, alternatives=None, resolution="resolved",
          reason=None, flags=()):
     return schema.validate("prediction", dict(
         schema_version=schema.SCHEMA_VERSION, run_id=run_id, specimen_key=specimen, locus="CYP2D6", endpoint=endpoint,
-        arm=arm, replicate=0, prediction_key=endpoint.split(".")[1], status=status, value=value,
+        arm=arm, replicate=replicate, prediction_key=endpoint.split(".")[1], status=status, value=value,
         alternatives=alternatives or None, variant=None, dose=None, copy_key=None, copy_level="none",
         resolution=resolution if status == "called" else "unresolved", phase_set=None, haplotypes=None, confidence=None,
         scope="not_applicable", reason_code=reason, qc_flags=sorted(set(flags)) or None,
@@ -308,7 +308,7 @@ def _counts(cn):
     return dict(value=cn, resolution="resolved" if len(known) == len(cn) else "partial")
 
 
-def _tables(run_id, arm, samples, records, convert):
+def _tables(run_id, arm, replicate, samples, records, convert):
     """Prediction and execution rows for every submitted sample. records: native sample -> native record."""
     if len(set(samples.values())) != len(samples):
         raise ValueError("two native samples share a specimen_key")
@@ -317,14 +317,14 @@ def _tables(run_id, arm, samples, records, convert):
     pred, ex = [], []
     for name, spec in sorted(samples.items()):
         if name in records:
-            pred += [_row(run_id, spec, arm, ep, records[name], **kw) for ep, kw in zip(CALLED, convert(records[name]))]
+            pred += [_row(run_id, spec, arm, replicate, ep, records[name], **kw) for ep, kw in zip(CALLED, convert(records[name]))]
         else:
-            pred += [_row(run_id, spec, arm, ep, None, status="failed", reason="no_output_record") for ep in CALLED]
+            pred += [_row(run_id, spec, arm, replicate, ep, None, status="failed", reason="no_output_record") for ep in CALLED]
         done = {p["endpoint"]: p for p in pred[-len(CALLED):]}
         for ep in CALLED + NOT_CALLED:
             p = done.get(ep, dict(status="unsupported", reason_code="not_an_output"))
             ex.append(dict(schema_version=schema.SCHEMA_VERSION, run_id=run_id, specimen_key=spec, locus="CYP2D6",
-                           endpoint=ep, arm=arm, replicate=0, status=p["status"], reason_code=p["reason_code"]))
+                           endpoint=ep, arm=arm, replicate=replicate, status=p["status"], reason_code=p["reason_code"]))
     return schema.validate_table("prediction", pred), schema.validate_table("execution", ex)
 
 
@@ -410,9 +410,9 @@ def _no_duplicates(pairs):
     return d
 
 
-def cyrius_tables(text, samples, run_id):
+def cyrius_tables(text, samples, run_id, replicate=0):
     records = json.loads(text, object_pairs_hook=_no_duplicates)
-    return _tables(run_id, "S:cyrius", samples, records, cyrius_calls) + (records,)
+    return _tables(run_id, "S:cyrius", replicate, samples, records, cyrius_calls) + (records,)
 
 
 # ---- Aldy ----
@@ -470,12 +470,12 @@ def aldy_calls(rec):
             dict(_call(dips, part, CALLED[2]), flags=flags))
 
 
-def aldy_tables(texts, samples, run_id):
+def aldy_tables(texts, samples, run_id, replicate=0):
     """texts: native sample -> .aldy text. The name comes from the caller because a homozygous deletion prints none."""
     records = {s: parse_aldy(t) for s, t in texts.items()}
     if any(r["sample"] not in (None, s) for s, r in records.items()):
         raise ValueError("an Aldy file names another sample")
-    return _tables(run_id, "S:aldy", samples, records, aldy_calls) + (records,)
+    return _tables(run_id, "S:aldy", replicate, samples, records, aldy_calls) + (records,)
 
 
 # ---- command line ----
@@ -503,8 +503,8 @@ def main():
     a = sys.argv[1:]
     if a[:1] == ["table"] and len(a) == 6:
         return build_table(*a[1:])
-    if a[:1] == ["cyrius"] and len(a) == 5:
-        return write_private(a[4], *cyrius_tables(open(a[1]).read(), read_samples(a[2]), a[3]))
+    if a[:1] == ["cyrius"] and len(a) in (5, 6):
+        return write_private(a[4], *cyrius_tables(open(a[1]).read(), read_samples(a[2]), a[3], int(a[5]) if a[5:] else 0))
     if a[:1] == ["aldy"] and len(a) >= 5:
         names = [os.path.basename(p)[:-len(".aldy")] for p in a[4:]]   # SAMPLE.aldy
         if len(set(names)) != len(names):

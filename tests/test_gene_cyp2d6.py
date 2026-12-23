@@ -169,6 +169,11 @@ def test_missing_duplicate_and_unknown_samples():
         cyrius(rec(), name="zz")
 
 
+def test_replicate_reaches_every_row():
+    pred, ex, _ = c.cyrius_tables(json.dumps({"a": rec()}), {"a": "s1", "b": "s2"}, "r", 1)
+    assert {r["replicate"] for r in pred + ex} == {1}
+
+
 # ---- Aldy ----
 def test_aldy_solutions():
     one = aldy("*1/*4.021")
