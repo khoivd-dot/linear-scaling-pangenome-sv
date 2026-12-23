@@ -132,16 +132,14 @@ readout() {   # readout LOCUS BUILD RULE.json ROLE SAMPLE [--wanted FILE]
   "$PY" "$G/arms.py" readout --source "$W/$l/in.fa" --exports "$W/$l/arms$b/exports.json" --genes "$W/$l/genes.tsv" --rule "$rule" \
     --specimen "$s" --run-id "pilot-build$b" --replicate $((b - 1)) --controls "$W/$l/controls.fa" --out-dir "$d" "${x[@]}" "$@"
 }
-outcomes() {   # every answer the reads could give, for every arm, build, rule and locus, before any read is opened
-  local l b r p x=() pids=() bad=0 d=$W/outcomes; mkdir -p "$d"
-  for l in $LOCI; do
-    x=(); [ ! -s "$W/$l/convertible.fa" ] || x=(--convertible "$W/$l/convertible.fa")
-    for b in 1 2; do for r in "$W"/rules/*.json; do
-      "$PY" "$G/arms.py" outcomes --source "$W/$l/in.fa" --exports "$W/$l/arms$b/exports.json" --genes "$W/$l/genes.tsv" --rule "$r" \
-        --controls "$W/$l/controls.fa" "${x[@]}" --out "$d/$l$b.$(basename "$r")" & pids+=($!)
-      (( ${#pids[@]} % JOBS )) || { for p in "${pids[@]}"; do wait "$p" || bad=$((bad + 1)); done; pids=(); }
-    done; done
-  done
+outcomes() {   # every answer the reads could give, for every arm, build and rule, before any read is opened
+  local l=$1 b r p x=() pids=() bad=0 d=$W/outcomes; mkdir -p "$d"
+  [ ! -s "$W/$l/convertible.fa" ] || x=(--convertible "$W/$l/convertible.fa")
+  for b in 1 2; do for r in "$W"/rules/*.json; do
+    "$PY" "$G/arms.py" outcomes --source "$W/$l/in.fa" --exports "$W/$l/arms$b/exports.json" --genes "$W/$l/genes.tsv" --rule "$r" \
+      --controls "$W/$l/controls.fa" "${x[@]}" --out "$d/$l$b.$(basename "$r")" & pids+=($!)
+    (( ${#pids[@]} % JOBS )) || { for p in "${pids[@]}"; do wait "$p" || bad=$((bad + 1)); done; pids=(); }
+  done; done
   for p in "${pids[@]}"; do wait "$p" || bad=$((bad + 1)); done   # all of them first, so that one run shows every problem
   (( bad == 0 )) || { echo "FATAL: $bad of the panels could stop a readout; see the problems in WORK/outcomes"; return 1; }
 }
@@ -170,7 +168,7 @@ input() { mkdir -p "$W/$1"; "$PY" "$G/locus_pilot.py" setup "$1" "$REF" "$SD" "$
           "$PY" "$G/locus_pilot.py" fasta "$1" "$HAPS" "$REF" "$W/$1/contigs" "$W/$1/in.fa" ${EXPECT_CUTS:+--expect "$EXPECT_CUTS"}; }
 
 "$PY" "$G/locus_pilot.py" check "$PEOPLE" "$HAPS"
-LOCI="CYP2D6 SMN"   # the small one first: a fault shows after minutes, not hours
+LOCI=${LOCI:-CYP2D6 SMN}   # the small one first: a fault shows after minutes, not hours
 if [ "$MODE" = main ] || [ "$MODE" = input ]; then
   "$PY" "$G/locus_pilot.py" rules "$W/rules"
   for l in $LOCI; do step input_$l input $l; done
@@ -180,7 +178,7 @@ if [ "$MODE" = main ] || [ "$MODE" = input ]; then
     step arms_$l$b arms $l $b
   done; done
   for l in $LOCI; do step builds_$l both_builds $l; done
-  step outcomes outcomes
+  for l in $LOCI; do step outcomes_$l outcomes $l; done
   for l in $LOCI; do step markers_$l kmers $l; done   # was kmers_*; the lists changed when equal records became one change
   for l in $LOCI; do step reads_thresholds_$l reads $l thresholds; done
   for l in $LOCI; do step readout_thresholds_$l run_readouts $l thresholds 1 "$W"/rules/*.json; done
