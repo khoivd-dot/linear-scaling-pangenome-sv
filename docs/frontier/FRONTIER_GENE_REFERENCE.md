@@ -1,6 +1,6 @@
 # Gene benchmark: reference rules for SMN1/SMN2 and CYP2D6 (B02)
 
-Draft 0.1, 2026-12-23. These rules were written before any evaluation label was opened. No donor has been graded, no reviewer has been named, and the thresholds in the last table are blank. The rules become binding when B00 registers them.
+Draft 0.1, 2026-12-23. These rules were written before any evaluation label was opened. No donor has been graded, and most thresholds in the table near the end are blank. The rules become binding when B00 registers them.
 
 The code is [`reference.py`](../../pipeline/benchmark/frontier/gene_benchmark/reference.py), tested on invented records in [`test_gene_reference.py`](../../tests/test_gene_reference.py). [`anchors.py`](../../pipeline/benchmark/frontier/gene_benchmark/anchors.py) counts how many assemblies could meet the anchoring rule. Coordinates are GRCh38, 0-based and half-open.
 
@@ -47,7 +47,7 @@ The first draft named two forward copies by their order and asked every other co
 
 Zwartkruis et al. (2025) reached the same result with another method, on public HPRC reads that may include some of the same people. They report 27 single-base differences downstream of the genes that separate SMN1 from SMN2 and place the gene's typical surroundings there.
 
-The rule has a known weakness. Gene conversion can replace the exon 7 base, the downstream flank or both. In the same study, 6 of 51 SMN1 haplotypes in healthy controls had some SMN2 sequence downstream. In people with SMA, 15 of 39 SMN2 haplotypes without a hybrid gene had a full or partial SMN1 downstream sequence, and this rule could name such a copy SMN1. A person with no SMN1 by marker therefore needs reviewers to look at every flagged copy. When conversion has replaced the gene and its downstream flank together, no sequence rule can tell what the copy used to be.
+The rule has a known weakness. Gene conversion can replace the exon 7 base, the downstream flank or both. In the same study, 6 of 51 SMN1 haplotypes in healthy controls had some SMN2 sequence downstream. In people with SMA, 15 of 39 SMN2 haplotypes without a hybrid gene had a full or partial SMN1 downstream sequence, and this rule could name such a copy SMN1. In a person with no SMN1 by marker, the reviewers must therefore look at every flagged copy. When conversion has replaced the gene and its downstream flank together, no sequence rule can tell what the copy used to be.
 
 This has a consequence for `smn.gene_cn`. MLPA and the specialist callers count SMN1 by its marker bases, while the rule above counts it by its surroundings. The two can differ in a person with a converted copy, so each reference count must say which definition it uses (`counted_by_marker` or `counted_by_location`, in the `uncertainty` field), and a count under one definition must not be scored against a call under the other.
 
@@ -80,9 +80,11 @@ One unread copy closes a position for its gene, because the change could lie on 
 
 A row may say `absent` only inside the mask. Anywhere else the state is unknown, and `check_reference` refuses a row that says otherwise. It also refuses a dosage assay as support for a variant.
 
-## Review by two people
+## Review by two AI agents
 
-Both reviewers must be qualified to read long-read evidence at these loci. They work apart and record their votes before seeing each other's. Software can prepare the packets and count the votes, but it cannot replace a reviewer.
+The plan of 18 December asks for two qualified, independent people. On 23 December 2026 Khoa decided that two Opus agents review the evidence instead. Every result that rests on their votes must therefore be labelled "AI-reviewed", and it may not be described as expert or human review. No clinical reading of a result can rest on it.
+
+Each reviewer is a new agent that gets the instructions and the packets, in its own order, and nothing else. It has not seen this project's results or the other reviewer's votes. Two agents of one model can make the same mistake for the same reason, so their agreement is weaker evidence than agreement between two people, and that has to be said wherever the agreement is reported. If they differ and no third reviewer is named, the event stays unresolved.
 
 A packet holds the event and its sequence, the evidence class and group, the reads or contig over the event and over the anchors, the assembly flags, and the copy count with its source and definition. The custodian shuffles the packets and gives each a random number. The method's name, its claimed copy, support rank, confidence, whether other methods agree and the cohort status are all left out.
 
@@ -106,17 +108,25 @@ A "no" on items 1, 2, 3 or 5 makes the evidence inadequate for any claim. A "no"
 
 A vote on inadequate evidence counts as "cannot tell". Two matching votes settle the event. If they differ in presence or copy, a third reviewer sees the same packet without the earlier votes, and any answer given by two of the three stands. When two say `present` and no copy has two votes, the event is present with its copy unsettled. Everything else is unresolved, which is a valid result and stays in the tables. All original votes are kept.
 
+### Practice before real packets
+
+[`review.py`](../../pipeline/benchmark/frontier/gene_benchmark/review.py) holds the instructions, builds the packets and refuses one that names a sample, a method or a cohort. It also makes 12 invented SMN cases with known answers: five plain or misleading ones that can be decided, two where the change is present but its copy cannot be named, and five where the evidence does not allow an answer. A reviewer passes with at least 10 exact answers and no answer that claims more than the evidence shows. The instructions, the cases and this pass rule were committed before either agent answered.
+
+On 23 December 2026 both Opus agents gave 12 exact answers out of 12. This is a low bar. The cases follow the written rules closely, and the tables already count the sites that name a copy. Before any real donor is reviewed, both agents must also pass on packets built from real reads of a control sample such as HG002, including cases where the evidence is messy.
+
+The packets cover SMN only. CYP2D6 needs its own packet, because its copies are named by their two ends.
+
 ## Still to be set
 
-These values must be chosen on control samples with the reference reviewer, before the blind run.
+These values must be chosen on control samples before the blind run.
 
 | Setting | Value |
 |---|---|
-| Minimum supporting HiFi and ONT molecules per copy and position | not set |
+| Minimum supporting HiFi and ONT molecules per copy and position | 4 in the practice cases, not set for real donors |
 | Minimum aligned length and identity to accept an anchor | not set |
 | Differences by which one gene's downstream flank must fit better | 10, provisional, chosen before the first count |
 | How much of a gene may be masked before the donor is dropped for that endpoint | not set |
-| Reviewer agreement required on practice packets before the real ones are opened | not set |
+| Practice result required before real packets are opened | invented cases: 10 of 12 exact and no overclaim; real control reads: not set |
 
 HG002 (the Q100 assembly) and CHM13 can be the controls. The project has already used HG002, which rules it out of the evaluation and makes it suitable for this. CHM13 is effectively haploid, so it can test naming and masking but not phase.
 
