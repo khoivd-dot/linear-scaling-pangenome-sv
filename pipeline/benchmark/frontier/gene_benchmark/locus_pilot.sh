@@ -82,7 +82,7 @@ arms() {   # arms LOCUS BUILD: the four exports, the donor check, and each expor
     ex+=(--export "$a=$d/$vcf"); [ "$cov" = - ] || co+=(--covered "$a=$d/$cov")
   done
   "$PY" "$G/arms.py" donors --source "$W/$l/in.fa" --graph "$W/$l/build$b/final.gfa" --roster "$PEOPLE" "${ex[@]}" --out "$OUT/donors_$l$b.json"
-  "$PY" "$G/arms.py" reconstruct --source "$W/$l/in.fa" "${ex[@]}" "${co[@]}" --rows "$d/rows.tsv" --out "$OUT/reconstruct_$l$b.json"
+  "$PY" "$G/arms.py" reconstruct --source "$W/$l/in.fa" "${ex[@]}" "${co[@]}" --both-strands --rows "$d/rows.tsv" --out "$OUT/reconstruct_$l$b.json"
 }
 
 both_builds() {   # what a second build changes in the exports; the rerun noise itself comes from the test people's readouts

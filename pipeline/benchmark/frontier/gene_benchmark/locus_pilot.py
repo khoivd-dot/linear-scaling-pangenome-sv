@@ -165,17 +165,19 @@ def fetch(url, contig, start, end, tries=4):
 def ends(paf):
     """(start, end, strand) of the stretch between the two ends of the locus, on the locus's strand; a reason when there is none.
 
-    Each end is placed by its own alignment, because what lies between may be inverted: the longest chain on one strand
-    can then be the inverted part, which leaves out both ends."""
-    alns = list(read_paf(paf, 20))
+    Each end is placed by its own primary alignment, because what lies between may be inverted: the longest chain on one
+    strand can then be the inverted part, which leaves out both ends. Exactly one stretch of the contig may reach each
+    end. The mapping quality is not asked: it is low where the end resembles other parts of the locus, even when only
+    one stretch reaches it."""
+    alns = [x for x in read_paf(paf, 0) if x["te"] - x["ts"] >= END_BP]
     if not alns:
         return "no alignment"
     n, size = alns[0]["qlen"], alns[0]["tlen"]
-    long = [x for x in alns if x["te"] - x["ts"] >= END_BP]
-    left = max((x for x in long if x["ts"] <= EDGE_BP), key=lambda x: x["te"] - x["ts"], default=None)
-    right = max((x for x in long if x["te"] >= size - EDGE_BP), key=lambda x: x["te"] - x["ts"], default=None)
-    if left is None or right is None:
-        return f"no alignment at the {'left' if left is None else 'right'} end of the locus"
+    at = {"left": [x for x in alns if x["ts"] <= EDGE_BP], "right": [x for x in alns if x["te"] >= size - EDGE_BP]}
+    for side, found in at.items():
+        if len(found) != 1:
+            return f"{len(found)} alignments reach the {side} end of the locus"
+    left, right = at["left"][0], at["right"][0]
     if left["strand"] != right["strand"]:
         return "the two ends of the locus lie on different strands"
     a, b = (left["qs"], right["qe"]) if left["strand"] == "+" else (n - left["qe"], n - right["qs"])

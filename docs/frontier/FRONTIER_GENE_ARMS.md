@@ -60,20 +60,36 @@ In the new build, the wrong sequence also sits mainly in duplications: 2,226 of 
 
 ## The development pilot for SMN and CYP2D6
 
-Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). It has run from start to end on invented sequence only.
+Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). It has run from start to end on invented sequence only. A first run on real data stopped at the SMN input.
 
 | Locus | GRCh38 interval | Contents |
 |---|---|---|
 | SMN | chr5:69,400,000-71,500,000 | The whole duplicated block with both genes, the next duplicated block, and unique sequence at both ends |
 | CYP2D6 | chr22:42,080,000-42,200,000 | CYP2D6, CYP2D7 and CYP2D8P |
 
-1. Each locus gets one graph of the panel's assemblies, with the settings of the 22q11.2 graph. Before any graph is built, a haplotype that does not reach both ends of the interval stops the run. That person is then left out at both loci, and the [selection of people](FRONTIER_GENE_REFERENCE.md) is repeated without them.
+1. Each locus gets one graph of the panel's assemblies, with the settings of the 22q11.2 graph. Before any graph is built, a haplotype without a clear place for both ends of the interval stops the run (see [the ends of the interval](#the-ends-of-the-interval)).
 2. Arms A to D are exported and checked against the assemblies, as above. The run also checks that no test or thresholds person, and no relative listed for them, is in the graph.
 3. The graph is built a second time with the same settings, and the exports are repeated.
 4. The k-mers that the readout looks for are counted in the rest of GRCh38 (without alternate loci and HLA records). One that also occurs elsewhere is not used as evidence.
 5. Short reads of people outside the panel are read with the same rule for every arm.
 
 A graph build stops when it takes more than three hours, or when free memory falls below 4 GB or free disk below 10 GB. The run then ends with a report. Results in the repository are totals only.
+
+### The ends of the interval
+
+The first run stopped on 23 December 2026, before any graph was built: 7 of the 40 SMN haplotypes did not pass the check of their ends. Until then a haplotype was cut where its longest chain of alignments on one strand began and ended, and a person who failed was to be left out. In all seven, large parts of the block lie on the opposite strand to its two ends. In five, the longest chain followed the inverted part and missed the ends. In the other two, the alignment at one end was refused for its low mapping quality. No assembly stopped short.
+
+The rule is now this, for every haplotype and before the arms are made:
+
+- Each end is placed by its own primary alignment of at least 10 kb that comes within 2 kb of the end. Exactly one stretch of the contig must do so, or the run stops.
+- Both ends must lie on the same strand, at least half and at most twice as far apart as in GRCh38. What lies between them may have any order.
+- The mapping quality is not asked. In three of the seven, the only alignment at one end had a quality between 6 and 16.
+
+On the saved alignments all 40 haplotypes pass, the 33 that passed before keep exactly the same cut, and all gene copies lie inside. The lengths run from 1.27 to 2.48 Mb. The mapping quality was dropped after looking at these alignments, but before any graph or call existed. The B02 task advised against leaving out the people concerned: the panel would have become easier than real people are.
+
+**What the arms do with an inversion.** This was tested on invented sequence through real graphs, with one haplotype inverted over 100 or 180 kb of 300 kb. No arm writes the inversion itself. All four report the small changes inside and outside a 100 kb inversion correctly. When the inverted part is the larger one, B and D turn the whole haplotype round and lose what lies outside it. They write it as GRCh38, which was wrong in 113 segments; A had 2 wrong segments and C none. Only path-walk's coverage file (`--covered`) says that this part was never compared, so **anyone who uses B's or D's VCF without that file is misled**. The readout uses the file and treats the part as unknown. In a more extreme case, with only 30 kb left on each side, A and C marked those parts as missing.
+
+The check of the exports used to compare one strand of each haplotype. In the pilot it also compares what the main chain leaves out (`--both-strands`) and counts it apart. The 22q11.2 results above were made without this option.
 
 ### Who sets the thresholds
 

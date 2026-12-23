@@ -150,3 +150,21 @@ def test_a_haplotype_whose_middle_is_inverted_is_cut_at_the_two_ends(genome, tmp
     row = dict(sample="p", hap="1", contig="c", start="60000", end="90000", url=str(tmp_path / "c"))
     name, seq = pilot.one_hap("SMN", str(region), str(tmp_path), row)
     assert (name, seq) == (f"p#1#c{'_rc' if flip else ''}:5000-{5000 + n}", locus)
+
+
+def paf(path, *rows, size=100_000):
+    path.write_text("".join(f"c\t200000\t{qs}\t{qe}\t{strand}\tr\t{size}\t{ts}\t{te}\t{te - ts}\t{te - ts}\t{q}\ttp:A:P\tcg:Z:{te - ts}=\n"
+                            for ts, te, strand, qs, qe, q in rows))
+    return str(path)
+
+
+def test_an_end_is_placed_by_the_only_alignment_there_whatever_its_quality(tmp_path):
+    left, right = (0, 30_000, "+", 5_000, 35_000, 60), (70_000, 100_000, "+", 75_000, 105_000, 6)
+    middle, stray = (30_000, 70_000, "-", 35_000, 75_000, 60), (90_000, 100_000, "+", 180_000, 190_000, 1)
+    p = tmp_path / "x.paf"
+    assert pilot.ends(paf(p, left, middle, right)) == (5_000, 105_000, "+")
+    assert pilot.ends(paf(p, left, middle, right, stray)) == "2 alignments reach the right end of the locus"
+    assert pilot.ends(paf(p, left, middle)) == "0 alignments reach the right end of the locus"
+    assert "different strands" in pilot.ends(paf(p, left, (*right[:2], "-", *right[3:])))
+    assert "bp apart" in pilot.ends(paf(p, left, (70_000, 100_000, "+", 40_000, 50_000, 60)))
+    assert pilot.ends(paf(p)) == "no alignment"
