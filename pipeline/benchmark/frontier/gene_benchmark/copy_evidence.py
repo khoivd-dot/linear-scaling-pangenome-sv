@@ -2,29 +2,35 @@
 """What a haplotype carries at a site, and which gene copy a variant sits on, with "cannot tell" kept as an answer.
 
     site_state(records, pos0, hap, covered, masked)   one haplotype at one site, as (state, base, reason)
-    assign_copy(event, copies, molecules, ...)        the copy an observed variant belongs to, from linked molecules
-    prediction_rows(assignment, base, ...)            the same as schema.py "prediction" rows
+    assign_copy(event, copies, molecules, rule, ...)  the gene copy an observed variant belongs to, from linked molecules
+    readout(R, chrom, start, genes, export, ...)      every variant of one arm's panel in one sample's reads, as schema rows
 
 Two rules hold throughout. A site with no record is reference only when the caller says the haplotype was compared
-there. A copy is named only when molecules carrying the variant also carry sequence that the other copies lack; the
+there. A gene is named only when molecules carrying the variant also carry sequence that the other genes lack; the
 variant's own bases, and any marker the caller lists as convertible, never count as that sequence.
 
-The evidence rule is the simple comparator the plan asks for (B03). It models neither depth nor dosage: B07 adds
-that, and until then Assignment.dosage is always None. The thresholds have no defaults because they must be chosen
-on development data. Copies taken from a panel are hypotheses about the sample, which `basis` records.
+readout() is the shared layer of arms A+, B+ and C+ (B07). The arm supplies the panel: the variants to look for and
+the copy sequences they imply. Everything else (reads, background, rule) is the same for all arms. It is an
+evidence-only rule, not a calibrated model. It finds only variants the panel represents, does not phase, and takes
+dosage from k-mer depth over a two-copy control, leaving it empty when the depth is not close to a whole number.
+A Rule has no defaults because its values must be chosen on development data and then locked.
 """
 import collections
 import dataclasses
 import gzip
+import hashlib
+import json
 import os
 import re
+import statistics
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 from gene_benchmark import schema  # noqa: E402
-from heldout import trim  # noqa: E402
+from heldout import compose, trim  # noqa: E402
 
 COMP = str.maketrans("ACGTN", "TGCAN")
+FLANK = 200   # bases kept on each side of a variant; k may not exceed it
 Record = collections.namedtuple("Record", "start ref alts alleles phased gq")   # alleles: index or None per haplotype
 SiteState = collections.namedtuple("SiteState", "state base reason")
 
@@ -121,18 +127,38 @@ def site_state(records, pos0, hap, covered=None, masked=(), min_ref_gq=None):
     return SiteState("ref", None, "compared_without_a_record")
 
 
-# ---- which copy ----
+# ---- which gene copy ----
+
+@dataclasses.dataclass(frozen=True)
+class Rule:
+    k: int                  # k-mer length
+    min_molecules: int      # molecules needed to call a variant, and to place it on a gene
+    max_conflict: float     # largest share of placed or contradictory molecules allowed to disagree with the answer
+    marker_share: float     # share of a gene's hypothesis copies that must have a k-mer for it to mark the gene
+    min_ref_molecules: int  # reference molecules placed on a gene that are needed to call a variant absent there
+    max_copy_gap: float     # largest distance from a whole number of copies
+    min_markers: int        # k-mers needed for a depth estimate
+
+    def __post_init__(self):
+        if not 5 <= self.k <= FLANK or min(self.min_molecules, self.min_ref_molecules, self.min_markers) < 1:
+            raise ValueError(f"k must be from 5 to {FLANK} and the minimum counts at least 1")
+        if not (0 <= self.max_conflict < 0.5 and 0 <= self.marker_share <= 1 and 0 <= self.max_copy_gap < 0.5):
+            raise ValueError("max_conflict and max_copy_gap must be in [0, 0.5) and marker_share in [0, 1]")
+
+    def digest(self):
+        return hashlib.sha256(json.dumps(dataclasses.asdict(self), sort_keys=True).encode()).hexdigest()
+
 
 @dataclasses.dataclass(frozen=True)
 class Copy:
-    key: str       # one physical copy in the hypothesis, e.g. "SMN1.a"
+    key: str       # one copy sequence in the hypothesis, e.g. "SMN1.2"
     paralog: str   # its gene, a schema.COPY_KEYS value
     seq: str
 
 
 @dataclasses.dataclass(frozen=True)
 class Event:
-    """A small variant with its flanking sequence, all on one strand."""
+    """A variant with its flanking sequence, all on one strand."""
     left: str
     ref: str
     alt: str
@@ -151,45 +177,64 @@ class Molecule:
 class Assignment:
     detected: bool
     paralogs: tuple           # genes the variant is assigned to; more than one when each has enough molecules
-    copy_key: str             # the physical copy, or None
+    copy_key: str             # the one hypothesis copy that fits, or None
     alternatives: tuple       # copies still possible when no gene, or no single copy, is resolved
     reason: str
     votes: dict               # gene -> molecules that carry the variant and fit only that gene
-    molecules: dict           # counts: with_event, informative, uninformative, conflicting
-    native_paralogs: tuple    # genes whose hypothesis sequence already has the variant's sequence
+    molecules: dict           # counts: with_event, uninformative, conflicting, on_native_gene
     evidence_groups: tuple
-    basis: str
-    dosage: object = None     # not modelled here
 
 
-def kmers(seq, k):
-    """Strand-neutral k-mers without N."""
+def kmer_list(seq, k):
+    """Strand-neutral k-mers in order, without those that hold a base other than ACGT."""
     seq = seq.upper()
     rc = seq.translate(COMP)[::-1]
     n = len(seq)
-    return {min(seq[i:i + k], rc[n - k - i:n - i]) for i in range(n - k + 1) if "N" not in seq[i:i + k]}
+    out = [min(seq[i:i + k], rc[n - k - i:n - i]) for i in range(n - k + 1)]
+    return out if not set(seq) - set("ACGT") else [x for x in out if not set(x) - set("ACGT")]
 
 
-def copy_markers(copies, k, background=(), exclude=frozenset()):
-    """{k-mer: keys of the copies that have it}, for k-mers some copies lack and the background sequences never have."""
-    where = collections.defaultdict(set)
-    for c in copies:
-        for x in kmers(c.seq, k):
-            where[x].add(c.key)
-    drop = set(exclude).union(*(kmers(b, k) for b in background))
-    return {x: frozenset(v) for x, v in where.items() if len(v) < len(copies) and x not in drop}
+def kmers(seq, k):
+    return set(kmer_list(seq, k))
 
 
-def indistinguishable(copies, k, background=(), exclude=frozenset()):
-    """Groups of two or more copies that no marker tells apart."""
-    sig = {c.key: set() for c in copies}
-    for x, keys in copy_markers(copies, k, background, exclude).items():
-        for key in keys:
-            sig[key].add(x)
-    groups = collections.defaultdict(list)
-    for key, s in sig.items():
-        groups[frozenset(s)].append(key)
-    return sorted(tuple(sorted(g)) for g in groups.values() if len(g) > 1)
+def union(sets):
+    return set().union(*sets)
+
+
+class Markers:
+    """Which copies, and which single gene, each k-mer of the hypotheses points to."""
+
+    def __init__(self, copies, k, share=0.0, drop=frozenset()):
+        keys = [c.key for c in copies]
+        self.gene = {c.key: c.paralog for c in copies}
+        if len(set(keys)) != len(keys) or len(set(self.gene.values())) < 2:
+            raise ValueError("copies need distinct keys and at least two competing genes")
+        size = collections.Counter(self.gene.values())
+        where = collections.defaultdict(set)
+        for c in copies:
+            for x in kmers(c.seq, k):
+                where[x].add(c.key)
+        self.copies, self.genes = {}, {}
+        for x, ks in where.items():
+            if x in drop:
+                continue
+            if len(ks) < len(keys):
+                self.copies[x] = frozenset(ks)
+            g = {self.gene[y] for y in ks}
+            if len(g) == 1 and len(ks) >= share * size[next(iter(g))]:
+                self.genes[x] = next(iter(g))
+
+    def indistinguishable(self):
+        """Groups of copies that no k-mer tells apart."""
+        sig = {key: set() for key in self.gene}
+        for x, ks in self.copies.items():
+            for key in ks:
+                sig[key].add(x)
+        groups = collections.defaultdict(list)
+        for key, x in sig.items():
+            groups[frozenset(x)].append(key)
+        return sorted(tuple(sorted(g)) for g in groups.values() if len(g) > 1)
 
 
 def allele_kmers(event, k, allele):
@@ -197,98 +242,330 @@ def allele_kmers(event, k, allele):
     left, right = event.left[-(k - 1):].upper(), event.right[:k - 1].upper()
     s = left + allele.upper() + right
     a, b = len(left), len(left) + len(allele)
-    hit = range(max(0, a - k + 1), min(len(s) - k, b - 1) + 1) if allele else range(max(0, a - k + 1), min(len(s) - k, a - 1) + 1)
-    return set().union(*(kmers(s[i:i + k], k) for i in hit))
+    first, last = max(0, a - k + 1), min(len(s) - k, b - 1 if allele else a - 1)
+    return union(kmers(s[i:i + k], k) for i in range(first, last + 1))
 
 
-def assign_copy(event, copies, molecules, k, min_molecules, max_conflict, background=(), convertible=(), basis="panel_hypothesis"):
-    """Assign an observed variant to a gene copy, or say why not.
-
-    event: an Event, or one Event per flanking sequence when copies differ within k bases of the variant on
-    both sides; with only one gene's flanks the variant cannot be seen on the others. copies: the competing Copy hypotheses, all genes together. background: other sequence the molecules could come
-    from. min_molecules: molecules needed to call the variant and to name a copy. max_conflict: largest share, among
-    molecules that fit one gene or none, allowed to disagree with the answer. convertible: sequences whose k-mers must not identify a gene, such as
-    the exon 7 marker context."""
-    keys = [c.key for c in copies]
-    if len(set(keys)) != len(keys) or not copies:
-        raise ValueError("copies need distinct keys")
-    if min_molecules < 1 or not 0 <= max_conflict < 0.5:
-        raise ValueError("min_molecules must be at least 1 and max_conflict in [0, 0.5)")
-    gene = {c.key: c.paralog for c in copies}
-    events = (event,) if isinstance(event, Event) else tuple(event)
-    ref_k = set().union(*(allele_kmers(e, k, e.ref) for e in events))
-    alt_k = set().union(*(allele_kmers(e, k, e.alt) for e in events))
-    back = set().union(*(kmers(b, k) for b in background))
-    own = alt_k - ref_k - back
-    markers = copy_markers(copies, k, background, ref_k | alt_k | set().union(*(kmers(s, k) for s in convertible)))
-    native = tuple(sorted({c.paralog for c in copies if own & kmers(c.seq, k)}))
-
-    merged, groups_of = collections.defaultdict(set), {}
-    for m in molecules:     # the same molecule given twice is one piece of evidence
-        if groups_of.setdefault(m.id, m.evidence_group) != m.evidence_group:
+def scan(molecules, wanted, k):
+    """({molecule id: its wanted k-mers}, {molecule id: evidence group}, how often each wanted k-mer was read)"""
+    hits, groups, depth = collections.defaultdict(set), {}, collections.Counter()
+    seen = {}
+    for m in molecules:   # a molecule given twice is one piece of evidence
+        if groups.setdefault(m.id, m.evidence_group) != m.evidence_group:
             raise ValueError("one molecule id in two evidence groups")
         for s in m.seqs:
-            merged[m.id] |= kmers(s, k)
-    fits, count = [], collections.Counter(with_event=0, informative=0, uninformative=0, conflicting=0)
-    groups = set()
-    for mid, ks in sorted(merged.items()):
-        if not ks & own:
-            continue
-        count["with_event"] += 1; groups.add(groups_of[mid])
-        sets = [markers[x] for x in ks if x in markers]
-        if not sets:
-            count["uninformative"] += 1; continue
-        count["informative"] += 1
-        fit = frozenset.intersection(*sets)
-        if fit:
-            fits.append(fit)
-        else:
-            count["conflicting"] += 1
-    votes = collections.Counter()
-    for fit in fits:
-        genes = {gene[x] for x in fit}
-        if len(genes) == 1:
-            votes[genes.pop()] += 1
+            got = [x for x in kmer_list(s, k) if x in wanted]
+            if got and s not in seen.setdefault(m.id, set()):
+                seen[m.id].add(s)
+                hits[m.id].update(got); depth.update(got)
+    return hits, groups, depth
 
-    def result(reason, paralogs=(), copy_key=None, alternatives=(), detected=True):
-        return Assignment(detected, tuple(paralogs), copy_key, tuple(sorted(alternatives)), reason,
-                          dict(sorted(votes.items())), dict(count), native, tuple(sorted(groups)), basis)
+
+def place(hits, own, markers, exclude):
+    """The molecules that hold a k-mer of `own`, as {id: the genes it points to} with the copies each still fits."""
+    out = {}
+    for mid, ks in hits.items():
+        if ks & own:
+            use = [x for x in ks if x not in exclude]
+            genes = frozenset(markers.genes[x] for x in use if x in markers.genes)
+            fit = frozenset(markers.gene).intersection(*(markers.copies[x] for x in use if x in markers.copies))
+            out[mid] = (genes, frozenset(c for c in fit if markers.gene[c] in genes))
+    return out
+
+
+def decide(placed, groups, markers, rule, native=(), own=True):
+    """Turn placed molecules into an Assignment. native: genes whose normal sequence already is the variant's."""
+    keys = sorted(markers.gene)
+    votes, count = collections.Counter(), collections.Counter(with_event=len(placed), uninformative=0, conflicting=0,
+                                                              on_native_gene=0)
+    fits = collections.defaultdict(list)
+    for genes, fit in placed.values():
+        if len(genes) != 1:
+            count["conflicting" if genes else "uninformative"] += 1
+        elif next(iter(genes)) in native:
+            count["on_native_gene"] += 1
+        else:
+            g = next(iter(genes)); votes[g] += 1; fits[g].append(fit)
+
+    def result(reason, detected=True, genes=(), copy_key=None, alternatives=keys):
+        return Assignment(detected, tuple(genes), copy_key, tuple(alternatives), reason, dict(sorted(votes.items())),
+                          dict(count), tuple(sorted({groups[m] for m in placed})))
 
     if not own:
-        return result("variant_has_no_own_sequence", detected=False, alternatives=keys)
-    if count["with_event"] < min_molecules:
-        return result("variant_not_observed" if not count["with_event"] else "too_few_molecules_with_variant",
-                      detected=False, alternatives=keys)
-    winners = sorted(g for g, n in votes.items() if n >= min_molecules)
-    against = count["conflicting"] + sum(n for g, n in votes.items() if g not in winners)
+        return result("variant_has_no_own_sequence", False)
+    n = sum(votes.values()) + (0 if native else count["uninformative"] + count["conflicting"])
+    if n < rule.min_molecules:   # with a native gene, a molecule nobody can place may simply come from that gene
+        return result("variant_not_observed" if not placed else "variant_matches_other_gene" if native
+                      else "too_few_molecules_with_variant", False)
+    winners = sorted(g for g, m in votes.items() if m >= rule.min_molecules)
+    against = count["conflicting"] + sum(m for g, m in votes.items() if g not in winners)
     if not winners:
-        reason = ("copies_indistinguishable" if not sum(votes.values()) and not count["conflicting"]
-                  else "conflicting_molecules" if count["conflicting"] else "too_few_informative_molecules")
-        return result(reason, alternatives=keys)
-    if against > max_conflict * (sum(votes.values()) + count["conflicting"]):
-        return result("conflicting_molecules", alternatives=keys)
+        return result("conflicting_molecules" if count["conflicting"] else "too_few_placed_molecules" if votes
+                      else "copies_indistinguishable")
+    if against > rule.max_conflict * (sum(votes.values()) + count["conflicting"]):
+        return result("conflicting_molecules")
+    possible = [c for c in keys if markers.gene[c] in winners]
     if len(winners) > 1:
-        return result("variant_on_several_genes", winners, alternatives=[x for x in keys if gene[x] in winners])
-    single = collections.Counter(next(iter(f)) for f in fits if len(f) == 1 and gene[next(iter(f))] == winners[0])
-    here = [x for x in keys if gene[x] == winners[0]]
-    if len(here) == 1:   # the only copy of this gene in the hypothesis, which does not show the sample has only one
-        return result("gene_resolved", winners, alternatives=here)
-    if len(single) == 1 and next(iter(single.values())) >= min_molecules:
-        return result("copy_resolved", winners, next(iter(single)))
-    return result("gene_resolved_copy_ambiguous", winners, alternatives=here)
+        return result("variant_on_several_genes", genes=winners, alternatives=possible)
+    single = collections.Counter(next(iter(f)) for f in fits[winners[0]] if len(f) == 1)
+    if len(possible) > 1 and len(single) == 1 and next(iter(single.values())) >= rule.min_molecules:
+        return result("copy_resolved", genes=winners, copy_key=next(iter(single)), alternatives=())
+    return result("gene_resolved", genes=winners, alternatives=possible)
 
 
-def prediction_rows(a, base, variant):
-    """schema "prediction" rows for one assignment: one row per assigned gene, or a single row without a copy.
-    base: the row's key and run fields (schema_version, run_id, specimen_key, locus, endpoint, arm, replicate,
-    prediction_key, scope, native_digest)."""
-    row = dict(base, value=None, alternatives=None, variant=variant, dose=a.dosage, copy_key=None, copy_level="none",
-               phase_set=None, haplotypes=None, confidence=None, qc_flags=None, resolution="unresolved", reason_code=a.reason, status="no_call")
-    if a.detected:
-        row.update(status="called", value="present", resolution="partial")
-    out = [row]
-    if a.detected and a.paralogs:
-        many = len(a.paralogs) > 1
-        out = [dict(row, copy_key=g, copy_level="physical_copy" if a.copy_key else "paralog", resolution="resolved",
-                    prediction_key=f"{base['prediction_key']}.{g}" if many else base["prediction_key"]) for g in a.paralogs]
-    return schema.validate_table("prediction", out)
+def assign_copy(event, copies, molecules, rule, background=(), convertible=(), native=()):
+    """Assign one observed variant to a gene copy, or say why not.
+
+    event: an Event, or one Event per flanking sequence when genes differ within k bases of the variant on both sides;
+    with only one gene's flanks the variant cannot be seen on the others. copies: the competing Copy hypotheses, all
+    genes together. background: other sequence the molecules could come from. convertible: sequences whose k-mers must
+    not identify a gene, such as the exon 7 marker context. native: genes that normally have the variant's sequence."""
+    k, events = rule.k, (event,) if isinstance(event, Event) else tuple(event)
+    ref_k = union(allele_kmers(e, k, e.ref) for e in events)
+    alt_k = union(allele_kmers(e, k, e.alt) for e in events)
+    back = union(kmers(b, k) for b in background)
+    markers = Markers(copies, k, rule.marker_share, back)
+    exclude = ref_k | alt_k | union(kmers(s, k) for s in convertible)
+    own = alt_k - ref_k - back
+    hits, groups, _ = scan(molecules, own | set(markers.copies) | set(markers.genes), k)
+    return decide(place(hits, own, markers, exclude), groups, markers, rule, native, bool(own))
+
+
+# ---- one arm's panel in one sample ----
+
+@dataclasses.dataclass(frozen=True)
+class Gene:
+    name: str
+    start: int   # 0-based half-open on the region sequence
+    end: int
+    strand: str
+
+
+def lift_table(R, a, b):
+    """{position in gene a: (position in gene b, same strand?)} from an alignment of the two reference copies."""
+    import mappy
+    hits = [h for h in mappy.Aligner(seq=R[b.start:b.end], preset="asm20", extra_flags=0x4000000).map(R[a.start:a.end])
+            if h.is_primary]
+    out = {}
+    for h in hits[:1]:
+        r, q = h.r_st, 0
+        for n, op in h.cigar:
+            if op in (7, 8):
+                for i in range(n):
+                    j = h.q_st + q + i if h.strand == 1 else h.q_en - 1 - q - i
+                    out[a.start + j] = (b.start + r + i, h.strand == 1)
+            r += n * (op in (2, 7, 8)); q += n * (op in (1, 7, 8))
+    return out
+
+
+def lift(R, table, s, e, alt):
+    """The change R[s:e] -> alt at the matching place of another gene, as (start, end, alt), or None."""
+    ends = [table.get(i) for i in range(s - 1, e + 1)]
+    if None in ends or len({x[1] for x in ends}) != 1:
+        return None
+    pos, same = [x[0] for x in ends], ends[0][1]
+    if any(y - x != (1 if same else -1) for x, y in zip(pos, pos[1:])):
+        return None
+    return (pos[0] + 1, pos[-1], alt) if same else (pos[-1] + 1, pos[0], alt.translate(COMP)[::-1])
+
+
+def panel_hypotheses(R, genes, export, covered=None):
+    """(copies, {(gene, start, end, alt): {(left, right) flanks}}, counts) that one arm's export implies.
+
+    export: arms.read_export(). A panel haplotype gives a copy of a gene only where the export says what it carries:
+    a missing, unphased or unresolved genotype inside the gene, or a gene outside `covered`, drops that copy."""
+    seqs, units, n = {}, collections.defaultdict(set), collections.Counter(copies_dropped=0, copies_used=0, calls_skipped=0)
+    for g in genes:
+        seqs[(g.name, R[g.start:g.end])] = None   # GRCh38 is a hypothesis too
+        for hap, x in sorted(export.items()):
+            touch = lambda spans, g=g: any(a[0] < g.end and g.start < a[1] for a in spans)  # noqa: E731
+            calls = [c for c in x["calls"] if c[0] < g.end and g.start < c[1]]
+            spans = None if covered is None else covered.get(hap, [])
+            if (touch(x["missing"]) or touch(x["unphased"]) or touch(x["unusable"])
+                    or any(c[0] < g.start or c[1] > g.end for c in calls)
+                    or spans is not None and not any(a <= g.start and g.end <= b for a, b in spans)):
+                n["copies_dropped"] += 1; continue
+            seq, used, skipped = compose(R, g.start, g.end, calls)
+            n["copies_used"] += 1; n["calls_skipped"] += len(skipped)
+            seqs[(g.name, seq)] = None
+            shift = -g.start
+            for c in used:
+                s, e, alt = trim(c[0], c[2], c[3])
+                at = s + shift
+                units[(g.name, s, e, alt)].add((seq[max(0, at - FLANK):at], seq[at + len(alt):at + len(alt) + FLANK]))
+                shift += len(c[3]) - len(c[2])
+    num = collections.Counter()
+    copies = []
+    for name, seq in seqs:
+        copies.append(Copy(f"{name}.{num[name]}", name, seq)); num[name] += 1
+    return copies, dict(units), dict(n)
+
+
+def families(R, genes, units):
+    """Join units that are one change seen on homologous places of several genes. Each family is
+    {"at": {gene: (start, end, alt)}, "panel": genes whose panel has it, "native": genes with that sequence in GRCh38}."""
+    by = {g.name: g for g in genes}
+    tables = {(a.name, b.name): lift_table(R, a, b) for a in genes for b in genes if a != b}
+    out, seen = [], {}
+    for (name, s, e, alt), flanks in sorted(units.items()):
+        at = {name: (s, e, alt)}
+        for g in genes:
+            if g.name != name:
+                x = lift(R, tables[(name, g.name)], s, e, alt)
+                if x:
+                    at[g.name] = x
+        i = next((seen[(g, x)] for g, x in at.items() if (g, x) in seen), None)
+        if i is None:
+            i = len(out); out.append({"at": {}, "panel": set(), "native": set(), "events": set()})
+        f = out[i]
+        f["panel"].add(name)
+        f["events"].update(Event(left, R[s:e], alt, right) for left, right in flanks)
+        for g, (s2, e2, alt2) in at.items():
+            f["at"].setdefault(g, (s2, e2, alt2)); seen[(g, (s2, e2, alt2))] = i
+            if R[s2:e2] == alt2:
+                f["native"].add(g)
+            else:
+                lo, hi = by[g].start, by[g].end
+                f["events"].add(Event(R[max(lo, s2 - FLANK):s2], R[s2:e2], alt2, R[e2:min(hi, e2 + FLANK)]))
+    return out
+
+
+def whole(x, gap):
+    n = int(x + 0.5)
+    return n if abs(x - n) <= gap else None
+
+
+def prepare(R, genes, export, rule, covered=None, controls=(), background=(), background_kmers=None, convertible=()):
+    """Everything the readout looks for, before any read is opened. prepare(...)["wanted"], built without
+    background_kmers, is the list to count genome-wide."""
+    k = rule.k
+    copies, units, stats = panel_hypotheses(R, genes, export, covered)
+    fams = families(R, genes, units)
+    rest, at = [], 0
+    for g in sorted(genes, key=lambda g: g.start):
+        rest.append(R[at:g.start + k - 1]); at = max(at, g.end - k + 1)
+    back = union(kmers(b, k) for b in [*rest, R[at:], *background]) | set(background_kmers or ())
+    markers = Markers(copies, k, rule.marker_share, back)
+    in_ref = {g.name: kmers(R[g.start:g.end], k) for g in genes}
+    conv = union(kmers(s, k) for s in convertible)
+    touched = set()
+    for f in fams:
+        ref_k = union(allele_kmers(e, k, e.ref) for e in f["events"])
+        alt_k = union(allele_kmers(e, k, e.alt) for e in f["events"])
+        plain = [v for g, v in in_ref.items() if g not in f["native"]]
+        f["own"] = {x for x in alt_k - ref_k if x not in back and not any(x in v for v in plain)}
+        f["ref_own"] = {x for x in ref_k - alt_k if x not in back}
+        f["exclude"] = ref_k | alt_k | conv
+        touched |= ref_k | alt_k
+    n = collections.Counter(x for c in controls for x in kmer_list(c, k))
+    ctl = {x for x, m in n.items() if m == 1 and x not in back and not any(x in v for v in in_ref.values())}
+    size = collections.Counter(c.paralog for c in copies)
+    fixed = {g.name: [] for g in genes}   # k-mers every copy of the gene has, away from any panel variant
+    for x, g in markers.genes.items():
+        if len(markers.copies.get(x, ())) == size[g] and x not in touched and x not in conv:
+            fixed[g].append(x)
+    return {"copies": copies, "variants": len(units), "families": fams, "stats": stats, "markers": markers,
+            "controls": ctl, "fixed": fixed,
+            "wanted": union(f["own"] | f["ref_own"] for f in fams) | set(markers.copies) | set(markers.genes) | ctl}
+
+
+def readout(R, chrom, start, genes, export, molecules, rule, row, covered=None, controls=(), background=(),
+            background_kmers=None, convertible=(), build="GRCh38"):
+    """Predictions for every variant of one arm's panel. Returns (prediction rows, execution rows, report).
+
+    R, start: the region's reference sequence and its 0-based start on chrom. genes: [Gene], every competing gene.
+    row: schema_version, run_id, specimen_key, arm and replicate for the rows. controls: sequences present in two
+    copies per person. background: other sequence reads may come from, besides the rest of the region.
+    background_kmers: which of prepare()'s wanted k-mers a genome-wide count found elsewhere; None when not checked."""
+    names = {g.name for g in genes}
+    locus = next((x for x in schema.LOCI if names <= set(schema.COPY_KEYS[x])), None)
+    if locus is None or len(names) != len(genes):
+        raise ValueError("genes must be distinct copy keys of one locus")
+    p = prepare(R, genes, export, rule, covered, controls, background, background_kmers, convertible)
+    copies, fams, markers, ctl = p["copies"], p["families"], p["markers"], p["controls"]
+    hits, groups, depth = scan(molecules, p["wanted"], rule.k)
+    having = collections.defaultdict(set)
+    for mid, ks in hits.items():
+        for x in ks:
+            having[x].add(mid)
+
+    def placed_with(ks, exclude):
+        return place({m: hits[m] for m in sorted(union(having[x] for x in ks if x in having))}, ks, markers, exclude)
+
+    # depth: how many copies of each gene, in units of half the two-copy control
+    one = statistics.median(depth[x] for x in ctl) / 2 if len(ctl) >= rule.min_markers else 0
+    dosage = {}
+    for g, ks in sorted(p["fixed"].items()):
+        est = statistics.median(depth[x] for x in ks) / one if one and len(ks) >= rule.min_markers else None
+        dosage[g] = {"estimate": None if est is None else round(est, 3), "markers": len(ks),
+                     "copies": None if est is None else whole(est, rule.max_copy_gap)}
+
+    rows = []
+    reasons = collections.Counter()
+    for f in fams:
+        a = decide(placed_with(f["own"], f["exclude"]), groups, markers, rule, f["native"], bool(f["own"]))
+        reasons[a.reason] += 1
+        refs = collections.Counter(next(iter(g)) for g, _ in placed_with(f["ref_own"], f["exclude"]).values()
+                                   if len(g) == 1)
+        base_flags = ["phase_not_established"] + (["background_region_only"] if background_kmers is None else [])
+        if f["native"]:
+            base_flags.append("other_gene_has_same_sequence")
+        dose, dose_flag = None, None
+        if a.detected:
+            if not one:
+                dose_flag = "no_depth_control"
+            elif len(a.paralogs) != 1 or f["native"]:
+                dose_flag = "dose_not_separable"
+            else:
+                dose = whole(statistics.median(depth[x] for x in f["own"]) / one, rule.max_copy_gap)
+                n = dosage[a.paralogs[0]]["copies"]
+                if not dose:
+                    dose, dose_flag = None, "dose_unresolved"
+                elif n is not None and dose > n:
+                    dose, dose_flag = None, "dose_exceeds_gene_copies"
+
+        def emit(gene, status, reason, value=None, placed=False, f=f, a=a, flags=tuple(base_flags), dose=None):
+            s, e, alt = f["at"][gene]
+            flags = list(flags)
+            if placed:
+                n = dosage[gene]["copies"]
+                flags += ["gene_copies_unresolved"] if n is None else ["gene_not_two_copies"] if n != 2 else []
+            small = abs(len(alt) - (e - s)) < 50
+            rows.append(dict(row, locus=locus, endpoint=f"{locus.lower()}.{'small_variant' if small else 'sv'}",
+                             prediction_key=f"{gene}:{start + s}:{start + e}:{alt or '-'}", status=status, value=value,
+                             alternatives=None, dose=dose, copy_key=gene if placed else None,
+                             copy_level="paralog" if placed else "none",
+                             resolution="resolved" if placed else "partial" if status == "called" else "unresolved",
+                             variant=dict(build=build, contig=chrom, start=start + s, end=start + e, ref=R[s:e], alt=alt,
+                                          strand=next(g.strand for g in genes if g.name == gene)),
+                             phase_set=None, haplotypes=None, confidence=None, reason_code=reason, qc_flags=flags,
+                             scope="in_panel" if gene in f["panel"] else "out_of_panel", native_digest=None))
+
+        first = sorted(f["panel"])[0]
+        more = tuple(base_flags) + ((dose_flag,) if dose_flag else ())
+        if a.detected and not a.paralogs:
+            emit(first, "called", a.reason, "present", flags=more)
+            continue
+        lost = [g for g in a.paralogs if g not in f["at"]]
+        if lost:   # placed on a gene where the change has no matching position
+            emit(first, "called", "no_position_on_assigned_gene", "present", flags=more)
+        for g in a.paralogs:
+            if g in f["at"]:
+                emit(g, "called", a.reason, "present", True, flags=more, dose=dose)
+        for g in sorted(f["panel"] - set(a.paralogs) - ({first} if lost else set())):
+            if refs[g] >= rule.min_ref_molecules and not a.votes.get(g) and f["own"]:
+                emit(g, "called", "only_reference_molecules", "absent", True)
+            else:
+                emit(g, "no_call", "variant_on_other_gene" if a.paralogs else a.reason)
+    execution = []
+    for end, (loc, kind, _) in schema.ENDPOINTS.items():
+        if loc == locus:
+            ok = kind == "event"
+            execution.append(dict(row, locus=locus, endpoint=end, status="called" if ok else "unsupported",
+                                  reason_code=None if ok else "arm_does_not_produce_this_endpoint"))
+    report = {"panel": dict(p["stats"], copies=len(copies), variants=p["variants"], variant_families=len(fams)),
+              "gene_depth": dosage, "molecules_with_a_wanted_kmer": len(hits), "reasons": dict(reasons),
+              "genes_without_a_marker": sorted(names - set(markers.genes.values())),
+              "background": "region only" if background_kmers is None else "genome-wide k-mer list",
+              "rule": dataclasses.asdict(rule), "rule_sha256": rule.digest()}
+    return schema.validate_table("prediction", rows), schema.validate_table("execution", execution), report

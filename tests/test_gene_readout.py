@@ -1,0 +1,335 @@
+"""The shared readout of arms A+, B+ and C+, and the matched arms around it: synthetic genes, error-free reads."""
+import dataclasses
+import itertools
+import json
+import os
+import random
+import sys
+
+import pytest
+
+ROOT = os.path.join(os.path.dirname(__file__), "..")
+sys.path.insert(0, os.path.join(ROOT, "pipeline", "benchmark", "frontier"))
+pytest.importorskip("mappy")
+import heldout  # noqa: E402
+import pathwalk_call  # noqa: E402
+from gene_benchmark import arms, copy_evidence as ce, schema  # noqa: E402
+
+rnd = random.Random(21)
+rs = lambda n: "".join(rnd.choice("ACGT") for _ in range(n))  # noqa: E731
+other = lambda b: "ACGT"[("ACGT".index(b) + 1) % 4]  # noqa: E731
+rc = lambda s: s.translate(ce.COMP)[::-1]  # noqa: E731
+
+
+def change(s, *at):
+    for i in at:
+        s = s[:i] + other(s[i]) + s[i + 1:]
+    return s
+
+
+# Two 4 kb genes that differ every 150 bases, except in 1500-2700, where they are identical
+L = 4000
+PSV = [i for i in range(60, L, 150) if not 1500 <= i < 2700]
+G1 = rs(L); G2 = change(G1, *PSV)
+R = rs(1000) + G1 + rs(1000) + G2 + rs(1000)
+S1, S2, START = 1000, 6000, 70000
+GENES = [ce.Gene("SMN1", S1, S1 + L, "+"), ce.Gene("SMN2", S2, S2 + L, "+")]
+CONTROL = rs(3000)
+RULE = ce.Rule(k=31, min_molecules=3, max_conflict=0.1, marker_share=0.9, min_ref_molecules=10, max_copy_gap=0.2, min_markers=50)
+ROW = dict(schema_version=schema.SCHEMA_VERSION, run_id="r", specimen_key="s", arm="B+", replicate=0)
+NEAR, FAR = 900, 2100        # a variant with gene-specific bases in reach of a read pair, and one without
+PLAIN = {"SMN1": [G1, G1], "SMN2": [G2, G2]}
+
+
+def snv(gene_start, at):
+    """A substitution at an offset in a gene, as an export's call on the region."""
+    p = gene_start + at
+    return p, p + 1, R[p], other(R[p])
+
+
+def export(*per_hap):
+    return {("P", str(h)): {"calls": sorted(per_hap[h - 1] if h <= len(per_hap) else []), "missing": [], "unphased": [],
+                            "unusable": []} for h in (1, 2)}
+
+
+def pairs(seqs, step=10, n=150, insert=400):
+    """Read pairs that start every `step` bases of each sequence: equal depth on every copy."""
+    out = []
+    for i, s in enumerate(seqs):
+        out += [ce.Molecule(f"{i}:{p}", (s[p:p + n], rc(s[p + insert - n:p + insert]))) for p in range(0, len(s) - insert + 1, step)]
+    return out
+
+
+def sample(smn1, smn2):
+    return pairs([*smn1, *smn2, CONTROL, CONTROL])
+
+
+def run(ex, mols, genes=GENES, region=R, controls=(CONTROL,), rule=RULE, **kw):
+    rows, execution, report = ce.readout(region, "chr5", START, genes, ex, mols, rule, ROW, controls=controls, **kw)
+    assert {e["endpoint"] for e in execution} == {e for e, v in schema.ENDPOINTS.items() if v[0] == "SMN"}
+    return {(r["variant"]["start"] - START, r["copy_key"]): (r["status"], r["value"], r["dose"], r["reason_code"], r["scope"])
+            for r in rows}, report, rows
+
+
+def at(smn, *where):
+    return [change(smn[0], *where), *smn[1:]]
+
+
+def test_variant_is_placed_with_its_dose_and_the_other_gene_is_not_blamed():
+    got, rep, rows = run(export([snv(S1, NEAR)]), sample(at([G1, G1], NEAR), [G2, G2]))
+    assert got == {(S1 + NEAR, "SMN1"): ("called", "present", 1, "gene_resolved", "in_panel")}
+    assert {g: d["copies"] for g, d in rep["gene_depth"].items()} == {"SMN1": 2, "SMN2": 2}
+    assert rows[0]["qc_flags"] == ["phase_not_established", "background_region_only"]
+
+
+def test_variant_on_the_gene_the_panel_did_not_name_is_moved_there():
+    # the panel saw the change on SMN1 only; this person has it on SMN2
+    got, _, _ = run(export([snv(S1, NEAR)]), sample([G1, G1], at([G2, G2], NEAR)))
+    assert got == {(S2 + NEAR, "SMN2"): ("called", "present", 1, "gene_resolved", "out_of_panel"),
+                   (S1 + NEAR, "SMN1"): ("called", "absent", None, "only_reference_molecules", "in_panel")}
+
+
+def test_panels_that_place_the_change_differently_give_one_answer_from_the_same_reads():
+    mols = sample(at([G1, G1], NEAR), [G2, G2])
+    a, b = (run(export([snv(s, NEAR)]), mols)[0] for s in (S2, S1))
+    assert a[(S1 + NEAR, "SMN1")][:3] == b[(S1 + NEAR, "SMN1")][:3] == ("called", "present", 1)
+    assert a[(S2 + NEAR, "SMN2")][:2] == ("called", "absent")
+
+
+def test_identical_evidence_gives_identical_answers_without_a_copy():
+    ex = export([snv(S1, FAR)], [snv(S2, FAR)])
+    one = run(ex, sample(at([G1, G1], FAR), [G2, G2]))[0]
+    two = run(ex, sample([G1, G1], at([G2, G2], FAR)))[0]
+    assert one == two == {(S1 + FAR, None): ("called", "present", None, "copies_indistinguishable", "in_panel")}
+    # long molecules reach the differences and separate the two hypotheses
+    long = lambda smn1, smn2: [ce.Molecule(f"{i}:{j}", (s,)) for i, s in enumerate([*smn1, *smn2]) for j in range(4)]  # noqa: E731
+    assert (S1 + FAR, "SMN1") in run(ex, long(at([G1, G1], FAR), [G2, G2]), controls=())[0]
+    assert run(ex, long([G1, G1], at([G2, G2], FAR)), controls=())[0][(S2 + FAR, "SMN2")][1] == "present"
+
+
+def test_equal_totals_with_swapped_counts_are_told_apart():
+    ex = export([snv(S1, NEAR)])
+    depth = lambda a, b: {g: d["copies"] for g, d in run(ex, sample([G1] * a, [G2] * b))[1]["gene_depth"].items()}  # noqa: E731
+    assert depth(3, 1) == {"SMN1": 3, "SMN2": 1} and depth(1, 3) == {"SMN1": 1, "SMN2": 3}
+    v = change(G1, NEAR)
+    got, _, rows = run(ex, sample([v, v, G1], [G2]))
+    assert got[(S1 + NEAR, "SMN1")][:3] == ("called", "present", 2) and "gene_not_two_copies" in rows[0]["qc_flags"]
+
+
+def test_deleted_gene_gives_no_reference_call():
+    got, rep, _ = run(export([snv(S1, NEAR)]), sample([], [G2, G2]))
+    assert rep["gene_depth"]["SMN1"]["copies"] == 0
+    assert got == {(S1 + NEAR, None): ("no_call", None, None, "variant_not_observed", "in_panel")}
+
+
+def test_depth_that_is_not_near_a_whole_number_or_has_no_control_stays_open():
+    mols = sample([G1, G1], [G2, G2]) + [dataclasses.replace(m, id="x" + m.id) for m in pairs([change(G1, NEAR)], step=20)]
+    _, rep, rows = run(export([snv(S1, NEAR)]), mols)
+    assert rep["gene_depth"]["SMN1"]["copies"] is None and rep["gene_depth"]["SMN1"]["estimate"] == pytest.approx(2.5, abs=0.1)
+    assert rows[0]["dose"] is None and {"dose_unresolved", "gene_copies_unresolved"} <= set(rows[0]["qc_flags"])
+    _, rep, rows = run(export([snv(S1, NEAR)]), mols, controls=())
+    assert "no_depth_control" in rows[0]["qc_flags"] and rep["gene_depth"]["SMN2"]["estimate"] is None
+
+
+def test_a_change_that_is_the_other_genes_normal_base_needs_placed_molecules():
+    # like c.840: the panel's SMN1 change is SMN2's normal base
+    p = next(i for i in PSV if i > 300)
+    ex = export([(S1 + p, S1 + p + 1, G1[p], G2[p])])
+    got, _, rows = run(ex, sample([G1, G1], [G2, G2]))
+    assert got == {(S1 + p, "SMN1"): ("called", "absent", None, "only_reference_molecules", "in_panel")}
+    assert "other_gene_has_same_sequence" in rows[0]["qc_flags"]
+    got, _, rows = run(ex, sample([G1[:p] + G2[p] + G1[p + 1:], G1], [G2, G2]))
+    assert got[(S1 + p, "SMN1")][:3] == ("called", "present", None) and "dose_not_separable" in rows[0]["qc_flags"]
+
+
+def test_variant_on_both_genes_gives_one_row_each():
+    got, _, rows = run(export([snv(S1, NEAR), snv(S2, NEAR)]), sample(at([G1, G1], NEAR), at([G2, G2], NEAR)))
+    assert {k: v[1] for k, v in got.items()} == {(S1 + NEAR, "SMN1"): "present", (S2 + NEAR, "SMN2"): "present"}
+    assert all(r["dose"] is None for r in rows)
+
+
+def test_indels_and_a_large_insertion_use_the_right_endpoint():
+    ins = rs(80)
+    p = S1 + NEAR
+    ex = export([(p, p + 4, R[p:p + 4], R[p])], [(p + 600, p + 601, R[p + 600], R[p + 600] + ins)])
+    v1 = G1[:NEAR + 1] + G1[NEAR + 4:]
+    v2 = G1[:NEAR + 601] + ins + G1[NEAR + 601:]
+    _, _, rows = run(ex, sample([v1, v2], [G2, G2]))
+    assert sorted((r["endpoint"], r["copy_key"], r["value"], r["dose"]) for r in rows) == [
+        ("smn.small_variant", "SMN1", "present", 1), ("smn.sv", "SMN1", "present", 1)]
+
+
+def test_genes_on_opposite_strands_are_compared_base_for_base():
+    region = R[:S2] + rc(G2) + R[S2 + L:]
+    genes = [GENES[0], dataclasses.replace(GENES[1], strand="-")]
+    q = S2 + L - 1 - NEAR                        # the same base of the gene, on the other strand
+    got, _, rows = run(export([snv(S1, NEAR)]), sample([G1, G1], at([G2, G2], NEAR)), genes, region)
+    assert got[(q, "SMN2")][:2] == ("called", "present")
+    v = next(r["variant"] for r in rows if r["copy_key"] == "SMN2")
+    assert (v["ref"], v["alt"], v["strand"]) == (rc(G2[NEAR]), rc(other(G2[NEAR])), "-")
+
+
+def test_a_copy_the_export_cannot_describe_is_dropped_not_read_as_reference():
+    ex = export([snv(S1, NEAR)])
+    ex[("P", "2")]["missing"] = [(S1 + 10, S1 + 11)]
+    copies, units, n = ce.panel_hypotheses(R, GENES, ex)
+    assert n["copies_dropped"] == 1 and n["copies_used"] == 3 and len(units) == 1
+    _, _, n = ce.panel_hypotheses(R, GENES, export([snv(S1, NEAR)]), covered={("P", "1"): [(0, S1 + L)]})
+    assert n["copies_dropped"] == 3
+
+
+def test_kmers_found_elsewhere_in_the_genome_stop_being_evidence():
+    ex, mols = export([snv(S1, NEAR)]), sample(at([G1, G1], NEAR), [G2, G2])
+    p = ce.prepare(R, GENES, ex, RULE, controls=(CONTROL,))
+    own = p["families"][0]["own"]
+    assert own <= p["wanted"] and own
+    got, rep, rows = run(ex, mols, background_kmers=())
+    assert got[(S1 + NEAR, "SMN1")][1] == "present" and "background_region_only" not in rows[0]["qc_flags"]
+    got, _, _ = run(ex, mols, background_kmers=own)
+    assert got == {(S1 + NEAR, None): ("no_call", None, None, "variant_has_no_own_sequence", "in_panel")}
+    got, rep, _ = run(ex, mols, background_kmers=set(p["markers"].genes))
+    assert got[(S1 + NEAR, None)][3] == "copies_indistinguishable" and rep["genes_without_a_marker"] == ["SMN1", "SMN2"]
+
+
+def test_a_variant_the_panel_lacks_is_never_reported():
+    got, _, _ = run(export([snv(S1, NEAR)]), sample(at([G1, G1], NEAR + 300), [G2, G2]))
+    assert set(got) == {(S1 + NEAR, "SMN1")} and got[(S1 + NEAR, "SMN1")][1] == "absent"
+
+
+# ---- direct alignment (arm C) and the exact path-walk (arm D) ----
+
+def test_direct_alignment_joins_touching_edits_and_marks_what_it_did_not_compare(tmp_path):
+    seq = rs(6000)
+    hap = seq[:2000] + "GAT" + seq[2001:] if seq[2000] != "G" else seq[:2000] + "CAT" + seq[2001:]
+    small = dict(min_cov=500, min_call=500, min_mapq=1)
+    recs, spans = arms.direct_calls(seq, {"c": hap[:4000]}, **small)
+    assert len(recs) == 1 and spans[0][0] == 0 and 3900 < spans[0][1] <= 4000
+    p, r, a = recs[0]
+    assert seq[:p] + a + seq[p + len(r):] == hap[:2000 + 3] + seq[2001:]
+    assert arms.direct_calls(seq, {"c": rc(hap[:4000])}, **small) == (recs, spans)
+    # two contigs over one stretch: neither is trusted there
+    _, twice = arms.direct_calls(seq, {"c": hap, "d": seq[1000:3000]}, **small)
+    assert all(b <= 1010 or a >= 2990 for a, b in twice)
+    out = tmp_path / "c.vcf"
+    arms.write_export(str(out), "chrT", 0, {("P", "1"): recs, ("P", "2"): []}, {("P", "1"): spans, ("P", "2"): [(0, 100)]})
+    assert out.read_text().splitlines()[-1].split("\t")[-1] == "1|."
+
+
+def test_default_thresholds_of_the_direct_arm_are_the_truth_rule():
+    with open(os.path.join(ROOT, "pipeline/benchmark/tier3/truth_calls.py")) as fh:
+        text = fh.read()
+    for flag, v in (("cov-len", arms.MIN_COV_LEN), ("call-len", arms.MIN_CALL_LEN), ("mapq", arms.MIN_MAPQ)):
+        assert f'"--min-{flag}", type=int, default={v})' in text
+
+
+def test_the_historical_arms_keep_their_presets():
+    with open(os.path.join(ROOT, ".github/workflows/experiment.yml")) as fh:
+        wf = fh.read()
+    assert "'-l 0 -a 10000')" in wf and "pathwalk_call.py $W/build/final.gfa $R/pathwalk.vcf 2>" in wf
+    with open(os.path.join(ROOT, "pipeline/benchmark/tier3/score_vs_truth.py")) as fh:
+        assert "vg deconstruct -P GRCh38 -a " in fh.read()
+    assert arms.PRESETS["A"]["tools"] == "vg deconstruct -P GRCh38 -a; vcfbub -l 0 -a 10000; vcfwave -I 1000"
+    assert arms.PRESETS["B"]["tools"] == "pathwalk_call.py"
+
+
+# ---- end to end: export, match, read out ----
+
+@pytest.fixture(scope="module")
+def world(tmp_path_factory):
+    """A 62 kb region with both genes, one panel donor in a graph, and reads of another person."""
+    d = tmp_path_factory.mktemp("world")
+    left, right = rs(25000), rs(26000)
+    region = left + R + right
+    off = len(left)
+    cut = lambda s, *at: [s[a:b] for a, b in zip((0, *at), (*at, len(s)))]  # noqa: E731
+    v1, v2 = off + S1 + NEAR, off + S2 + NEAR + 450
+    # one base replaced by three, chosen so that path-walk writes it as two records at one position
+    alt2 = next(a for a in map("".join, itertools.product("ACGT", repeat=3)) if region[v2] not in a
+                and len({x[0] for x in pathwalk_call.diff(region, v2, region[v2], a)}) == 1)
+    parts = cut(region, v1, v1 + 1, v2, v2 + 1)
+    segs = {"1": parts[0], "2": parts[1], "2a": other(parts[1]), "3": parts[2], "4": parts[3], "4a": alt2, "5": parts[4]}
+    paths = {f"GRCh38#0#chr5:{START}-{START + len(region)}": "1 2 3 4 5", "P#1#c1": "1 2a 3 4 5", "P#2#c2": "1 2 3 4a 5"}
+    (d / "g.gfa").write_text("".join(f"S\t{k}\t{v}\n" for k, v in segs.items())
+                             + "".join(f"P\t{n}\t{','.join(x + '+' for x in p.split())}\t*\n" for n, p in paths.items()))
+    (d / "in.fa").write_text("".join(f">{n}\n{''.join(segs[x] for x in p.split())}\n" for n, p in paths.items()))
+    (d / "genes.tsv").write_text("".join(f"{g.name}\tchr5\t{START + off + g.start}\t{START + off + g.end}\t{g.strand}\n" for g in GENES))
+    (d / "rule.json").write_text(json.dumps(dataclasses.asdict(RULE)))
+    (d / "control.fa").write_text(f">c\n{CONTROL}\n")
+    q = NEAR + 450
+    reads = sample(at([G1, G1], NEAR), [G2[:q] + alt2 + G2[q + 1:], G2])
+    for i in (0, 1):
+        (d / f"r{i + 1}.fq").write_text("".join(f"@{m.id}/{i + 1}\n{m.seqs[i]}\n+\n{'I' * 150}\n" for m in reads))
+    arms.main(["export", "--source", str(d / "in.fa"), "--graph", str(d / "g.gfa"), "--out-dir", str(d / "ex"), "--arms", "B,C,D"])
+    return d, START + v1, START + v2
+
+
+def cli(d, out, *more, exports="ex"):
+    arms.main(["readout", "--source", str(d / "in.fa"), "--exports", str(d / exports / "exports.json"), "--genes", str(d / "genes.tsv"),
+               "--rule", str(d / "rule.json"), "--reads", str(d / "r1.fq"), str(d / "r2.fq"), "--specimen", "s", "--run-id", "r",
+               "--controls", str(d / "control.fa"), "--out-dir", str(out), *more])
+
+
+def test_arms_from_one_input_read_the_same_reads(world, tmp_path):
+    d, v1, v2 = world
+    cli(d, tmp_path / "o")
+    m = json.loads((tmp_path / "o/matched.json").read_text())
+    assert m["matched"] and set(m["readout"]) == {"B+", "C+", "D"} and m["molecules"] > 500
+    assert len({x["rule_sha256"] for x in m["readout"].values()} | {m["rule_sha256"]}) == 1
+    calls = {}
+    for arm, slug in (("B+", "B_plus"), ("C+", "C_plus"), ("D", "D")):
+        rows = [json.loads(x) for x in (tmp_path / f"o/{slug}.predictions.jsonl").read_text().splitlines()]
+        schema.validate_table("prediction", rows)
+        assert {r["arm"] for r in rows} == {arm}
+        calls[arm] = {(r["variant"]["start"], r["copy_key"], r["value"], r["dose"]) for r in rows}
+        assert len((tmp_path / f"o/{slug}.execution.jsonl").read_text().splitlines()) == 5
+    assert (v1, "SMN1", "present", 1) in calls["B+"] & calls["C+"] & calls["D"]
+    # the joined change on SMN2 is whole in C and D; path-walk's two records leave B's panel with half of it
+    assert (v2, "SMN2", "present", 1) in calls["C+"] & calls["D"] and (v2, "SMN2", "present", 1) not in calls["B+"]
+    text = json.dumps(m)
+    assert not any(x in text for x in ('"P"', str(v1), str(v2)))   # counts and digests only
+
+
+def test_reconstruction_agrees_on_which_arm_kept_the_sequence(world, tmp_path):
+    d, _, _ = world
+    args = [x for arm in "BCD" for x in ("--export", f"{arm}={d / 'ex' / (arm + '.vcf')}")]
+    arms.main(["reconstruct", "--source", str(d / "in.fa"), "--out", str(tmp_path / "o.json"), *args])
+    r = {a: x["status"] for a, x in json.loads((tmp_path / "o.json").read_text())["arms"].items()}
+    assert "misrepresented" in r["B"] and set(r["D"]) == {"verified"} and "misrepresented" not in r["C"]
+
+
+def test_every_arm_also_feeds_the_historical_panel_converter(world, tmp_path):
+    pysam = pytest.importorskip("pysam")
+    d, _, _ = world
+    name, _, seq = (d / "in.fa").read_text().partition("\n")
+    (tmp_path / "ref.fa").write_text(">chr5\n" + "N" * START + seq.split("\n")[0] + "\n")
+    pysam.faidx(str(tmp_path / "ref.fa"))
+    alleles = {arm: heldout.bubbles(str(d / "ex" / f"{arm}.vcf"), str(tmp_path / "ref.fa"), str(tmp_path / "b.vcf"),
+                                    str(tmp_path / "b.tsv"), max_missing=1) for arm in "BCD"}
+    assert [alleles[a].get("conflicts_skipped", 0) for a in "BCD"] == [1, 0, 0]
+
+
+@pytest.mark.parametrize("key,value,problem", [
+    ("source_sha256", "0" * 64, "source_changed"), ("graph_sha256", "0" * 64, "arms_used_different_graphs"),
+    ("tools", "pathwalk_call.py --refill-ends", "preset_changed"), ("vcf_sha256", "0" * 64, "file_changed"),
+])
+def test_unequal_inputs_stop_the_readout(world, tmp_path, key, value, problem):
+    d, _, _ = world
+    meta = json.loads((d / "ex/exports.json").read_text())
+    (meta if key in meta else meta["arms"]["B"])[key] = value
+    for x in meta["arms"].values():
+        x.update(vcf=str(d / "ex" / x["vcf"]), covered=x["covered"] and str(d / "ex" / x["covered"]))
+    e = tmp_path / "exports.json"; e.write_text(json.dumps(meta))
+    with pytest.raises(SystemExit, match=problem):
+        cli(d, tmp_path / "o", exports=tmp_path)
+    assert not json.loads((tmp_path / "o/matched.json").read_text())["matched"] and not list((tmp_path / "o").glob("*.jsonl"))
+
+
+def test_one_kmer_list_covers_every_arm(world, tmp_path):
+    d, _, _ = world
+    cli(d, tmp_path / "o", "--wanted", str(tmp_path / "w.txt"))
+    want = (tmp_path / "w.txt").read_text().split()
+    assert len(want) > 1000 and {len(x) for x in want} == {31}
+    (tmp_path / "none.txt").write_text("")
+    cli(d, tmp_path / "o", "--background-kmers", str(tmp_path / "none.txt"))
+    m = json.loads((tmp_path / "o/matched.json").read_text())
+    assert {x["background"] for x in m["readout"].values()} == {"genome-wide k-mer list"}

@@ -98,8 +98,11 @@ def mols(seq, n=3, a=0, b=None, tag="m"):
     return [ce.Molecule(f"{tag}{i}", (seq[a:b],)) for i in range(n)]
 
 
-def assign(m, copies=(ONE, TWO), ev=EV, **kw):
-    return ce.assign_copy(ev, copies, m, **{**dict(k=K, min_molecules=2, max_conflict=0.1), **kw})
+RULE = ce.Rule(k=K, min_molecules=2, max_conflict=0.1, marker_share=0.9, min_ref_molecules=4, max_copy_gap=0.25, min_markers=20)
+
+
+def assign(m, copies=(ONE, TWO), ev=EV, rule=RULE, **kw):
+    return ce.assign_copy(ev, copies, m, rule, **kw)
 
 
 def test_linked_molecules_name_the_gene_and_swapping_the_copies_swaps_the_answer():
@@ -127,9 +130,9 @@ def test_short_molecules_detect_the_variant_but_cannot_place_it():
 
 def test_identical_copies_are_never_told_apart():
     twin = ce.Copy("SMN1.b", "SMN1", GENE1)
-    assert ce.indistinguishable((ONE, twin, TWO), K) == [("SMN1.a", "SMN1.b")]
+    assert ce.Markers((ONE, twin, TWO), K).indistinguishable() == [("SMN1.a", "SMN1.b")]
     a = assign(mols(carry(GENE1), 9), (ONE, twin, TWO))
-    assert (a.paralogs, a.copy_key, a.reason) == (("SMN1",), None, "gene_resolved_copy_ambiguous")
+    assert (a.paralogs, a.copy_key, a.reason) == (("SMN1",), None, "gene_resolved")
     assert a.alternatives == ("SMN1.a", "SMN1.b")
     b = assign(mols(carry(GENE1), 9), (ONE, dataclasses.replace(TWO, seq=GENE1)))
     assert (b.detected, b.paralogs, b.reason) == (True, (), "copies_indistinguishable")
@@ -162,7 +165,7 @@ def test_variant_on_both_genes_and_mixed_minorities():
     a = assign(both)
     assert a.paralogs == ("SMN1", "SMN2") and a.reason == "variant_on_several_genes"
     stray = mols(carry(GENE1), 3) + mols(carry(GENE2), 1, tag="n")
-    assert assign(stray).reason == "conflicting_molecules" and assign(stray, max_conflict=0.3).paralogs == ("SMN1",)
+    assert assign(stray).reason == "conflicting_molecules" and assign(stray, rule=dataclasses.replace(RULE, max_conflict=0.3)).paralogs == ("SMN1",)
 
 
 def test_one_molecule_counts_once_and_absence_is_not_claimed():
@@ -174,11 +177,34 @@ def test_one_molecule_counts_once_and_absence_is_not_claimed():
         assign(m + [dataclasses.replace(m[0], evidence_group="other")])
 
 
-def test_variant_equal_to_the_other_genes_sequence_is_reported():
-    # the "variant" on SMN1 is the base SMN2 always has, so SMN2 molecules carry it too
+def test_variant_that_is_the_other_genes_normal_sequence():
+    # the "variant" on SMN1 is the base SMN2 always has, so an SMN2 molecule carries it without any variant
     two = dataclasses.replace(TWO, seq=carry(GENE2))
-    assert assign(mols(carry(GENE1)), (ONE, two)).native_paralogs == ("SMN2",)
-    assert assign(mols(carry(GENE1))).native_paralogs == ()
+    both = dict(copies=(ONE, two), native=("SMN2",))
+    assert assign(mols(carry(GENE1)), **both).paralogs == ("SMN1",)
+    a = assign(mols(two.seq), **both)
+    assert (a.detected, a.reason, a.molecules["on_native_gene"]) == (False, "variant_matches_other_gene", 3)
+    # molecules that cannot be placed may be SMN2's, so they are no evidence either
+    assert not assign(mols(carry(GENE1), 9, a=200, b=320), **both).detected
+
+
+def test_haplotypes_with_new_marker_combinations_still_name_the_gene():
+    # two SMN1 copies with one private base each; the sample's copy has both, which no hypothesis has
+    p, q = (dataclasses.replace(ONE, key=f"SMN1.{i}", seq=change(GENE1, at)) for i, at in (("p", 120), ("q", 380)))
+    a = assign(mols(carry(change(GENE1, 120, 380))), (p, q, TWO))
+    assert (a.paralogs, a.copy_key, a.reason) == (("SMN1",), None, "gene_resolved")
+
+
+def test_a_hypothesis_with_one_gene_is_refused():
+    with pytest.raises(ValueError, match="two competing genes"):
+        assign(mols(carry(GENE1)), (ONE,))
+
+
+@pytest.mark.parametrize("bad", [dict(k=3), dict(k=500), dict(min_molecules=0), dict(max_conflict=0.5), dict(max_copy_gap=0.5),
+                                 dict(marker_share=1.5)])
+def test_rule_rejects_values_that_would_force_an_answer(bad):
+    with pytest.raises(ValueError):
+        dataclasses.replace(RULE, **bad)
 
 
 @pytest.mark.parametrize("ref,alt", [("C", ""), ("", "GATTACA"), ("C", "CTTAGG")])
@@ -195,15 +221,3 @@ def test_flanks_that_differ_near_the_variant_need_one_event_each():
     assert not assign(m, (ONE, two)).detected
     evs = (EV, ce.Event(two.seq[230:260], "C", "T", two.seq[261:291]))
     assert assign(m, (ONE, two), evs).paralogs == ("SMN2",)
-
-
-def test_prediction_rows_follow_the_shared_contract():
-    base = dict(schema_version=schema.SCHEMA_VERSION, run_id="r", specimen_key="s", locus="SMN", endpoint="smn.small_variant",
-                arm="B+", replicate=0, prediction_key="p", scope="in_panel", native_digest=None)
-    var = dict(build="synthetic", contig="c", start=260, end=261, ref="C", alt="T", strand="+")
-    row = lambda m, **kw: [(r["status"], r["copy_key"], r["copy_level"], r["resolution"], r["prediction_key"])  # noqa: E731
-                           for r in ce.prediction_rows(assign(m, **kw), base, var)]
-    assert row(mols(carry(GENE1))) == [("called", "SMN1", "paralog", "resolved", "p")]
-    assert row(mols(carry(GENE1), a=200, b=320)) == [("called", None, "none", "partial", "p")]
-    assert row(mols(GENE1)) == [("no_call", None, "none", "unresolved", "p")]
-    assert [r[1::3] for r in row(mols(carry(GENE1)) + mols(carry(GENE2), tag="n"))] == [("SMN1", "p.SMN1"), ("SMN2", "p.SMN2")]

@@ -1,6 +1,11 @@
 #!/usr/bin/env python3
-"""Are arms A, B and C built from the same donors, and does each export still spell the assemblies it came from?
+"""Arms A, B and C from the same donors: build them, check they match, and test what each one keeps (B03, B07).
 
+    arms.py export --source IN.fa --graph FINAL.gfa --out-dir DIR [--arms A,B,C,D]
+        Writes <slug>.vcf per arm, <slug>.covered.tsv where the arm knows what it compared, and exports.json with
+        digests and settings. A runs vg deconstruct, vcfbub and vcfwave in the pinned PGGB image (docker). B is
+        pathwalk_call.py with no option. C aligns each contig of IN.fa to GRCh38 with minimap2 and never opens the
+        graph. D (exploratory) is pathwalk_call.py --exact.
     arms.py donors --source IN.fa --graph FINAL.gfa --roster ROSTER.tsv --export A=a.vcf --export B=b.vcf --out OUT.json
         Fails unless the sequences that went into the graph, the graph's own paths and every export hold the same
         haplotypes, each graph path spells its input sequence, and no donor or relative outside the panel partition
@@ -20,22 +25,46 @@ indel elsewhere in a repeat. Calls are applied as heldout.py bubbles applies the
 Each segment gets one status and one reason (DISPOSITIONS). This shows whether an export is faithful to the
 assembly. It says nothing about whether the assembly is right, and cannot validate copy placement in a new person.
 
-OUT.json holds counts only. ROWS.tsv names samples and positions: keep it in the private workspace.
+    arms.py readout --source IN.fa --exports DIR/exports.json --genes GENES.tsv --rule RULE.json --reads R.fq [R2.fq]
+                    --specimen KEY --run-id ID --out-dir OUT [--controls C.fa] [--background B.fa]
+                    [--background-kmers K.txt | --wanted K.txt] [--convertible M.fa]
+        Arms A+, B+, C+ (and D when exported, reported under D): copy_evidence.readout() on each panel with the
+        same reads, rule, genes, controls and background. It refuses to run unless `matched` passes. GENES.tsv:
+        gene, chrom, start0, end0, strand. --wanted writes the k-mers to count genome-wide and stops; pass the ones
+        found outside the region back with --background-kmers. OUT gets <slug>.predictions.jsonl,
+        <slug>.execution.jsonl and matched.json.
+
+What the contrasts mean: B against A is the export, on one graph. B against C is graph anchors against alignment
+alone, but also B's record writing; D against B isolates that part. C uses minimap2, so do not score it only
+against calls made with the same aligner.
+
+OUT.json, exports.json and matched.json hold counts and digests. ROWS.tsv, the VCFs, the covered files and the
+predictions describe people: keep them in the private workspace.
 """
 import argparse
 import bisect
 import collections
+import gzip
+import hashlib
 import json
 import os
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "..")]
-from gene_benchmark import schema  # noqa: E402
+sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "tier3"), os.path.join(HERE, "..", "..", "..", "..")]
+from gene_benchmark import copy_evidence, schema  # noqa: E402
 from heldout import compose, disjoint, trim  # noqa: E402
-from pathwalk_call import revcomp  # noqa: E402
+from pathwalk_call import join_edits, revcomp  # noqa: E402
 
 REFERENCES = ("GRCh38", "CHM13")
+# What each arm runs. exports.json records these and matched() refuses an arm made with anything else.
+PRESETS = {
+    "A": {"tools": "vg deconstruct -P GRCh38 -a; vcfbub -l 0 -a 10000; vcfwave -I 1000", "uses_graph": True},
+    "B": {"tools": "pathwalk_call.py", "uses_graph": True},
+    "C": {"tools": "minimap2 (mappy) asm5, unique alignment >= 10 kb, called >= 50 kb, MAPQ >= 5", "uses_graph": False},
+    "D": {"tools": "pathwalk_call.py --exact", "uses_graph": True},
+}
+MIN_COV_LEN, MIN_CALL_LEN, MIN_MAPQ = 10_000, 50_000, 5   # tier3/truth_calls.py's (dipcall's) rule for callable sequence
 DISPOSITIONS = {
     # reason: (status, meaning)
     "matches_reference": ("verified", "assembly equals GRCh38 and the export has no change"),
@@ -214,6 +243,214 @@ def donors(source, gfa, roster, exports, region_start=None):
                  "problems": dict(collections.Counter(b[0] for b in bad))}
 
 
+# ---- building the arms ----
+
+def sha256(path):
+    h = hashlib.sha256()
+    with open(path, "rb") as fh:
+        for block in iter(lambda: fh.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def direct_calls(R, contigs, min_cov=MIN_COV_LEN, min_call=MIN_CALL_LEN, min_mapq=MIN_MAPQ):
+    """Arm C for one haplotype: (records, compared spans) from aligning its contigs to R. A stretch counts as
+    compared where exactly one alignment covers it, as in the truth calls. Touching edits are one record."""
+    import mappy
+    al = mappy.Aligner(seq=R, preset="asm5", extra_flags=0x4000000)   # MM_F_EQX
+    hits = [(h, H) for _, H in sorted(contigs.items()) for h in al.map(H) if h.is_primary and h.q_en - h.q_st >= min_cov]
+    points = sorted({x for h, _ in hits for x in (h.r_st, h.r_en)})
+    spans = []   # [start, end, index of the only alignment there]
+    for a, b in zip(points, points[1:]):
+        on = [i for i, (h, _) in enumerate(hits) if h.r_st <= a and b <= h.r_en]
+        if len(on) == 1 and hits[on[0]][0].q_en - hits[on[0]][0].q_st >= min_call and hits[on[0]][0].mapq >= min_mapq:
+            if spans and spans[-1][1] == a and spans[-1][2] == on[0]:
+                spans[-1][1] = b
+            else:
+                spans.append([a, b, on[0]])
+    recs = []
+    for i, (h, H) in enumerate(hits):
+        mine = [(a, b) for a, b, j in spans if j == i]
+        if not mine:
+            continue
+        q = H[h.q_st:h.q_en] if h.strand == 1 else revcomp(H[h.q_st:h.q_en])
+        edits, r, at = [], h.r_st, 0
+        for n, op in h.cigar:
+            if op == 8:
+                edits += [(r + x, R[r + x], q[at + x]) for x in range(n)]
+            elif op == 1:
+                edits.append((r, "", q[at:at + n]))
+            elif op == 2:
+                edits.append((r, R[r:r + n], ""))
+            r += n * (op in (2, 7, 8)); at += n * (op in (1, 7, 8))
+        recs += [x for x in join_edits(R, edits) if any(a <= x[0] and x[0] + len(x[1]) <= b for a, b in mine)
+                 and not set(x[1] + x[2]) - set("ACGT")]
+    return sorted(set(recs)), [(a, b) for a, b, _ in spans]
+
+
+def write_export(path, chrom, start, calls, covered):
+    """calls, covered: {(sample, "1" or "2"): ...}. A haplotype not compared over a whole record gets a dot."""
+    samples = sorted({s for s, _ in calls})
+    with open(path, "w") as fh:
+        fh.write(f"##fileformat=VCFv4.2\n##source=arms.py export\n##contig=<ID={chrom}>\n"
+                 '##FORMAT=<ID=GT,Number=1,Type=String,Description="Phased genotype from the haplotype alignments">\n')
+        fh.write("\t".join("#CHROM POS ID REF ALT QUAL FILTER INFO FORMAT".split() + samples) + "\n")
+        own = {h: set(v) for h, v in calls.items()}
+        for r in sorted(set().union(*own.values())):
+            gt = ["|".join("." if not any(a <= r[0] and r[0] + len(r[1]) <= b for a, b in covered.get((s, h), ()))
+                           else "1" if r in own[(s, h)] else "0" for h in "12") for s in samples]
+            fh.write("\t".join([chrom, str(start + r[0] + 1), ".", r[1], r[2], "60", "PASS", ".", "GT", *gt]) + "\n")
+
+
+def write_covered(path, chrom, start, covered):
+    with open(path, "w") as fh:
+        for (s, h), spans in sorted(covered.items()):
+            fh.writelines(f"{chrom}\t{start + a}\t{start + b}\t{s}\t{h}\n" for a, b in spans)
+
+
+def build(source, gfa, out_dir, arms, region_start=None):
+    chrom, start, R, haps = split_source(read_fasta(source), region_start)
+    os.makedirs(out_dir, exist_ok=True)
+    out = {"schema_version": schema.SCHEMA_VERSION, "source_sha256": sha256(source), "arms": {}}
+    for arm in arms:
+        base = os.path.join(out_dir, schema.ARMS[arm][0])
+        vcf, cov = base + ".vcf", base + ".covered.tsv"
+        if arm == "A":
+            import score_vs_truth
+            score_vs_truth.graph_vcf(gfa, vcf, chrom, start, None, "-l 0 -a 10000")
+            cov = None   # vg deconstruct writes a dot where a haplotype has no path through the site
+        elif arm in "BD":
+            import pathwalk_call
+            pathwalk_call.main([gfa, vcf, "--region-start", str(start), "--covered", cov] + (["--exact"] if arm == "D" else []))
+        else:
+            got = {h: direct_calls(R, c) for h, c in haps.items()}
+            write_export(vcf, chrom, start, {h: x[0] for h, x in got.items()}, {h: x[1] for h, x in got.items()})
+            write_covered(cov, chrom, start, {h: x[1] for h, x in got.items()})
+        out["arms"][arm] = {"vcf": os.path.basename(vcf), "vcf_sha256": sha256(vcf), "tools": PRESETS[arm]["tools"],
+                            "covered": cov and os.path.basename(cov), "covered_sha256": cov and sha256(cov),
+                            "graph_sha256": sha256(gfa) if PRESETS[arm]["uses_graph"] else None}
+    with open(os.path.join(out_dir, "exports.json"), "w") as fh:
+        json.dump(out, fh, indent=1)
+    return out
+
+
+def matched(source, exports_json, region_start=None):
+    """(problems, per-arm counts, {arm: export}, {arm: covered or None}): did every arm get the same input?"""
+    with open(exports_json) as fh:
+        meta = json.load(fh)
+    chrom, start, R, haps = split_source(read_fasta(source), region_start)
+    where = os.path.dirname(os.path.abspath(exports_json))
+    bad, counts, ex, cov = [], {}, {}, {}
+    if meta["source_sha256"] != sha256(source):
+        bad.append(("source_changed", "all"))
+    graphs = {arm: x["graph_sha256"] for arm, x in meta["arms"].items() if PRESETS[arm]["uses_graph"]}
+    if len(set(graphs.values())) > 1 or None in graphs.values():
+        bad.append(("arms_used_different_graphs", ",".join(sorted(graphs))))
+    donors = {s for s, _ in haps}
+    for arm, x in meta["arms"].items():
+        vcf, c = os.path.join(where, x["vcf"]), x["covered"] and os.path.join(where, x["covered"])
+        if x["tools"] != PRESETS[arm]["tools"]:
+            bad.append(("preset_changed", arm))
+        if sha256(vcf) != x["vcf_sha256"] or c and sha256(c) != x["covered_sha256"]:
+            bad.append(("file_changed", arm))
+        ex[arm] = read_export(vcf, chrom, start, len(R))
+        cov[arm] = read_covered(c, start) if c else None
+        if {s for s, _ in ex[arm]} != donors:
+            bad.append(("donors_differ", arm))
+        real = [ex[arm][h] for h in haps if h in ex[arm]]
+        counts[arm] = {"haplotypes": len(real), "calls": sum(len(r["calls"]) for r in real),
+                       "missing_genotypes": sum(len(r["missing"]) for r in real),
+                       "unphased_genotypes": sum(len(r["unphased"]) for r in real),
+                       "alleles_not_sequence_resolved": sum(len(r["unusable"]) for r in real),
+                       "reference_bp_compared": None if cov[arm] is None else sum(
+                           b - a for h in haps for a, b in cov[arm].get(h, ()))}
+    return bad, counts, ex, cov
+
+
+def read_reads(paths):
+    """Molecules from FASTQ or FASTA files; records that share a name (without /1 or /2) are one molecule."""
+    for path in paths:
+        with (gzip.open if path.endswith(".gz") else open)(path, "rt") as fh:
+            name, seq = None, []
+            line = fh.readline()
+            if line.startswith("@"):
+                while line:
+                    mol, s = line[1:].split()[0], fh.readline().strip()
+                    fh.readline(); fh.readline()
+                    yield copy_evidence.Molecule(mol[:-2] if mol[-2:] in ("/1", "/2") else mol, (s,))
+                    line = fh.readline()
+                continue
+            while line:
+                if line.startswith(">"):
+                    if name:
+                        yield copy_evidence.Molecule(name, ("".join(seq),))
+                    name, seq = line[1:].split()[0], []
+                    name = name[:-2] if name[-2:] in ("/1", "/2") else name
+                else:
+                    seq.append(line.strip())
+                line = fh.readline()
+            if name:
+                yield copy_evidence.Molecule(name, ("".join(seq),))
+
+
+def read_genes(path, chrom, start, rlen):
+    out = []
+    with open(path) as fh:
+        for line in fh:
+            if line.strip() and not line.startswith("#"):
+                name, c, a, b, strand = line.split()
+                g = copy_evidence.Gene(name, int(a) - start, int(b) - start, strand)
+                if c != chrom or g.start < 1 or g.end >= rlen or g.start >= g.end or strand not in "+-":
+                    raise SystemExit(f"FATAL: gene {name} does not lie inside the GRCh38 region")
+                out.append(g)
+    return out
+
+
+def run_readout(a):
+    bad, counts, ex, cov = matched(a.source, a.exports, a.region_start)
+    os.makedirs(a.out_dir, exist_ok=True)
+    report = {"schema_version": schema.SCHEMA_VERSION, "matched": not bad, "problems": [list(b) for b in bad], "panels": counts}
+    path = os.path.join(a.out_dir, "matched.json")
+    if bad:
+        with open(path, "w") as fh:
+            json.dump(report, fh, indent=1)
+        raise SystemExit(f"FATAL: the arms are not matched: {bad}")
+    chrom, start, R, _ = split_source(read_fasta(a.source), a.region_start)
+    genes = read_genes(a.genes, chrom, start, len(R))
+    with open(a.rule) as fh:
+        rule = copy_evidence.Rule(**json.load(fh))
+    fasta = lambda p: tuple(read_fasta(p).values()) if p else ()  # noqa: E731
+    given = dict(controls=fasta(a.controls), background=fasta(a.background), convertible=fasta(a.convertible))
+    if a.wanted:   # one list for all arms, so that all are checked against the same genome-wide count
+        want = set()
+        for arm in ex:
+            want |= copy_evidence.prepare(R, genes, ex[arm], rule, cov[arm], **given)["wanted"]
+        with open(a.wanted, "w") as fh:
+            fh.writelines(x + "\n" for x in sorted(want))
+        return
+    found = None
+    if a.background_kmers:
+        with open(a.background_kmers) as fh:
+            found = {min(x, revcomp(x)) for x in fh.read().upper().split()}
+    if not a.reads:
+        raise SystemExit("FATAL: --reads is needed unless --wanted is given")
+    mols = list(read_reads(a.reads))
+    report.update(rule_sha256=rule.digest(), molecules=len({m.id for m in mols}),
+                  inputs_sha256={k: [sha256(p) for p in (v if isinstance(v, list) else [v])] for k, v in
+                                 (("reads", a.reads), ("genes", a.genes), ("controls", a.controls), ("background", a.background),
+                                  ("background_kmers", a.background_kmers), ("convertible", a.convertible)) if v}, readout={})
+    for arm in ex:
+        arm_id = arm + "+" if arm + "+" in schema.ARMS else arm
+        row = dict(schema_version=schema.SCHEMA_VERSION, run_id=a.run_id, specimen_key=a.specimen, arm=arm_id, replicate=a.replicate)
+        rows, execution, report["readout"][arm_id] = copy_evidence.readout(
+            R, chrom, start, genes, ex[arm], mols, rule, row, cov[arm], background_kmers=found, **given)
+        for kind, table in (("predictions", rows), ("execution", execution)):
+            with open(os.path.join(a.out_dir, f"{schema.ARMS[arm_id][0]}.{kind}.jsonl"), "w") as fh:
+                fh.writelines(json.dumps(r, sort_keys=True) + "\n" for r in table)
+    with open(path, "w") as fh:
+        json.dump(report, fh, indent=1)
+
+
 # ---- reconstruction ----
 
 def grid_anchors(R, k, step):
@@ -331,6 +568,24 @@ def judge(R, a, b, S, export, covered=None):
     return ("altered_with_skipped_calls" if n else "altered"), n
 
 
+def settle(segs, H, verdicts):
+    """Join up to three neighbouring segments when an arm fails on the outer two and spells them together: the
+    export put the change on the other side of a boundary, which is the same sequence and no error."""
+    wrong = lambda x: DISPOSITIONS[x[0]][0] == "misrepresented"  # noqa: E731
+    out = []
+    for seg in segs:
+        out.append(seg)
+        for n in (2, 3):
+            if len(out) < n or not any(wrong(out[-n][4][arm]) and wrong(x) for arm, x in out[-1][4].items()):
+                continue
+            a, ha, b, hb = *out[-n][:2], *out[-1][2:4]
+            both = verdicts(a, b, H[ha:hb])
+            if any(wrong(out[-n][4][arm]) and wrong(out[-1][4][arm]) and not wrong(x) for arm, x in both.items()):
+                out[-n:] = [(a, ha, b, hb, both)]
+                break
+    return out
+
+
 def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
     """haps: {(sample, hap): {contig: sequence}}; exports: {arm: read_export()}; covered: {arm: {(sample, hap): spans}}.
     rows: a list to fill with (arm, sample, hap, start, end, reason) for every segment that is not matches_reference."""
@@ -350,6 +605,7 @@ def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
         total["haplotypes"] += 1
         total["contigs_not_compared"] += dropped
         total["reference_bp"] += len(R)
+        first = {arm: {f: [x[0] for x in items] for f, items in ex[hap].items()} for arm, ex in exports.items()}
         spans = sorted({reach_of(R, c) if len(c) == 4 else c for ex in exports.values() for f in ex[hap].values() for c in f})
         starts, reach, far = [x[0] for x in spans], [], 0
         for x in spans:
@@ -364,24 +620,19 @@ def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
                 total["contigs_not_compared"] += 1; continue
             total["reference_bp_compared"] += cuts[-1][0] - cuts[0][0]
             total["source_bp_compared"] += cuts[-1][1] - cuts[0][1]
-            at = {arm: {f: 0 for f in ex[hap]} for arm, ex in exports.items()}
-            for (a, ha), (b, hb) in zip(cuts, cuts[1:]):
+            def verdicts(a, b, S):
+                out = {}
+                for arm, ex in exports.items():
+                    here = {f: items[bisect.bisect_left(first[arm][f], a):bisect.bisect_left(first[arm][f], b)]
+                            for f, items in ex[hap].items()}
+                    out[arm] = judge(R, a, b, S, here, covered.get(arm, {}).get(hap, []) if arm in covered else None)
+                return out
+            segs = [(a, ha, b, hb, verdicts(a, b, H[ha:hb])) for (a, ha), (b, hb) in zip(cuts, cuts[1:])]
+            for a, ha, b, hb, got in settle(segs, H, verdicts):
                 S = H[ha:hb]
                 total["segments"] += 1
                 total["segments_source_differs"] += S != R[a:b]
-                got = {}
-                for arm, ex in exports.items():
-                    here = {}
-                    for f, items in ex[hap].items():
-                        i = at[arm][f]
-                        while i < len(items) and items[i][0] < a:
-                            i += 1
-                        j = i
-                        while j < len(items) and items[j][0] < b:
-                            j += 1
-                        at[arm][f] = j; here[f] = items[i:j]
-                    reason, n = judge(R, a, b, S, here, covered.get(arm, {}).get(hap, []) if arm in covered else None)
-                    got[arm] = reason
+                for arm, (reason, n) in got.items():
                     per[arm]["segments"][reason] += 1
                     per[arm]["reference_bp"][reason] += b - a
                     per[arm]["calls_skipped"][reason] += n
@@ -389,6 +640,7 @@ def reconstruct(R, haps, exports, k=31, step=25, covered=None, rows=None):
                         per[arm]["disputed_segments"][DISPOSITIONS[reason][0]] += 1
                     if rows is not None and reason != "matches_reference":
                         rows.append((arm, *hap, a, b, reason))
+                got = {arm: x[0] for arm, x in got.items()}
                 names = list(exports)
                 for i, x in enumerate(names):
                     for y in names[i + 1:]:
@@ -428,10 +680,25 @@ def main(argv=None):
     d = sub.add_parser("donors"); d.add_argument("--graph", required=True); d.add_argument("--roster", required=True)
     r = sub.add_parser("reconstruct"); r.add_argument("--covered", type=pair, action="append", default=[])
     r.add_argument("--anchor", type=int, default=31); r.add_argument("--step", type=int, default=25); r.add_argument("--rows")
+    e = sub.add_parser("export"); e.add_argument("--graph", required=True); e.add_argument("--out-dir", required=True)
+    e.add_argument("--arms", default="A,B,C")
+    o = sub.add_parser("readout"); o.add_argument("--reads", nargs="+"); o.add_argument("--replicate", type=int, default=0)
+    for x in ("--exports", "--genes", "--rule", "--specimen", "--run-id", "--out-dir"):
+        o.add_argument(x, required=True)
+    for x in ("--controls", "--background", "--background-kmers", "--wanted", "--convertible"):
+        o.add_argument(x)
+    for p in (d, r, e, o):
+        p.add_argument("--source", required=True); p.add_argument("--region-start", type=int)
     for p in (d, r):
-        p.add_argument("--source", required=True); p.add_argument("--out", required=True)
-        p.add_argument("--export", type=pair, action="append", required=True); p.add_argument("--region-start", type=int)
+        p.add_argument("--out", required=True); p.add_argument("--export", type=pair, action="append", required=True)
     a = ap.parse_args(argv)
+    if a.cmd == "readout":
+        return run_readout(a)
+    if a.cmd == "export":
+        arms = a.arms.split(",")
+        if set(arms) - set(PRESETS) or len(set(arms)) != len(arms):
+            ap.error(f"--arms takes each of {','.join(PRESETS)} at most once")
+        return build(a.source, a.graph, a.out_dir, arms, a.region_start)
     if len(dict(a.export)) != len(a.export):
         ap.error("an arm is given twice")
     if a.cmd == "donors":

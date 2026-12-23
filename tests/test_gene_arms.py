@@ -124,7 +124,7 @@ def test_contig_ends_are_left_out_and_counted(tmp_path):
     assert reasons(res) == {"matches_source": 1} and res["totals"]["contigs_not_compared"] == 0
 
 
-def pathwalk_vs_source(tmp_path, segs, ref, hap):
+def pathwalk_vs_source(tmp_path, segs, ref, hap, *args):
     """Path-walk a two-path graph and compare its export with the haplotype; returns (result, rows file text)."""
     seq = {k: "".join(segs[x[:-1]] for x in v) for k, v in (("r", ref), ("h", hap))}
     name = f"GRCh38#0#chrT:{START}-{START + len(seq['r'])}"
@@ -132,7 +132,7 @@ def pathwalk_vs_source(tmp_path, segs, ref, hap):
     g.write_text("".join(f"S\t{k}\t{v}\n" for k, v in segs.items())
                  + f"P\t{name}\t{','.join(ref)}\t*\nP\tS1#1#c\t{','.join(hap)}\t*\n")
     fa.write_text(f">{name}\n{seq['r']}\n>S1#1#c\n{seq['h']}\n")
-    pathwalk_call.main([str(g), str(vcf), "--covered", str(cov)])
+    pathwalk_call.main([str(g), str(vcf), "--covered", str(cov), *args])
     arms.main(["reconstruct", "--source", str(fa), "--export", f"B={vcf}", "--covered", f"B={cov}", "--out", str(out),
                "--rows", str(rows)])
     assert "S1" not in out.read_text()   # counts only
@@ -161,6 +161,7 @@ def test_pathwalk_edits_at_one_base_lose_one_in_the_panel(tmp_path):
     segs = {"1": rs(80) + "A", "r": "C", "h": "GAT", "4": "GG" + rs(80)}
     res, _ = pathwalk_vs_source(tmp_path, segs, ["1+", "r+", "4+"], ["1+", "h+", "4+"])
     assert reasons(res) == {"lost_in_conversion": 1} and res["arms"]["B"]["calls_skipped"] == {"lost_in_conversion": 1}
+    assert reasons(pathwalk_vs_source(tmp_path, segs, ["1+", "r+", "4+"], ["1+", "h+", "4+"], "--exact")[0]) == {"matches_source": 1}
 
 
 def test_pathwalk_indel_shifted_past_the_haplotypes_own_snv_spells_a_third_sequence(tmp_path):
@@ -169,6 +170,50 @@ def test_pathwalk_indel_shifted_past_the_haplotypes_own_snv_spells_a_third_seque
     segs = {"1": rs(80) + "GTACT", "r": "CTC", "h": "G", "4": "GTAACC" + rs(80)}
     res, _ = pathwalk_vs_source(tmp_path, segs, ["1+", "r+", "4+"], ["1+", "h+", "4+"])
     assert reasons(res) == {"altered": 1} and res["arms"]["B"]["calls_skipped"] == {}
+    assert reasons(pathwalk_vs_source(tmp_path, segs, ["1+", "r+", "4+"], ["1+", "h+", "4+"], "--exact")[0]) == {"matches_source": 1}
+
+
+def test_exact_pathwalk_spells_every_haplotype_of_random_graphs(tmp_path):
+    local = random.Random(9)
+    seq = lambda n: "".join(local.choice("ACGT") for _ in range(n))  # noqa: E731
+    default_wrong = 0
+    for _ in range(15):
+        segs, ref, hap = {"s0": seq(150)}, ["s0+"], ["s0+"]
+        for i in range(1, 12):   # each bubble can hold several edits side by side
+            for tag, steps in (("r", ref), ("h", hap)):
+                x = seq(local.choice((0, 1, 1, 3, 30)))
+                if x:
+                    segs[f"{tag}{i}"] = x; steps.append(f"{tag}{i}+")
+            segs[f"s{i}"] = seq(150); ref.append(f"s{i}+"); hap.append(f"s{i}+")
+        default_wrong += pathwalk_vs_source(tmp_path, segs, ref, hap)[0]["arms"]["B"]["status"].get("misrepresented", 0)
+        res, _ = pathwalk_vs_source(tmp_path, segs, ref, hap, "--exact")
+        assert set(res["arms"]["B"]["status"]) == {"verified"} and res["arms"]["B"]["calls_skipped"] == {}
+    assert default_wrong > 10
+
+
+def test_join_edits_pads_at_both_ends_and_refuses_overlaps():
+    j = pathwalk_call.join_edits
+    assert j("ACGT", [(0, "", "TT")]) == [(0, "A", "TTA")] and j("ACGT", [(0, "AC", "")]) == [(0, "ACG", "G")]
+    assert j("ACGT", [(2, "G", "T"), (1, "C", "")]) == [(1, "CG", "T")]
+    assert j("ACGT", [(1, "C", ""), (3, "T", "A")]) == [(0, "AC", "A"), (3, "T", "A")]
+    with pytest.raises(ValueError):
+        j("ACGT", [(0, "ACG", "T"), (1, "C", "A")])
+
+
+def test_a_change_written_on_the_other_side_of_a_boundary_is_no_error(tmp_path):
+    # CTC>G written as one replacement one repeat unit early: same sequence, different place
+    x, y = rs(990), rs(990)
+    ref = x + "GTACT" + "CTC" + "GTAACC" + y
+    hap = x + "GTACT" + "G" + "GTAACC" + y
+    p = len(x) + 2                                   # A CTCTC G -> A CTG G
+    rec = (p, ref[p:p + 6], hap[p:p + 4])
+    for shift in range(25):                          # wherever the anchor grid falls
+        r, h = rs(shift) + ref, None
+        h = r[:shift] + hap
+        ex = {("S1", k): {"calls": [], "missing": [], "unphased": [], "unusable": []} for k in "12"}
+        ex[("S1", "1")]["calls"] = [(rec[0] + shift, rec[0] + shift + 6, *rec[1:])]
+        res = arms.reconstruct(r, {("S1", "1"): {"c": h}}, {"B": ex})
+        assert set(res["arms"]["B"]["status"]) == {"verified"}
 
 
 # ---- donors ----

@@ -16,11 +16,15 @@ GRCh38#0#chr17:45400000-46600000, or from --region-start when the name has no su
 from the overlap-aware stitch) with a phased genotype per sample from its SAMPLE#HAP#... paths.
 
     pathwalk_call.py GRAPH.gfa OUT.vcf [--ref-prefix GRCh38] [--region-start N] [--refill-ends]
-                     [--audit AUDIT.json] [--covered COVERED.tsv]
+                     [--audit AUDIT.json] [--covered COVERED.tsv] [--exact]
 
 --audit counts what the walk could not call or wrote as reference without comparing it (no names or positions).
 --covered lists the GRCh38 interval each haplotype was compared over (chrom, start0, end0, sample, hap): outside
 it a 0 in the VCF means "not looked at". It names samples, so keep it with the VCF. Neither changes the VCF.
+--exact (gene benchmark arm D) keeps each haplotype's edits where the alignment put them and joins edits that touch
+into one record, so that applying a haplotype's records gives its sequence back. The default moves every indel left
+along GRCh38 on its own, which can carry it past the haplotype's own SNV, and can write two records at one base.
+Inversions are still called as the variants inside them.
 
 Shortcuts: inversions and other opposite-strand stretches give no anchors; between two anchors an
 inversion that mappy aligns on the reverse strand is called as the variants inside it (as the winnowmap
@@ -123,9 +127,30 @@ def normalise(R, pos, ref, alt):
     return pos, ref, alt
 
 
-def event(R, r0, rseg, hseg, audit=None):
+def join_edits(R, edits):
+    """Edits (pos, ref, alt) without padding, as records: touching ones joined, empty alleles given one base."""
+    out = []
+    for p, r, a in sorted(edits, key=lambda x: (x[0], len(x[1]))):
+        if out and p < out[-1][0] + len(out[-1][1]):
+            raise ValueError("edits of one haplotype overlap")
+        if out and p == out[-1][0] + len(out[-1][1]):
+            q = out.pop()
+            p, r, a = q[0], q[1] + r, q[2] + a
+        out.append((p, r, a))
+    recs = []
+    for p, r, a in out:
+        if r and a:
+            recs.append((p, r, a))
+        elif p:
+            recs.append((p - 1, R[p - 1] + r, R[p - 1] + a))
+        else:   # nothing to the left: pad with the base after
+            recs.append((p, r + R[len(r)], a + R[len(r)]))
+    return [x for x in recs if x[1] != x[2]]
+
+
+def event(R, r0, rseg, hseg, audit=None, exact=False):
     """R[r0:r0 + len(rseg)] replaced by hseg, as (0-based pos, REF, ALT)."""
-    if len(rseg) == 1 and len(hseg) == 1:
+    if exact or len(rseg) == 1 and len(hseg) == 1:
         return [(r0, rseg, hseg)]
     v = normalise(R, r0, rseg, hseg)
     if v is None and audit is not None:
@@ -169,7 +194,7 @@ def nw(a, b, mis=3, go=5, ge=1):
     return ops[::-1]
 
 
-def ops_events(R, r0, rs, hs, ops, audit=None):
+def ops_events(R, r0, rs, hs, ops, audit=None, exact=False):
     out, i, j, k = [], 0, 0, 0
     while k < len(ops):
         op = ops[k]
@@ -180,14 +205,14 @@ def ops_events(R, r0, rs, hs, ops, audit=None):
             out += [(r0 + i + t, rs[i + t], hs[j + t]) for t in range(run) if rs[i + t] != hs[j + t]]
             i += run; j += run
         elif op == "D":
-            out += event(R, r0 + i, rs[i:i + run], "", audit); i += run
+            out += event(R, r0 + i, rs[i:i + run], "", audit, exact); i += run
         else:
-            out += event(R, r0 + i, "", hs[j:j + run], audit); j += run
+            out += event(R, r0 + i, "", hs[j:j + run], audit, exact); j += run
         k += run
     return out
 
 
-def diff(R, r0, rs, hs, depth=0, audit=None):
+def diff(R, r0, rs, hs, depth=0, audit=None, exact=False):
     """Variants turning R[r0:r0 + len(rs)] into hs."""
     p = 0
     while p < min(len(rs), len(hs)) and rs[p] == hs[p]:
@@ -200,16 +225,16 @@ def diff(R, r0, rs, hs, depth=0, audit=None):
     if not rs and not hs:
         return []
     if not rs or not hs:
-        return event(R, r0, rs, hs, audit)
+        return event(R, r0, rs, hs, audit, exact)
     if len(rs) * len(hs) <= NW_CELLS:
-        return ops_events(R, r0, rs, hs, nw(rs, hs), audit)
+        return ops_events(R, r0, rs, hs, nw(rs, hs), audit, exact)
     if depth < 4:
         import mappy
         al = mappy.Aligner(seq=rs, preset="asm20", extra_flags=0x4000000)  # MM_F_EQX
         hits = list(al.map(hs)) if al else []
         if hits:
             h = max(hits, key=lambda x: x.mlen)
-            out = diff(R, r0, rs[:h.r_st], hs[:h.q_st], depth + 1, audit)
+            out = diff(R, r0, rs[:h.r_st], hs[:h.q_st], depth + 1, audit, exact)
             ops = []
             for n, op in h.cigar:
                 ops += ["M" if op in (0, 7, 8) else "D" if op == 2 else "I"] * n
@@ -217,14 +242,14 @@ def diff(R, r0, rs, hs, depth=0, audit=None):
             q = hs[h.q_st:h.q_en] if h.strand == 1 else revcomp(hs[h.q_st:h.q_en])
             if h.strand != 1 and audit is not None:
                 audit["inversions_without_a_record"] += 1; audit["inverted_bp"] += len(q)
-            out += ops_events(R, r0 + h.r_st, rs[h.r_st:h.r_en], q, ops, audit)
-            return out + diff(R, r0 + h.r_en, rs[h.r_en:], hs[h.q_en:], depth + 1, audit)
+            out += ops_events(R, r0 + h.r_st, rs[h.r_st:h.r_en], q, ops, audit, exact)
+            return out + diff(R, r0 + h.r_en, rs[h.r_en:], hs[h.q_en:], depth + 1, audit, exact)
     if audit is not None:
         audit["unaligned_replacement_records"] += 1
-    return event(R, r0, rs, hs, audit)  # one sequence-resolved record
+    return event(R, r0, rs, hs, audit, exact)  # one sequence-resolved record
 
 
-def call_path(R, rsteps, roffs, rocc, seqs, seqlen, hsteps, refill=False, audit=None, spans=None):
+def call_path(R, rsteps, roffs, rocc, seqs, seqlen, hsteps, refill=False, audit=None, spans=None, exact=False):
     """Variants of one haplotype path, and how much of it the chain anchored. spans: a list to fill with the
     (start, end) of R the path was compared over, one per chain."""
     same = sum(seqlen[n] for n, d in hsteps if (n, d) in rocc)
@@ -240,7 +265,9 @@ def call_path(R, rsteps, roffs, rocc, seqs, seqlen, hsteps, refill=False, audit=
     for a, b in zip(ch, ch[1:]):
         hs, he, rs, re_ = a[0] + a[2], b[0], a[1] + a[2], b[1]
         if H[hs:he] != R[rs:re_]:
-            out += diff(R, rs, R[rs:re_], H[hs:he], audit=audit)
+            out += diff(R, rs, R[rs:re_], H[hs:he], audit=audit, exact=exact)
+    if exact:
+        out = join_edits(R, out)
     if ch and spans is not None:
         spans.append((ch[0][1], ch[-1][1] + ch[-1][2]))
     if audit is not None:
@@ -307,7 +334,11 @@ def main(argv=None):
                     help="also call GRCh38 outside the chain from the haplotype's traversal of the same nodes")
     ap.add_argument("--audit", help="write aggregate counts of what was not called")
     ap.add_argument("--covered", help="write the reference interval each haplotype was compared over")
+    ap.add_argument("--exact", action="store_true",
+                    help="write records that give the haplotype's sequence back (arm D); not with --refill-ends")
     a = ap.parse_args(argv)
+    if a.exact and a.refill_ends:
+        ap.error("--exact cannot be combined with --refill-ends, which reads one stretch twice")
     g = walks_as_paths(GfaGraph.parse_file(a.gfa))
     seqs = {k: v.sequence.upper() for k, v in g.segments.items()}
     seqlen = {k: len(v) for k, v in seqs.items()}
@@ -343,7 +374,7 @@ def main(argv=None):
             continue
         haps[f[0]].add(f[1])
         v, st = call_path(R, rsteps, roffs, rocc, seqs, seqlen, g.path_steps(name), a.refill_ends,
-                          audit, covered[(f[0], f[1])])
+                          audit, covered[(f[0], f[1])], a.exact)
         calls[(f[0], f[1])].update(v)
         print(f"{name}: {len(v)} calls, anchored {st['anchored_bp']}/{st['path_bp']} bp"
               f"{', flipped' if st['flipped'] else ''}", file=sys.stderr)
@@ -368,7 +399,8 @@ def main(argv=None):
         audit["reference_nodes_over_max_visits"] = sum(1 for n in {n for n, d in rsteps} if rcount[n] > a.max_ref_visits)
         zero_audit(recs, calls, covered, haps, len(R), audit)
         with open(a.audit, "w") as fh:
-            json.dump({"schema_version": 1, "settings": {"max_ref_visits": a.max_ref_visits, "refill_ends": a.refill_ends},
+            json.dump({"schema_version": 1, "settings": {"max_ref_visits": a.max_ref_visits, "refill_ends": a.refill_ends,
+                                                        "exact": a.exact},
                        "counts": {k: int(v) for k, v in sorted(audit.items())}}, fh, indent=1)
     print(f"{a.out}: {len(recs)} records, {len(samples)} samples", file=sys.stderr)
 
