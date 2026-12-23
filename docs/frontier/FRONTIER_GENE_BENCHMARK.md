@@ -59,8 +59,8 @@ One `execution` row per planned cell records whether a method ran, so a donor wi
 | Task | Files | May see evaluation labels |
 |---|---|---|
 | B00, B08, B10, B11, B14 lead | `schema.py`, `budget.py`, `bundle.py`, this document, README, workflow | No |
-| B01, B02, B12 custodian | `eligibility.py`, `reference.py`, `anchors.py`, `variant_count.py`, `review.py` | Yes, in a private workspace |
-| B03, B07 graph | `arms.py`, `copy_evidence.py` | No |
+| B01, B02, B12 custodian | `eligibility.py`, `reference.py`, `anchors.py`, `variant_count.py`, `person_reference.py`, `pilot.py`, `review.py` | Yes, in a private workspace |
+| B03, B07 graph | `arms.py`, `copy_evidence.py`, `locus_pilot.sh`, `locus_pilot.py` | No |
 | B04 SMN | `smn.py` | No |
 | B05 CYP2D6 | `cyp2d6.py` | No |
 | B06, B09, B13 evaluator | `score.py`, `match.py`, `check_results.py` | Only after predictions are sealed |
@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-23, 18:25 UTC: jobs 1 to 7 and 9 to 11 have passed. Job 12, the development pilot, started at 18:23 UTC and includes job 8. The finished jobs come to about $1.30 by estimate; the bill has not been checked.
+State on 2026-12-23, 20:30 UTC: jobs 1 to 7 and 9 to 11 have passed. Job 12, the development pilot, is running since 20:28 UTC and includes job 8. Two earlier starts stopped before any graph was built. Everything up to that start comes to about $2.20 by estimate; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -110,8 +110,9 @@ State on 2026-12-23, 18:25 UTC: jobs 1 to 7 and 9 to 11 have passed. Job 12, the
 | 9 | B02: count the usable SMN variants per person, only in people this project has already used | It writes the distribution over people, with no per-person row in the public result |
 | 10 | B06: repeat the family simulation with the SMN counts of job 9 | It writes power at 50 and 59 families and the smallest gain each can show |
 | 11 | B02: the same count for CYP2D6 and CYP2D7, then job 10 for CYP2D6 | It writes the distribution over people, and the repeated SMN count equals job 9 |
-| 12 | B07: first part of the SMN and CYP2D6 pilot ([`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh) at a45f86b): both graphs twice, all arms, the k-mer count and the readout of four thresholds people | Every step finishes, or a set limit stops the run and is recorded |
+| 12 | B07: first part of the SMN and CYP2D6 pilot ([`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh) at 12f08a1): both graphs twice, all arms, the k-mer count and the readout of four thresholds people | Every step finishes, or a set limit stops the run and is recorded |
 | 13 | B07: second part, the four test people on both graph builds, with the readout rules chosen from job 12 | B02's reference and masks exist, the rules are named first, and the calls are checksummed before anyone compares them |
+| 14 | B07: repeat the export check of job 7 on both strands (`--both-strands`), on the saved 22q11.2 exports | It reports, for each arm, how many segments outside the main strand are wrong or were never compared |
 
 #### Results of the first jobs
 
@@ -155,6 +156,12 @@ Khoa decided on 2026-12-23, 18:11 UTC, to keep the SMN question on these terms a
 **Job 11, the same for CYP2D6.** 74 of the 78 people had both haplotypes anchored. They carry a median of 12 usable variants on CYP2D6 (at most 26, and none in eight people) and 43 on CYP2D6 and CYP2D7 together (at most 67). With 97 to 132 families, the smallest gain the study would show with 90% power is 6 points for CYP2D6 alone, 3 to 4 with CYP2D7, and 4 to 5 when bases that only match the other gene are left out. As at SMN, the gain and the way the arms disagree come from 22q11.2, and the figures are optimistic. The repeated SMN count equals job 9 apart from one corrected flag. Counts: [`cyp2d6_variant_count.json`](../results/gene_benchmark/cyp2d6_variant_count.json). Details: [`FRONTIER_GENE_SCORING.md`](FRONTIER_GENE_SCORING.md).
 
 **Job 12, the pilot.** It takes 28 people the project has already used, from 28 families: 20 in the graph panel, four to set the readout's thresholds and four to test. None is a candidate for the final evaluation or a known relative of one. The first part is expected to take 3 to 6 hours and cost $2 to $4, and Google deletes the machine after 10 hours at the latest. That is far below the $21 estimated above, which counted a separate set of jobs for each donor and a week of disk. The pilot can show cost, failures and a first gain at each locus. It cannot support a claim about accuracy, because its reference comes from the same kind of assemblies as the panel.
+
+The pilot stopped twice at the first step, at 19:14 and 19:56 UTC, because not all 40 SMN haplotypes could be cut out of their assemblies. In seven of them large parts of the SMN block are inverted, and in two others the aligner lost one end. The assemblies themselves are complete. The step now places each haplotype by the two outer ends of the interval only. A separate short run at 20:12 UTC cut all 40 haplotypes at both loci within 100 bp of the expected place, so nobody had to be left out.
+
+The tests that followed showed a fault in path-walk (arms B and D). When the larger part of a haplotype is inverted, path-walk turns the whole haplotype round, does not compare what lies outside the inversion, and writes it as GRCh38. Only its coverage file shows this. The copy readout uses that file and treats such stretches as unknown. Whoever uses the VCF alone is misled. This was seen on invented sequence. The pilot counts how often it happens at SMN, and job 14 at 22q11.2. Details: [`FRONTIER_GENE_ARMS.md`](FRONTIER_GENE_ARMS.md).
+
+The reference for the pilot people is ready. As a check on it, B02 counted the gene copies a second time from short reads. The counts match the assemblies in 37 of 37 people at SMN and 69 of 73 at CYP2D6. The arms read the same short reads, so this is no independent evidence. Counts: [`person_reference.json`](../results/gene_benchmark/person_reference.json).
 
 ## Synthetic integration (B08)
 
@@ -253,3 +260,7 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B06 | Print the pilot's rerun noise as provisional and set no limit from it | With five families, the intervals held the true value in only 81 to 83% of simulated studies |
 | 2026-12-23 | B02 | Keep the test people's reference apart until the calls for them are finished and checksummed | Nobody can then adjust the calls to the answers |
 | 2026-12-23 | Khoa | Keep the SMN question although it can only show gains of about 4 to 5 points, and run the pilot first | Khoa's decision of 2026-12-23, 18:11 UTC |
+| 2026-12-23 | B02, B07 | Keep pilot people whose SMN block is inverted, and place each haplotype by the two outer ends of the interval | The first rule would have left out five people, three of them difficult at SMN, and made the panel easier than real people are. Changed before any graph existed |
+| 2026-12-23 | B07 | Compare an export with its assemblies on both strands, and count apart what the main strand leaves out | The check looked at one strand only and would have hidden that path-walk writes uncompared stretches as GRCh38 |
+| 2026-12-23 | B06 | Count a readout error only where the person's mask is open | Where it is closed, right claims can be confirmed but wrong ones cannot, so errors would look too rare. Changed before any pilot call existed |
+| 2026-12-23 | B00 | Test the pilot's input step alone on a small machine before the long run | Two starts stopped at that step. The separate test took five minutes |
