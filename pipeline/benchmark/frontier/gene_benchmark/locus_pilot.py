@@ -38,7 +38,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "..")]
 from gene_benchmark import copy_evidence, schema  # noqa: E402
 from pathwalk_call import revcomp  # noqa: E402
-from pipeline.prepare.project_chunks import chained_alignment, projector, write_record  # noqa: E402
+from pipeline.prepare.project_chunks import _read_paf as read_paf, write_record  # noqa: E402
 
 LOCI = {
     # the whole duplicated block (69,533,889-71,009,585) and the next one, with unique sequence at both ends: tier4 r5
@@ -56,6 +56,7 @@ if os.environ.get("PILOT_LOCI"):
 HAPS_COLUMNS = ("locus", "sample", "hap", "contig", "start", "end", "url")
 AROUND_BP = 5_000_000         # of the contig, on each side of the gene copies: a whole chromosome is slow to fetch and to align
 ALIGN_SECONDS = 1_800         # for one haplotype
+END_BP = 10_000               # shortest alignment that places an end of the locus
 EDGE_BP = 2_000               # an assembly must align to within this distance of both ends of the locus
 CONTROLS, CONTROL_BP, CONTROL_STEP = 5, 10_000, 1_000_000
 K = (31, 51, 71)              # candidate k-mer lengths, for reads of about 150 bases
@@ -161,6 +162,28 @@ def fetch(url, contig, start, end, tries=4):
             time.sleep(15 * (t + 1))
 
 
+def ends(paf):
+    """(start, end, strand) of the stretch between the two ends of the locus, on the locus's strand; a reason when there is none.
+
+    Each end is placed by its own alignment, because what lies between may be inverted: the longest chain on one strand
+    can then be the inverted part, which leaves out both ends."""
+    alns = list(read_paf(paf, 20))
+    if not alns:
+        return "no alignment"
+    n, size = alns[0]["qlen"], alns[0]["tlen"]
+    long = [x for x in alns if x["te"] - x["ts"] >= END_BP]
+    left = max((x for x in long if x["ts"] <= EDGE_BP), key=lambda x: x["te"] - x["ts"], default=None)
+    right = max((x for x in long if x["te"] >= size - EDGE_BP), key=lambda x: x["te"] - x["ts"], default=None)
+    if left is None or right is None:
+        return f"no alignment at the {'left' if left is None else 'right'} end of the locus"
+    if left["strand"] != right["strand"]:
+        return "the two ends of the locus lie on different strands"
+    a, b = (left["qs"], right["qe"]) if left["strand"] == "+" else (n - left["qe"], n - right["qs"])
+    if not size / 2 <= b - a <= size * 2:
+        return f"the ends lie {b - a} bp apart, {size} in GRCh38"
+    return a, b, left["strand"]
+
+
 def one_hap(locus, region_fa, work, row):
     """(record name, sequence) of one haplotype over the locus, on GRCh38's strand; None with a reason when it fails."""
     prefix = f"{row['sample']}#{row['hap']}"
@@ -172,12 +195,11 @@ def one_hap(locus, region_fa, work, row):
         subprocess.run(["minimap2", "-x", "asm5", "-c", "--eqx", "-t", "2", region_fa, base + ".fa"], stdout=fh, check=True,
                        stderr=subprocess.DEVNULL, timeout=ALIGN_SECONDS)
     os.remove(base + ".fa")
-    aln = chained_alignment(base + ".paf")
-    if aln["ts"] > EDGE_BP or aln["te"] < aln["tlen"] - EDGE_BP:
-        return None, f"the alignment covers {aln['ts']}-{aln['te']} of {aln['tlen']}"
-    f = projector(aln)
-    a, b = f(0), f(aln["tlen"])
-    if aln["strand"] == "-":
+    cut = ends(base + ".paf")
+    if isinstance(cut, str):
+        return None, cut
+    a, b, strand = cut
+    if strand == "-":
         seq = revcomp(seq)
         name += "_rc"
         off = length - off - len(seq)
