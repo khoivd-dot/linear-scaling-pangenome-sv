@@ -174,6 +174,20 @@ The ten 22q11.2 people showed a gain of 5.8 points before halving. An SMN gain o
 
 The matching settings were also tested around the final combination for the first time. The rules give 10 bp, 6 and 10 bp again. The largest number of matches, 95,375, is 11 above the final setting, and the rule allows 113.
 
+### Fourth run, planned 2026-12-23: the real number of CYP2D6 changes
+
+This paragraph was written after the counts were known and before the run. B02 counted usable changes in 74 people the project had already used (pull request 37). The run uses three counts:
+
+| Count | Quartiles | Most | People with none |
+|---|---|---|---|
+| CYP2D6 only | 9, 12, 16.75 | 26 | 8 |
+| CYP2D6 and CYP2D7 | 40, 43, 49 | 67 | 4 |
+| CYP2D6 and CYP2D7, without bases that only match the other gene | 24, 26.5, 32 | 43 | 4 |
+
+The first count fits a question about CYP2D6 itself. Most changes in the other two lie on CYP2D7, which makes no working enzyme. Hybrid copies add no small change to any count.
+
+Everything else stays as in the third run: the targets, the 1-point margin, the halved gain, and the gain and disagreement taken from 22q11.2. More people qualify here, so the run adds 75, 100 and 132 families and reports the smallest gain for 50, 59, 75, 100 and 132. 132 is the number of candidates with a usable assembly at both CYP2D6 haplotypes at 5 kb, which matches how the 59 for SMN was counted. At 100 kb the numbers are 97 and 52. The three reasons for optimism given above apply here too. Candidates who are related share a family, which lowers the number of families further.
+
 ## Adjudication plan (for B12)
 
 1. Take all units and claims where the arms disagree, plus random samples of three groups: shared correct calls, units missed by both arms, and callable regions with no call. Fix the strata and sampling probabilities before predictions are opened, and store each packet's probability.

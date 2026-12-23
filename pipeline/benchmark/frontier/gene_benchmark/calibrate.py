@@ -310,7 +310,7 @@ def families(donors, measure="effect", events=(None,), shrink=0.5, margin=0.01, 
     out["cells"], out["choice"], out["smallest_detectable_gain"] = [], {}, []
     for k in events:
         name = "counts" if isinstance(k, list) else str(k)
-        cells = [cell(donors, measure, n, k, shrink, true, margin, studies, reps, seed) for n in sizes]
+        cells = [cell(donors, measure, n, k, shrink, true, margin, studies, reps, seed) for n in sorted({*sizes, *detect})]
         out["cells"] += cells
         out["choice"][name] = next((c for i, c in enumerate(cells) if c.get("power", 1) >= 0.9
                                     and all(d["coverage"] >= 0.93 for d in cells[i:])), None)
