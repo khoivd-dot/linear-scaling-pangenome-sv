@@ -120,7 +120,15 @@ A vote on inadequate evidence counts as "cannot tell". Two matching votes settle
 
 On 23 December 2026 both Opus agents gave 12 exact answers out of 12. This is a low bar. The cases follow the written rules closely, and the tables already count the sites that name a copy. Before any real donor is reviewed, both agents must also pass on packets built from real reads of a control sample such as HG002, including cases where the evidence is messy.
 
-The packets cover SMN only. CYP2D6 needs its own packet, because its copies are named by their two ends.
+### Practice on real reads
+
+[`control_packets.py`](../../pipeline/benchmark/frontier/gene_benchmark/control_packets.py) makes 12 cases for SMN and 12 for CYP2D6 from public HiFi and ONT reads of HG002, aligned to its own assembly (v1.2). A CYP2D6 packet counts the naming sites at both ends of each copy. Each packet has one technology, up to 15 molecules for each copy, and a column that says whether the molecule's place is certain (mapping quality of at least 20). The reviewers are told to leave out molecules without a certain place.
+
+Half of each set can be decided at least in part: a change on each gene, no change, no change with a stray read, a copy that cannot be named, and a contig that is not anchored (SMN) or a hybrid (CYP2D6). In the other half the right answer is "cannot tell": too few molecules, molecules without a certain place, a change on one strand only, two copies merged into one row, a missing copy, and a flagged assembly error. The reads and bases are real. The damage is made on purpose, except for the stray reads, the uncertain places and the strand errors, which are taken as they occur. If HG002 has no example of a kind, a second case with a stray read or no change takes its place.
+
+The answer key is worked out from the finished tables by the written rules. Tables between two answers are not used, for example a copy where between 15% and 30% of the molecules show a second base. The copy total in these packets is the assembly's own, because HG002 has no other here. A packet of a final person needs an independent one.
+
+The pass rule is the same for each gene pair as before: at least 10 exact answers of 12, and no answer that claims more than the evidence shows. Both reviewers must pass on both sets before a real packet is opened. A reviewer who fails is not asked again with the same cases.
 
 ## Still to be set
 
@@ -132,7 +140,7 @@ These values must be chosen on control samples before the blind run.
 | Minimum aligned length and identity to accept an anchor | not set |
 | Differences by which one gene's downstream flank must fit better | 10, provisional, chosen before the first count |
 | How much of a gene may be masked before the donor is dropped for that endpoint | not set |
-| Practice result required before real packets are opened | invented cases: 10 of 12 exact and no overclaim; real control reads: not set |
+| Practice result required before real packets are opened | invented cases and real control reads (SMN and CYP2D6 apart): 10 of 12 exact and no overclaim |
 
 HG002 (the Q100 assembly) and CHM13 can be the controls. The project has already used HG002, which rules it out of the evaluation and makes it suitable for this. CHM13 is effectively haploid, so it can test naming and masking but not phase.
 

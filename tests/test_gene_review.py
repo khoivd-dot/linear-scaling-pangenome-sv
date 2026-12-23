@@ -21,8 +21,7 @@ def test_practice_cases_show_what_their_answer_says():
             facts, (presence, copy) = r.case(kind, rng)
             assert r.packet(facts, "1") and kind not in r.packet(facts, "1")
             with_change = [c for c in facts["copies"] if c["base"] == facts["alt"]]
-            names = {"SMN1" if c["like1"] - c["like2"] >= 10 else "SMN2" if c["like2"] - c["like1"] >= 10 else None
-                     for c in with_change}
+            names = {r.name("SMN", c) for c in with_change}
             if presence == "present":
                 assert names == {copy}
             if presence == "absent":
