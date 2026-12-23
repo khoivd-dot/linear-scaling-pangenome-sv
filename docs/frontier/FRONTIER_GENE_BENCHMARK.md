@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-23, 16:15 UTC: jobs 1 to 7, 9 and 10 have passed, job 11 is running and job 8 waits. All jobs so far come to about $1 by estimate; the bill has not been checked.
+State on 2026-12-23, 18:25 UTC: jobs 1 to 7 and 9 to 11 have passed. Job 12, the development pilot, started at 18:23 UTC and includes job 8. The finished jobs come to about $1.30 by estimate; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -110,6 +110,8 @@ State on 2026-12-23, 16:15 UTC: jobs 1 to 7, 9 and 10 have passed, job 11 is run
 | 9 | B02: count the usable SMN variants per person, only in people this project has already used | It writes the distribution over people, with no per-person row in the public result |
 | 10 | B06: repeat the family simulation with the SMN counts of job 9 | It writes power at 50 and 59 families and the smallest gain each can show |
 | 11 | B02: the same count for CYP2D6 and CYP2D7, then job 10 for CYP2D6 | It writes the distribution over people, and the repeated SMN count equals job 9 |
+| 12 | B07: first part of the SMN and CYP2D6 pilot ([`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh) at a45f86b): both graphs twice, all arms, the k-mer count and the readout of four thresholds people | Every step finishes, or a set limit stops the run and is recorded |
+| 13 | B07: second part, the four test people on both graph builds, with the readout rules chosen from job 12 | B02's reference and masks exist, the rules are named first, and the calls are checksummed before anyone compares them |
 
 #### Results of the first jobs
 
@@ -148,7 +150,11 @@ An earlier count the same day is not used. Its naming rule left 51 of 91 SMN cop
 
 **Job 10, study size with the counted variants.** At most 59 candidates have both SMN haplotypes anchored. With 50 to 59 families, the study would show a true gain of 4 points with 90% power, or 5 points when bases that only match the other gene are left out. At the assumed gain of 2.9 points the power is 50% to 62%, so no family number is set. The number of variants per person is real SMN data, but the gain and the way the arms disagree still come from 22q11.2. The figures are optimistic, mainly because variants on one haplotype tend to be found or missed together and some candidates will drop out. Details: [`FRONTIER_GENE_SCORING.md`](FRONTIER_GENE_SCORING.md).
 
-Whether to keep the primary question on these terms is Khoa's decision. The pilot is being prepared and does not start before it.
+Khoa decided on 2026-12-23, 18:11 UTC, to keep the SMN question on these terms and to run the pilot first.
+
+**Job 11, the same for CYP2D6.** 74 of the 78 people had both haplotypes anchored. They carry a median of 12 usable variants on CYP2D6 (at most 26, and none in eight people) and 43 on CYP2D6 and CYP2D7 together (at most 67). With 97 to 132 families, the smallest gain the study would show with 90% power is 6 points for CYP2D6 alone, 3 to 4 with CYP2D7, and 4 to 5 when bases that only match the other gene are left out. As at SMN, the gain and the way the arms disagree come from 22q11.2, and the figures are optimistic. The repeated SMN count equals job 9 apart from one corrected flag. Counts: [`cyp2d6_variant_count.json`](../results/gene_benchmark/cyp2d6_variant_count.json). Details: [`FRONTIER_GENE_SCORING.md`](FRONTIER_GENE_SCORING.md).
+
+**Job 12, the pilot.** It takes 28 people the project has already used, from 28 families: 20 in the graph panel, four to set the readout's thresholds and four to test. None is a candidate for the final evaluation or a known relative of one. The first part is expected to take 3 to 6 hours and cost $2 to $4, and Google deletes the machine after 10 hours at the latest. That is far below the $21 estimated above, which counted a separate set of jobs for each donor and a week of disk. The pilot can show cost, failures and a first gain at each locus. It cannot support a claim about accuracy, because its reference comes from the same kind of assemblies as the panel.
 
 ## Synthetic integration (B08)
 
@@ -175,12 +181,12 @@ All six pull requests were merged to `main` on 2026-12-23, in the order 24, 21, 
 | Eligible donors, family groups, partitions | Open | B01 |
 | Reference evidence and callable masks | [Rules drafted](FRONTIER_GENE_REFERENCE.md), thresholds open, no label opened | B02 |
 | Matching and scoring rules | [Drafted](FRONTIER_GENE_SCORING.md); calibration has run on 22q11.2 data, adoption is open | B06 |
-| Copy-evidence rule and its threshold | Open | B07, on development data only |
+| Copy-evidence rule and its threshold | [Selection rule written](FRONTIER_GENE_ARMS.md) before the pilot; the choice is open | B07 and B06, on development data only |
 | Specialist versions, licences and required inputs | In progress | B04, B05 |
 | Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | Not started | B10 |
 
-Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. The usable variants per person have been counted, and the study could show an SMN gain of about 4 to 5 points. What is still missing is Khoa's decision on the primary question, and a pilot that shows how large the gain at SMN really is.
+Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. The usable variants per person have been counted, and the study could show an SMN gain of about 4 to 5 points. Khoa has decided to keep the primary question. What is still missing is the result of the pilot, which started on 2026-12-23 and gives a first look at the gain at SMN.
 
 ## Changes to the plan
 
@@ -240,3 +246,10 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | Khoa | Two Opus agents review the reference evidence instead of two qualified people | Khoa's decision. Results must be labelled AI-reviewed, and two agents of one model can share a mistake. Both must pass on real control reads before any real packet |
 | 2026-12-23 | B06 | Simulate the study size with the counted variants per person, and report the smallest gain that 50 and 59 families can show | One average hides the people with few or no usable variants |
 | 2026-12-23 | B07 | Keep the rebuilt 22q11.2 graph and its exports in private storage | The original graph was never saved, and a rebuild takes 6.1 CPU hours |
+| 2026-12-23 | B02 | Name a CYP2D6 copy from the gene of origin of both its ends, and count no small variants on a hybrid | The flanks separate the two genes here, unlike at SMN. A hybrid's differences follow from its structure. The limits were set before any CYP2D6 variant was counted |
+| 2026-12-23 | B02 | Choose the pilot people by a rule written down first, without looking at their number of variants | Each locus then gets two routine and two difficult test people, and the choice cannot favour an arm |
+| 2026-12-23 | B07 | When part of a panel copy is unknown, treat only that stretch as unknown | One missing genotype used to drop the whole 28 kb copy, which would have handicapped arm A |
+| 2026-12-23 | B07, B06 | Choose the readout rule from the four thresholds people by written steps: at most 5% errors on average over A+, B+ and C+, then the highest recovery | Equal weight for the three arms keeps the rule from favouring one. Arm D is left out |
+| 2026-12-23 | B06 | Print the pilot's rerun noise as provisional and set no limit from it | With five families, the intervals held the true value in only 81 to 83% of simulated studies |
+| 2026-12-23 | B02 | Keep the test people's reference apart until the calls for them are finished and checksummed | Nobody can then adjust the calls to the answers |
+| 2026-12-23 | Khoa | Keep the SMN question although it can only show gains of about 4 to 5 points, and run the pilot first | Khoa's decision of 2026-12-23, 18:11 UTC |
