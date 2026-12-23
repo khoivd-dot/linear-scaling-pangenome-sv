@@ -4,7 +4,7 @@
 # ARCHIVE_DIR holds SHA256SUMS and run48834212284/. CHR22.fa is GRCh38 chr22 as used by that run. OUT gets two JSON
 # files of totals that name nobody. NA12878 is left out: its truth has no phase. One CPU, Kaggle or Google Cloud only.
 # With COUNTS files (private lists of events per person) the family simulation uses those, one per process, and writes
-# families_<file name>.json, with the smallest gain that 50 and 59 families could show.
+# families_<file name>.json, with the smallest gain that 50 and 59 families could show, or the sizes in DETECT.
 set -euo pipefail
 [ $# -ge 4 ] || { sed -n 2,8p "$0"; exit 1; }
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -27,6 +27,6 @@ if [ $# = 0 ]; then
 fi
 J=()
 for C in "$@"; do
-  python3 "$HERE/calibrate.py" families "$W/donors.json" "$O/families_$(basename "$C")" --counts "$C" --detect 50 59 & J+=($!)
+  python3 "$HERE/calibrate.py" families "$W/donors.json" "$O/families_$(basename "$C")" --counts "$C" --detect ${DETECT:-50 59} & J+=($!)
 done
 for p in "${J[@]}"; do wait "$p"; done

@@ -174,6 +174,52 @@ The ten 22q11.2 people showed a gain of 5.8 points before halving. An SMN gain o
 
 The matching settings were also tested around the final combination for the first time. The rules give 10 bp, 6 and 10 bp again. The largest number of matches, 95,375, is 11 above the final setting, and the rule allows 113.
 
+### Fourth run, planned 2026-12-23: the real number of CYP2D6 changes
+
+This paragraph was written after the counts were known and before the run. B02 counted usable changes in 74 people the project had already used (pull request 37). The run uses three counts:
+
+| Count | Quartiles | Most | People with none |
+|---|---|---|---|
+| CYP2D6 only | 9, 12, 16.75 | 26 | 8 |
+| CYP2D6 and CYP2D7 | 40, 43, 49 | 67 | 4 |
+| CYP2D6 and CYP2D7, without bases that only match the other gene | 24, 26.5, 32 | 43 | 4 |
+
+The first count fits a question about CYP2D6 itself. Most changes in the other two lie on CYP2D7, which makes no working enzyme. Hybrid copies add no small change to any count.
+
+Everything else stays as in the third run: the targets, the 1-point margin, the halved gain, and the gain and disagreement taken from 22q11.2. More people qualify here, so the run adds 80, 97, 115 and 132 families and reports the smallest gain for 50, 59, 80, 97, 115 and 132. 132 is the number of candidates with a usable assembly at both CYP2D6 haplotypes at 5 kb, which matches how the 59 for SMN was counted. At 100 kb the numbers are 97 for CYP2D6 and 52 for SMN. The three reasons for optimism given above apply here too. Candidates who are related share a family, which lowers the number of families further.
+
+### Fourth result: CYP2D6 counts, 2026-12-23
+
+The run used commit c88e3ed. Files: `families_cyp2d6_counts_cyp2d6_only.json`, `families_cyp2d6_counts_both.json` and `families_cyp2d6_counts_without_partner.json`. The constants file equals the third run's apart from the run times, so it is not stored again. As with SMN, only the counts are real CYP2D6 data.
+
+No size up to 132 families meets the targets at the simulated gain of 2.9 points.
+
+| Families | Power, CYP2D6 only | Power, both genes | Power, both without partner-gene bases |
+|---|---|---|---|
+| 59 | 27% | 59% | 40% |
+| 80 | 31% | 71% | 49% |
+| 97 | 35% | 76% | 53% |
+| 115 | 35% | 84% | 59% |
+| 132 | 41% | 89% | 64% |
+
+| Smallest gain shown with 90% power | CYP2D6 only | Both genes | Both without partner-gene bases |
+|---|---|---|---|
+| 50 families | 8 points | 5 points | 6 points |
+| 59 families | 8 points | 4 points | 6 points |
+| 80 families | 7 points | 4 points | 5 points |
+| 97 and 115 families | 6 points | 4 points | 5 points |
+| 132 families | 6 points | 3 points | 4 points |
+
+Compared with SMN at its largest size, 59 families, CYP2D6 with CYP2D7 is stronger because more people qualify. At 132 families it just misses the power target (89%). At equal numbers of families the two are close when all changes count. A question about CYP2D6 alone is weaker than SMN even with 132 families, because half of the people have 12 usable changes or fewer.
+
+For CYP2D6 alone the intervals held the true mean in 92 to 93% of studies at 50 families or more, where 95% is the aim. Its power is therefore slightly flattering: the normal approximation gives 31% at 132 families where the simulation gives 41%. For the other two counts the approximation agrees with the simulation to within 7 points of power at 59, 97 and 132 families. If changes were gained or lost in pairs, it puts the smallest gain at 132 families near 7 points for CYP2D6 alone, 4 for both genes and 5 without partner-gene bases.
+
+The primary measure gives every person equal weight, so people with few changes add much of the noise. For CYP2D6 alone, 8 of the 74 have one to five changes. Weighting people by their number of changes would lower the smallest gain for CYP2D6 alone at 132 families from about 5.2 to 3.8 points by the same approximation. That answers a slightly different question, the gain per change and not per person. It has not been adopted, and changing the primary measure would need Khoa's decision before any final case is scored.
+
+### The pilot's rerun noise is provisional
+
+Written on 2026-12-23, before the pilot ran. The pilot reads four test people from four families on two graph builds. In the simulations above, intervals from 5 families held the true mean in only 81 to 83% of studies. An upper bound from four families would therefore be too low too often. The pilot's noise values are printed as provisional and fill in no limit. How many development families are enough is still open.
+
 ## Adjudication plan (for B12)
 
 1. Take all units and claims where the arms disagree, plus random samples of three groups: shared correct calls, units missed by both arms, and callable regions with no call. Fix the strata and sampling probabilities before predictions are opened, and store each packet's probability.

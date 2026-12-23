@@ -108,8 +108,9 @@ def test_people_without_events_are_recruited_but_give_no_value():
 def test_smallest_detectable_gain_against_the_normal_formula():
     # arms agree unless the gain needs otherwise, so one event is +1 with probability g and 0 otherwise
     donors = [{"pairs": [80, 0, 1, 19]}]
-    out = calibrate.families(donors, events=[[50]], studies=300, reps=300, sizes=(20,), detect=(20,))
+    out = calibrate.families(donors, events=[[50]], studies=300, reps=300, sizes=(5,), detect=(20,))
     want = next(g for g in calibrate.GAINS if g - 0.01 >= (1.96 + 1.2816) * (g * (1 - g) / 1000) ** 0.5)
+    assert [c["families"] for c in out["cells"]] == [5, 20]
     assert out["smallest_detectable_gain"][0]["gain"] == pytest.approx(want, abs=0.0101)
     assert out["missed_by_a"] == pytest.approx(0.2) and out["disagreement"] == pytest.approx(0.01)
 
