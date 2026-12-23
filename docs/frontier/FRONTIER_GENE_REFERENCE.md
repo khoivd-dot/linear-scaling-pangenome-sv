@@ -130,6 +130,12 @@ SMN haplotypes at 20 kb failed first on a NucFlag mark (66 of 288), copies on se
 
 These are not eligible donors. Permission, sample identity, kinship and label review are open for all of them. The annotation can miss a copy, and the copy total has not been checked against an independent measurement.
 
+## How many variants one person has
+
+[`variant_count.py`](../../pipeline/benchmark/frontier/gene_benchmark/variant_count.py) counts this in people the project has already used, because counting it in the candidates would open their labels. It reads every annotated SMN copy of an anchored haplotype, names it by the rules above, and compares it with the GRCh38 sequence of the named gene. The comparison is written for this purpose and shares no code with arm C's aligner. A flank matches a gene when it has at least 10 fewer differences from that gene's GRCh38 flank than from the other's, over 10 kb. GRCh38's own two copies differ at 29 places in the left flank, 25 in the gene and 39 in the right flank.
+
+A variant is usable when it is shorter than 50 bases, lies outside the repeat mask, has no Flagger or NucFlag mark (including NucFlag's HET mark), and lies where Flagger could judge with HiFi or ONT. The count has two known gaps. It does not check read depth, whose threshold is not set, or the copy total against an independent measurement.
+
 ## Limits and open questions
 
 - All 144 people appear in the Cyrius paper, 64 are in the set reported by SMNCopyNumberCaller and 39 in Parascopy's Table 1. None of them is new to those tools.
