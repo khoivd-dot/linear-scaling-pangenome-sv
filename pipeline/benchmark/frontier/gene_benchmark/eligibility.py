@@ -19,7 +19,9 @@ decision with its evidence. Each stage is therefore counted twice: `confirmed` (
 Reviewer files are tab-separated with a header:
   reviews   id, endpoint, check, state, reason, evidence   (id or endpoint may be *; pass and fail need evidence)
   aliases   alias, id, evidence                            (a verified same-donor link, e.g. a GM cell line)
-  exposure  tool, id                                       (a specialist tool known to have used this person)
+  exposure  used_by, id                                    (who used this person before: `project` for a use in this
+            project outside the repository's sample lists, which rules the family out of the final set, or a specialist
+            tool, which is only counted; id * means everyone in the 2,504-person index)
 """
 import argparse
 import csv
@@ -235,17 +237,21 @@ def apply_reviews(units, reviews):
     return units
 
 
-def build_units(rosters, pedigree, mentions=(), aliases=None, reviews=()):
-    """One unit per person and endpoint, with a (state, reason) for every check. Returns (units, {id: family})."""
+def build_units(rosters, pedigree, mentions=(), aliases=None, reviews=(), used=()):
+    """One unit per person and endpoint, with a (state, reason) for every check. Returns (units, {id: family}).
+
+    `used`: people this project has used outside the seven sample lists, for example in a software check.
+    """
     aliases = aliases or alias_map()
 
     def canon(ids):
         return {aliases.get(i, i) for i in ids}
     wgs, lists, mentions = canon(rosters["main"] | rosters["extra"]), canon(rosters["lists"]), canon(mentions)
+    used = canon(used) | lists
     repeated = {s for s, n in Counter(aliases.get(i, i) for i in rosters["mlpa_rows"]).items() if n > 1}
     pools = {"smn_mlpa": canon(rosters["mlpa_rows"]), "smn_get_rm": canon(rosters["smn_get_rm"]),
              "cyp2d6_get_rm": canon(rosters["cyp2d6_get_rm"]), "hprc": canon(rosters["hprc"] - NOT_PEOPLE)}
-    everyone = set().union(wgs, lists, mentions, *pools.values())
+    everyone = set().union(wgs, used, mentions, *pools.values())
     links = {aliases.get(i, i): canon(o) for i, o in pedigree.items()}
     in_pedigree = set(links)
     # An unverified GM-to-NA alias is not an identity match, but the two may be one donor, so they share a family.
@@ -253,7 +259,7 @@ def build_units(rosters, pedigree, mentions=(), aliases=None, reviews=()):
         if i.startswith("GM"):
             links[i] = links.get(i, set()) | {"NA" + i[2:]}
     family = family_clusters(everyone, links)
-    exposed = {family[i] for i in lists}
+    exposed = {family[i] for i in used}
     mentioned = {family[i] for i in mentions}
     units = []
     for (source, endpoint), (orthogonal, copy) in SOURCES.items():
@@ -268,7 +274,7 @@ def build_units(rosters, pedigree, mentions=(), aliases=None, reviews=()):
             else:
                 usable = ("unknown", "unverified_alias") if unverified_alias else ("fail", "not_in_wgs_index")
             if family[i] in exposed:
-                kin = ("fail", "person_in_repo_sample_list" if i in lists else "relative_in_repo_sample_list")
+                kin = ("fail", "person_used_in_project" if i in used else "relative_used_in_project")
             elif family[i] in mentioned:
                 kin = ("unknown", "family_named_elsewhere_in_repo")
             else:
@@ -409,12 +415,14 @@ def screen(a):
     aliases = alias_map(read_tsv(a.aliases, ("alias", "id", "evidence")) if a.aliases else ())
     reviews = read_tsv(a.reviews, ("id", "endpoint", "check", "state", "reason", "evidence")) if a.reviews else ()
     mentions = repo_mentions(repo, manifest["repo"])
-    units, _ = build_units(rosters, read_pedigree(data / "g1k.ped"), mentions, aliases, reviews)
     exposure = {"repo_sample_lists": rosters["lists"], "repo_mentions": mentions,
                 "parascopy_table1": rosters["parascopy"]}
-    for r in read_tsv(a.exposure, ("tool", "id")) if a.exposure else ():
-        exposure.setdefault(r["tool"], set()).add(r["id"])
+    for r in read_tsv(a.exposure, ("used_by", "id")) if a.exposure else ():
+        ids = rosters["main"] if r["id"] == "*" else {r["id"]}
+        exposure.setdefault(r["used_by"], set()).update(ids)
     exposure = {t: {aliases.get(i, i) for i in ids} for t, ids in exposure.items()}
+    units, _ = build_units(rosters, read_pedigree(data / "g1k.ped"), mentions, aliases, reviews,
+                           exposure.get("project", ()))
     identity, eligibility = tables(units, rosters, aliases, exposure, custodian_key(key_file), a.run_id)
     result = {"schema_version": schema.SCHEMA_VERSION, "run_id": a.run_id, "roster_counts": counts, "endpoints": {}}
     if a.expect:

@@ -75,8 +75,10 @@ def test_relative_of_a_used_person_is_excluded_through_someone_outside_the_roste
     ped.write_text(PED + "".join(f"{f}\t{i}\t{p}\t{m}\t1\t0\tX\tchild\t{s}\t{o}\t0\t0\n" for f, i, p, m, s, o in rows))
     units, family = e.build_units(rosters(), e.read_pedigree(ped))
     assert family[A] == family[B] != family[C] == family[E]
-    assert unit(units, B, "smn.small_variant")["family_cleared"] == ("fail", "person_in_repo_sample_list")
-    assert unit(units, A, "smn.small_variant")["family_cleared"] == ("fail", "relative_in_repo_sample_list")
+    assert unit(units, B, "smn.small_variant")["family_cleared"] == ("fail", "person_used_in_project")
+    assert unit(units, A, "smn.small_variant")["family_cleared"] == ("fail", "relative_used_in_project")
+    units, _ = e.build_units(rosters(), {}, used={A})
+    assert unit(units, A, "smn.small_variant")["family_cleared"] == ("fail", "person_used_in_project")
     units, _ = e.build_units(rosters(), {}, mentions={A})
     assert unit(units, A, "smn.small_variant")["family_cleared"] == ("unknown", "family_named_elsewhere_in_repo")
 
@@ -96,7 +98,7 @@ def test_unverified_alias_is_no_match_but_shares_a_family():
 
 def test_giab_names_and_bad_aliases():
     units, _ = e.build_units(rosters(hprc={"HG002"}, lists={"NA24385"}), {})
-    assert unit(units, "NA24385", "smn.small_variant")["family_cleared"] == ("fail", "person_in_repo_sample_list")
+    assert unit(units, "NA24385", "smn.small_variant")["family_cleared"] == ("fail", "person_used_in_project")
     row = {"alias": "GM99990", "id": A, "evidence": "r"}
     with pytest.raises(ValueError, match="without evidence"):
         e.alias_map([dict(row, evidence=" ")])
@@ -134,7 +136,7 @@ def test_private_tables_match_the_shared_contract_and_hide_ids():
     row = {(x["specimen_key"], x["endpoint"]): x for x in rows}
     lost = row[keys[B]["specimen_key"], "smn.small_variant"]
     assert (lost["eligibility"], lost["loss"], lost["exclusion_reason"]) == (
-        "permission_cleared", "excluded_before_enrollment", "person_in_repo_sample_list")
+        "permission_cleared", "excluded_before_enrollment", "person_used_in_project")
     still_open = row[keys[A]["specimen_key"], "smn.small_variant"]
     assert still_open["loss"] is still_open["partition"] is None
     assert still_open["exclusion_reason"] == "id_match_only"
@@ -216,12 +218,15 @@ def test_screen_end_to_end_on_made_up_files(tmp_path, monkeypatch, capsys):
     real = subprocess.check_output
     monkeypatch.setattr(e.subprocess, "check_output", lambda cmd, **k: " ".join(f"GM{70000 + i}" for i in range(15))
                         if cmd[0] == "pdftotext" else real(cmd, **k))
-    e.main(["screen", "--data", str(data), "--repo", str(repo), "--out", str(out), "--key", str(tmp_path / "key"),
-            "--run-id", "t"])
+    (tmp_path / "exposure.tsv").write_text(f"used_by\tid\nproject\t{many[1]}\nsome_tool\t*\n")
+    e.main(["screen", "--exposure", str(tmp_path / "exposure.tsv"), "--data", str(data),
+            "--repo", str(repo), "--out", str(out), "--key", str(tmp_path / "key"), "--run-id", "t"])
     text = capsys.readouterr().out
     result = json.loads(text)
     assert not any(i in text for i in many) and "LABEL" not in text + (out / "identity.jsonl").read_text()
     assert result["roster_counts"]["matches"]["cyp2d6_get_rm"]["wgs"] == 179
     variant = result["endpoints"]["smn.small_variant"]
-    assert variant["flow"][-1]["possible"]["people"] == 4 and variant["flow"][-1]["confirmed"]["people"] == 0
+    assert variant["possible_already_used_by"] == {"parascopy_table1": 3, "project": 0, "repo_mentions": 0,
+                                                   "repo_sample_lists": 0, "some_tool": 3}
+    assert variant["flow"][-1]["possible"]["people"] == 3 and variant["flow"][-1]["confirmed"]["people"] == 0
     assert (tmp_path / "key").stat().st_mode & 0o777 == 0o600
