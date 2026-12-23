@@ -1,0 +1,270 @@
+{
+ "source": "Pangenome-benchmark-kit 2026-12-18: tests/synthetic.json and evidence/synthetic_expected.json, invented data",
+ "rows": [
+  {
+   "unit": "v01",
+   "endpoint": "event",
+   "truth": "copy1",
+   "A": "copy2",
+   "B": "copy1"
+  },
+  {
+   "unit": "v02",
+   "endpoint": "event",
+   "truth": "copy2",
+   "A": "absent",
+   "B": "unassigned"
+  },
+  {
+   "unit": "v03",
+   "endpoint": "event",
+   "truth": "copy1",
+   "A": "copy1",
+   "B": "no_call"
+  },
+  {
+   "unit": "v04",
+   "endpoint": "event",
+   "truth": "copy2",
+   "A": "failed",
+   "B": "absent"
+  },
+  {
+   "unit": "v05",
+   "endpoint": "event",
+   "truth": "copy2",
+   "A": "copy2",
+   "B": "copy2"
+  },
+  {
+   "unit": "v06",
+   "endpoint": "event",
+   "truth": "absent",
+   "A": "absent",
+   "B": "copy2"
+  },
+  {
+   "unit": "v07",
+   "endpoint": "event",
+   "truth": "unresolved",
+   "A": "no_call",
+   "B": "copy1"
+  },
+  {
+   "unit": "v08",
+   "endpoint": "event",
+   "truth": "out_of_scope",
+   "A": "copy2",
+   "B": "copy1"
+  },
+  {
+   "unit": "v09",
+   "endpoint": "event",
+   "truth": "absent",
+   "A": "no_call",
+   "B": "no_call"
+  },
+  {
+   "unit": "s01",
+   "endpoint": "cn_pair",
+   "truth": [
+    1,
+    3
+   ],
+   "A": [
+    3,
+    1
+   ],
+   "B": [
+    1,
+    3
+   ]
+  },
+  {
+   "unit": "s02",
+   "endpoint": "cn_pair",
+   "truth": [
+    0,
+    3
+   ],
+   "A": [
+    0,
+    3
+   ],
+   "B": "failed"
+  },
+  {
+   "unit": "s03",
+   "endpoint": "cn_pair",
+   "truth": "unresolved",
+   "A": [
+    0,
+    3
+   ],
+   "B": "no_call"
+  },
+  {
+   "unit": "d01",
+   "endpoint": "diplotype",
+   "truth": [
+    [
+     "X",
+     "Y"
+    ],
+    [
+     "Z"
+    ]
+   ],
+   "A": [
+    [
+     "Z"
+    ],
+    [
+     "X",
+     "Y"
+    ]
+   ],
+   "B": [
+    [
+     "Y",
+     "X"
+    ],
+    [
+     "Z"
+    ]
+   ]
+  },
+  {
+   "unit": "d02",
+   "endpoint": "diplotype",
+   "truth": [
+    [
+     "K",
+     "K"
+    ],
+    [
+     "M"
+    ]
+   ],
+   "A": [
+    [
+     "K"
+    ],
+    [
+     "M"
+    ]
+   ],
+   "B": "unsupported"
+  },
+  {
+   "unit": "d03",
+   "endpoint": "diplotype",
+   "truth": [
+    [
+     "K"
+    ],
+    [
+     "M"
+    ]
+   ],
+   "A": "no_call",
+   "B": [
+    [
+     "M"
+    ],
+    [
+     "K"
+    ]
+   ]
+  }
+ ],
+ "expected": {
+  "cn_pair": {
+   "A": {
+    "equal_sum": 2,
+    "exact": 1,
+    "incorrect": 1,
+    "returned": 2
+   },
+   "B": {
+    "equal_sum": 1,
+    "exact": 1,
+    "failed": 1,
+    "returned": 1,
+    "unanswered": 1
+   },
+   "flow": {
+    "enrolled": 3,
+    "resolved": 2,
+    "unresolved": 1
+   },
+   "paired": {
+    "A_only": 1,
+    "B_only": 1
+   }
+  },
+  "diplotype": {
+   "A": {
+    "exact": 1,
+    "incorrect": 1,
+    "no_call": 1,
+    "returned": 2,
+    "unanswered": 1
+   },
+   "B": {
+    "exact": 1,
+    "incorrect": 1,
+    "returned": 2,
+    "unanswered": 1,
+    "unsupported": 1
+   },
+   "flow": {
+    "enrolled": 3,
+    "resolved": 3
+   },
+   "paired": {
+    "A_only": 1,
+    "B_only": 1,
+    "neither_correct": 1
+   }
+  },
+  "event": {
+   "A": {
+    "confirmed_negative": 1,
+    "correct_copy": 2,
+    "detected": 3,
+    "failed": 1,
+    "missed": 2,
+    "negative_unanswered": 1,
+    "no_call": 1,
+    "returned": 5,
+    "wrong_copy": 1
+   },
+   "B": {
+    "correct_copy": 2,
+    "detected": 3,
+    "false_positive": 1,
+    "missed": 2,
+    "negative_unanswered": 1,
+    "no_call": 2,
+    "positive_unverified": 1,
+    "returned": 5,
+    "unassigned": 1
+   },
+   "flow": {
+    "enrolled": 9,
+    "out_of_scope": 1,
+    "resolved": 7,
+    "truth_absent": 2,
+    "truth_positive": 5,
+    "unresolved": 1
+   },
+   "paired": {
+    "A_only": 1,
+    "B_only": 1,
+    "both_correct": 1,
+    "neither_correct": 2
+   }
+  }
+ }
+}

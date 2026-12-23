@@ -1,0 +1,113 @@
+# Gene benchmark: scoring rules and adjudication plan (B06)
+
+Status: **draft, not frozen.** The rules below are implemented and tested on invented data. No human variant call has been scored. They freeze when Khoa approves them, before any calibration or final label is opened. After that, changes go in a Deviations section.
+
+Code, in `pipeline/benchmark/frontier/gene_benchmark/`: `match.py` compares calls with the reference, `score.py` counts and estimates, `check_results.py` rechecks a finished report without using either. Row formats and the names of arms and endpoints are in `schema.py`. Tests: `tests/test_gene_score.py`.
+
+## Primary question
+
+At SMN1/SMN2, among independently verified small variants whose paralog is known, how much does B+ change the share found on the correct paralog compared with A+, on held-out reads?
+
+For donor *i* with at least one such event, N*ᵢ* is the number of eligible events and C*ᵢ* the number an arm finds on the correct paralog. The estimate is the mean over donors of C*ᵢ*/N*ᵢ* for B+ minus the same for A+. Every donor has equal weight. The pooled share of events is reported beside it as a sensitivity analysis.
+
+N*ᵢ* includes events the arm missed, did not call, put on the wrong copy or lost to a failed run. A donor with no eligible event is left out of this mean and stays in the false-call analysis. If no donor has one, the estimate is `None`.
+
+## What counts as one event
+
+- One unit is one sequence change on one paralog. A change carried by two copies of SMN1 is one unit with dose 2. The same change on SMN1 and on SMN2 is two units.
+- Small variants are under 50 bp and structural variants (SVs) are 50 bp or more, by the longer allele. A row in the wrong endpoint stops the run.
+- The custodian (B02) lists the units before seeing any method's output. Units absent from the source panel stay in.
+- Absence of a change is known only inside the donor's callable mask, or at a unit the custodian marked absent. Everywhere else an extra call is unverified.
+
+## Matching
+
+**Sequence first.** Calls and reference units are applied to a local window between vetted anchors and compared as sequence. A shifted, padded, split or merged description of the same haplotype is therefore equal. This step tests every homologous copy and ignores which copy the method claims.
+
+- Several records match one unit jointly only if they are known to share a haplotype. If they would match but are unphased, the unit is `missed.unphased` and the calls are unverified.
+- Two different edits that touch the same bases of one haplotype earn no credit (`missed.conflict`, `conflict_call`).
+- A change moves between copies only where the copies align and have the same reference bases. At a position where SMN1 and SMN2 differ, a change on one is a different change on the other.
+- Joint search stops at 10 changes per side within one cluster. Units beyond that are `missed.search_limit` and counted separately.
+
+**Copy second, one to one.** Each reference unit ends in one class:
+
+| Class | Meaning | Detected | Correct copy |
+|---|---|---|---|
+| `correct_copy` | claimed on the copy that carries it | yes | yes |
+| `wrong_copy` | claimed on a copy verified not to carry it | yes | no |
+| `over_placed` | claimed on the right copy and also on one verified not to carry it | yes | no |
+| `placement_unverified` | claimed on another copy where the reference is incomplete | yes | no |
+| `unassigned` | called, copy left open | yes | no |
+| `missed.<reason>` | absent, no_call, unsupported, failed, no_record, unphased, conflict or search_limit | no | no |
+
+`detected` is used when the reference itself does not know the copy. Such units count for detection only.
+
+`over_placed` is stricter than the plan's text. Without it, a method could report every change on both paralogs and score full copy-correct recovery. The plan says equally supported placements stay ambiguous, and this rule applies that to a method's own output. It costs nothing when the extra claim sits where the reference is incomplete.
+
+**Structural variants** first use the same exact comparison. Remaining SVs match one to one under a tolerant rule: same kind (deletion, insertion, inversion, substitution), both ends within 500 bp, size ratio at least 0.7 and sequence similarity at least 0.7. These are the thresholds `tier3/score_vs_truth.py` passes to Truvari. The exact-only result is always printed beside it. An SV call between 30 and 49 bp cannot match a 50 bp event here, unlike in the Tier 3 scoring.
+
+## Measures
+
+| Measure | Numerator / denominator |
+|---|---|
+| Detection | units with any sequence match / all present units |
+| Copy-correct recovery | `correct_copy` / present units with a known copy |
+| Wrong-copy burden | `wrong_copy` / the same denominator, and / definite assignments. A second line adds `over_placed` |
+| Precision | claims on the correct copy / claims the reference can judge, with low and high bounds that count unverified claims as wrong or right |
+| False calls | claims on a verified-absent copy, per donor returned and per callable Mb. Calls within 10 bp on one copy count once |
+| Dose | exact / correct-copy units with a known dose |
+| Counts, structures, star alleles | exact / all resolved specimens, and / called. A failed run stays in the first denominator. Homologs may swap. Tandem order and repeated copies may not |
+| Alternatives | a list that contains the truth is `set_compatible`, never exact |
+| Dosage | absolute deviation per exon block. Whole-count agreement only after a gray zone is set, and never where the assay itself falls in it |
+| Extra calls | claims one arm makes and the other does not: correct, wrong copy, unassigned, contradicted, unresolved, with bounds |
+
+An arm that lacks an endpoint is left out of that endpoint's plan. It does not score zero.
+
+## Uncertainty and decisions
+
+- Intervals resample whole families, keeping both arms of a donor together: percentile method, 10,000 replicates, one fixed seed.
+- If every donor has the same difference, resampling gives an interval of width zero. The code then uses 1 − (α/2)^(1/F) for F families, the largest share of unseen, different families still compatible with the data. For false calls, which have no maximum, it gives no interval.
+- Below the minimum number of families there is no interval, only the estimate with wins, losses and ties.
+- For one yes/no result per independent family, `discordance()` gives the exact paired test and a conservative interval. It is skipped if relatives are present.
+- The primary contrast is the only confirmatory test. Everything else is secondary or exploratory.
+
+"Added value" needs the lower bound of the benefit above its margin and the upper bounds of all three harms at or below their limits: wrong-copy plus over-placed share, false calls per donor, and share of units with no answer.
+
+**Not set yet.** `minimum_families`, `minimum_informative_families`, `benefit_margin`, `wrong_copy_limit`, `false_calls_limit` and `lost_coverage_limit` are null. While any is null, the scorer's decision reads "exploratory: a limit is not set". B09 proposes values from development data and simulation, and Khoa approves them. The simulation must also measure how often the family interval covers the true value at small family counts, because percentile intervals tend to be too narrow there.
+
+## Adjudication plan (for B12)
+
+1. Take all units and claims where the arms disagree, plus random samples of three groups: shared correct calls, units missed by both arms, and callable regions with no call. Fix the strata and sampling probabilities before predictions are opened, and store each packet's probability.
+2. The custodian shuffles the packets and removes the method name, support rank, confidence and cohort.
+3. Two qualified reviewers separately judge three things: is the change present, on which copy, and is the evidence enough. A third reviewer settles disagreements where possible. "Unresolved" is a valid final answer.
+4. The original reference and score do not change. Corrections go in a second, versioned analysis with both denominators.
+5. If only a sample is reviewed, estimates are weighted by the inverse of the sampling probability. That code will be written with B12, once the strata exist.
+
+A review of discovered calls alone can estimate how many are confirmed. It cannot estimate recall.
+
+## Running it
+
+```bash
+python3 pipeline/benchmark/frontier/gene_benchmark/score.py BUNDLE.json REPORT.json LEDGER.jsonl
+python3 pipeline/benchmark/frontier/gene_benchmark/check_results.py BUNDLE.json REPORT.json LEDGER.jsonl
+```
+
+BUNDLE.json has seven parts:
+
+| Part | Content |
+|---|---|
+| `protocol` | `run_id`, `plan` {endpoint: [arms]}, `contrast` ["B+", "A+"], `partition`, `replicate`, `seed`, `bootstrap`, `alpha`, `limits`, optional `gray_zone` {endpoint: half-width around .5} |
+| `cohort` | `specimen_key`, `donor_key`, `family_cluster`, `partition` for everyone, panel donors included |
+| `windows` | `window_key`, `copy_key`, `contig`, `start`, `strand`, `sequence`, `blocks` (ungapped [local start, shared start, length] pieces aligning the homologous copies) |
+| `masks` | `specimen_key`, `endpoint`, `callable_mask_id`, `intervals` [[contig, start, end]] |
+| `reference`, `prediction`, `execution` | `schema.py` rows |
+
+The report has aggregate counts. The ledger and bundle name specimens and stay in the private workspace. Small counts in the report still need disclosure review before release.
+
+The run stops on a family that crosses partitions, two specimens of one donor, a missing or unplanned execution cell, a duplicate key, a reference allele that does not fit the window, a change listed twice on one copy, or a failed run that has predictions. The checker tests every ledger row against the sequences with its own code, recounts the headline numbers and compares the bundle's hash. It does not recheck bootstrap intervals or SV matches made under the tolerant rule.
+
+## Limits of this version
+
+- Phase between separate events (cis or trans) is not scored for small variants. `phase_supported` is always null.
+- One graph replicate is scored per run. A rule for combining replicates must be registered first if graph variability turns out to matter.
+- The 50 bp cluster gap, the limit of 10 changes and the 10 bp false-call gap are provisional choices, not measured values. Check them on development data before the freeze.
+- A hybrid copy has no window of its own unless B02 supplies one. Until then, extra claims on it are unverified.
