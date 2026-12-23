@@ -98,6 +98,26 @@ def test_totals_add_people_and_drop_what_describes_one(tmp_path):
     assert json.loads(text)["readouts"]["build1/k31m2"]["B+"]["reasons"] == {"gene_resolved": 5} and "depth" not in text
 
 
+def test_unknown_share_counts_dropped_partly_unknown_and_joined_records(tmp_path, monkeypatch):
+    """Gene of 100 bases, two haplotypes. A marks two neighbouring records of haplotype 2; B compared it from 60 on."""
+    (tmp_path / "in.fa").write_text(">GRCh38#0#chr5:1000-1400\n" + "ACGT" * 100 + "\n>p#1#c:0-400\n" + "ACGT" * 100 + "\n>p#2#c:0-400\n" + "ACGT" * 100 + "\n")
+    (tmp_path / "genes.tsv").write_text("G1\tchr5\t1100\t1200\t+\nG2\tchr5\t1290\t1390\t+\n")
+    head = "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tp\n"
+    rec = "chr5\t{}\t.\tA\tC\t.\t.\t.\tGT\t{}\n"
+    (tmp_path / "A.vcf").write_text(head + "".join(rec.format(p + 1, g) for p, g in ((1080, "1|0"), (1120, "0|."), (1160, "0|."), (1180, "1|0"))))
+    (tmp_path / "B.vcf").write_text(head + rec.format(1081, "1|0"))
+    (tmp_path / "e.json").write_text(json.dumps({"arms": {a: {"vcf": a + ".vcf"} for a in "AB"}}))
+    ex = {a: pilot.arms.read_export(str(tmp_path / f"{a}.vcf"), "chr5", 1000, 400) for a in "AB"}
+    cov = {"A": None, "B": {("p", "1"): [(0, 400)], ("p", "2"): [(160, 290)]}}
+    monkeypatch.setattr(pilot.arms, "matched", lambda *_: ([], {}, ex, cov))
+    pilot.unknown(str(tmp_path / "in.fa"), str(tmp_path / "e.json"), str(tmp_path / "genes.tsv"), str(tmp_path / "o.json"))
+    r = json.loads((tmp_path / "o.json").read_text())["arms"]
+    assert r["A"]["genes"]["G1"] == {"copies": 2, "copies_dropped": 0, "copies_partly_unknown": 1, "bp": 200, "unknown_bp": 2, "joined_unknown_bp": 41}
+    assert (r["A"]["unknown_share"], r["A"]["joined_unknown_share"]) == (0.005, 0.1025)
+    assert r["B"]["genes"]["G1"]["unknown_bp"] == 60 and r["B"]["genes"]["G2"]["copies_dropped"] == 1
+    assert r["B"]["unknown_share"] == r["B"]["joined_unknown_share"] == 0.4
+
+
 def cut(tmp_path, locus, contig, start=0, end=0):
     """one_hap for one contig, at a locus with this GRCh38 sequence."""
     if subprocess.run(["which", "minimap2"], capture_output=True).returncode:
