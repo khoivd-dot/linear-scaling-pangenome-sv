@@ -5,6 +5,7 @@
 #
 #   smn_paraphase_example.sh WORK
 #
+# Do not run this until the project owner has accepted the full PacBio licence: downloading counts as acceptance.
 # Paraphase's licence covers PacBio data only and asks for confidentiality: keep WORK private and out of Git. HG01175 is
 # the demo sample, so its answer is known here: a software check only, never an accuracy claim.
 set -euo pipefail
