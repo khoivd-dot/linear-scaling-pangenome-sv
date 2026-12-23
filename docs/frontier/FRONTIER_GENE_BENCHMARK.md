@@ -73,7 +73,7 @@ This repository is public. Sample-level labels, calls and identities stay out of
 
 Khoa's rule is that experiments run on their Kaggle notebook or Google Cloud credit. The `run` table accepts only `kaggle`, `gcp` and `local_synthetic` as a backend. Synthetic unit tests also run in the working container and in CI.
 
-Neither service was connected on 2026-12-23. Kaggle comes first because it costs nothing: its [documentation](https://www.kaggle.com/docs/notebooks) lists 4 CPU cores, 30 GB of memory and 12-hour sessions. Those figures came from a search summary and have not been checked in a session. The 22q11.2 jobs ran on 4-core, 16 GB GitHub machines. Whether the pinned PGGB container can run on Kaggle is still open.
+Neither service had been shown to work on 2026-12-23. Kaggle comes first because it costs nothing: its [documentation](https://www.kaggle.com/docs/notebooks) lists 4 CPU cores, 30 GB of memory and 12-hour sessions. Those figures came from a search summary and have not been checked in a session. The 22q11.2 jobs ran on 4-core, 16 GB GitHub machines. Whether the pinned PGGB container can run on Kaggle is still open.
 
 `budget.py` scales the measured 22q11.2 job hours to a planned stage. For a pilot of four development donors, two loci and two graph builds each:
 
@@ -82,9 +82,9 @@ Neither service was connected on 2026-12-23. Kaggle comes first because it costs
 | Compute, with every job run twice to allow for retries | 143 vCPU hours |
 | Kaggle | about 36 session hours, free |
 | Google Cloud, if needed | about $21: $9.37 of compute at $0.0655 per vCPU hour, plus $12 for a 500 GB disk for one week |
-| Proposed ceiling | $50, with 20% held back |
+| Ceiling for the pilot, set by Khoa on 2026-12-23 | $50, with 20% held back |
 
-The unit costs come from another locus, so the first development donor has to be measured before the rest are launched. Arm C, the new readout and the specialist callers have not been measured and are not in the estimate. The compute price is the n2-highmem-16 on-demand rate in us-central1 ($1.048 an hour for 16 vCPUs) from third-party price lists, and the disk price also needs checking against the calculator. No paid run starts until Khoa agrees a ceiling.
+The unit costs come from another locus, so the first development donor has to be measured before the rest are launched. Arm C, the new readout and the specialist callers have not been measured and are not in the estimate. The compute price is the n2-highmem-16 on-demand rate in us-central1 ($1.048 an hour for 16 vCPUs) from third-party price lists, and the disk price also needs checking against the calculator. Anything beyond the pilot needs a new ceiling.
 
 ```bash
 python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2 --graph-replicates 2 \
@@ -114,7 +114,7 @@ None of these has run. Each needs one CPU machine and no graph build.
 | Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | Not started | B10 |
 
-Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. Access to the compute services and an agreed budget are missing.
+Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Working access to the compute services is missing.
 
 ## Changes to the plan
 
