@@ -73,7 +73,7 @@ This repository is public. Sample-level labels, calls and identities stay out of
 
 Khoa's rule is that experiments run on their Kaggle notebook or Google Cloud credit. The `run` table accepts only `kaggle`, `gcp` and `local_synthetic` as a backend. Synthetic unit tests also run in the working container and in CI.
 
-Neither service had been shown to work on 2026-12-23. Kaggle comes first because it costs nothing: its [documentation](https://www.kaggle.com/docs/notebooks) lists 4 CPU cores, 30 GB of memory and 12-hour sessions. Those figures came from a search summary and have not been checked in a session. The 22q11.2 jobs ran on 4-core, 16 GB GitHub machines. Whether the pinned PGGB container can run on Kaggle is still open.
+Google Cloud has worked since 2026-12-23, 13:55 UTC, with a limit of 12 CPUs at once over all regions. Every machine gets a time limit with automatic deletion, and each one is checked afterwards, because a stopped machine keeps its disk. Kaggle has answered every request with "Too many requests", so it is unproven. Its [documentation](https://www.kaggle.com/docs/notebooks) lists 4 CPU cores, 30 GB of memory and 12-hour sessions; those figures came from a search summary. The 22q11.2 jobs ran on 4-core, 16 GB GitHub machines.
 
 `budget.py` scales the measured 22q11.2 job hours to a planned stage. For a pilot of four development donors, two loci and two graph builds each:
 
@@ -81,7 +81,7 @@ Neither service had been shown to work on 2026-12-23. Kaggle comes first because
 |---|---|
 | Compute, with every job run twice to allow for retries | 143 vCPU hours |
 | Kaggle | about 36 session hours, free |
-| Google Cloud, if needed | about $21: $9.37 of compute at $0.0655 per vCPU hour, plus $12 for a 500 GB disk for one week |
+| Google Cloud | about $21: $9.37 of compute at $0.0655 per vCPU hour, plus $12 for a 500 GB disk for one week |
 | Ceiling for the pilot, set by Khoa on 2026-12-23 | $50, with 20% held back |
 
 The two graph builds also supply the rerun noise that B06 needs for its margins. A second sample of reads would cost extra.
@@ -93,9 +93,9 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
     --usd-per-vcpu-hour 0.0655 --fixed-usd 12 --ceiling-usd 50
 ```
 
-### Jobs waiting for a connection
+### Job queue
 
-None of these has run. Each needs one CPU machine. Jobs 1 and 2 are ready as one private notebook, tried only on made-up files; it can also be uploaded to Kaggle and run by hand. Job 7 also needs a graph file, which the saved archives do not hold.
+State on 2026-12-23, 14:08 UTC: jobs 3 and 5 have passed, jobs 1, 2, 4 and 6 are running, and jobs 7 and 8 wait. Job 7 also needs a graph file, which the saved archives do not hold.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -104,9 +104,11 @@ None of these has run. Each needs one CPU machine. Jobs 1 and 2 are ready as one
 | 3 | B01: replay the roster screen in a private notebook, run by the custodian | The aggregate counts equal the kit's `roster_counts.json` |
 | 4 | B02: `anchors.py` (PR 21) in the same private notebook, on the private candidate list and the public HPRC Release 2 checks | It prints counts by first failing reason for SMN and CYP2D6 |
 | 5 | B04: SMNCopyNumberCaller v1.1.2 unit tests, then one public CRAM (14.9 GB, plus 3.3 GB of reference) | The caller's tests pass and the run finishes, with its time and memory recorded |
-| 6 | B05: Cyrius v1.1.1 on one whole-genome GRCh38 CRAM of a development donor | The run finishes and its output parses, with its time and memory recorded |
+| 6 | B05: Cyrius v1.1.1 on the same public CRAM as job 5, a software check only | The run finishes and its output parses, with its time and memory recorded |
 | 7 | B07: arm A's vg, vcfbub and vcfwave step through `arms.py export` | The step runs with the pinned tools and its output passes the audit |
 | 8 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
+
+Job 5 on 2026-12-23: the caller's 37 tests passed, and all 19 fields of its published example (one public 1000 Genomes sample) were reproduced. This checks the installation and says nothing about accuracy. The caller took 13 seconds and the whole job 201, mostly the 18.1 GB download, so more CPUs would save little on further genomes.
 
 ## Synthetic integration (B08)
 
@@ -190,3 +192,4 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B06 | Set harm limits from the mean rerun noise, with a ceiling; above the ceiling they stay open | A noisy pipeline would otherwise earn a looser safety limit |
 | 2026-12-23 | B07 | Choose k on development data together with the repeat lengths at each locus | A repeat longer than k cannot be called, so k decides which variants can be measured |
 | 2026-12-23 | B02 | Count a position as checked only inside Flagger's published mappable regions | Outside them a missing flag means the position was never judged, which is likely in the duplicated SMN block |
+| 2026-12-23 | Khoa | Merge a pull request once its work is checked and confirmed | Khoa's rule of 2026-12-23. The lead merges in order: 24, 21, 22 (squashed), 23, 25, 26. Merging code approves no scoring rule, label or result |
