@@ -64,6 +64,24 @@ A gain above zero is no proof either. It passes this check and is reported with 
 
 If the thresholds step names different rules for the arms, the joint rule decides. The checks are also run with the other rules. If B+ minus A+ is above zero under one and not under another, the gain depends on the setting and the locus is on hold.
 
+## Result at CYP2D6
+
+Read on 23 December 2026, on four test people, after their calls had been checksummed. **Every check passed, so the outcome is "go on".** Four people cannot show a gain, and the reference comes from the same kind of assembly as the panel, so none of this is an accuracy result.
+
+| Joint rule `k51m3`, each build | A+ | B+ | C+ |
+|---|---|---|---|
+| Judged claims | 166 | 167 | 175 |
+| Wrong among them | 0 | 0 | 4 |
+| Mean recovery on the correct copy | 88.7% | 89.3% | 91.5% |
+
+- **Finished:** all cells. **Copies treated as unknown:** none in any arm.
+- **B+ minus A+:** 0.6 points, which is one variant out of 185. With `k51m4` it is 1.1 points, or two variants. Nobody had a loss.
+- **The two builds gave the same calls in every arm.** The graph files differ, but the exports held the same changes. The check passed, yet it gives no estimate of rerun noise, and this zero fills in no margin. C+ uses no graph, so for it the check tests nothing.
+
+**The lead of C+ came from the scorer.** One short stretch of CYP2D7 can be written in several equal ways. The reference, the graph arms and C+ each used another one, and all of them spell the same sequence. The scorer gave the graph arms no credit there and C+ part of it, with a false call. [The matching rule](FRONTIER_GENE_SCORING.md#matching) was changed for that, for every arm alike. Scored again, no arm has a wrong claim, recovery is 93.1%, 93.7% and 93.7%, B+ and C+ are equal, and B+ minus A+ stays at 0.6 points. The checks still all pass, and the choice of the readout rule stays the same. The table keeps the result by the rules written beforehand. The [totals](../results/gene_benchmark/pilot_gate_cyp2d6.json) hold both.
+
+**What this means for the study.** "Go on" says that the comparison works at CYP2D6. It gives little reason to expect a benefit there: the graph arms disagree on one or two variants in 185, the difference is near or below the smallest margin proposed (1 point), and direct alignment does as well as B+. Claude's advice is to keep CYP2D6 descriptive and not to register a benefit claim for it. Khoa decides that.
+
 ## What each outcome means
 
 | Outcome | What it allows |

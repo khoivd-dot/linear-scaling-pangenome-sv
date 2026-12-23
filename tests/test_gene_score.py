@@ -163,17 +163,36 @@ def test_shifted_and_padded_deletion_is_one_event():
     assert classes([t], [call("c", "SMN1", var("SMN1", 107, "AAT", "AT"))]) == {"t": "correct_copy"}
 
 
-def test_split_and_merged_records_match_only_with_known_phase():
+def test_split_and_merged_records_match_with_known_phase_or_as_a_whole():
     mnv = truth("t", "SMN1", var("SMN1", 300, "TCAG", "TGTG"))
     a, b = var("SMN1", 301, "C", "G"), var("SMN1", 302, "A", "T")
     assert classes([mnv], [call("a", "SMN1", a, **on("1")), call("b", "SMN1", b, **on("1"))]) == {"t": "correct_copy"}
-    got = classes([mnv], [call("a", "SMN1", a), call("b", "SMN1", b)])
-    assert got == {"t": "missed.unphased", "a": "unverified_call"}
+    plain = [call("a", "SMN1", a), call("b", "SMN1", b)]
+    assert classes([mnv], plain) == {"t": "correct_copy"}
+    # with another record in the cluster, choosing the two that fit would need their phase
+    assert classes([mnv], plain + [call("c", "SMN1", var("SMN1", 305))]) == {
+        "t": "missed.unphased", "a": "unverified_call", "c": "false_call"}
+    assert classes([mnv], [call("a", "SMN2", var("SMN2", 301, "C", "G")), call("b", "SMN2", var("SMN2", 302, "A", "T"))]) == {
+        "t": "wrong_copy"}
     got = classes([mnv], [call("a", "SMN1", a, **on("1")), call("b", "SMN1", b, **on("2"))])
     assert got == {"t": "missed.no_record", "a": "false_call"}   # in trans it is another haplotype
     # one compound record covers two reference units
     two = [truth("t1", "SMN1", a, **on("1")), truth("t2", "SMN1", b, **on("1"))]
     assert classes(two, [call("c", "SMN1", mnv["variant"])]) == {"t1": "correct_copy", "t2": "correct_copy"}
+
+
+def test_one_haplotype_written_in_two_ways_scores_the_same():
+    """Nine bases lost and the next one changed, or the first one changed and the nine after it lost."""
+    seq = SEQ["SMN1"]
+    at = next(i for i in range(130, 500) if seq[i] == seq[i + 1] != seq[i + 9])
+    new = next(c for c in "ACGT" if c not in (seq[at], seq[at + 9], seq[at + 10]))
+    t = [truth("t1", "SMN1", var("SMN1", at, seq[at:at + 9], ""), **on("1")),
+         truth("t2", "SMN1", var("SMN1", at + 9, seq[at + 9], new), **on("1"))]
+    a = [call("a", "SMN1", t[0]["variant"]), call("b", "SMN1", t[1]["variant"])]
+    b = [call("a", "SMN1", var("SMN1", at, seq[at], new)), call("b", "SMN1", var("SMN1", at + 1, seq[at + 1:at + 10], ""))]
+    assert classes(t, a) == classes(t, b) == {"t1": "correct_copy", "t2": "correct_copy"}
+    rule = {r["equivalence_rule"] for r in run(bundle(t, b))[1] if r["arm"] == "B+"}
+    assert rule == {"whole_cluster"}
 
 
 def test_repeated_records_count_once_and_two_haplotypes_are_dose():
@@ -203,7 +222,9 @@ def test_dense_cluster_is_flagged_not_guessed():
     mnv = SEQ1[200:200 + 3 * n]
     alt = "".join(OTHER[c] if i % 3 == 0 else c for i, c in enumerate(mnv))
     t = truth("t", "SMN1", var("SMN1", 200, mnv, alt))
-    got = classes([t], [call(f"c{a}", "SMN1", var("SMN1", a), **on("1")) for a in ats])
+    calls = [call(f"c{a}", "SMN1", var("SMN1", a), **on("1")) for a in ats]
+    assert classes([t], calls) == {"t": "correct_copy"}      # all of them together, so nothing is guessed
+    got = classes([t], calls + [call("more", "SMN1", var("SMN1", 201), **on("1"))])
     assert got["t"] == "missed.search_limit" and "false_call" not in got.values()
 
 

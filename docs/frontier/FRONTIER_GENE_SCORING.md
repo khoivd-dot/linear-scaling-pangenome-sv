@@ -24,6 +24,7 @@ N*ᵢ* includes events the arm missed, did not call, put on the wrong copy or lo
 **Sequence first.** Calls and reference units are applied to a local window between vetted anchors and compared as sequence. A shifted, padded, split or merged description of the same haplotype is therefore equal. This step tests every homologous copy and ignores which copy the method claims.
 
 - Several records match one unit jointly only if they are known to share a haplotype. If they would match but are unphased, the unit is `missed.unphased` and the calls are unverified.
+- One exception, added on 23 December 2026 after the CYP2D6 pilot was read and before any SMN call existed: when all the records an arm has in a cluster together spell exactly what all the reference units there spell, they match (`whole_cluster`). Nothing is picked out, and records known to lie on different haplotypes are still refused. The readout does not phase, so without this an arm lost credit for writing a haplotype in other pieces than the reference does. The trials on 22q11.2 below were run without it and have to be repeated before the registration.
 - Two different edits that touch the same bases of one haplotype earn no credit (`missed.conflict`, `conflict_call`).
 - A change moves between copies only where the copies align and have the same reference bases. At a position where SMN1 and SMN2 differ, a change on one is a different change on the other.
 - Joint search stops at 6 changes per side within one cluster. Units beyond that are `missed.search_limit` and counted separately.
