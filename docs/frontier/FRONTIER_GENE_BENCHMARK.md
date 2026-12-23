@@ -153,3 +153,4 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B06 | Give detection credit and no copy credit when a method reports a change on both paralogs and only one carries it | Calling everything on both copies would otherwise score full copy-correct recovery |
 | 2026-12-23 | B06 | When every donor shows the same difference, let the interval allow for families not yet seen | Resampling identical values gives an interval of width zero, which would pass a harm limit without real evidence |
 | 2026-12-23 | B06 | Recheck each score report with a separate program | One bug cannot hide in both |
+| 2026-12-23 | B06 | Never count a CYP2D6 diplotype as exact when the tool did not fully resolve it, even if it printed a value | B05 reports that with more than two copies the tools choose the arrangement by convention. Agreement on copies alone is shown beside the exact result |
