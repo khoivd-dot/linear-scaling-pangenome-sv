@@ -31,17 +31,13 @@ GENE2 = dna(5000)                                                  # 1 kb flank,
 GENE1 = edit(snvs(GENE2, *range(50, 950, 40), *range(4050, 4950, 40), 1500), (2000, 1, "C"))
 GENE2 = edit(GENE2, (2000, 1, "T"))
 LEFT, MIDDLE, RIGHT = dna(20000), dna(20000), dna(20000)
+LOCUS = {"contig": "c0", "genes": {"SMN1": (46000, 49000), "SMN2": (21000, 24000)}, "flank": 1000, "inside": 0,
+         "aside": 15000, "marker": 47000, "sides": ((5000, 20000), (50000, 65000))}
 CHR = LEFT + GENE2 + MIDDLE + GENE1 + RIGHT                         # SMN2 at 20000, SMN1 at 45000
 
 
 @pytest.fixture
 def small_world(monkeypatch):
-    monkeypatch.setattr(v, "GENES", {"SMN1": (46000, 49000), "SMN2": (21000, 24000)})
-    monkeypatch.setattr(v, "FLANK", 1000)
-    monkeypatch.setattr(v, "ASIDE", 15000)
-    monkeypatch.setattr(v, "MARKER", 47000)
-    monkeypatch.setattr(v, "SIDES", ((5000, 20000), (50000, 65000)))
-
     def run(contig, starts, **qc):
         """starts: where the 5 kb copies begin on the contig."""
         full = {"c": [(0, len(contig), "")]}
@@ -51,8 +47,8 @@ def small_world(monkeypatch):
         monkeypatch.setattr(v.anchors, "load", lambda d, h: data)
         monkeypatch.setattr(v.anchors, "find", lambda d, h, f: {"fasta": "x"})
         monkeypatch.setattr(v, "fetch", lambda url, c, s, e: (contig if c == "c" else CHR)[s:e])
-        windows = {g: CHR[s - 1000:e + 1000] for g, (s, e) in v.GENES.items()}
-        return v.haplotype("d", 1, 1000, windows, {"SMN1": [(47500, 47600)], "SMN2": []}), windows
+        windows = {g: CHR[s - 1000:e + 1000] for g, (s, e) in LOCUS["genes"].items()}
+        return v.haplotype(LOCUS, "d", 1, 1000, windows, {"SMN1": [(47500, 47600)], "SMN2": []}), windows
     return run
 
 
@@ -81,7 +77,7 @@ def test_variants_are_counted_on_the_named_copy_with_a_reason_for_every_loss(sma
     assert hap["extra"] == 0
     got = [[(d[0], d[3]) for d in c[3]] for c in hap["copies"]]
     assert got == [[(22000, "usable")], [(46500, "usable"), (47550, "repeat"), (48000, "usable"), (48500, "flagged")]]
-    s = v.summary([("p", [hap, hap])] * 5, v.other_gene_bases(windows))
+    s = v.summary(LOCUS["genes"], [("p", [hap, hap])] * 5, v.other_gene_bases(LOCUS, windows))
     n = s["usable_distinct_variants_per_person"]
     assert (n["SMN1"]["median"], n["SMN2"]["median"], n["both"]["median"]) == (2, 1, 3)   # two copies, counted once
     assert n["both_without_partner_bases"]["median"] == 2            # 46500 is the base of the other gene
@@ -122,3 +118,20 @@ def test_spread_hides_very_small_groups():
     assert v.spread([1, 2]) == {"people": 2}
     s = v.spread([0, 1, 30, 99, 100])
     assert (s["none"], s["at_least_30"], s["at_least_100"]) == (1, 3, 1)
+
+
+def test_a_cyp2d_copy_is_named_by_both_ends_and_a_hybrid_adds_no_variants(monkeypatch):
+    locus = {**LOCUS, "genes": {"CYP2D6": (21000, 24000), "CYP2D7": (46000, 49000)}, "marker": None, "sides": ()}
+    hybrid = GENE1[:2500] + GENE2[2500:]                             # 2D7 at the low end (3'), 2D6 at the high end (5')
+    contig = snvs(LEFT + GENE2 + MIDDLE + hybrid + MIDDLE[:9000] + GENE1 + RIGHT, 22000)
+    starts = [20000, 45000, 59000]
+    data = {"lengths": {"c": len(contig)}, "segdups": {}, "gaps": {}, "flagger_hifi": {}, "flagger_ont": {},
+            "nucflag": {}, "mappable_hifi": {"c": [(0, len(contig), "")]}, "mappable_ont": {},
+            "genes": {"CYP2D6": [("c", s + 1000, s + 4000) for s in starts]}}
+    monkeypatch.setattr(v.anchors, "load", lambda d, h: data)
+    monkeypatch.setattr(v.anchors, "find", lambda d, h, f: {"fasta": "x"})
+    monkeypatch.setattr(v, "fetch", lambda url, c, s, e: contig[s:e])
+    windows = {g: CHR[s - 1000:e + 1000] for g, (s, e) in locus["genes"].items()}
+    hap = v.haplotype(locus, "d", 1, 1000, windows, {"CYP2D6": [], "CYP2D7": []})
+    assert [c[0] for c in hap["copies"]] == ["CYP2D6", "CYP2D6::CYP2D7", "CYP2D7"] and hap["extra"] == 0
+    assert [[d[0::3] for d in c[3]] for c in hap["copies"]] == [[(22000, "usable")], [], []]
