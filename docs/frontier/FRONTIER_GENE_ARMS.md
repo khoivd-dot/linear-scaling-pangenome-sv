@@ -145,6 +145,8 @@ Until the first run, a person who failed was to be left out. The B02 task advise
 
 The check of the exports used to compare one strand of each haplotype. In the pilot it also compares what the main chain leaves out (`--both-strands`) and counts it apart. The export check of 22q11.2 above was made without this option; [what the option adds there](#an-open-point-in-the-export-check) is not explained yet, so the pilot's totals need the same care.
 
+**How much of the panel's gene copies each arm leaves open.** `locus_pilot.py unknown` prints this per locus, arm and build, written on 23 December 2026 before any call of the pilot was read. The share is the unknown bases of partly unknown copies plus the full length of dropped copies, divided by haplotypes times gene length on GRCh38, over both genes. It depends on the exports alone, so it is the same for the thresholds and the test people. The two arms do not report gaps in the same way. B has a file of what it compared, so a stretch it left out counts in full. A only marks single records as missing, and the bases between two missing records look known. A second share, `joined_unknown_share`, therefore also counts the bases between neighbouring records that are both unknown. A haplotype that truly lacks a gene is in the count too, and arms may write that differently.
+
 ### Who sets the thresholds
 
 Two separate groups of development people are used. The *thresholds* group chooses the readout's rule. The *test* group is read afterwards with the chosen rule, on both graph builds. Its results give the rerun noise for the margins. Nobody is in both groups or related to someone in the other one.

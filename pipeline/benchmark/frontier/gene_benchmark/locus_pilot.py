@@ -11,6 +11,8 @@
         which wanted k-mers occur in the genome outside the loci and the control windows (job 8)
     locus_pilot.py same A.gfa B.gfa OUT.json                 are two graph builds the same file?
     locus_pilot.py totals DIR OUT.json                       counts over people from the readouts' matched.json files
+    locus_pilot.py unknown IN.fa EXPORTS.json GENES.tsv OUT.json
+        how much of the panel's gene copies each arm leaves open (docs/frontier/FRONTIER_GENE_PILOT_GATE.md)
 
 PEOPLE.tsv: sample, family_cluster, partition, role, reads. role is panel, thresholds or test; partition is panel or
 development. The thresholds people choose the readout's thresholds and are never scored; test people are scored with the
@@ -37,7 +39,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "..", "..")]
-from gene_benchmark import copy_evidence, schema  # noqa: E402
+from gene_benchmark import arms, copy_evidence, schema  # noqa: E402
 from pathwalk_call import revcomp  # noqa: E402
 from pipeline.prepare.project_chunks import write_record  # noqa: E402
 
@@ -394,11 +396,60 @@ def totals(root, out):
         json.dump({"schema_version": schema.SCHEMA_VERSION, "unit": "variant families, summed over people", "readouts": res}, fh, indent=1)
 
 
+def joined(sites, spans):
+    """Unknown record sites of one haplotype, joined over what lies between two that follow each other in the VCF.
+    sites: every record of the export as (start, end), sorted; spans: those that are unknown on this haplotype."""
+    out, run = [], None
+    for a, b in sites:
+        if (a, b) not in spans:
+            run = None
+        elif run:
+            run[1] = max(run[1], b)
+        else:
+            run = [a, b]; out.append(run)
+    return [tuple(x) for x in out]
+
+
+def unknown(source, exports_json, genes_tsv, out):
+    """Per arm, the share of the panel's gene copies that the readout treats as unknown: unknown bases of partly unknown
+    copies plus the full length of dropped ones, over haplotypes times gene length. It depends on the exports alone, so it
+    is the same for everybody read with them. An arm without a coverage file marks only its records, so "joined" also
+    counts the bases between neighbouring records that are both unknown. Totals over the panel, nobody is named."""
+    bad, _, ex, cov = arms.matched(source, exports_json, None)
+    if bad:
+        raise SystemExit(f"FATAL: the arms are not matched: {bad}")
+    chrom, start, R, _ = arms.split_source(arms.read_fasta(source), None)
+    genes = arms.read_genes(genes_tsv, chrom, start, len(R))
+    with open(exports_json) as fh:
+        meta = json.load(fh)["arms"]
+    size = lambda spans: sum(b - a for a, b in spans)  # noqa: E731
+    res = {}
+    for arm, haps in ex.items():
+        with open(os.path.join(os.path.dirname(os.path.abspath(exports_json)), meta[arm]["vcf"])) as fh:
+            sites = sorted((int(f[1]) - 1 - start, int(f[1]) - 1 - start + len(f[3])) for f in (x.split("\t", 4) for x in fh if x[0] != "#"))
+        t = res[arm] = {"genes": {}}
+        for g in genes:
+            n = t["genes"][g.name] = collections.Counter(copies=0, copies_dropped=0, copies_partly_unknown=0, bp=0, unknown_bp=0, joined_unknown_bp=0)
+            for hap, x in haps.items():
+                spans = None if cov[arm] is None else cov[arm].get(hap, [])
+                gaps = copy_evidence.unknown_spans(g, x, spans)
+                silent = {y[:2] for f in ("missing", "unphased", "unusable") for y in x[f]}
+                more = dict(x, missing=x["missing"] + joined(sites, silent))
+                whole = gaps == [[g.start, g.end]]
+                n.update(copies=1, copies_dropped=whole, copies_partly_unknown=bool(gaps) and not whole, bp=g.end - g.start,
+                         unknown_bp=size(gaps), joined_unknown_bp=size(copy_evidence.unknown_spans(g, more, spans)))
+        for k in ("unknown", "joined_unknown"):
+            t[k + "_share"] = round(sum(n[k + "_bp"] for n in t["genes"].values()) / sum(n["bp"] for n in t["genes"].values()), 5)
+    with open(out, "w") as fh:
+        json.dump({"schema_version": schema.SCHEMA_VERSION, "unit": "panel haplotypes times gene copies on GRCh38", "arms": res}, fh, indent=1)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     for cmd, args in (("check", "people haps"), ("tables", "ids out"), ("setup", "locus ref segdups out"), ("fasta", "locus haps ref work out"),
-                      ("rules", "out"), ("same", "a b out"), ("totals", "root out")):
+                      ("rules", "out"), ("same", "a b out"), ("totals", "root out"),
+                      ("unknown", "source exports genes out")):
         p = sub.add_parser(cmd)
         for x in args.split():
             p.add_argument(x, **({"choices": sorted(LOCI)} if x == "locus" else {}))
@@ -417,6 +468,8 @@ def main(argv=None):
         setup(a.locus, a.ref, a.segdups, a.out)
     elif a.cmd == "fasta":
         fasta(a.locus, a.haps, a.ref, a.work, a.out, a.expect)
+    elif a.cmd == "unknown":
+        unknown(a.source, a.exports, a.genes, a.out)
     elif a.cmd == "rules":
         rules(a.out)
     elif a.cmd == "count":
