@@ -370,7 +370,7 @@ def test_only_the_repeat_length_that_was_read_is_called(unit, n, have):
 
 
 def test_a_repeat_longer_than_k_gets_no_call():
-    region, g1, g2, edit, seq = repeat_world("A", 27)   # 27 + 2 bases and one on each side need k = 31
+    region, g1, g2, edit, seq = repeat_world("A", 23)   # 23 + 2 bases and EDGE = 3 on each side need k = 31
     call = lambda d, **kw: by_size(run(export([edit(d)]), sample([seq(d), g1], [g2, g2]), region=region, **kw)[2])[d]  # noqa: E731
     assert call(2) == ("present", "gene_resolved")
     assert call(3) == (None, "repeat_longer_than_k")
@@ -401,3 +401,35 @@ def test_the_longer_allele_decides_between_small_and_structural(size, out):
     new = other(ref[0]) + new[1:-1] + other(ref[-1])
     _, _, rows = run(export([(p, p + size, ref, new)]), sample([G1[:NEAR] + new + G1[NEAR + size:], G1], [G2, G2]))
     assert [(r["value"], r["endpoint"]) for r in rows] == [("present", "smn.sv" if max(size, out) >= 50 else "smn.small_variant")]
+
+
+def test_a_deletion_next_to_a_run_is_not_read_from_a_shorter_run():
+    """TAGG and a run of A: the panel loses GA on SMN1, the donor loses one A of the matching run on SMN2."""
+    g1 = G1[:NEAR] + "CTAGG" + "A" * 14 + "TAC" + G1[NEAR + 22:]
+    g2 = change(g1, *[i for i in PSV if not NEAR <= i < NEAR + 22])
+    region = R[:S1] + g1 + R[S1 + L:S2] + g2 + R[S2 + L:]
+    ga, one = (S1 + NEAR + 3, S1 + NEAR + 6, "GGA", "G"), (S2 + NEAR + 5, S2 + NEAR + 7, "AA", "A")
+    ex = export([ga, one])
+    lost_a, lost_ga = g2[:NEAR + 5] + g2[NEAR + 6:], g1[:NEAR + 4] + g1[NEAR + 6:]
+    present = lambda *s: {len(r["variant"]["ref"]) for r in run(ex, sample(*s), region=region)[2] if r["value"] == "present"}  # noqa: E731
+    assert present([g1, g1], [lost_a, g2]) == {1}
+    assert present([lost_ga, g1], [g2, g2]) == {2}
+
+
+def test_small_alleles_at_one_place_rarely_share_evidence():
+    """Each small change in a stretch with a run, against a donor who has only another one of them."""
+    left, mid, right = rs(60), "CTAGG" + "A" * 12 + "TAC", rs(60)
+    ref, alleles = left + mid + right, {}
+    for p in range(60, 60 + len(mid)):
+        for d in (1, 2, 3):
+            alleles.setdefault(ref[:p] + ref[p + d:], ce.Event(ref[:p], ref[p:p + d], "", ref[p + d:]))
+        for b in "ACGT":
+            alleles.setdefault(ref[:p] + b + ref[p:], ce.Event(ref[:p], "", b, ref[p:]))
+            alleles.setdefault(ref[:p] + b + ref[p + 1:], ce.Event(ref[:p], ref[p], b, ref[p + 1:]))
+    alleles.pop(ref)
+    base, seen, shared = ce.kmers(ref, 31), {h: ce.kmers(h, 31) for h in alleles}, 0
+    for h, ev in alleles.items():
+        own = ce.telling_kmers(ev, 31)[0] - base
+        assert own and own <= seen[h]
+        shared += sum(o != h and bool(own & seen[o]) for o in alleles)
+    assert shared < 0.01 * len(alleles) ** 2   # what is left: C put into a run of A, against an A changed to C there

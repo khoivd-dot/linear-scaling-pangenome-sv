@@ -15,10 +15,13 @@ evidence-only rule, not a calibrated model. It finds only variants the panel rep
 dosage from k-mer depth over a two-copy control, leaving it empty when the depth is not close to a whole number.
 A Rule has no defaults because its values must be chosen on development data and then locked.
 
-Repeats: a k-mer that stops inside a run of A, or any other tandem repeat, fits every longer run too. A variant that
-changes a repeat's length therefore counts only k-mers that cover the whole repeat and one base on each side. When
+Repeats: a k-mer that stops inside a run of A, or any other tandem repeat, fits every longer run too, and one that ends
+at the variant fits other changes at the same place. A variant therefore counts only k-mers that hold EDGE bases beyond
+it on each side, and a variant that changes the length counts only those that also cover any repeat it touches. When
 that is longer than k, the variant gets no call with the reason repeat_longer_than_k; reads that span the repeat do
-not help unless k is raised (up to FLANK). A long allele that is not a repeat, such as a 300-base insertion, is still
+not help unless k is raised (up to FLANK). What remains is a donor allele that is not in the panel and happens to agree
+with a panel allele over the variant and those EDGE bases, such as a C put into a run of A against an A changed to C
+there: it can still be taken for the panel's. A long allele that is not a repeat, such as a 300-base insertion, is still
 called from k-mers that cover part of it, and carries the flag allele_not_spanned: a donor allele that shares part of
 it and is not in the panel can be taken for it.
 """
@@ -38,6 +41,8 @@ from heldout import compose, trim  # noqa: E402
 
 COMP = str.maketrans("ACGTN", "TGCAN")
 FLANK = 200   # bases kept on each side of a variant; k may not exceed it
+EDGE = 3      # bases a k-mer must hold beyond the variant on each side
+UNIT = 6      # longest repeat unit looked for next to a variant that changes the length
 Record = collections.namedtuple("Record", "start ref alts alleles phased gq")   # alleles: index or None per haplotype
 SiteState = collections.namedtuple("SiteState", "state base reason")
 
@@ -147,8 +152,8 @@ class Rule:
     min_markers: int        # k-mers needed for a depth estimate
 
     def __post_init__(self):
-        if not 5 <= self.k <= FLANK or min(self.min_molecules, self.min_ref_molecules, self.min_markers) < 1:
-            raise ValueError(f"k must be from 5 to {FLANK} and the minimum counts at least 1")
+        if not 2 * EDGE + 1 <= self.k <= FLANK or min(self.min_molecules, self.min_ref_molecules, self.min_markers) < 1:
+            raise ValueError(f"k must be from {2 * EDGE + 1} to {FLANK} and the minimum counts at least 1")
         if not (0 <= self.max_conflict < 0.5 and 0 <= self.marker_share <= 1 and 0 <= self.max_copy_gap < 0.5):
             raise ValueError("max_conflict and max_copy_gap must be in [0, 0.5) and marker_share in [0, 1]")
 
@@ -256,23 +261,28 @@ def allele_kmers(event, k, allele):
 def telling_kmers(event, k):
     """(k-mers that tell event.alt from other alleles at the same place, "spanned" | "partial" | "repeat").
 
-    spanned: they cover the whole allele. For a change of length they also cover every place it can slide to in a
-    repeat, and one base beyond. repeat: that does not fit in k, so there are none. partial: the allele itself does
-    not fit in k and is not a repeat, so they cover a part of it."""
+    spanned: they cover the whole allele and EDGE bases on each side, or as many as the flank has. For a change of
+    length they also cover every place it can slide to and any repeat it touches. repeat: that does not fit in k, so
+    there are none. partial: the allele itself does not fit in k and is not a repeat, so they cover a part of it."""
     left, ref, alt, right = (x.upper() for x in (event.left, event.ref, event.alt, event.right))
-    n, edge, lo, hi = abs(len(alt) - len(ref)), int(len(alt) != len(ref)), 0, 0
+    n, lo, hi, slide = abs(len(alt) - len(ref)), 0, 0, 0
     if n:
         s = left + max(ref, alt, key=len) + right
         a, b = len(left), len(s) - len(right)
-        while lo < a and s[a - lo - 1] == s[a - lo - 1 + n]:
-            lo += 1
-        while b + hi < len(s) and s[b + hi] == s[b + hi - n]:
-            hi += 1
+        for unit in {n, *range(1, min(n, UNIT) + 1)}:
+            x = y = 0
+            while x < a and s[a - x - 1] == s[a - x - 1 + unit]:
+                x += 1
+            while b + y < len(s) and s[b + y] == s[b + y - unit]:
+                y += 1
+            lo, hi, slide = max(lo, x), max(hi, y), x + y if unit == n else slide
+        if lo == a or hi == len(right):   # the repeat may go on beyond the sequence that is known
+            return set(), "repeat"
     s = left + alt + right
-    first, last = len(left) - lo - edge, len(left) + len(alt) + hi + edge
-    if first >= 0 and last <= len(s) and last - first <= k:
+    first, last = max(0, len(left) - lo - EDGE), min(len(s), len(left) + len(alt) + hi + EDGE)
+    if last - first <= k:
         return union(kmers(s[i:i + k], k) for i in range(max(0, last - k), min(first, len(s) - k) + 1)), "spanned"
-    if len(alt) + 2 * edge <= k or n and lo + hi >= n or any(alt[u:] == alt[:-u] for u in range(1, len(alt) // 2 + 1)):
+    if len(alt) + 2 * EDGE <= k or n and slide >= n or any(alt[u:] == alt[:-u] for u in range(1, len(alt) // 2 + 1)):
         return set(), "repeat"
     return allele_kmers(event, k, alt), "partial"
 
