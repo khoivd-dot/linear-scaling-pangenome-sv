@@ -61,3 +61,40 @@ def test_paths_and_shared_calls_are_counted(tmp_path):
     (tmp_path / "new.vcf").write_text(head + row(105, "A", "T", "1|0") + row(107, "G", "C", "0|1"))
     got = q.compare(source, tmp_path / "old.vcf", tmp_path / "new.vcf")
     assert (got["saved"], got["new"], got["shared"], got["identical_files"]) == (2, 2, 1, False)
+
+
+def test_a_change_written_at_another_place_in_a_repeat_is_the_same_change():
+    R = "GGCAAAATTG"
+    assert q.left_aligned(R, (6, 8, "AT", "T")) == q.left_aligned(R, (2, 4, "CA", "C")) == (3, 4, "")
+    assert q.left_aligned(R, (6, 7, "A", "AA")) == q.left_aligned(R, (2, 3, "C", "CA")) == (3, 3, "A")
+    assert q.left_aligned(R, (6, 7, "A", "G")) == (6, 7, "G")
+
+
+def test_rebuild_counts_changes_by_zone_without_names(tmp_path):
+    import random
+    rnd = random.Random(4)
+    ref = "".join(rnd.choice("ACGT") for _ in range(3000))
+    hap = lambda *at: "".join("ACGT"[("ACGT".index(b) + 1) % 4] if i in at else b for i, b in enumerate(ref))  # noqa: E731
+    one, two = hap(500, 1500, 2500), hap(1500)
+    source = tmp_path / "s.fa"
+    source.write_text(f">GRCh38#0#chr22:1000-4000\n{ref}\n>S1#1#c:0-3000\n{one}\n>S1#2#c:0-3000\n{two}\n")
+    head = "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n"
+    row = {i: f"chr22\t{1001 + i}\t.\t{ref[i]}\t{one[i]}\t60\tPASS\t.\tGT\t{gt}\n" for i, gt in ((500, "1|0"), (1500, "1|1"), (2500, "1|0"))}
+    saved, new = tmp_path / "saved", tmp_path / "new"
+    saved.mkdir(); new.mkdir()
+    for f, keep in ((saved / "deconstruct.vcf", (500, 1500)), (new / "A.vcf", (500, 1500, 2500)),
+                    (saved / "pathwalk.vcf", (500, 1500, 2500)), (new / "B.vcf", (500, 1500, 2500))):
+        f.write_text(head + "".join(row[i] for i in keep))
+    (new / "reconstruct_rows.tsv").write_text("arm\tsample\thap\tstart0\tend0\treason\nB\tS1\t1\t2400\t2600\taltered\n"
+                                              "B\tS1\t1\t1400\t1500\tgenotype_missing\nB\tS1\t1\t3400\t3500\tmatches_source\n")
+    (tmp_path / "sd.bed").write_text("chr22\t3400\t3600\nchr22\t2450\t2550\nchr9\t1\t9999\n")
+    got = q.rebuild(source, saved, new, tmp_path / "sd.bed")
+    a = got["calls_as_written"]["A"]
+    assert a == got["calls_left_aligned"]["A"] and a["all"] == {"saved": 3, "new": 4, "shared": 3, "share": 0.75}
+    assert a["sd_interior"] == {"saved": 2, "new": 3, "shared": 2, "share": 0.6667} and a["non_sd"]["share"] == 1.0
+    assert got["calls_as_written"]["B"]["all"]["share"] == 1.0
+    assert got["segments"]["status_saved_then_new"]["A overlaps_sd"] == {"misrepresented|verified": 1, "verified|verified": 2}
+    assert got["segments"]["source_differs"] == 4
+    assert got["new_build_not_verified_by_zone"] == {"B": {"overlaps_sd": {"misrepresented reference_bp": 200, "misrepresented segments": 1},
+                                                          "non_sd": {"unresolved reference_bp": 100, "unresolved segments": 1}}}
+    assert (got["region_bp"], got["region_bp_in_segdups"]) == (3000, 300) and "S1" not in str(got)
