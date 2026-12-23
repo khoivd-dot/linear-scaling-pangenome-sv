@@ -154,6 +154,8 @@ def check(bundle, report, ledger):
                 arm = out["arms"][a]
                 same(f"{e} {a} detection", frac(sum(r["class"] in FOUND for r in pos), len(pos)), arm["detection"]["value"])
                 same(f"{e} {a} copy-correct", frac(n["correct_copy"], len(own)), arm["copy_correct"]["value"])
+                same(f"{e} {a} copy-correct, lenient", frac(n["correct_copy"] + n["over_placed"], len(own)),
+                     arm["copy_correct_lenient"]["value"])
                 same(f"{e} {a} wrong copy", frac(n["wrong_copy"], len(own)), arm["wrong_copy"]["value"])
                 same(f"{e} {a} false calls", sum(r["class"] == "false_call" for r in rows), arm["false_calls"]["calls"])
                 if collections.Counter(r["class"] for r in rows) != collections.Counter(arm["classes"]):

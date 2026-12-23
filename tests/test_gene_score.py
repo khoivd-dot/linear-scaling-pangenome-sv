@@ -260,6 +260,9 @@ def test_calling_every_copy_earns_no_copy_credit():
     both = [call("a", "SMN1", var("SMN1", 200)), call("b", "SMN2", var("SMN2", 200))]
     one = [truth("t1", "SMN1", var("SMN1", 200))]
     assert classes(one, both) == {"t1": "over_placed", "b": "false_call"}
+    arm = run(bundle(one, both))[0]["endpoints"][E]
+    assert (arm["arms"]["B+"]["copy_correct"]["value"], arm["arms"]["B+"]["copy_correct_lenient"]["value"]) == (0, 1)
+    assert (arm["contrast"]["effect"]["estimate"], arm["contrast"]["effect_lenient"]["estimate"]) == (0, 1)
     two = one + [truth("t2", "SMN2", var("SMN2", 200))]
     assert classes(two, both) == {"t1": "correct_copy", "t2": "correct_copy"}
     assert classes(two, both[:1]) == {"t1": "correct_copy", "t2": "missed.no_record"}

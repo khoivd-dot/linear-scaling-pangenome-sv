@@ -2,7 +2,7 @@
 
 Status: **draft, not frozen.** The rules below are implemented and tested on invented data. No human variant call has been scored. They freeze when Khoa approves them, before any calibration or final label is opened. After that, changes go in a Deviations section.
 
-Code, in `pipeline/benchmark/frontier/gene_benchmark/`: `match.py` compares calls with the reference, `score.py` counts and estimates, `check_results.py` rechecks a finished report without using either. Row formats and the names of arms and endpoints are in `schema.py`. Tests: `tests/test_gene_score.py`.
+Code, in `pipeline/benchmark/frontier/gene_benchmark/`: `match.py` compares calls with the reference, `score.py` counts and estimates, `check_results.py` rechecks a finished report without using either, `calibrate.py` measures on development data what the open rules need. Row formats and the names of arms and endpoints are in `schema.py`. Tests: `tests/test_gene_score.py`, `tests/test_gene_calibrate.py`.
 
 ## Primary question
 
@@ -41,7 +41,7 @@ N*ᵢ* includes events the arm missed, did not call, put on the wrong copy or lo
 
 `detected` is used when the reference itself does not know the copy. Such units count for detection only.
 
-`over_placed` is stricter than the plan's text. Without it, a method could report every change on both paralogs and score full copy-correct recovery. The plan says equally supported placements stay ambiguous, and this rule applies that to a method's own output. It costs nothing when the extra claim sits where the reference is incomplete.
+`over_placed` is stricter than the plan's text. Without it, a method could report every change on both paralogs and score full copy-correct recovery. The plan says equally supported placements stay ambiguous, and this rule applies that to a method's own output. It costs nothing when the extra claim sits where the reference is incomplete. The report also prints the lenient result, where `over_placed` counts as correct (`copy_correct_lenient`, `effect_lenient`). No decision uses it.
 
 **Structural variants** first use the same exact comparison. Remaining SVs match one to one under a tolerant rule: same kind (deletion, insertion, inversion, substitution), both ends within 500 bp, size ratio at least 0.7 and sequence similarity at least 0.7. These are the thresholds `tier3/score_vs_truth.py` passes to Truvari. The exact-only result is always printed beside it. An SV call between 30 and 49 bp cannot match a 50 bp event here, unlike in the Tier 3 scoring.
 
@@ -75,7 +75,31 @@ An arm that lacks an endpoint is left out of that endpoint's plan. It does not s
 
 "Added value" needs the lower bound of the benefit above its margin and the upper bounds of all three harms at or below their limits: wrong-copy plus over-placed share, false calls per donor, and share of units with no answer.
 
-**Not set yet.** `minimum_families`, `minimum_informative_families`, `benefit_margin`, `wrong_copy_limit`, `false_calls_limit` and `lost_coverage_limit` are null. While any is null, the scorer's decision reads "exploratory: a limit is not set". B09 proposes values from development data and simulation, and Khoa approves them. The simulation must also measure how often the family interval covers the true value at small family counts, because percentile intervals tend to be too narrow there.
+**Not set yet.** `minimum_families`, `minimum_informative_families`, `benefit_margin`, `wrong_copy_limit`, `false_calls_limit` and `lost_coverage_limit` are null. While any is null, the scorer's decision reads "exploratory: a limit is not set". The next section says how each gets its value.
+
+## How the open rules are chosen
+
+On 2026-12-23 Khoa asked for these rules to come from real data. The selection rules below were written the same day, before `calibrate.py` was run on any real call. The cutoffs in them (0.1%, 0.5%, 95%, 93%, 80%, one half) are Claude's proposals. Khoa approves them together with the resulting values.
+
+Only development people are used. The values are fixed before any calibration or final label is opened. If the data cannot settle a rule, it stays open and the comparison stays exploratory.
+
+| Open rule | Real data it needs | How the value follows |
+|---|---|---|
+| Cluster gap (now 50 bp) | calls and phased truth of development people | the smallest of 10, 20, 50, 100 and 200 bp whose number of matched units is within 0.1% of all units of the best one |
+| Changes per joint search (now 10) | the same | the smallest of 6, 8, 10 and 12 that leaves at most 0.5% of units as `missed.search_limit`. If none does, the search itself has to change |
+| False-call gap (now 10 bp) | the same | 10 bp stays if the arm with more false calls is the same at 0, 10, 30 and 50 bp. Otherwise false calls are reported at all four gaps and decide nothing |
+| `over_placed` counts as wrong | SMN and CYP2D6 development calls, with raw-read review of up to 100 randomly drawn `over_placed` units | the strict rule stays if the review confirms that the extra copy lacks the change in at least 95% of the units it can settle. Otherwise the reference is not good enough to say so, and these units become `placement_unverified` |
+| `benefit_margin` | A+ and B+ run again on the same development donors, with a second graph build or a second sample of reads | the larger of 0.01 and the rerun noise. 0.01 is the smallest gain that counted in the pre-registered 22q11.2 tests, there on F1 |
+| `wrong_copy_limit`, `lost_coverage_limit` | the same reruns | the larger of 0.01 and the rerun noise of that measure |
+| `false_calls_limit` | the same reruns | the larger of 0.1 calls per donor and the rerun noise |
+| `minimum_informative_families` | paired results of SMN development donors with at least one eligible event | the smallest number of families from which the 95% interval holds the true mean in at least 93% of simulated studies, and at which 80% of studies clear the benefit margin when the true gain is half the development gain |
+| `minimum_families` | paired harms of all development donors | the smallest number from which each harm interval reaches the same 93% |
+
+Rerun noise is the upper 95% bound, over families, of the mean absolute change in the measure when nothing but the graph build or the read sample changes. A second genotyping run on the same input is not a rerun in this sense: the two archived path-walk call files of the one person checked are byte-identical.
+
+If the minimum number of families is larger than the number B01 finds eligible, the primary comparison is reported as exploratory. The number is not lowered to fit.
+
+**What 22q11.2 can settle now.** `calibrate_22q.sh` runs the first three rows on the archived Test 2 calls of ten HPRC people and their phased assembly truth. It also runs the family simulation on their recall inside segmental duplications, as a trial of the interval. These people and their results have been seen before, so they are development data only. The region has no SMN or CYP2D6 copy to assign, so it says nothing about `over_placed` or about the size of any margin. The three matching constants are checked again on SMN development calls before the freeze.
 
 ## Adjudication plan (for B12)
 
@@ -113,5 +137,6 @@ The run stops on a family that crosses partitions, two specimens of one donor, a
 
 - Phase between separate events (cis or trans) is not scored for small variants. `phase_supported` is always null.
 - One graph replicate is scored per run. A rule for combining replicates must be registered first if graph variability turns out to matter.
-- The 50 bp cluster gap, the limit of 10 changes and the 10 bp false-call gap are provisional choices, not measured values. Check them on development data before the freeze.
+- The 50 bp cluster gap, the limit of 10 changes and the 10 bp false-call gap are provisional choices, not measured values.
+- `calibrate.py` covers the matching constants and the family simulation. The rerun-noise calculation will be written when the first reruns exist.
 - A hybrid copy has no window of its own unless B02 supplies one. Until then, extra claims on it are unverified.

@@ -30,6 +30,7 @@ from gene_benchmark.match import must  # noqa: E402
 LIMITS = ("minimum_families", "minimum_informative_families", "benefit_margin", "wrong_copy_limit",
           "false_calls_limit", "lost_coverage_limit")
 CORRECT = ("correct_copy",)
+LENIENT = ("correct_copy", "over_placed")   # shown beside the strict rule, never used for a decision
 DEFINITE = ("correct_copy", "wrong_copy", "over_placed", "placement_unverified")
 # what a positive claim turned out to be
 CLAIM = {"correct_copy": "correct", "over_placed": "correct", "wrong_copy": "wrong_copy", "unassigned": "unassigned",
@@ -207,6 +208,7 @@ def event_table(rows, refs, donors, returned, bp):
         "classes": dict(sorted(n.items())),
         "detection": rate(found, len(pos)),
         "copy_correct": rate(own["correct_copy"], copy),
+        "copy_correct_lenient": rate(sum(own[c] for c in LENIENT), copy),
         "wrong_copy": rate(own["wrong_copy"], copy),
         "wrong_or_over_placed": rate(own["wrong_copy"] + own["over_placed"], copy),
         "wrong_of_definite": rate(own["wrong_copy"], sum(own[c] for c in DEFINITE)),
@@ -302,7 +304,8 @@ def contrast_events(b, e, ledger, refs, scored, status, x, y):
                                  else f"{y}_only" if c[y] in CORRECT else "neither_correct" for c in pos.values())
     return {"contrast": [x, y], "events": len(pos), "paired": dict(sorted(paired.items())),
             "transitions": dict(sorted(collections.Counter(f"{v[y]} -> {v[x]}" for v in cls.values()).items())),
-            "effect": effect, "pooled": {x: pooled[0], y: pooled[1]}, "harms": harms, "gates": gates, "decision": decision}
+            "effect": effect, "effect_lenient": cluster_mean(diff(lambda c: c in LENIENT), *args, bound=1),
+            "pooled": {x: pooled[0], y: pooled[1]}, "harms": harms, "gates": gates, "decision": decision}
 
 
 def event_kind(v):
