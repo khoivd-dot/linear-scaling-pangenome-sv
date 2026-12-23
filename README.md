@@ -1,6 +1,6 @@
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-642%20passed%2C%208%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-646%20passed%2C%208%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -151,7 +151,7 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run the 650 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
+make test            # Run the 654 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -420,11 +420,11 @@ flowchart LR
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 650 pytest tests |
+| `tests/` | 654 pytest tests |
 
 ## Current state
 
-`python3 -m pytest -q` reports 642 passed, 8 skipped (2026-12-23, cloud container with pysam and mappy installed; two skips need samtools and six need minimap2). Without pysam and mappy, 546 pass and 32 skip.
+`python3 -m pytest -q` reports 646 passed, 8 skipped (2026-12-23, cloud container with pysam and mappy installed; two skips need samtools and six need minimap2). Without pysam and mappy, 550 pass and 32 skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
