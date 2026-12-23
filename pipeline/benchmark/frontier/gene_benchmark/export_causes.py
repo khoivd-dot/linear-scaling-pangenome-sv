@@ -163,7 +163,7 @@ def windows(R, H, exports, covered, genes):
         return memo[alt]
     for a in exports:
         wrong, holds, dropped, per = collections.defaultdict(list), collections.defaultdict(count), count(), count()
-        mostly, strands = count(), count()
+        mostly, strands, lost = count(), count(), 0
         for h, x in exports[a].items():
             spans, given = None if covered[a] is None else covered[a].get(h, []), 0
             extra = [y for c in x["calls"] for y in inserted(c[3])]
@@ -179,17 +179,19 @@ def windows(R, H, exports, covered, genes):
                            "a_record_deletes_it")
                     dropped[f"{why}, {also}"] += 1
                     continue
-                given += 1
-                if sum(q - p for p, q in gaps) > (g.end - g.start) / 2:
+                if sum(q - p for p, q in gaps) > (g.end - g.start) / 2:   # not counted as given (B06's rule for A-keep)
                     mostly[also] += 1
                     continue
+                given += 1
                 d, i = nearest(spell(R, g, x, gaps), H[h][0], have[h])
                 wrong[g.name].append(d)
                 holds[g.name]["no copy" if i is None else names[h][i]] += 1
+            lost += max(0, len(have[h]) - given)
             per[f"assembly has {len(have[h])}, windows give {given}, inserted sequence holds {len(extra)}"] += 1
         res["windows"][a] = {**{n: spread(v) for n, v in wrong.items()}, "window_holds_copy_named": {n: dict(v) for n, v in holds.items()},
                              "dropped_windows": dict(dropped), "kept_windows_more_than_half_unknown": dict(mostly),
-                             "copies_in_inserted_sequence_by_strand": dict(strands), "copies_per_haplotype": dict(per)}
+                             "copies_in_inserted_sequence_by_strand": dict(strands), "copies_per_haplotype": dict(per),
+                             "assembled_copies_lost": lost}
     return res
 
 

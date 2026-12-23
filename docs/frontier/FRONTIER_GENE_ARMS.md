@@ -164,11 +164,11 @@ These figures are for the first SMN graph. They come from a script that was not 
 | Arm | Share left open | Windows given, of 80 | Haplotypes with one copy that are given two | Windows without a wrong known base | Wrong known bases in all windows |
 |---|---|---|---|---|---|
 | A | 0.02% | 80 | 9 of 9 | 4 | 1,764 |
-| B | 20.0% | 65 | 0 | 43 | 65 |
+| B | 20.0% | 64 | 0 | 43 | 65 |
 | C | 40.0% | 48 | 0 | 48 | 0 |
-| D | 20.0% | 65 | 0 | 64 | 0 |
+| D | 20.0% | 64 | 0 | 64 | 0 |
 
-A wrong base is a difference from the nearest gene copy of the same haplotype, with unknown bases left out. For comparison, plain GRCh38 has 3,283 in the 80 windows. One window of B and D has only 281 known bases and could not be scored, so 64 of their 65 windows have a count. C and D come from the assemblies they are checked against, so their zeros are no evidence of accuracy.
+A wrong base is a difference from the nearest gene copy of the same haplotype, with unknown bases left out. For comparison, plain GRCh38 has 3,283 in the 80 windows. A window counts as given when at least half of its bases are known. One more window of B and D has only 281 known bases, so it is left out here, although the readout does not drop it. C and D come from the assemblies they are checked against, so their zeros are no evidence of accuracy.
 
 **What causes B's share.** B drops 15 windows. In each of them one record deletes the gene.
 
@@ -185,7 +185,7 @@ The place of the inverted copies was read from D's export: 7 haplotypes have an 
 
 [`arm_a_deletions.py`](../../pipeline/benchmark/frontier/gene_benchmark/arm_a_deletions.py) will answer both points on the saved graphs. It also writes a side version of A, called A-keep, which adds the removed sites at which a haplotype loses a gene. A-keep never replaces A. B06 has added a rule for it to [the gate](FRONTIER_GENE_PILOT_GATE.md).
 
-*When A-keep counts as a fair comparison* (set by B06 on 23 December 2026, before the job that makes A-keep ran, and after the shares above were known). A raw site can span both genes. The readout then treats both windows as unknown, and A-keep loses a real copy together with the missing one. That would make B look better than it is. So A-keep is used only if at most 5% of the gene copies that the assemblies really hold are left unknown, on both graph builds. For each haplotype, the copies lost are its assembled copies minus the windows given, and never less than zero. Above 5%, the large sites have to be split first, and the SMN test people are not read until then.
+*When A-keep counts as a fair comparison* (set by B06 on 23 December 2026, before the job that makes A-keep ran, and after the shares above were known). A raw site can span both genes. The readout then treats both windows as unknown, and A-keep loses a real copy together with the missing one. That would make B look better than it is. So A-keep is used only if at most 5% of the gene copies that the assemblies really hold are left unknown, on both graph builds. For each haplotype, the copies lost are its assembled copies minus the windows given, and never less than zero. A window counts as given when at least half of its bases are known. Above 5%, the large sites have to be split first, and the SMN test people are not read until then.
 
 **C's share.** C compared only sequence that aligns uniquely enough, and 32 windows lie outside that. This is how C works.
 
