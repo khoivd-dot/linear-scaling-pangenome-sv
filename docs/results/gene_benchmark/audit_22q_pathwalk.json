@@ -1,0 +1,98 @@
+{
+ "settings": {
+  "gap": 31,
+  "max_missing": 1.0
+ },
+ "input": {
+  "records": 29723,
+  "usable_alt": 232699,
+  "contigs": 1
+ },
+ "panel": {
+  "schema_version": 1,
+  "unit": "one call on one carrier haplotype",
+  "carrier_applications": 232699,
+  "dispositions": {
+   "in_alt_allele": 228742,
+   "composes_to_reference": 0,
+   "skipped_overlap": 3957,
+   "haplotype_masked_missing": 0,
+   "bubble_dropped_missing": 0
+  },
+  "skipped_by_kind": {
+   "identical_duplicate": 0,
+   "shared_padding_only": 2842,
+   "same_interval": 324,
+   "nested": 749,
+   "partial_overlap": 42
+  },
+  "by": {
+   "missingness": {
+    "complete": {
+     "in_alt_allele": 228742,
+     "skipped_overlap": 3957
+    }
+   },
+   "span_zone": {
+    "non_sd": {
+     "in_alt_allele": 103289,
+     "skipped_overlap": 928
+    },
+    "sd_boundary": {
+     "in_alt_allele": 12
+    },
+    "sd_interior": {
+     "in_alt_allele": 125441,
+     "skipped_overlap": 3029
+    }
+   },
+   "start_position_zone": {
+    "other": {
+     "in_alt_allele": 103275,
+     "skipped_overlap": 928
+    },
+    "sd": {
+     "in_alt_allele": 125467,
+     "skipped_overlap": 3029
+    }
+   },
+   "variant_class": {
+    "complex": {
+     "in_alt_allele": 21
+    },
+    "deletion": {
+     "in_alt_allele": 19884,
+     "skipped_overlap": 1534
+    },
+    "insertion": {
+     "in_alt_allele": 20712,
+     "skipped_overlap": 1205
+    },
+    "mnv": {
+     "in_alt_allele": 6
+    },
+    "snv": {
+     "in_alt_allele": 186282,
+     "skipped_overlap": 954
+    },
+    "sv": {
+     "in_alt_allele": 1837,
+     "skipped_overlap": 264
+    }
+   }
+  },
+  "denominators": {
+   "distinct_calls": 29723,
+   "distinct_calls_skipped": 691,
+   "bubbles": 14870,
+   "bubbles_with_skips": 226,
+   "bubbles_dropped_missing": 0,
+   "bubbles_without_alt": 0,
+   "haplotypes": 40,
+   "haplotypes_with_skips": 40,
+   "haplotype_bubbles_with_calls": 160277,
+   "haplotype_bubbles_with_skips": 2606
+  },
+  "alt_alleles_with_several_encodings": 10
+ }
+}

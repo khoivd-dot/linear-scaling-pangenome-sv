@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-23, 14:08 UTC: jobs 3 and 5 have passed, jobs 1, 2, 4 and 6 are running, and jobs 7 and 8 wait. Job 7 also needs a graph file, which the saved archives do not hold.
+State on 2026-12-23, 14:20 UTC: jobs 1, 3, 5 and 6 have passed, job 2 is running again in part, job 4 is running, and jobs 7 and 8 wait. Job 7 also needs a graph file, which the saved archives do not hold. Jobs 1, 2, 5 and 6 used about 25 machine minutes, which I estimate at under $0.20; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -108,7 +108,19 @@ State on 2026-12-23, 14:08 UTC: jobs 3 and 5 have passed, jobs 1, 2, 4 and 6 are
 | 7 | B07: arm A's vg, vcfbub and vcfwave step through `arms.py export` | The step runs with the pinned tools and its output passes the audit |
 | 8 | B07: genome-wide k-mer count for the copy-evidence check | A count file exists for the pinned reference, with its digest and settings recorded |
 
-Job 5 on 2026-12-23: the caller's 37 tests passed, and all 19 fields of its published example (one public 1000 Genomes sample) were reproduced. This checks the installation and says nothing about accuracy. The caller took 13 seconds and the whole job 201, mostly the 18.1 GB download, so more CPUs would save little on further genomes.
+#### Results of the first jobs
+
+**Job 1, export audit.** Both panels were reproduced byte for byte. Counting each call once per haplotype that carries it, path-walk skips 3,957 of 232,699 calls (1.7%) when the panel is built; deconstruct skips none. Of the skipped calls, 2,842 (72%) overlap an earlier call only in shared padding bases, so the changes themselves do not overlap. The skips touch all 40 haplotypes, and 3,029 of them lie inside segmental duplications. Deconstruct instead loses 14,975 of 216,257 calls (6.9%) to missing genotypes. Files: [`audit_22q_pathwalk.json`](../results/gene_benchmark/audit_22q_pathwalk.json), [`audit_22q_deconstruct.json`](../results/gene_benchmark/audit_22q_deconstruct.json).
+
+**Job 2, scoring calibration.** On ten people already used in the project, the rules written down beforehand pick a cluster gap of 10 bp (it was 50), at most 8 changes per joint search (it was 10) and a false-call gap of 10 bp (unchanged). B06 records these in PR 27.
+
+The same job simulated how many families a study needs. B06 then found that the simulation drew the two arms' errors independently, although both arms use the same reads, so it understates the chance of a clear answer. Its family numbers are not used. PR 27 corrects it, and that part is running again.
+
+**Job 5, SMNCopyNumberCaller.** The caller's 37 tests passed, and all 19 fields of its published example (one public 1000 Genomes sample) were reproduced. The caller took 13 seconds and the whole job 201, mostly the 18.1 GB download, so more CPUs would save little on further genomes.
+
+**Job 6, Cyrius.** Its 22 tests passed. On the same sample it ran in 33 seconds of wall time (95 CPU seconds, 0.6 GB), its output had every expected field, and a second run was identical.
+
+Jobs 5 and 6 check the installation and say nothing about accuracy.
 
 ## Synthetic integration (B08)
 
@@ -125,7 +137,7 @@ On 2026-12-23 the branches of PRs 21 to 26 were merged in a local test branch, w
 
 In 400 random invented donors, weighted towards repeats, no run stopped. The matcher counted 684 of 944 planted changes on the correct copy, 107 without a copy and 150 with no record. The readout only reports changes the panel has. There were 4 false calls at first, 2 after `f1aedb4` and none after `f65f09f`. B07 chose the three bases while looking at these donors, then ran two other random sets: false calls went from 1 and 2 to 0, and each set lost two correct calls. A donor allele that the panel lacks can still be taken for a panel allele it matches over those bases.
 
-The integration tests are skipped until every module is on one branch. They all pass on the merged tree of 13:35 UTC.
+All six pull requests were merged to `main` on 2026-12-23, in the order 24, 21, 22, 23, 25, 26. The merged tree gave 586 passed and 2 skipped.
 
 ## Protocol skeleton
 
@@ -133,14 +145,14 @@ The integration tests are skipped until every module is on one branch. They all 
 |---|---|---|
 | Primary question: correctly assigned recovery of paralog-resolved SMN small variants, B+ minus A+, mean of within-donor differences | Proposed | B09 |
 | Eligible donors, family groups, partitions | Open | B01 |
-| Reference evidence and callable masks | Rules drafted in PR 21, thresholds open, no label opened | B02 |
-| Matching and scoring rules | Drafted; open values to be chosen from development data by rules in PR 25 | B06 |
+| Reference evidence and callable masks | [Rules drafted](FRONTIER_GENE_REFERENCE.md), thresholds open, no label opened | B02 |
+| Matching and scoring rules | [Drafted](FRONTIER_GENE_SCORING.md); calibration has run on 22q11.2 data, adoption is open | B06 |
 | Copy-evidence rule and its threshold | Open | B07, on development data only |
 | Specialist versions, licences and required inputs | In progress | B04, B05 |
 | Benefit margin, harm limits, minimum families | Open; blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | Not started | B10 |
 
-Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Working access to the compute services is missing.
+Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. What is still missing is the number of families needed and a count of usable variants per donor. Together they decide whether the primary question can be answered.
 
 ## Changes to the plan
 
@@ -193,3 +205,5 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B07 | Choose k on development data together with the repeat lengths at each locus | A repeat longer than k cannot be called, so k decides which variants can be measured |
 | 2026-12-23 | B02 | Count a position as checked only inside Flagger's published mappable regions | Outside them a missing flag means the position was never judged, which is likely in the duplicated SMN block |
 | 2026-12-23 | Khoa | Merge a pull request once its work is checked and confirmed | Khoa's rule of 2026-12-23. The lead merges in order: 24, 21, 22 (squashed), 23, 25, 26. Merging code approves no scoring rule, label or result |
+| 2026-12-23 | B00 | Count the usable SMN variants per donor before building any pilot graph | SMN1 and SMN2 are small, and too few variants per donor would leave the primary question unanswered however many graphs are built |
+| 2026-12-23 | B06 | Simulate the number of families from the events on which the two arms really disagree | Independent errors understate power for two methods run on the same reads |
