@@ -1,0 +1,65 @@
+# Gene benchmark: what each arm's export keeps (B03 and B07)
+
+Results of 2026-12-23 on the 22q11.2 development graph (chr22:18.6-21.5 Mb, 40 assembled haplotypes from 20 panel donors). The question is narrow: does the variant file an arm writes still spell the assemblies it was made from? No held-out donor, read or genotype is involved, and nothing here is an accuracy result for SMN1/SMN2 or CYP2D6.
+
+The code is [`arms.py`](../../pipeline/benchmark/frontier/gene_benchmark/arms.py), run by [`arms_22q.sh`](../../pipeline/benchmark/frontier/gene_benchmark/arms_22q.sh) on Google Cloud. All totals are in [`arms_22q.json`](../results/gene_benchmark/arms_22q.json) and [`rebuild_22q.json`](../results/gene_benchmark/rebuild_22q.json). The graph and the exports hold individual calls and stay in private storage.
+
+## The arms
+
+| Arm | How the variants are made | Uses the graph |
+|---|---|---|
+| A | `vg deconstruct`, vcfbub, vcfwave | Yes |
+| B | Path-walk with its historical defaults | Yes |
+| C | Each assembly aligned directly to GRCh38 with minimap2 | No |
+| D (exploratory) | Path-walk with `--exact`, which repairs two faults in how B writes its records | Yes |
+
+A, B and D come from one graph file. The original graph was never saved, so it was built again with the original settings; this took 55 minutes on 8 CPUs, 6.1 CPU hours and 11.2 GB of memory. All 41 paths of the new graph spell their input sequence exactly.
+
+## Does the export spell the assembly?
+
+The haplotypes were cut into 3,128,767 short segments at sequence that is unique in GRCh38 and in the assembly. The cuts come from the sequences, so a difference that every arm missed is still counted. The segments cover 96.6% of the region. In 109,182 of them the assembly differs from GRCh38.
+
+| Arm | Differing segments spelled correctly | Misrepresented segments | GRCh38 bases in them | Unresolved segments | GRCh38 bases in them |
+|---|---|---|---|---|---|
+| A | 104,394 (95.6%) | 2,227 | 2.3 Mb (2.1%) | 4,914 | 14.1 Mb (12.6%) |
+| B | 106,749 (97.8%) | 2,634 | 9.3 Mb (8.3%) | 32 | 2.5 Mb (2.3%) |
+| C | 107,656 (98.6%) | 194 | 0.2 Mb (0.2%) | 3,175 | 10.0 Mb (8.9%) |
+| D | 108,969 (99.8%) | 386 | 1.6 Mb (1.5%) | 32 | 2.5 Mb (2.3%) |
+
+Base counts add up over all 40 haplotypes, and percentages are of the 112.1 Mb compared. A misrepresented segment counts with its full length even when a single base is wrong. The count includes segments where the assembly equals GRCh38 and the export has a change. Unresolved means that the export has a missing genotype there, or that the sequence has an N; the 32 segments with an N are the same for every arm.
+
+- **B loses sequence when its records are combined.** In 2,023 of its 2,634 misrepresented segments a call was skipped because it overlapped another one. D brings the total down to 386. Every segment that D gets wrong, B gets wrong too, so the repair broke nothing here.
+- **A's main gap is missing genotypes**, 4,882 segments. The missing-genotype count of C is 3,143; there the assembly did not align uniquely enough to be called.
+- **B and D write very few missing genotypes**, so their errors appear as wrong sequence. A lower misrepresented count and a lower unresolved count have to be read together.
+
+The two saved exports of the original graph give almost the same picture: 2,248 misrepresented segments for A and 2,596 for B. This was the part of B03 that was still open.
+
+### What this check cannot show
+
+- **C's low count is no evidence of accuracy.** C is made from the assemblies it is checked against, without a graph in between. The check shows only that its records spell those assemblies.
+- The same holds for all four arms: an error in an assembly is reproduced as if it were correct.
+- It does not show that a variant is placed on the right gene copy in a new person. That needs held-out donors and independent evidence.
+- D was designed on synthetic cases before this run, but 22q11.2 is a development region, so this is not a confirmation of D.
+
+## How much does a second build of the same graph change?
+
+The saved exports and the new ones come from the same assemblies and the same PGGB settings, but the second build ran on another machine, with 8 threads where the first had 4. The table gives the share of calls found in both builds, out of all calls found in either one. A call is one change on one haplotype, and it matches only when position and alleles are identical.
+
+| Arm | All calls | Outside segmental duplications | Inside segmental duplications | Lowest to highest haplotype |
+|---|---|---|---|---|
+| A | 93.0% | 97.4% | 89.1% | 91.8% to 94.5% |
+| B | 88.3% | 96.4% | 82.2% | 81.8% to 93.7% |
+
+Segmental duplications cover 32% of the region and hold more than half of the calls. The 10 to 12 calls per arm that touch the edge of a duplication are left out of the two middle columns. Left-aligning the indels first raises A to 93.5% and leaves B unchanged.
+
+A different call does not have to mean a different sequence, because the same sequence can be written as different records. Among the 109,175 differing segments that can be compared between the builds, the outcome (correct, equivalent, misrepresented or unresolved) changed in 762 for A (0.7%) and 499 for B (0.5%). How many of the differing calls lie in segments that both builds spell correctly was not measured.
+
+In the new build, the wrong sequence also sits mainly in duplications: 2,226 of A's 2,227 misrepresented segments overlap one, 1,622 of B's 2,634, 154 of C's 194 and 246 of D's 386. The same is true of 3,173 of the 3,175 segments that C leaves unresolved.
+
+**These shares are not the rerun noise of the scoring rules.** [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md) defines that noise per donor, as the change in the difference between arms when only the graph build changes. It needs reads genotyped against both builds. No margin may be filled in from this table. It does show that a result from a single graph build carries some variation of its own, more so in duplications.
+
+## What is still open
+
+- Read-count thresholds for the shared copy-assignment step, set on development donors, and a genome-wide k-mer count to go with them.
+- The same export check on graphs of the SMN and CYP2D6 regions, if those are built.
+- All of this is one region, 20 development donors and two builds of one graph.
