@@ -1,0 +1,47 @@
+{
+  "as_of": "2026-12-18",
+  "repo": "5bf11756bafaa54135d6d99716e49091541e9dc3",
+  "sources": {
+    "cyp.xlsx": {
+      "url": "https://www.cdc.gov/lab-quality/media/files/2024/08/wbbsite-data-Supplemental-table-2-final_AG-rev-edit-8-12-22.xlsx",
+      "sha256": "ab35707b41eeed1fb337ef4ed807acba7fb62bd46656ec07128aeda7c8078081"
+    },
+    "smn.pdf": {
+      "url": "https://www.cdc.gov/lab-quality/media/pdfs/2024/08/SMN1_JMD_2021.pdf",
+      "sha256": "1bab117cf8b3a5be38f74ee31c0d6f1e0250248a6c75a370564cf68b53635bd1"
+    },
+    "2504.idx": {
+      "url": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/1000G_2504_high_coverage.sequence.index",
+      "sha256": "0eef89e1d7e00b7864d9aa421e4d06f618560f830c5c298837643eec6fa64f78"
+    },
+    "698.idx": {
+      "url": "https://1000genomes.s3.amazonaws.com/1000G_2504_high_coverage/additional_698_related/1000G_698_related_high_coverage.sequence.index",
+      "sha256": "47bdd228241e6dbd10891d8a4d346e5085313798906b031327336d93610defdb"
+    },
+    "hprc.csv": {
+      "url": "https://raw.githubusercontent.com/human-pangenomics/hprc_intermediate_assembly/main/data_tables/assemblies_release2_v1.0.index.csv",
+      "sha256": "9311710555ca61ab0227a09c2bf3194dc666f60c76ab691b1d6c1553b5f93ef1"
+    },
+    "mlpa.xlsx": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC6655720.1/pone.0220211.s001.xlsx",
+      "sha256": "d8bd4ed385adca5a52feb5204bf3a13379f14d085f861ef4725cb1d562fb0186"
+    },
+    "para.xlsx": {
+      "url": "https://pmc-oa-opendata.s3.amazonaws.com/PMC9184528.1/41467_2022_30930_MOESM6_ESM.xlsx",
+      "sha256": "578061e55e19d135ec777bb18a087cce3320ec655d0b4df110eabbe0afe97e6f"
+    },
+    "g1k.ped": {
+      "url": "https://1000genomes.s3.amazonaws.com/technical/working/20130606_sample_info/20130606_g1k.ped",
+      "sha256": "38687335d053056d799891a37c42b1ac24a5a2a1eb5fccaf34db58188bccfff7"
+    }
+  },
+  "panel_lists": {
+    "pipeline/benchmark/tier4/haps_arm.tsv": "d0bfb3f119755fdfcc51997929d70b881e699e221623bea8903a0cc3daab1366",
+    "pipeline/benchmark/tier4/haps_e3.tsv": "4d6e890e22ea6ed420e8decb8f88f0c142261c4d0b39716fee8294b9e5366247",
+    "pipeline/benchmark/tier4/haps_e6.tsv": "3c8e92cab623b4c6ef471aa794278d827aa528f7d20c3eb844420ff1dac5d5c6",
+    "pipeline/benchmark/tier4/haps_hard.tsv": "d12f3fc1de99e7004de56b6dc888ebceb744f1df8a0874a2c12a9ef41dfcadad",
+    "pipeline/benchmark/tier4/haps_heldout.tsv": "9ec0f56598570ee11d38110eebea7ee1c0f3497435b47328d1bef32748b4d39d",
+    "pipeline/benchmark/tier4/haps_realistic.tsv": "348e7be20537a18770757a2c369360ed7a42474b6d888236ed2e1d2fdb42bc43",
+    "pipeline/benchmark/tier4/haps_realistic2.tsv": "00c8b779ee84e4fed0ee435d4ac08f13d64298a7660297b194394f3c5af59edb"
+  }
+}
