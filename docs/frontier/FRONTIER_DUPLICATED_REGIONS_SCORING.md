@@ -137,7 +137,7 @@ One variant can be written as one long allele or as several short ones. The four
 | 1 to 10 kb | tolerant rule | share found and share of calls that are right |
 | over 10 kb | tolerant rule | the same |
 
-The program is [`region_calls.py`](../../pipeline/benchmark/frontier/region_calls.py): `score` for steps 1 and 3 and the classes, `check` for step 2. The gene table below has no program yet.
+The program is [`region_calls.py`](../../pipeline/benchmark/frontier/region_calls.py): `score` for steps 1 and 3 and the classes, `check` for step 2. The gene table below is [`region_genes.py`](../../pipeline/benchmark/frontier/region_genes.py).
 
 **The truth of the new people.** HPRC's Winnowmap alignments, used for the truth in Test 2, may not exist for them. Their truth can then be made from the sequence of the window in their own two assemblies, aligned as in step 1 (`region_calls.py truth`). On the development people both kinds of truth are made, if their windows are at hand, and the check gives the F1 of one against the other.
 
@@ -160,11 +160,13 @@ The table covers every protein-coding gene that is at least half duplicated, in 
 | Cannot tell | no answer, an answer below the method's quality limit, or an answer that leaves the copy open |
 
 - The four add up to all changes the person carries where the truth is complete. A change that no panel person has stays in, because a patient's change would too. For the panel arms the missed ones are split into "not in the panel" and "in the panel".
+- The table counts changes under 50 bases. Larger ones are in the classes above, without a gene copy.
+- The other copies of a gene are the places of the region's window that its own sequence aligns to for 1 kb or more. The table gives the share of the gene that has such a copy.
 - **Wrong findings** are given beside the table: changes reported in a gene copy that does not have them, per person.
 - Whether the genotype is right as well is a separate column.
-- A wrong copy can be seen only if the similar copy lies in a region that the method was run on. Otherwise the gene is marked "wrong copy cannot be seen". For these genes the class is empty and never zero.
+- A wrong copy can be seen only if the similar copy lies in the same window. Otherwise the gene is marked "wrong copy cannot be seen". For these genes the class is empty and never zero.
 - The interval resamples people. A gene where fewer than 20 people carry a change gets counts without an interval.
-- **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the definite answers are wrong, with at least 60 answers. If no limit reaches that, the method runs without one and the table says so. The primary F1 uses no limit, as in Test 2.
+- **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. The primary F1 uses no limit, as in Test 2.
 - Genes are not ranked, and no gene is called safe for clinical use.
 
 ## What can be compared with each other tool
