@@ -2,14 +2,14 @@
 
 [![Tests](https://img.shields.io/badge/tests-815%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
-[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
+[![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
 
 This repository builds PGGB pangenome graphs in parallel chunks, stitches the chunk graphs back into one graph, and compares the result with a monolithic PGGB build of the same region and haplotypes. On HPRC release 2 assemblies, chunks cut without overlap reproduce every haplotype path of the monolithic graph, and where the cuts fall matters little. In segmental duplications the chunked graphs' `vg deconstruct` calls score closer to assembly-based truth calls than the monolithic graph's do, but calling each haplotype along its own graph path closes that gap on the monolithic graph, and in a pre-registered test on 11 held-out people PanGenie panels built from path-walk calls genotyped 22q11.2 SDs better in all 11.
 
 > **Research question:** Can pangenome graphs be built in parallel chunks and stitched back together while preserving haplotype paths, topology, and variant representation compared to a monolithic build?
 
-Live site: [collaborativebioinformatics.github.io/linear-scaling-pangenome-sv](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/) | [Vercel mirror](https://web-lemon-zeta-40.vercel.app)
+Live site: [khoivd-dot.github.io/linear-scaling-pangenome-sv](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/), built from this repository. Other copies: [collaborativebioinformatics.github.io/linear-scaling-pangenome-sv](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/) | [Vercel mirror](https://web-lemon-zeta-40.vercel.app)
 
 Working on this repository with a coding agent? Start with [AGENTS.md](AGENTS.md). Every write-up in `docs/` is indexed in [docs/README.md](docs/README.md).
 
@@ -104,10 +104,11 @@ The pilot's August charts (single-point speed and accuracy, modelled scaling) ar
 
 ## Recent changes
 
-Covers every pull request merged up to #124 (2026-12-24, 15:41 UTC).
+Covers every pull request merged up to #127 (2026-12-24, 19:33 UTC).
 
 | Date | What changed | Pull requests |
 |---|---|---|
+| 24 Dec | The website moved to Next.js 16 and React 19, which clears 31 security warnings, and is now published [from this repository](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/). Its content is the same | [#127](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/127) |
 | 24 Dec | Locityper ran on three development people. All 37 regions should cost about $3.30 for 50 people, an estimate. Its loci had to be repaired afterwards, and a second run has to confirm that. How good it is has not been tested | [#123](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/123) |
 | 24 Dec | The repaired check of the scoring route passed. The step that gives all panels one spelling now works in smaller groups of changes; this was decided before the scores were opened | [#124](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/124) |
 | 24 Dec | The planning numbers for the study of duplicated regions were too good and are corrected (Figure 6d-e). The advice stays 30 regions. The scoring route is repaired and has to pass its check again before any score is read | [#120](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/120) |
@@ -288,14 +289,14 @@ make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
 make test            # Run the 831 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
 # make demo replaces web/public/data; get the real data back with: git checkout web/public/data
-make web             # Start Next.js dev server at http://localhost:3000
+make web             # Start Next.js dev server at http://localhost:3000 (needs Node.js 20.9 or newer)
 ```
 
 To run the full pipeline on real HPRC data, see [DNAnexus](#dnanexus).
 
 ### Explore the real 1 Mb chr21 benchmark
 
-[web-lemon-zeta-40.vercel.app](https://web-lemon-zeta-40.vercel.app) shows the 1 Mb region in four tabs, below the results charts:
+The [live site](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/) shows the 1 Mb region in four tabs, below the results charts:
 
 | Tab | Content |
 |-----|---------|
@@ -433,7 +434,7 @@ flowchart LR
 
 ## Web explorer
 
-The site is a Next.js + React + TypeScript app. Since November 2026 it presents the Tier 1-4 results first: a genome-browser hero of the 31 Mb chr21 arm (29 chunks, peak memory chunked vs monolithic), Tier 4 cost and accuracy charts, the hard-region results at `-p 98`, the cut-placement controls, then the Cytoscape.js graph explorer. Design notes: `web/DESIGN.md`.
+The site is a Next.js 16 + React 19 + TypeScript app and needs Node.js 20.9 or newer. Since November 2026 it presents the Tier 1-4 results first: a genome-browser hero of the 31 Mb chr21 arm (29 chunks, peak memory chunked vs monolithic), Tier 4 cost and accuracy charts, the hard-region results at `-p 98`, the cut-placement controls, then the Cytoscape.js graph explorer. Design notes: `web/DESIGN.md`.
 
 ```bash
 cd web
@@ -473,6 +474,8 @@ flowchart TD
 Select a sample (GRCh38, HG00673, HG00733) and haplotype (reference / paternal / maternal). Each selection lazy-loads only its compact JSON. The explorer supports graph selection (Baseline vs Merged), zoom/pan, fit/reset, node search, a node/edge inspector, and reference/branch highlighting.
 
 ### Deploy
+
+A push to main that changes the website publishes it on [GitHub Pages](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/). For a copy on Vercel:
 
 ```bash
 cd web
