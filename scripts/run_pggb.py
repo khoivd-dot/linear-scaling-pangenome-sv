@@ -18,7 +18,7 @@ Usage:
     python3 scripts/run_pggb.py input.fa output_dir [threads]
     (threads: argument, else $PGGB_THREADS, else config pggb.threads)
 """
-import json, os, re, subprocess, sys, time, yaml
+import hashlib, json, os, re, subprocess, sys, time
 from pathlib import Path
 
 # Import the canonical loader so there is a single source of truth.
@@ -26,12 +26,18 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from gen_pggb_config import load_config
 
 
-def find_final_gfa(outdir):
-    """Find exactly one *final.gfa in outdir. Zero or >1 = FATAL."""
-    gfaf = list(Path(outdir).glob("*final.gfa"))
+def final_gfas(outdir):
+    """{path: time of the last change} of the graphs already in outdir."""
+    return {p: p.stat().st_mtime_ns for p in Path(outdir).rglob("*final.gfa")}
+
+
+def find_final_gfa(outdir, before={}):
+    """Find exactly one *final.gfa in outdir that is not from an earlier run. Zero or >1 = FATAL."""
+    new = {p for p, t in final_gfas(outdir).items() if before.get(p) != t}
+    gfaf = [p for p in new if p.parent == Path(outdir)]
     if len(gfaf) == 0:
         # PGGB v0.6 produces subdir/ with {prefix}.final.gfa
-        gfaf = list(Path(outdir).rglob("*final.gfa"))
+        gfaf = list(new)
     if len(gfaf) == 0:
         sys.exit(f"FATAL: No *final.gfa found in {outdir}")
     if len(gfaf) > 1:
@@ -59,6 +65,8 @@ def main():
     os.makedirs(outdir, exist_ok=True)
 
     cfg = load_config()
+    # the hash gen_pggb_config.py gives the applets, of the configuration before any override
+    cfg["config_sha256"] = hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:16]
     cfg["threads"] = int(os.environ.get("PGGB_THREADS") or cfg["threads"])
     if len(sys.argv) >= 4:
         cfg["threads"] = int(sys.argv[3])
@@ -133,6 +141,7 @@ def main():
     print(f"  VCPUs: {vcpus_avail}")
     print(f"  Command: {' '.join(cmd)}")
 
+    before = final_gfas(outdir)
     start_ts = time.time()
     result = subprocess.run(cmd, capture_output=True, text=True)
     end_ts = time.time()
@@ -150,7 +159,7 @@ def main():
 
     print(f"PGGB finished in {wall_seconds:.1f}s")
 
-    final_gfa = find_final_gfa(outdir)
+    final_gfa = find_final_gfa(outdir, before)
     canonical = os.path.join(outdir, "final.gfa")
     os.rename(final_gfa, canonical)
     gfa_size = os.path.getsize(canonical)
@@ -172,7 +181,7 @@ def main():
         "final_gfa": canonical,
         "gfa_size_bytes": gfa_size,
         "full_command": " ".join(cmd),
-        "config_sha256": cfg.get("config_sha256", ""),
+        "config_sha256": cfg["config_sha256"],
         "pggb_params": {
             "minimum_identity": cfg["minimum_identity"],
             "segment_length": cfg["segment_length"],

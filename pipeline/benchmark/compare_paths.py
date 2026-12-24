@@ -66,15 +66,11 @@ def main():
         msha = hashlib.sha256(ms.encode()).hexdigest()[:16] if ms else ""
         exact = "true" if bs == ms else "false"
 
-        if bs and ms:
-            mismatches = sum(1 for a, b in zip(bs, ms) if a != b)
-            tail_diff = abs(blen - mlen)
-            diffs = mismatches + tail_diff
-            max_len = max(blen, mlen)
-            identity = f"{(max_len - diffs) / max_len:.6f}" if max_len > 0 else "1.0"
-        else:
-            diffs = 0
-            identity = "N/A"
+        if bs and blen == mlen:
+            diffs = sum(1 for a, b in zip(bs, ms) if a != b)
+            identity = f"{(blen - diffs) / blen:.6f}"
+        else:   # base by base means nothing once one path is longer; that needs an alignment
+            diffs = identity = "N/A"
 
         sm = pn.replace("WALK:", "").split("#")[0] if "#" in pn else pn
         st = "OK"

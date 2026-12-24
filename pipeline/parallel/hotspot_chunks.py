@@ -40,7 +40,7 @@ def read_cuts(names, chrom, start, end):
 
 def create_hotspot_chunks(chrom, start, end, cuts, min_size=50000):
     """Manifest rows (make_chunks schema) for chunks that touch at hotspot cuts."""
-    edges = [start] + [c for c in cuts if start < c < end] + [end]
+    edges = [start] + sorted(c for c in cuts if start < c < end) + [end]
     spans, lo = [], start
     for hi in edges[1:]:
         if hi - lo >= min_size or hi == end:

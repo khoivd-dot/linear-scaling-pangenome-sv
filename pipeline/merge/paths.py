@@ -33,13 +33,15 @@ def path_interval(graph, path_name, chunk_row=None, mapping_row=None):
          match the reference (synthetic demo data).
 
     Length always comes from the spelled path, never from the tables, so a
-    path that stops short reports where it really stops. Mapping rows also
-    carry source_end and strand; those identify the interval, and the
-    sequence in the graph is already oriented.
+    path that stops short reports where it really stops. The sequence in the
+    graph is already oriented along the reference, so for a minus-strand
+    mapping the contig's coordinates run downwards; they are negated, which
+    makes them run upwards along the path like every other interval.
     """
     _s, _h, _c, start, _end, _cid = parse_pansn(path_name)
     if mapping_row is not None and mapping_row.get("source_start") not in (None, ""):
-        start = int(mapping_row["source_start"])
+        start = (-int(mapping_row["source_end"]) if mapping_row.get("strand") == "-"
+                 else int(mapping_row["source_start"]))
     elif start is None:
         if chunk_row is None:
             raise ValueError(

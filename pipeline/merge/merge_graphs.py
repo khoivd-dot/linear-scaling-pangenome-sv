@@ -2,7 +2,8 @@
 Strategies: diagnostic_disjoint_union, overlap_aware_stitch."""
 from __future__ import annotations
 import csv, os, sys
-from typing import Dict, List, Optional, Tuple
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", ".."))
 from pipeline.merge.gfa import (
     GfaGraph, Header, Segment, Link, Path, Walk, _split_orient
 )
@@ -80,9 +81,10 @@ def walks_as_paths(g):
     PGGB emits P lines; other builders emit W lines. The stitch works on paths,
     so a W-only chunk graph is converted here instead of being special-cased in
     every downstream step. Names follow PanSN with the subrange the W line
-    already carries.
+    already carries. A graph may hold both kinds, such as a P line for the
+    reference and W lines for the haplotypes.
     """
-    if g.paths or not g.walks:
+    if not g.walks:
         return g
     g = g.copy()
     for w in g.walks:
@@ -90,6 +92,14 @@ def walks_as_paths(g):
         g.paths[name] = Path(name, list(w.path))
     g.walks = []
     return g
+
+
+def _one_form(edge):
+    """An edge and its reverse (a+ to b+ is b- to a-) are the same edge; keep the form with fewer minus signs."""
+    u, uo, v, vo = edge
+    flip = {"+": "-", "-": "+"}
+    back = (v, flip[vo], u, flip[uo])
+    return min(edge, back, key=lambda e: ((e[1] == "-") + (e[3] == "-"), e))
 
 
 def overlap_aware_stitch(chunk_graphs, ref_name="GRCh38", overlap_bp=100000,
@@ -138,7 +148,9 @@ def overlap_aware_stitch(chunk_graphs, ref_name="GRCh38", overlap_bp=100000,
         merged.segments[nid] = Segment(
             nid, graphs[cid].segments[name].sequence[lo:hi])
 
-    gap_pairs = set(gaps)
+    # one haplotype's gap ends only that haplotype's path
+    gap_pairs = {(key, frozenset(pair)) for pair, found in gaps.items()
+                 for key, _liv, _riv in found}
     edges = set()
 
     def _run_steps(run_pieces):
@@ -146,7 +158,7 @@ def overlap_aware_stitch(chunk_graphs, ref_name="GRCh38", overlap_bp=100000,
         for a, b in zip(steps, steps[1:]):
             an, ao = _split_orient(a)
             bn, bo = _split_orient(b)
-            edges.add((an, ao, bn, bo))
+            edges.add(_one_form((an, ao, bn, bo)))
         return steps
 
     for key in sorted(stitched):
@@ -156,7 +168,7 @@ def overlap_aware_stitch(chunk_graphs, ref_name="GRCh38", overlap_bp=100000,
         runs, run = [], [pieces[0]]
         for prev, cur in zip(pieces, pieces[1:]):
             pc, cc = prev[0], cur[0]
-            if pc != cc and ((pc, cc) in gap_pairs or (cc, pc) in gap_pairs):
+            if pc != cc and (key, frozenset((pc, cc))) in gap_pairs:
                 runs.append(run)
                 run = [cur]
             else:
@@ -176,7 +188,7 @@ def overlap_aware_stitch(chunk_graphs, ref_name="GRCh38", overlap_bp=100000,
         for l in g.links:
             u, v = whole.get((cid, l.from_node)), whole.get((cid, l.to_node))
             if u and v:
-                edges.add((u, l.from_orient, v, l.to_orient))
+                edges.add(_one_form((u, l.from_orient, v, l.to_orient)))
 
     merged.links = [Link(u, uo, v, vo, "0M") for u, uo, v, vo in sorted(edges)]
     return merged, _boundary_reports(chunk_graphs, groups, gaps, chunk_rows,
@@ -235,6 +247,8 @@ def _boundary_reports(chunk_graphs, groups, gaps, chunk_rows, overlap_bp):
         failed = _failed_haplotypes(left, right, order, gaps)
         failed_keys = {g[0] for g in failed}
         joined = [k for k in shared if k not in failed_keys]
+        one_side = sum(1 for e in groups.values()
+                       if len({left, right} & {cid for cid, _p, _i in e}) == 1)
         reports.append({
             "boundary": f"{left}--{right}",
             "left_chunk": left,
@@ -246,7 +260,8 @@ def _boundary_reports(chunk_graphs, groups, gaps, chunk_rows, overlap_bp):
             "haplotypes_unjoined": len(failed),
             "status": "PASS" if joined and not failed else
                       ("FAIL" if failed else "WARN"),
-            "message": _boundary_message(joined, failed, actual),
+            "message": _boundary_message(joined, failed, actual)
+                       + (f"; {one_side} haplotype(s) in only one of the two chunks" if one_side else ""),
         })
     return reports
 
@@ -342,10 +357,14 @@ def main():
     strategy = config.get("merge", {}).get("strategy", "overlap_aware")
     rd = config.get("output", {}).get("results_dir", "results")
 
-    chunks, rows = _load_chunks("work/chunks/chunk_manifest.tsv")
+    manifest = "work/chunks/chunk_manifest.tsv"
+    chunks, rows = _load_chunks(manifest)
     if not chunks:
-        print("No chunks. Run make chunks.")
-        return
+        sys.exit("FATAL: no chunk graphs. Run make chunks.")
+    with open(manifest) as f:
+        missing = [r["chunk_id"] for r in csv.DictReader(f, delimiter=T) if r["chunk_id"] not in rows]
+    if missing:
+        sys.exit(f"FATAL: no graph for {', '.join(missing)}; the merged graph would be incomplete")
     print(f"Loaded {len(chunks)} chunks")
 
     if strategy == "disjoint_union":

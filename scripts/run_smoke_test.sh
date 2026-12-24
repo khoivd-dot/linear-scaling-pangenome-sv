@@ -35,10 +35,12 @@ run python3 scripts/fetch_hprc_index.py
 
 # Step 3: Download assemblies
 echo "[3/8] Downloading assemblies..."
-run python3 scripts/download_hprc.py
+run python3 scripts/download_hprc.py --execute
 
 # Step 4: Prepare chr21
 echo "[4/8] Preparing chr21..."
+run bash scripts/prepare_reference.sh
+run python3 pipeline/prepare/map_chromosome.py
 run python3 pipeline/prepare/prepare_sequences.py
 
 # Step 5: Baseline PGGB graph
@@ -48,7 +50,7 @@ run bash pipeline/baseline/build_baseline.sh
 # Step 6: Parallel chunks
 echo "[6/8] Creating chunks..."
 run python3 pipeline/parallel/make_chunks.py
-run python3 pipeline/parallel/build_all_chunks.py
+run python3 pipeline/parallel/build_all_chunks.py --execute
 
 # Step 7: Merge
 echo "[7/8] Merging graphs..."

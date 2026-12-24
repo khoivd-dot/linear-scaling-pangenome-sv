@@ -1,4 +1,4 @@
-"""Generate chunk_mapping.tsv from the real PAF data.
+"""Generate haplotype_sources.tsv from the real PAF data.
 Maps each haplotype to its HPRC source contig coordinates.
 """
 import csv
@@ -6,7 +6,7 @@ import os
 
 def main():
     paf_path = "work/chunks/chr21_per_target.paf"
-    out_path = "results/preparation/chunk_mapping.tsv"
+    out_path = "results/preparation/haplotype_sources.tsv"   # chunk_mapping.tsv is the merge's input
 
     seen = set()
     rows = []

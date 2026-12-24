@@ -545,10 +545,10 @@ class TestP0Regression:
         assert "dx find data" in c or "DNAnexus" in c
 
     def test_report_partial(self):
-        """item 15/16: build_report.py reports PARTIAL, NOT_IMPLEMENTED."""
+        """item 15/16: build_report.py reports PARTIAL and what has not been run."""
         with open("pipeline/benchmark/build_report.py") as f:
             c = f.read()
-        assert "PARTIAL" in c and "NOT_IMPLEMENTED" in c
+        assert "PARTIAL" in c and "NOT_RUN" in c
 
     def test_no_merged_gfa_in_web_public(self):
         """item 18: web/public/data/ must not contain large merged.gfa."""

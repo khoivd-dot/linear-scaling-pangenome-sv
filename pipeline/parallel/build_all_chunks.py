@@ -7,7 +7,7 @@ the exact source_contig for each independently mapped chunk.
 import argparse, csv, hashlib, json, os, subprocess, sys, yaml
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
-from pipeline.prepare.faidx_utils import faidx_extract, ensure_faidx, _revcomp
+from pipeline.prepare.faidx_utils import faidx_extract, ensure_faidx
 from pipeline.parallel.chunk_manifest import update_chunk_status, progress
 
 def load_manifest(path="work/chunks/chunk_manifest.tsv"):
@@ -98,6 +98,9 @@ def main():
 
     # Read mapping thresholds from config
     cfg = yaml.safe_load(open("config/pipeline.yaml"))
+    chrom = cfg.get("target", {}).get("chromosome", "chr21")
+    if chrom != "chr21":
+        sys.exit(f"FATAL: this script only builds chr21 (config asks for {chrom})")
     mc = cfg.get("mapping", {})
     min_mapq = mc.get("min_mapq", 20)
     min_cov = mc.get("min_query_coverage", 0.90)
@@ -135,7 +138,12 @@ def main():
             print(f"FATAL: {n} not found"); sys.exit(1)
 
     os.makedirs("work/chunks", exist_ok=True)
+    os.makedirs("work/preparation", exist_ok=True)
     os.makedirs("results/preparation", exist_ok=True)
+    cm_path = "results/preparation/chunk_mapping.tsv"
+    old_rows = {}   # rows of chunks that are not rebuilt in this run
+    for r in load_mapping(cm_path):
+        old_rows.setdefault(r.get("chunk_id"), []).append(r)
     cm_rows = []
     prov = load_provenance()
     stale_count = 0; fresh_count = 0
@@ -150,8 +158,9 @@ def main():
 
         # Provenance check — regenerate when stale
         if not args.force and os.path.exists(op) and os.path.getsize(op) > 0:
-            if prov.get(prov_key) == expected_prov:
+            if prov.get(prov_key) == expected_prov and cid in old_rows:
                 print(f"  CACHED {cid} (provenance match)")
+                cm_rows += old_rows[cid]
                 fresh_count += 1
                 continue
             else:
@@ -159,6 +168,11 @@ def main():
                 stale_count += 1
         else:
             fresh_count += 1
+
+        # a graph made from the old FASTA or settings must not pass for the new chunk
+        if os.path.exists(f"work/chunks/{cid}.gfa"):
+            os.replace(f"work/chunks/{cid}.gfa", f"work/chunks/{cid}.gfa.old")
+            print(f"    old graph set aside: work/chunks/{cid}.gfa.old")
 
         qf = f"work/preparation/{cid}_query.fa"
         extract_chunk_fasta(ref_seq, cs, ce, qf)
@@ -223,7 +237,6 @@ def main():
     save_provenance(prov)
 
     if cm_rows:
-        cm_path = "results/preparation/chunk_mapping.tsv"
         fn = ["chunk_id","sample","haplotype","haplotype_label","assembly_name",
               "ref_start","ref_end","source_contig","source_start","source_end",
               "strand","identity","query_coverage","mapping_quality","mapping_method"]
@@ -234,14 +247,18 @@ def main():
 
     if args.execute:
         print("\nBuilding chunk graphs via Docker...")
+        failed = []
         for c in chunks:
             cid = c["chunk_id"]
             if not os.path.exists(f"work/chunks/{cid}.gfa"):
                 update_chunk_status(cid, "running")
                 subprocess.run(["bash","pipeline/parallel/build_chunk.sh",cid], check=False)
             # build_chunk.sh copies <cid>/final.gfa to <cid>.gfa
-            update_chunk_status(cid, "done" if os.path.exists(f"work/chunks/{cid}.gfa") else "failed")
+            built = os.path.exists(f"work/chunks/{cid}.gfa")
+            update_chunk_status(cid, "done" if built else "failed")
+            if not built: failed.append(cid)
         print(progress(load_manifest()))
+        if failed: sys.exit(f"FATAL: no graph for {', '.join(failed)}")
     print(f"Done. {len(chunks)} chunks. Fresh: {fresh_count}, Stale: {stale_count}")
 
 if __name__=="__main__": main()
