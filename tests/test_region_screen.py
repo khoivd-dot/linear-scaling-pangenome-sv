@@ -50,19 +50,29 @@ def test_unique_words_matches_a_plain_count(tmp_path):
 def test_screen_regions_controls_and_genes():
     dup = {c: rs.Bases(rs.merge(v)) for c, v in {
         "chr1": [(0, 80_000), (150_000, 200_000), (1_000_000, 1_050_000), (2_000_000, 8_000_000)],
-        "chr22": [(18_600_000, 18_800_000), (42_126_000, 42_131_000)],
+        "chr22": [(18_600_000, 18_800_000)],
         "chr5": [(70_049_000, 70_078_000), (70_924_000, 70_954_000)], "chrX": [(0, 500_000)]}.items()}
-    covered = {"chr1": rs.Bases([[0, 39_000]]), "chr22": rs.Bases([[18_600_000, 18_700_000], [42_126_000, 42_131_000]])}
+    short = {"chr22": rs.Bases([[42_123_000, 42_132_000]])}
+    covered = {"chr1": rs.Bases([[0, 39_000], [100_000, 120_000]]), "chr22": rs.Bases([[18_600_000, 18_700_000], [42_126_000, 42_131_000]])}
     genes = [("chr1", 10_000, 20_000, "IN"), ("chr1", 70_000, 100_000, "EDGE"), ("chr1", 160_000, 170_000, "CLOSED")]
-    out = rs.screen(dup, covered, genes)
+    out = rs.screen(dup, short, covered, genes)
     assert out["controls_ok"] and out["controls"]["22q11.2"]["share"] == 0.5
     first = next(r for r in out["regions"] if r["region"] == "chr1:1-200000")
     assert (first["duplicated"], first["share"], first["passes"]) == (130_000, 0.3, True)
     assert first["genes"] == [["CLOSED", 0.0], ["IN", 1.0]]
-    assert out["dropped"] == {"short": 4, "long": [["chr1", 2_000_000, 8_000_000, 6_000_000, 0.0]]}
+    assert out["dropped"] == {"short": 3, "long": [["chr1", 2_000_000, 8_000_000, 6_000_000, 0.0]]}
     assert not any("chrX" in r["region"] for r in out["regions"])
 
 
 def test_a_control_without_duplicated_bases_is_not_as_expected():
-    out = rs.screen({"chr1": rs.Bases([[0, 10]])}, {}, [])
+    out = rs.screen({"chr1": rs.Bases([[0, 10]])}, {}, {}, [])
     assert not out["controls_ok"]
+
+
+def test_draw_keeps_its_order_and_leaves_out_long_used_and_geneless_regions():
+    r = lambda name, share, length=200_000, genes=(["G", 0.5],): {"region": name, "share": share, "length": length, "genes": list(genes)}
+    regions = [r(f"chr1:{i}000001-{i}200000", 0.3) for i in range(1, 9)]
+    out = rs.draw(regions + [r("chr2:1-200000", 0.19), r("chr2:300001-500000", 0.3, genes=()), r("chr2:1-1600000", 0.5, 1_600_000),
+                             r("chr22:21400001-21600000", 0.7), r("chr3:1-200000", 0.6)])
+    assert sorted(out["20 to 40%"]) == [x["region"] for x in regions] and out["20 to 40%"] == rs.draw(regions[::-1])["20 to 40%"]
+    assert out["40 to 60%"] == [] and out["60% or more"] == ["chr3:1-200000"]

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Rank GRCh38's duplicated regions by how much of them short reads could tell apart.
 
-    region_screen.py segdups.bed.gz covered.bed genes.gtf.gz out.json
+    region_screen.py segdups_gt10kb.bed.gz segdups.bed.gz covered.bed genes.gtf.gz out.json
 
-covered.bed comes from unique_words.c. The rule and its limits: docs/frontier/FRONTIER_DUPLICATED_REGIONS.md.
+covered.bed comes from unique_words.c, run on both lists merged. The rule and its limits: docs/frontier/FRONTIER_DUPLICATED_REGIONS.md.
 Uses the public reference only, no person's data.
 """
 import gzip
 import json
+import random
 import re
 import sys
 from bisect import bisect_right
@@ -16,8 +17,12 @@ GAP = 100_000              # duplicated stretches nearer than this belong to one
 MIN_DUPLICATED = 100_000   # duplicated bases a region needs
 MAX_LENGTH = 5_000_000     # longest region to build a graph of
 CUTOFF = 0.20              # share of duplicated bases under a word that occurs once
+LONGEST_DRAWN = 1_500_000  # longest region that the study draws
+GROUPS = {"20 to 40%": (0.20, 0.40), "40 to 60%": (0.40, 0.60), "60% or more": (0.60, 1.01)}
+USED = [("chr22", 18_600_000, 21_500_000), ("chr17", 45_400_000, 46_600_000)]   # regions the project has tuned on or scored
 AUTOSOMES = {f"chr{i}" for i in range(1, 23)}
 # places where the answer is known: short reads worked at the first two and not at the SMN genes
+# (CYP2D6 lies in copies under 10 kb, so it is measured on GIAB's list of all segmental duplications)
 CONTROLS = {"22q11.2": ("chr22", 18_600_000, 21_500_000, True), "CYP2D6": ("chr22", 42_126_498, 42_130_810, True),
             "SMN1": ("chr5", 70_924_940, 70_953_015, False), "SMN2": ("chr5", 70_049_522, 70_077_595, False)}
 
@@ -63,6 +68,24 @@ class Bases:
         return self.below(b) - self.below(a)
 
 
+def overlap(x, y):
+    """Bases that lie in both of two lists of sorted, separate intervals."""
+    out, i, j = [], 0, 0
+    while i < len(x) and j < len(y):
+        a, b = max(x[i][0], y[j][0]), min(x[i][1], y[j][1])
+        if a < b:
+            out.append([a, b])
+        if x[i][1] < y[j][1]:
+            i += 1
+        else:
+            j += 1
+    return Bases(out)
+
+
+def readable(dup, covered):
+    return {c: overlap(dup[c].intervals, covered[c].intervals) for c in dup if c in covered}
+
+
 def measure(dup, covered, c, a, b):
     """Duplicated bases in [a, b) and the share of them under a word that occurs once."""
     n = dup[c].within(a, b) if c in dup else 0
@@ -81,10 +104,12 @@ def read_genes(path):
     return genes
 
 
-def screen(dup, covered, genes):
+def screen(dup, short, covered, genes):
+    whole = readable(short, covered)       # covered.bed holds both lists, so each list needs its own share of it
+    covered = readable(dup, covered)
     controls = {}
     for name, (c, a, b, works) in CONTROLS.items():
-        n, share = measure(dup, covered, c, a, b)
+        n, share = measure(*((short, whole) if name == "CYP2D6" else (dup, covered)), c, a, b)
         controls[name] = {"duplicated": n, "share": share, "expected_to_pass": works, "as_expected": n > 0 and (share >= CUTOFF) == works}
     regions, dropped = [], {"short": 0, "long": []}
     for c in sorted(AUTOSOMES & dup.keys(), key=lambda c: int(c[3:])):
@@ -110,10 +135,28 @@ def screen(dup, covered, genes):
             "regions": regions, "dropped": dropped}
 
 
+def draw(regions):
+    """The order in which regions are tried, per group. One seed, the project's usual 42, and no other was tried."""
+    out = {}
+    for name, (low, high) in GROUPS.items():
+        names = []
+        for r in regions:
+            c, span = r["region"].split(":")
+            a, b = map(int, span.split("-"))
+            used = any(c == d and a <= y and b > x for d, x, y in USED)
+            if low <= r["share"] < high and r["length"] <= LONGEST_DRAWN and r["genes"] and not used:
+                names.append(r["region"])
+        names.sort()
+        random.Random(42).shuffle(names)
+        out[name] = names
+    return out
+
+
 def main():
-    dup, covered = read_bed(sys.argv[1]), read_bed(sys.argv[2])
-    out = screen(dup, covered, read_genes(sys.argv[3]))
-    with open(sys.argv[4], "w") as f:
+    dup, short, covered = map(read_bed, sys.argv[1:4])
+    out = screen(dup, short, covered, read_genes(sys.argv[4]))
+    out["draw"] = draw(out["regions"])
+    with open(sys.argv[5], "w") as f:
         json.dump(out, f, indent=1)
     print("controls", json.dumps(out["controls"]), "ok" if out["controls_ok"] else "NOT as expected")
     print(len(out["regions"]), "regions,", sum(r["passes"] for r in out["regions"]), "pass")
