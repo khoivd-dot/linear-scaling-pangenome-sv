@@ -86,7 +86,7 @@ Read on 23 December 2026, on four test people, after their calls had been checks
 
 Recorded on 24 December 2026. With the panel copies named by the reference's rule, no k-mer of 31, 51 or 71 bases marks SMN1 or SMN2 in B+, C+ or D, on either build. The [count on 183 assembled copies](FRONTIER_GENE_REFERENCE.md#which-short-words-tell-smn1-from-smn2) agrees, so the cause is the genes and not an export. A+ has such k-mers for SMN2 only, probably because its export gives some copies the wrong name. The readout can place nothing in B+ and C+, their recovery on the correct copy would be zero, and the thresholds and test people are therefore not read. The test people's reference stays sealed.
 
-A looser marker rule was considered, and B06 fixed its limits before seeing the count on the assemblies: a marker in at least 90% of its own gene's copies and at most 5% of the other's, for both genes, with half of each gene within 500 bases of one. No k-mer meets the first condition, so there is no looser rule either. What SMN is used for now is Khoa's choice.
+A looser marker rule was considered, and B06 fixed its limits before seeing the count on the assemblies: a marker in at least 90% of its own gene's copies and at most 5% of the other's, for both genes, with half of each gene within 500 bases of one. No k-mer meets the first condition, so there is no looser rule either. On 24 December 2026 Khoa chose to keep the question and to use long reads. That needs a new design and a new pilot, and nothing in this file applies to it by itself.
 
 ## What each outcome means
 
