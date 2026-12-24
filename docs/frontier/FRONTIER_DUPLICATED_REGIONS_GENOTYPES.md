@@ -1,6 +1,6 @@
 # Duplicated regions: ten development people, five panels
 
-Status: **rules written on 24 December 2026, before any read of these regions was opened.** This page belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). The [panels](FRONTIER_DUPLICATED_REGIONS_PANELS.md) of the three development regions exist. Here PanGenie reads them with real people for the first time.
+Status: **rules written on 24 December 2026, before any read of these regions was opened. The reads were genotyped the same day ([result](#result-so-far)). No panel is scored yet, because the spelling check fails narrowly and has to be repaired first.** This page belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). The [panels](FRONTIER_DUPLICATED_REGIONS_PANELS.md) of the three development regions exist. Here PanGenie reads them with real people for the first time.
 
 The run has three jobs. It decides which version of path-walk the main test uses. It tests the route from reads to score before that route is used on anyone new. And it measures what a person and a region cost. It is not a result about path-walk: the regions and people are for development, and three regions are too few.
 
@@ -52,6 +52,43 @@ Seconds, processor seconds and the most memory of every step, on a machine that 
 | Word lists and indexes of a region | regions |
 
 Only totals are published, as in Test 2. Genotypes, sequences and results of single people stay in private storage.
+
+## Result so far
+
+**All 150 runs of PanGenie worked, and a person costs much less than feared. Which panel genotypes best is still open.** The scoring rules let no score be made before the spelling route passes its check, and it does not pass yet. Test 2's old score exists but is not shown here, so that the repair cannot be made with the outcome in view.
+
+| Check | Result |
+|---|---|
+| Runs that failed | 0 of 150 |
+| Reads in each person's file | the same number as in Test 2, for all ten |
+| Genotypes that agree outside duplications, by panel (at least 95%) | 96.7 to 98.2%, passed |
+| Spelling check: F1 of the truth's own sequence on the same route (at least 99.5) | 99.19 to 99.95, **not passed** in any region |
+| Spelling check: largest distance between two panels (at most 0.5) | 0.69, 0.33 and 0.25, **not passed** on chr15 |
+
+The spelling route is repaired by the scoring program's owner. After that the same genotypes are scored, and the rule above picks the path-walk version. No read has to be opened again.
+
+One person has no published chain file, so their own windows could not be cut out. The rehearsal of the second truth has nine people. This does not touch the scores.
+
+### What it cost
+
+Mean times on a machine with 8 processors and 64 GB. The whole job took 4.3 hours, about $2.40.
+
+| Step | Time | Processor time |
+|---|---|---|
+| Fetching one person's reads (15 to 21 GB) | 292 s | 44 s |
+| Picking out the reads of all 37 regions | 960 s | 7,179 s |
+| Sharing them out | 58 s | 276 s |
+| PanGenie, five panels, one person: chr15, chr16, chr22 | 17, 10, 25 s | 77, 41, 118 s |
+| Truth, one person: the same regions | 23, 3, 3 s | 19, 1, 1 s |
+| Test 2's score, one person: the same regions | 18, 20, 23 s | 38, 49, 57 s |
+| Words of all 37 regions, once | 105 s | 710 s |
+| Indexes of five panels: the same regions | 7, 5, 8 s | 11, 10, 17 s |
+
+Picking out reads is the largest step, and it hardly depends on the number of regions, because the whole file has to be read anyway.
+
+**The main test should cost about $17 with 25 people and $31 with 50, an estimate.** It covers the other 34 regions (18.5 Mb) with four panels: 240 or 443 processor-hours that machines are held for, at $0.07. With 12 processors at once that is about 20 or 37 hours. Panels and indexes are 38 of these hours, whatever the number of people. The estimate lets the cost of a region grow with its length, which is probably too much for the scores and too little for `standard_keep`. Other tools, repeats and 22q11.2 are not in it.
+
+All numbers: [`region_genotypes_development.json`](../results/region_genotypes_development.json), made with `region_genotypes.py summary` and `forecast`.
 
 ## Running it
 
