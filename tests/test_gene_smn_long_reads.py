@@ -1,0 +1,138 @@
+"""SMN with long reads alone: run lists, naming, and the form of a change. Invented records only."""
+import argparse
+import io
+import json
+import os
+import random
+import sys
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline", "benchmark", "frontier"))
+from gene_benchmark import smn_long_reads as s  # noqa: E402
+
+KEY = b"k" * 32
+BAM = "submissions/X--{}/{}/01_02_25_R1041_UL_HPRC_{}_{}_dorado{}_sup5.bam"
+
+
+def key(who, n=1, version="0.9.1", submission=s.RERUNS[1]):
+    return BAM.format(submission, who, who, n, version)
+
+
+def test_run_list_takes_the_newest_base_calling_and_only_the_named_sets():
+    listing = [(5, key("NA00001")), (7, key("NA00001", version="0.10.0")), (3, key("NA00001", 2)),
+               (9, key("NA00002", submission="OTHER")), (4, key("NA00001", 3, submission=s.TOPUP)),
+               (4, key("NA00003", submission=s.TOPUP)),
+               (1, key("NA00001") + ".txt")]
+    got = s.run_lists(listing, {"old_run"})
+    assert list(got) == ["NA00001"] and [size for size, _ in got["NA00001"]] == [7, 3, 4]
+    with pytest.raises(ValueError):
+        s.run_lists(listing, {s.run_name(key("NA00001", 2))[0]})
+
+
+def test_the_person_has_no_role_and_the_choice_repeats():
+    ids = [f"p{i}" for i in range(20)]
+    who, able = s.choose(ids, ids[:5], {i: [] for i in ids[:15]}, set(ids[2:]) | {"other"}, KEY)
+    assert able == 10 and who in ids[5:15]
+    assert who == s.choose(ids[::-1], ids[:5], {i: [] for i in ids[:15]}, ids[2:], KEY)[0]
+
+
+def line(name, cigar, seq, start=0, flag=0, target="SMN1"):
+    fields = [name, str(flag), target, str(start + 1), "60", cigar, "*", "0", "0", seq, "5" * len(seq)]
+    return s.Alignment("\t".join(fields))
+
+
+def test_an_alignment_counts_an_indel_once():
+    x = line("m", "2S3=1X2I2=4D3=", "NNACGTTTACGGG", 10)
+    assert x.span() == (2, 13) and x.matches() == 8 and x.identity() == 8 / 11
+    assert x.differences(0, 13) == 3 and x.differences(6, 13) == 2 and x.differences(9, 13) == 1
+    assert x.stretch(12, 15) == (4, 9) and x.stretch(16, 20) is None
+    assert x.bases([9, 13, 14, 17, 20]) == {13: "T", 14: "A", 20: "G"}
+
+
+@pytest.fixture
+def small(monkeypatch):
+    """A gene of 100 bases with 100 after it, which tell the two genes apart at every eighth base."""
+    monkeypatch.setitem(s.SMN, "genes", {"SMN1": (1000, 1100), "SMN2": (100, 200)})
+    monkeypatch.setitem(s.SMN, "flank", 100)
+    monkeypatch.setattr(s, "SHARED", 50)
+
+
+def on_both(name, first, last, gene="SMN1", flag=0, before=0, all_=300):
+    """A molecule of `gene` over [first, last) of the window, as it lies on either gene."""
+    seq = "A" * all_
+    rest = all_ - before - (last - first)
+    clip = lambda x: (f"{before}S" if before else "") + x + (f"{rest}S" if rest else "")  # noqa: E731
+    own = clip(f"{last - first}=")
+    ops = "".join("X" if p >= 200 and p % 8 == 0 else "=" for p in range(first, last))
+    other = clip("".join(f"1{c}" for c in ops))
+    one, two = (own, other) if gene == "SMN1" else (other, own)
+    return line(name, one, seq, first, flag), line(name, two, seq, first, flag, "SMN2")
+
+
+def test_a_molecule_is_named_only_by_enough_of_the_sequence_after_the_gene(small):
+    assert s.name_molecule(*on_both("m", 0, 300)) == "SMN1"
+    assert s.name_molecule(*on_both("m", 0, 300, "SMN2")) == "SMN2"
+    assert s.name_molecule(*on_both("m", 0, 240)) is None         # five places are too few
+    assert s.name_molecule(*on_both("m", 0, 200)) is None         # ends with the gene
+
+
+def test_a_molecule_with_two_copies_becomes_two_reads(small, tmp_path, capsys):
+    copies = [on_both("m", 0, 300, "SMN1", all_=700), on_both("m", 0, 300, "SMN2", 0x800, 400, 700),
+              on_both("n", 0, 150, flag=16)]
+    for n, name in enumerate(("one", "two")):
+        (tmp_path / name).write_text("@SQ\tSN:x\tLN:9\n" + "".join("\t".join(c[n].fields) + "\n" for c in copies))
+    s.do_name(argparse.Namespace(smn1=tmp_path / "one", smn2=tmp_path / "two", out=tmp_path / "out"))
+    got = json.loads(capsys.readouterr().out)
+    assert got["parts_named"] == {"SMN1": 1, "SMN2": 1, "unknown": 1} and got["molecules_with_two_copies"] == 1
+    text = {k: (tmp_path / "out" / f"{k}.sam").read_text().split("\n") for k in ("SMN1", "SMN2", "unknown")}
+    reads = {k: [x.split("\t")[:3] for x in lines if x and x[0] != "@"] for k, lines in text.items()}
+    assert reads == {"SMN1": [["m/1", "0", "SMN1"]], "SMN2": [["m/2", "0", "SMN2"]], "unknown": [["n/1", "16", "SMN1"]]}
+
+
+def test_a_change_gets_the_form_of_the_reference():
+    assert s.plain("GGTAAAAC", 6, "AC", "C") == (3, "A", "")
+    assert s.plain("GGTAAAAC", 2, "T", "TA") == (3, "", "A")
+    assert s.plain("GGTAAAAC", 1, "GTA", "GCA") == (2, "T", "C")
+
+
+def test_table_keeps_called_changes_inside_the_gene(small, tmp_path):
+    (tmp_path / "SMN1.fa").write_text(">SMN1\n" + "ACGT" * 75 + "\n")
+    (tmp_path / "SMN2.fa").write_text(">SMN2\n" + "ACGT" * 75 + "\n")
+    row = "x\t{}\t.\t{}\t{}\t60\tPASS\t.\tGT:DP:AD\t{}:9:{}\n"
+    (tmp_path / "1").write_text("##h\n" + row.format(101, "A", "G", "0|1", "5,4")
+                                + row.format(50, "C", "T", "1|1", "0,9") + row.format(105, "A", "C,T", "0|2", "5,1,3"))
+    (tmp_path / "2").write_text(row.format(101, "A", "G", "0|0", "9,0"))
+    (tmp_path / "3").write_text(row.format(102, "C", "CA", "0/1", "6,3"))
+    s.do_table(argparse.Namespace(targets=tmp_path, smn1=tmp_path / "1", smn2=tmp_path / "2", unknown=tmp_path / "3",
+                                  out=tmp_path / "t"))
+    assert (tmp_path / "t").read_text().split("\n")[1:-1] == [
+        "SMN1\t1000\tA\tG\t4\t9\t0|1\tPASS", "SMN1\t1004\tA\tT\t3\t9\t0|2\tPASS", "unknown\t1002\t\tA\t3\t9\t0/1\tPASS"]
+
+
+def test_the_right_person_is_closest():
+    rng = random.Random(1)
+    genotypes = {at: {who: rng.randrange(3) for who in "abcdef"} for at in range(40)}
+    counts = {at: (4 * (2 - g["c"]), 4 * g["c"]) for at, g in genotypes.items()} | {99: (1, 0)}
+    off = s.closest(counts, genotypes)
+    assert off["c"] == 0 and min(off, key=off.get) == "c"
+
+
+def test_stream_writes_parts_in_order_and_refuses_another_file(tmp_path, monkeypatch):
+    data = bytes(range(256)) * 10
+    tool = tmp_path / "curl"
+    (tmp_path / "file").write_bytes(data)
+    tool.write_text(f"#!{sys.executable}\nimport sys\na = sys.argv\nif 'If-Match: \"tag\"' not in a: sys.exit(22)\n"
+                    f"lo, hi = map(int, a[a.index('-r') + 1].split('-'))\n"
+                    f"sys.stdout.buffer.write(open(a[-1], 'rb').read()[lo:hi + 1])\n")
+    tool.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path}:{os.environ['PATH']}")
+    monkeypatch.setattr(s, "PART", 300)
+    monkeypatch.setattr(s.time, "sleep", lambda _: None)
+    ask = argparse.Namespace(url=str(tmp_path / "file"), size=len(data), etag="tag", log=tmp_path / "log", threads=3)
+    out = io.BytesIO()
+    s.do_stream(ask, out)
+    assert out.getvalue() == data and json.loads(ask.log.read_text())["bytes"] == len(data)
+    ask.etag = "other"
+    with pytest.raises(RuntimeError):
+        s.do_stream(ask, io.BytesIO())
