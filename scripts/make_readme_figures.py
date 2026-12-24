@@ -16,7 +16,8 @@ Every plotted number is read from the committed result files:
   docs/results/gene_benchmark/families_*_counts_*.json     Fig. 4d
   docs/results/gene_benchmark/molecule_reach.json          Fig. 5a-c
   docs/results/gene_benchmark/long_read_sets.json          Fig. 5d
-  docs/results/region_screen.json                          Fig. 6
+  docs/results/region_screen.json                          Fig. 6a-c
+  docs/results/region_study_size.json                      Fig. 6d
 
 Outputs go to docs/figures/: figure-N.{png,svg}, source-data/figN<panel>.csv and
 README.md (the generated legends). Output is byte-stable across runs.
@@ -689,18 +690,27 @@ def figure5():
 def figure6():
     d = load("region_screen.json")
     cut, regions, controls = 100 * d["rule"]["cutoff"], d["regions"], d["controls"]
-    role = {}  # in each group's random order the first is for development and the next three for the main test
-    for order in d["draw"].values():
-        role.update({order[0]: "development", **{r: "main test" for r in order[1:4]}})
-    write_csv("fig6ac_region_screen.csv", ["region_grch38", "length_bp", "duplicated_bp", "readable_share", "passes", "drawn_for"],
-              [[r["region"], r["length"], r["duplicated"], r["share"], "yes" if r["passes"] else "no", role.get(r["region"], "")]
+    role, disease = {}, set()  # in each group's random order the first is for development, the next ten for the main test
+    for group, order in d["draw"].items():
+        role.update({order[0]: "development", **{r: "random" for r in order[1:11]}})
+        # the disease set: the first two that were not among the first four of the random order
+        disease.update([r for r in d["draw_disease"][group] if r not in order[:4]][:2])
+    write_csv("fig6ac_region_screen.csv", ["region_grch38", "length_bp", "duplicated_bp", "readable_share", "passes", "random_draw", "disease_set"],
+              [[r["region"], r["length"], r["duplicated"], r["share"], "yes" if r["passes"] else "no", role.get(r["region"], ""),
+                "yes" if r["region"] in disease else ""]
                for r in regions])
     write_csv("fig6b_known_places.csv", ["place", "readable_share", "expected"],
               [[k, v["share"], "pass" if v["expected_to_pass"] else "fail"] for k, v in controls.items()])
     npass = sum(r["passes"] for r in regions)
+    size = load("region_study_size.json")
+    spread_people, people = 8.0, 50  # the write-up's assumption
+    at = size["sd_between_people_in_one_region"].index(spread_people)
+    power = {(t["regions"], t["sd_between_regions"]): t["smallest_gain"][at] for t in size["table"] if t["people"] == people}
+    write_csv("fig6d_study_size.csv", ["regions", "sd_between_regions_points", "smallest_gain_points"],
+              [[n, sd, v] for (n, sd), v in power.items()])
 
-    fig = plt.figure(figsize=(WIDTH, 62 * MM))
-    gs = fig.add_gridspec(1, 3, left=0.06, right=0.985, top=0.88, bottom=0.17, wspace=0.34, width_ratios=[1.1, 0.8, 1.2])
+    fig = plt.figure(figsize=(WIDTH, 112 * MM))
+    gs = fig.add_gridspec(2, 2, left=0.075, right=0.985, top=0.93, bottom=0.10, hspace=0.55, wspace=0.26)
     ax = fig.add_subplot(gs[0, 0])
     for x in range(0, 100, 5):
         n = sum(x <= 100 * r["share"] < x + 5 for r in regions)
@@ -712,7 +722,7 @@ def figure6():
     ax.set_xlim(0, 100)
     ax.set_xlabel("Readable share of the region (%)")
     ax.set_ylabel("Duplicated regions")
-    letter(ax, "a", -0.18)
+    letter(ax, "a", -0.13)
 
     ax = fig.add_subplot(gs[0, 1])
     for x, (k, v) in enumerate(controls.items()):
@@ -721,19 +731,22 @@ def figure6():
     ax.axhline(cut, color=C["limit"], lw=0.6, ls=(0, (3, 2)))
     ax.text(3.45, cut + 1, f"{cut:.0f}% needed", ha="right", va="bottom", fontsize=5, color=C["limit"])
     ax.set_xticks(range(len(controls)))
-    ax.set_xticklabels([f"{k}\n({'pass' if v['expected_to_pass'] else 'fail'})" for k, v in controls.items()], fontsize=5)
+    ax.set_xticklabels([f"{k}\n({'pass' if v['expected_to_pass'] else 'fail'})" for k, v in controls.items()])
     ax.set_xlim(-0.5, 3.5)
     ax.set_ylim(0, 70)
     ax.set_ylabel("Readable share (%)")
-    letter(ax, "b", -0.24)
+    letter(ax, "b", -0.13)
 
-    ax = fig.add_subplot(gs[0, 2])
+    ax = fig.add_subplot(gs[1, 0])
     for key, lab, kw in ((None, "not drawn", dict(s=5, color="#cccccc", lw=0)),
-                         ("main test", "drawn, main test", dict(s=16, color=C["pathwalk"], edgecolor="white", linewidth=0.4)),
-                         ("development", "drawn, development", dict(s=16, color=C["shift"], edgecolor="white", linewidth=0.4))):
-        pts = [r for r in regions if role.get(r["region"]) == key]
+                         ("random", "random set", dict(s=15, color=C["pathwalk"], edgecolor="white", linewidth=0.4)),
+                         ("development", "development", dict(s=15, color=C["shift"], edgecolor="white", linewidth=0.4))):
+        pts = [r for r in regions if role.get(r["region"]) == key and (key or r["region"] not in disease)]
         ax.scatter([100 * r["share"] for r in pts], [r["length"] / 1e6 for r in pts], label=f"{lab} ({len(pts)})",
                    zorder=2 if key is None else 3, **kw)
+    pts = [r for r in regions if r["region"] in disease]
+    ax.scatter([100 * r["share"] for r in pts], [r["length"] / 1e6 for r in pts], label=f"disease genes ({len(pts)})", s=30,
+               facecolor="none", edgecolor=C["cyp2d6"], linewidth=0.9, zorder=4)
     ax.axvline(cut, color=C["limit"], lw=0.6, ls=(0, (3, 2)), zorder=1)
     ax.set_yscale("log")
     ax.set_yticks([0.1, 0.3, 1, 3])
@@ -742,11 +755,24 @@ def figure6():
     ax.set_xlim(0, 100)
     ax.set_xlabel("Readable share of the region (%)")
     ax.set_ylabel("Length of the region (Mb)")
-    ax.legend(ncol=3, loc="lower right", bbox_to_anchor=(1.02, 1.0), columnspacing=0.7, handletextpad=0.1)
-    letter(ax, "c", -0.17)
+    ax.legend(ncol=4, loc="lower left", bbox_to_anchor=(-0.02, 1.0), columnspacing=0.7, handletextpad=0.1)
+    letter(ax, "c", -0.13)
+
+    ax = fig.add_subplot(gs[1, 1])
+    for n, col in ((9, "#bbbbbb"), (18, C["windows"]), (30, C["pathwalk"]), (45, C["windows0"])):
+        xs = sorted(sd for m, sd in power if m == n)
+        ax.plot(xs, [power[n, sd] for sd in xs], color=col, marker="o", ms=2.8, lw=1.4 if n == 30 else 0.8,
+                label=f"{n} regions" + (" (proposed)" if n == 30 else ""))
+    ax.set_xlim(-0.2, 10.3)
+    ax.set_ylim(0, 14.5)
+    ax.set_xlabel("Spread of the gain between regions (SD, F1 points; unknown)")
+    ax.set_ylabel("Smallest mean gain that can\nbe shown (F1 points)")
+    ax.legend(loc="upper left")
+    letter(ax, "d", -0.13)
     save(fig, "figure-6")
     return {"n": len(regions), "pass": npass, "mb": sum(r["duplicated"] for r in regions) / 1e6,
-            "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "drawn": len(role)}
+            "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "drawn": len(role), "disease": len(disease),
+            "both": sum(role.get(r) == "random" for r in disease), "power": power, "sd_people": spread_people, "people": people}
 
 
 def legend_md(f1, f2, f3, f4, f5, f6):
@@ -878,13 +904,21 @@ bases that lies under at least one 31-base word found once in the genome. The ru
 run. **a**, All {f6["n"]} regions with at least 100 kb of duplicated sequence, in steps of 5%. {f6["pass"]} pass and hold
 {f6["pass_mb"]:.0f} of the {f6["mb"]:.0f} million duplicated bases. **b**, Four places with a known answer, and what the rule had to give
 for each. All four came out as expected. *CYP2D6* had no share in the first run, because its copies are shorter than the list's
-10 kb, and was then measured on the list of all segmental duplications. **c**, Length and share of every region. The
-{f6["drawn"]} coloured regions were drawn at random (seed 42), four from each of three groups of share, from the passing ones that are at most 1.5 Mb long and hold a gene
-that is at least half duplicated, without 22q11.2 and 17q21.31. The y axis is logarithmic. Passing is necessary and not
+10 kb, and was then measured on the list of all segmental duplications. **c**, Length and share of every region,
+on a logarithmic y axis. Regions could be drawn if they pass, are at most 1.5 Mb long and hold a gene that is at least half
+duplicated; 22q11.2 and 17q21.31 were left out. The order is random (seed 42) in each of three groups of share: the first region
+of a group is for development, the next ten for the main test. A second set of {f6["disease"]} holds regions with a gene that ClinVar
+names as the cause of a disease (rings; {f6["both"]} of them is also in the random set). Regions that fail the next check, on the
+panel people's assemblies, will be replaced. **d**, Smallest mean gain of path-walk that the study could show with 90% power,
+with {f6["people"]} people and an assumed spread of {f6["sd_people"]:.0f} points between people in one region. Nobody knows yet how much regions differ. If the
+spread is 4 points, 9 regions can show a gain of {f6["power"][9, 4]:.1f} points and 30 a gain of {f6["power"][30, 4]:.1f}. The study is a draft and
+not approved. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
-Data: `docs/results/region_screen.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md).
+Data: `docs/results/region_screen.json`, `region_study_size.json`. Write-ups:
+[FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md),
+[FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 """
 
 
