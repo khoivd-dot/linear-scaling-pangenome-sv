@@ -1,0 +1,13 @@
+region_grch38,step,seconds
+chr15_43558938-43749512,PGGB graph,251
+chr15_43558938-43749512,Minigraph-Cactus graph and VCF,149
+chr15_43558938-43749512,"Export without the 10 kb limit, mostly vcfwave",4
+chr15_43558938-43749512,Everything else,21
+chr16_20411068-20607534,PGGB graph,261
+chr16_20411068-20607534,Minigraph-Cactus graph and VCF,153
+chr16_20411068-20607534,"Export without the 10 kb limit, mostly vcfwave",42
+chr16_20411068-20607534,Everything else,18
+chr22_23306926-23644932,PGGB graph,468
+chr22_23306926-23644932,Minigraph-Cactus graph and VCF,158
+chr22_23306926-23644932,"Export without the 10 kb limit, mostly vcfwave",358
+chr22_23306926-23644932,Everything else,39
