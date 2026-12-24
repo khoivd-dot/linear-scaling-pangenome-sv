@@ -1,0 +1,98 @@
+"""The gene table of the duplicated-regions study, on invented sequence (pipeline/benchmark/frontier/region_genes.py)."""
+import json
+import random
+import sys
+from collections import Counter, namedtuple
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "pipeline/benchmark/frontier"))
+import region_calls as rc  # noqa: E402
+import region_genes as rg  # noqa: E402
+
+Hit = namedtuple("Hit", "q_st q_en r_st r_en strand mlen cigar")
+rnd = random.Random(11)
+GENE = "".join(rnd.choice("ACGT") for _ in range(600))
+TWIN = GENE[:300] + "T" + GENE[300:]                  # the copy has a base more in the middle
+GAP = "".join(rnd.choice("ACGT") for _ in range(200))
+START = 1000
+
+
+def world(strand=1):
+    """The gene at 200 to 800 and its copy at 1000 to 1601, on either strand."""
+    R = GAP + GENE + GAP + (TWIN if strand > 0 else rc.realistic.revcomp(TWIN)) + GAP
+    hit = Hit(0, 600, 1000, 1601, strand, 5000, [(300, 0), (1, 2), (300, 0)])
+    wins = rg.copies("c", START, R, 200, 800, lambda *_: [Hit(0, 600, 200, 800, 1, 6000, [(600, 0)]), hit])
+    return rc.Data("", "c", START, R, None, None, None), wins
+
+
+def snv(R, at):
+    return at, R[at], "ACGT"["CGTA".index(R[at])]
+
+
+def moved(R, variant, strand):
+    """A changed base of the gene at the same place of the copy."""
+    at = variant[0] - 200
+    at += at >= 300
+    if strand > 0:
+        return 1000 + at, R[1000 + at], variant[2]
+    return 1600 - at, R[1600 - at], rc.realistic.revcomp(variant[2])
+
+
+@pytest.mark.parametrize("strand", (1, -1))
+def test_a_change_is_right_wrong_missed_or_not_answered(strand):
+    d, wins = world(strand)
+    v = [snv(d.R, 200 + x) for x in (50, 150, 350, 450, 550)]
+    truth = [set(v), {v[0]}]
+    said = [{v[0], moved(d.R, v[1], strand), v[2], moved(d.R, v[2], strand), snv(d.R, 700)}, set()]
+    mask, phase = [("c", START, START + len(d.R))], lambda s, n: "t"
+    n = rg.tally(d, wins, rg.rows(d, truth, wins, "unit_key", phase), rg.rows(d, said, wins, "prediction_key", phase), mask,
+                 [(640, 660)], {(v[4][0], v[4][0] + 1, v[4][2])})
+    # 50 right, but on both haplotypes and called on one; 150 on the copy; 350 on both; 450 without an answer; 550 missed
+    assert {k: n[k] for k in rg.CLASSES} == {"right copy": 1, "wrong copy": 2, "missed": 1, "cannot tell": 1}
+    assert n["changes"] == 5 and n["right copy and genotype"] == 0 and n["missed, in the panel"] == 1
+    assert (n["findings"], n["wrong findings"], n["found on any copy"]) == (3, 1, 3)
+
+
+def test_one_change_at_two_equivalent_places_is_one_row():
+    R = "ACGTTGCATCAAAAAACGGATCCTGA" * 3
+    d = rc.Data("", "c", 0, R, None, None, None)
+    wins = rg.copies("c", 0, R, 0, 26, lambda *_: [])
+    at = R.index("AAAAAA")
+    haps = {rc.record(R, at, at + 1, "")}, {rc.record(R, at + 4, at + 5, "")}
+    assert [(x["dose"], x["variant"]["start"]) for x in rg.rows(d, haps, wins, "unit_key", lambda s, n: "t")] == [(2, at)]
+
+
+def test_a_bubble_under_the_quality_limit_gives_no_answer(tmp_path):
+    f = tmp_path / "g.vcf"
+    f.write_text("#h\nc\t106\t.\tG\tA\t.\t.\t.\tGT:GQ\t1/1:40\nc\t111\t.\tG\tC\t.\t.\t.\tGT:GQ\t0/1:20\nc\t121\t.\tG\tC\t.\t.\t.\tGT:GQ\t./.:0\n")
+    assert rg.answers(str(f), 100, 30) == (([(5, 6, "A")], [(5, 6, "A")]), [(10, 11), (20, 21)], [(5, 6), (10, 11), (20, 21)])
+    assert rg.answers(str(f), 100, 0)[1] == [(20, 21)]
+
+
+def test_the_quality_limit_is_the_lowest_with_at_most_5_percent_wrong_of_60():
+    def t(least, *found):
+        return {"least_genotype_quality": least, "genes": {"G": {"arms": {a: dict(zip(("findings", "wrong findings"), x)) for a, x in zip("AB", found)}}}}
+    tables = [t(0, (100, 9), (100, 9)), t(10, (100, 5), (100, 6)), t(50, (90, 1), (59, 0))]
+    assert rg.limit(tables) == {"A": 10, "B": None}
+
+
+def test_the_interval_draws_people():
+    people = [Counter({"changes": 10, "right copy": 10})] * 10 + [Counter({"changes": 10})] * 10
+    low, high = rg.interval(people)
+    assert 0.2 <= low < 0.4 and 0.6 < high <= 0.8
+
+
+def test_right_genotypes_are_all_on_the_right_copy(tmp_path):
+    pytest.importorskip("mappy")
+    from test_region_calls import world as whole_window
+    w = whole_window(tmp_path)
+    d = rc.load(str(w), str(tmp_path / "sd.bed"), "truth/r")
+    out = rg.table(d, "R", {"twin": (92_000, 108_000), "alone": (10_000, 20_000)}, ["mc"])
+    twin, alone = (out["genes"][g] for g in ("twin", "alone"))
+    x = twin["arms"]["mc"]
+    assert twin["copies_in_the_window"] == 1 and twin["share_with_a_copy_in_the_window"] > 0.95
+    assert x["changes"] == x["right copy"] == x["right copy and genotype"] > 30 and x["wrong copy"] == x["wrong findings"] == 0
+    assert alone["copies_in_the_window"] == 0 and alone["arms"]["mc"]["wrong copy"] is None and '"P"' not in json.dumps(out)

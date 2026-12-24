@@ -4,7 +4,7 @@
     region_calls.py score WORK REGION SEGDUPS.bed OUT_DIR --rtg RTG [--truth truth/r] [--arms A,B]
         PanGenie's genotypes -> the two sequences they say the person has -> variants, all read off in one way -> rtg vcfeval.
         OUT_DIR/table.tsv: a row per person and arm for region_score.py. It names people and stays private.
-        OUT_DIR/score.json: totals. An arm without a genotype file counts as failed.
+        OUT_DIR/score.json: totals, also by size of the change; from 50 bases up with a tolerant rule beside vcfeval. An arm without a genotype file counts as failed.
     region_calls.py check WORK REGION SEGDUPS.bed OUT.json --rtg RTG [--truth truth/r] [--arms A,B] [--own truth/w]
         The same route with the truth's own sequence in every bubble that the arm's panel has, in place of PanGenie's choice.
         --own also scores a second truth, made with the truth command, against the first. Totals only.
@@ -22,6 +22,7 @@ sequence. Where no alignment covers a bubble in one piece, the bubble's own alle
 """
 import argparse
 import glob
+import gzip
 import json
 import os
 import re
@@ -32,6 +33,7 @@ from collections import Counter, namedtuple
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tier3")]
 import realistic  # noqa: E402
+from gene_benchmark.match import SV_MIN, SV_RULE, one_to_one, similar  # noqa: E402
 from heldout import read_vcf, trim  # noqa: E402
 
 ARMS = ("standard", "standard_keep", "pathwalk", "pathwalk_exact", "mc")
@@ -133,9 +135,91 @@ def diploid(chrom, start, h1, h2):
     return lines
 
 
+# ---------------------------------------------------------------- large changes, by the tolerant rule
+JOIN = 50   # unchanged bases between two pieces of one kind on one haplotype that count as one change
+Event = namedtuple("Event", "start end kind size bases")   # bases: the longer allele
+
+
+def size_class(n):
+    return "50 bases to 1 kb" if n < 1_000 else "1 to 10 kb" if n <= 10_000 else "over 10 kb"
+
+
+def events(R, haps, least):
+    """Insertions and deletions of `least` bases or more, once for every haplotype that has them, after joining pieces."""
+    out = []
+    for hap in haps:
+        pieces = []
+        for s, e, b in sorted(trim(*r) for r in hap):
+            kind = "deletion" if e - s > len(b) else "insertion" if len(b) > e - s else None
+            if kind and pieces and pieces[-1][3] == kind and s - pieces[-1][1] <= JOIN:
+                a, at, old, _ = pieces[-1]
+                pieces[-1] = [a, e, old + R[at:s] + b, kind]
+            elif kind:
+                pieces.append([s, e, b, kind])
+        for s, e, b, kind in pieces:
+            n = abs(e - s - len(b))
+            if n >= least:
+                out.append(Event(s, e, kind, n, b if kind == "insertion" else R[s:e]))
+    return out
+
+
+def same_event(a, b):
+    """The distance of two events that are one by the project's tolerant rule, else None."""
+    far = max(abs(a.start - b.start), abs(a.end - b.end))
+    if a.kind != b.kind or far > SV_RULE["refdist"] or min(a.size, b.size) < SV_RULE["pctsize"] * max(a.size, b.size):
+        return None
+    return far if similar(a.bases, b.bases, SV_RULE["pctseq"]) else None
+
+
+def label(R, x):
+    """Insertions that repeat the sequence beside them are listed as duplications."""
+    n = len(x.bases)
+    beside = (R[max(0, x.start - n):x.start], R[x.end:x.end + n])
+    return "duplication" if x.kind == "insertion" and any(similar(x.bases, y, SV_RULE["pctseq"]) for y in beside) else x.kind
+
+
+def large(R, truth, calls, zone):
+    """Counter over ("truth" or "calls", size, kind, matched). zone says which events count; the others can still be a match,
+    and so can those a little under 50 bases, so that a change of 52 bases called as 48 is not missed and no false call."""
+    least = int(SV_MIN * SV_RULE["pctsize"])
+    t, c = events(R, truth, least), events(R, calls, least)
+    pairs = one_to_one([(d, i, j) for i, x in enumerate(t) for j, y in enumerate(c) for d in [same_event(x, y)] if d is not None])
+    out = Counter()
+    for side, rows, hit in (("truth", t, {i for i, _ in pairs}), ("calls", c, {j for _, j in pairs})):
+        out.update((side, size_class(x.size), label(R, x), k in hit) for k, x in enumerate(rows) if x.size >= SV_MIN and zone(x))
+    return out
+
+
+def shares(count):
+    """{"truth": {size: {kind: {"all", "matched"}}}, "calls": ...} of large()'s or small()'s Counter."""
+    out = {}
+    for key, n in sorted(count.items()):
+        *path, last, matched = key
+        x = out
+        for k in path:
+            x = x.setdefault(k, {})
+        x = x.setdefault(last, {"all": 0, "matched": 0})
+        x["all"] += n
+        x["matched"] += n * matched
+    return out
+
+
 # ---------------------------------------------------------------- scoring
+def small(folder, sd):
+    """vcfeval's truth records inside duplications by size, as a Counter over (size, found)."""
+    out = Counter()
+    for name, found in (("tp-baseline", True), ("fn", False)):
+        with gzip.open(os.path.join(folder, name + ".vcf.gz"), "rt") as fh:
+            for f in (line.split("\t", 5) for line in fh if line[0] != "#"):
+                if realistic.inside(f[0], int(f[1]) - 1, sd):
+                    n = max(map(len, [f[3], *f[4].split(",")]))
+                    out["single bases" if n == 1 else "insertions and deletions under 50 bases" if n <= SV_MIN else "50 bases to 1 kb", found] += 1
+    return out
+
+
 def compare(d, truth, calls, bed, sd, rtg, tmp):
-    """{name: vcfeval's counts inside duplications} for calls {name: (h1, h2)}, all on the same truth records.
+    """{name: (vcfeval's counts inside duplications, small())} for calls {name: (h1, h2)}, all on the same truth records, and
+    the number of bases left out.
 
     vcfeval drops a stretch it finds too complex. Such a stretch is then left out for every name."""
     os.makedirs(tmp, exist_ok=True)
@@ -159,12 +243,12 @@ def compare(d, truth, calls, bed, sd, rtg, tmp):
             if p.returncode:
                 raise SystemExit(f"FATAL: vcfeval failed: {(p.stdout + p.stderr)[-500:]}")
             hard |= too_complex(p.stdout + p.stderr)
-            out[name] = realistic.stratify(od, d.chrom, sd)["sd"]
+            out[name] = Counter({k: v for k, v in realistic.stratify(od, d.chrom, sd)["sd"].items() if k in COUNTS}), small(od, sd)
         if len(hard) == before:
             break
-    if len({x["tp_base"] + x["fn"] for x in out.values()}) > 1:
+    if len({x["tp_base"] + x["fn"] for x, _ in out.values()}) > 1:
         raise SystemExit("FATAL: the arms were scored on different truth records")
-    return {k: Counter({c: x[c] for c in COUNTS}) for k, x in out.items()}, sum(b - a for a, b in hard)
+    return out, sum(b - a for a, b in hard)
 
 
 def too_complex(text):
@@ -204,7 +288,8 @@ def truth_of(d, person, prefix=None):
 
 def score(d, region, arms, out_dir, rtg):
     os.makedirs(out_dir, exist_ok=True)
-    route, total, rows, hard = {a: Counter() for a in arms}, {a: Counter() for a in arms}, [], 0
+    route, total, sizes, big = ({a: Counter() for a in arms} for _ in range(4))
+    rows, hard = [], 0
     for person in d.people:
         truth, bed = truth_of(d, person)
         geno = {a: os.path.join(d.work, "geno", f"{person}_{a}.vcf") for a in arms}
@@ -212,14 +297,19 @@ def score(d, region, arms, out_dir, rtg):
                  for a, p in geno.items()}
         got, dropped = compare(d, truth, calls, bed, d.sd, rtg, os.path.join(out_dir, "tmp"))
         hard += dropped
-        for a, c in got.items():
+        zone = lambda x: (realistic.inside(d.chrom, d.start + x.start, d.sd)  # noqa: E731
+                          and any(s < d.start + x.start and d.start + x.end < e for _, s, e in bed))
+        for a, (c, by_size) in got.items():
             total[a] += c
+            sizes[a] += by_size
+            big[a] += large(d.R, truth, calls[a], zone)
             rows.append((region, person, a, "called" if os.path.exists(geno[a]) else "failed", *(c[k] for k in COUNTS)))
     with open(os.path.join(out_dir, "table.tsv"), "w") as fh:
         fh.write("region\tperson\tarm\tstatus\ttp_truth\tfn\ttp_call\tfp\n")
         fh.writelines("\t".join(map(str, r)) + "\n" for r in rows)
     out = {"region": region, "people": len(d.people), "bases_too_complex_for_vcfeval": hard,
            "arms": {a: {"f1_of_the_pooled_counts": f1(total[a]), **total[a], "route": dict(route[a]),
+                        "found_by_vcfeval": shares(sizes[a]), "tolerant_rule": shares(big[a]),
                         "failed": sum(r[2] == a and r[3] == "failed" for r in rows)} for a in arms}}
     with open(os.path.join(out_dir, "score.json"), "w") as fh:
         json.dump(out, fh, indent=1)
@@ -241,11 +331,11 @@ def check(d, region, arms, rtg, tmp, own=None):
             else:
                 mine = realistic.intersect(bed, realistic.merge([(d.chrom, d.start + s, d.start + e) for s, e in spans]))
                 got, _ = compare(d, [set(h.values()) for h in inside], {a: [spell(d.R, list(h), route[a]) for h in inside]}, mine, d.sd, rtg, tmp)
-                total[a] += got[a]
+                total[a] += got[a][0]
         if own:
             haps, other = truth_of(d, person, os.path.join(d.work, own))
             got, _ = compare(d, truth, {"own": haps}, realistic.intersect(bed, other), d.sd, rtg, tmp)
-            second += got["own"]
+            second += got["own"][0]
     f = {a: f1(total[a]) for a in arms}
     ok = None not in f.values() and min(f.values()) >= LEAST_F1 and max(f.values()) - min(f.values()) <= MOST_APART
     out = {"region": region, "people": len(d.people), "rule": {"least_f1": LEAST_F1, "most_apart": MOST_APART}, "passes": ok,
