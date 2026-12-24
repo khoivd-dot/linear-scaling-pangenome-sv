@@ -1,6 +1,6 @@
 # Gene benchmark: scoring, study size and pilot rules for SMN with long reads (B06, B09)
 
-Status: **recommendation of 24 December 2026, before any long read was opened. Khoa decides.** Khoa chose that day to keep the SMN question and move it to long reads, because [short reads cannot tell SMN1 from SMN2](FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read). The cutoffs are Claude's proposals. B07 describes [how the arms would work](FRONTIER_GENE_LONG_READS_ARMS.md), B02 [which reads exist](FRONTIER_GENE_LONG_READS_DATA.md). No paid run on long reads starts before Khoa has approved the design and its cost.
+Status: **closed on 24 December 2026, before any long read was opened. Khoa followed the recommendation below: path-walk is not tested at SMN. Khoa also asked for a study of long reads alone, whose rules are in [FRONTIER_SMN_LONG_READS_ALONE.md](FRONTIER_SMN_LONG_READS_ALONE.md).** Khoa chose that day to keep the SMN question and move it to long reads, because [short reads cannot tell SMN1 from SMN2](FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read). The cutoffs are Claude's proposals. B07 describes [how the arms would work](FRONTIER_GENE_LONG_READS_ARMS.md), B02 [which reads exist](FRONTIER_GENE_LONG_READS_DATA.md). No paid run on long reads starts before Khoa has approved the design and its cost.
 
 **Recommendation: do not run B+ against A+ at SMN with long reads.** The best public reads are long enough to name the gene by themselves. In B07's count B can then place at most 0.8% of a person's changes that A cannot. That is below the 1-point margin, so no number of people could show a gain. [The numbers](#recommendation-after-b07s-count) are below. The rules that lead to this answer were merged before the count was seen.
 
@@ -76,10 +76,10 @@ This count shows what a read can place. It does not show how well a program call
 | Typical errors | few, mostly wrong bases | more, mostly insertions and deletions in runs of one base |
 | Number of copies with the change | from depth | from molecules, or from separate copies where they can be told apart. It stays a secondary result |
 
-**Two changes to `match.py` would be needed before a call is scored.** They are not made, because no such call is planned now. Both concern a method that reports phase in several blocks, which no arm did so far.
+**Two changes to `match.py` were needed before such a call is scored.** They were made on 24 December 2026 for the study of long reads alone. Both concern a method that reports phase in several blocks, which no arm did so far.
 
-- Two records in different blocks are now treated as lying on different haplotypes, so they can never be matched together. The truth is that nobody knows. They have to be treated like records without phase.
-- The same change reported in two blocks is now counted as two copies. The number of copies has to be left open instead.
+- Two records in different blocks counted as lying on different haplotypes, so they could never be matched together. The truth is that nobody knows. They are now treated like records without phase.
+- The same change reported in two blocks counted as two copies. The number of copies is now left open.
 
 **Single bases and small insertions or deletions** are always shown separately. Both count in the main result. If no readout rule passes the error limit with both, but one passes with single bases alone, the main result is limited to single bases. That is decided on the thresholds people only, before a test person is read, and is written in the result. Of the 121 changes in the thresholds people's reference, 110 are single bases.
 
@@ -114,7 +114,7 @@ Three things can move these numbers:
 
 ## Rules for a new development pilot
 
-*Not used if Khoa follows the recommendation.* Written before the count.
+*Written before the count, for the comparison that is now closed.* The study of long reads alone uses the parts on people and on the readout rule.
 
 ### Who takes part
 
@@ -154,5 +154,4 @@ Four people cannot show a gain. "Go on" means that the comparison works, and it 
 
 ## Still open
 
-- Khoa's choice: end the comparison at SMN, or ask for a descriptive study.
-- Only if a study with these reads is wanted: which people are eligible (B02), one run of the family simulation with their real number, and the page with HPRC's terms of use, which someone has to read first.
+Nothing for the comparison. For the study of long reads alone, B02 confirms who is eligible, and someone has to read the page with HPRC's terms of use.

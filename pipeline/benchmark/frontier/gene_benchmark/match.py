@@ -204,10 +204,14 @@ def one_to_one(edges):
 # ---- sequence matching on one strand ----
 
 def together(items):
-    """Whether records share a haplotype: True, False, or None when a record is unphased."""
+    """Whether records share a haplotype: True, False, or None when nobody knows (no phase, or different phase sets)."""
     known = [i["haps"] for i in items if i["haps"] and "*" not in i["haps"]]
     if known and not set.intersection(*known):
-        return False
+        inside = collections.defaultdict(list)   # labels of two phase sets cannot be compared
+        for haps in known:
+            if len({s for s, _ in haps}) == 1:
+                inside[min(haps)[0]].append(haps)
+        return False if any(not set.intersection(*x) for x in inside.values()) else None
     return None if any(not i["haps"] for i in items) else True
 
 
@@ -312,8 +316,9 @@ def collapse(calls):
             continue
         twin[a["key"]].append(c["key"])
         apart = a["haps"] and c["haps"] and "*" not in a["haps"] | c["haps"] and not a["haps"] & c["haps"]
-        if apart:   # two haplotypes carry it
-            a["dose"] = a["dose"] + c["dose"] if a["dose"] and c["dose"] else None
+        if apart:   # two haplotypes carry it, unless the labels come from two phase sets and may name one haplotype
+            one_set = len({s for s, _ in a["haps"] | c["haps"]}) == 1
+            a["dose"] = a["dose"] + c["dose"] if one_set and a["dose"] and c["dose"] else None
         elif a["dose"] != c["dose"]:
             a["dose"] = None
         a["haps"] = a["haps"] | c["haps"]

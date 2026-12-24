@@ -23,7 +23,7 @@ Code: [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/).
 
 ## What the study asks
 
-**Which method genotypes duplicated regions best from ordinary 30x short reads, and does a panel written by path-walk beat the standard export?** The answer is useful whichever method wins. Khoa asked on 24 December to push the project for the most impact, and the goal thread proposed to compare tools and to choose regions with disease genes. Both are taken up here. These parts are a design in progress. Khoa approves it with its cost before the main run.
+**Which method genotypes duplicated regions best from ordinary 30x short reads, and does a panel written by path-walk beat the standard export?** The answer is useful whichever method wins. Khoa asked on 24 December to push the project for the most impact, and the goal thread proposed to compare tools and to choose regions with disease genes. Both are taken up here. These parts are a design in progress. Khoa approves it with its cost before the main run. How it is scored, and why nine random regions are too few, is in [FRONTIER_DUPLICATED_REGIONS_SCORING.md](FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 
 | Part | Plan |
 |---|---|
