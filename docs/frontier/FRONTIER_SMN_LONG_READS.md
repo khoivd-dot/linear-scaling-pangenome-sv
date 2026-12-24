@@ -8,16 +8,16 @@ How many verified small changes in SMN1 and SMN2 do HPRC's new nanopore reads fi
 
 ## What published work already shows
 
-Long reads on SMN are not new. The papers were found through PubMed; for CASMA2 only the abstract was read.
+Long reads on SMN are not new. The papers were found through PubMed; for CASMA2 only the abstract could be read.
 
 | Work | Reads and people | What was checked |
 |---|---|---|
 | Paraphase, [Chen et al. 2023](https://doi.org/10.1016/j.ajhg.2023.01.001) | PacBio HiFi, 438 people | Copy numbers: 99.2% (SMN1) and 100% (SMN2) agree with other methods. Haplotypes and variants are called per copy |
 | HapSMA, [Zwartkruis et al. 2025](https://doi.org/10.1186/s13073-025-01448-2) | Nanopore, 29 people from HPRC and 31 patients | Single-base changes against Paraphase on HiFi reads of the same HPRC people: median 98.0% found, 97.9% of the calls shared. In 29 patients against long-range PCR with Illumina: 93.0% and 92.9% |
-| CASMA2, [Li et al. 2026](https://doi.org/10.1016/j.jmoldx.2025.10.009) | Amplified long reads for the clinic, 414 blood and 303 dried blood samples | Copy numbers (100% correct). Small changes are reported as found |
+| CASMA2, [Li et al. 2026](https://doi.org/10.1016/j.jmoldx.2025.10.009) | Long reads for the clinic, 414 blood and 303 dried blood samples | Copy numbers (100% correct). Small changes are reported as found |
 | [Berzal-Serrano et al. 2026](https://doi.org/10.1038/s41525-026-00579-8) | Long reads for 10 of 78 patients | Copy numbers with three other methods. Six new hybrid structures of SMN1 and SMN2 |
 
-So copy numbers, carrier screening and hybrid genes are covered, and by better data than ours. HapSMA has also measured single-base changes on HPRC people. This study can add four things:
+So copy numbers, carrier screening and hybrid genes are covered, with patients and with more people than we have. HapSMA has also measured single-base changes on HPRC people. This study can add four things:
 
 1. **A stricter reference.** HapSMA was compared with another program that reads the same two genes. Here the reference is the person's assembled sequence, with a mask, an independent count of gene copies and two reviewers.
 2. **The wrong gene as an error of its own.** The comparisons above count a change as shared or not. We count separately how often a true change is put on the other gene, and how often the reads cannot say.
@@ -36,9 +36,9 @@ The rule, written before it was applied:
 - They are in the 1000 Genomes high-coverage set, so that each run can be checked against published genotypes.
 - The first by keyed digest is taken. Nothing about their genes, read depth or file size plays a part.
 
-The ID stays with the custodian. A person who fails the check of the runs is replaced by the next one.
+Applied on 24 December after the rule was committed (`52f2442`): 25 of the 38 have new runs, and 9 of these have no role in the pilot and meet the other points. The ID stays with the custodian. A person who fails the check of the runs is replaced by the next one.
 
-**Runs.** All R10.4.1 ultra-long runs of the person in the rerun sets and in the 2026 top-up. If a run was base-called twice, the newer version counts. The program stops if one of the names is in the [Release 2 index](https://github.com/human-pangenomics/hprc_intermediate_assembly/blob/main/data_tables/sequencing_data/data_ont_release2_v1.0.index.csv). The list holds each file's address, size and Amazon tag. Its checksum is recorded before a read is opened, and the download stops if a file no longer has that tag.
+**Runs.** All R10.4.1 ultra-long runs of the person in the rerun sets and in the 2026 top-up. If a run was base-called twice, the newer version counts. The program stops if one of the names is in the [Release 2 index](https://github.com/human-pangenomics/hprc_intermediate_assembly/blob/main/data_tables/sequencing_data/data_ont_release2_v1.0.index.csv). The list holds each file's address, size and Amazon tag. Its keyed checksum was recorded before a read was opened: `0d0a72082a16981ff21726fdaa837b77177fdd21b6d182e5f9f0d6d4d7946372`. (A plain checksum could be undone by trying all 157 people.) The download stops if a file no longer has that tag.
 
 ## The steps
 
