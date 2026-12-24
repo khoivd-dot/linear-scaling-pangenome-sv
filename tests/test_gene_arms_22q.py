@@ -98,3 +98,18 @@ def test_rebuild_counts_changes_by_zone_without_names(tmp_path):
     assert got["new_build_not_verified_by_zone"] == {"B": {"overlaps_sd": {"misrepresented reference_bp": 200, "misrepresented segments": 1},
                                                           "non_sd": {"unresolved reference_bp": 100, "unresolved segments": 1}}}
     assert (got["region_bp"], got["region_bp_in_segdups"]) == (3000, 300) and "S1" not in str(got)
+
+
+def test_rebuild_joins_overlapping_duplications_before_it_calls_a_change_an_edge(tmp_path):
+    import random
+    rnd = random.Random(5)
+    ref = "".join(rnd.choice("ACGT") for _ in range(3000))
+    (tmp_path / "s.fa").write_text(f">GRCh38#0#chr22:1000-4000\n{ref}\n>S1#1#c:0-3000\n{ref[:1500] + ref[1520:]}\n")
+    for name in ("saved/deconstruct.vcf", "saved/pathwalk.vcf", "new/A.vcf", "new/B.vcf"):
+        (tmp_path / name).parent.mkdir(exist_ok=True)
+        (tmp_path / name).write_text("##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS1\n"
+                                     f"chr22\t2500\t.\t{ref[1499:1520]}\t{ref[1499]}\t60\tPASS\t.\tGT\t1|.\n")
+    (tmp_path / "new" / "reconstruct_rows.tsv").write_text("arm\tsample\thap\tstart0\tend0\treason\n")
+    (tmp_path / "sd.bed").write_text("chr22\t2400\t2510\nchr22\t2505\t2600\n")   # neither holds the deleted 20 bases alone
+    got = q.rebuild(tmp_path / "s.fa", tmp_path / "saved", tmp_path / "new", tmp_path / "sd.bed")
+    assert "sd_interior" in got["calls_as_written"]["A"] and "sd_boundary" not in got["calls_as_written"]["A"]

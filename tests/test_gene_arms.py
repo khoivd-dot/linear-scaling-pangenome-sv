@@ -321,3 +321,20 @@ def test_what_b_c_and_d_do_with_a_large_inversion_is_counted_on_both_strands(tmp
         assert reasons(res, arm) == {"matches_source": 3 - sum(want.values()), **want}
         text = (tmp_path / f"{arm}.vcf").read_text()
         assert max(len(line.split("\t")[3]) for line in text.splitlines() if line[0] != "#") < 1000   # no record of the inversion
+
+
+def test_an_edit_that_arm_c_does_not_report_is_not_compared():
+    """Else the export reads GRCh38 at a place where the haplotype differs."""
+    pytest.importorskip("mappy")
+    r = random.Random(8)
+    ref = "".join(r.choice("ACGT") for _ in range(12000))
+    small = dict(min_cov=500, min_call=500, min_mapq=1)
+    inside = lambda spans, x: any(a <= x < b for a, b in spans)  # noqa: E731
+    # a deletion that runs into the stretch where a second contig starts
+    recs, spans = arms.direct_calls(ref, {"a": ref[:5000] + ref[5400:], "b": ref[5200:9000]}, **small)
+    assert not recs and not any(inside(spans, x) for x in (5000, 5100, 5199)) and inside(spans, 4990) and inside(spans, 11000)
+    # bases the assembly does not know, in place of GRCh38's and between them
+    recs, spans = arms.direct_calls(ref, {"a": ref[:5000] + "N" * 60 + ref[5060:]}, **small)
+    assert not recs and not any(inside(spans, x) for x in range(5000, 5060)) and inside(spans, 4990) and inside(spans, 5070)
+    recs, spans = arms.direct_calls(ref, {"a": ref[:5000] + "N" * 60 + ref[5000:]}, **small)
+    assert not recs and len(spans) == 2 and spans[0][1] < spans[1][0] and 4900 < spans[0][1] <= 5000

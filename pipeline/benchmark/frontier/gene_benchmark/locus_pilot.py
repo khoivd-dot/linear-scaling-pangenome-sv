@@ -8,7 +8,7 @@
         [--expect CUTS.tsv]                                  stop if a cut differs from this earlier run's
     locus_pilot.py rules DIR                                 one JSON per candidate rule for the readout
     locus_pilot.py count GENOME.fa OUT_DIR WANTED... --keep keep.bed [keep.bed ...]
-        which wanted k-mers occur in the genome outside the loci and the control windows (job 8)
+        which wanted k-mers occur in the genome outside the locus and its control windows (job 8)
     locus_pilot.py same A.gfa B.gfa OUT.json                 are two graph builds the same file?
     locus_pilot.py totals DIR OUT.json                       counts over people from the readouts' matched.json files
     locus_pilot.py panels LOCUS OUTCOMES_DIR OUT.json        counts of every panel, and whether copies without a name keep

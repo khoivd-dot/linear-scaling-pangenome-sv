@@ -624,6 +624,30 @@ def test_a_copy_written_on_the_other_gene_keeps_its_sequence():
         assert all(len(y) - len(x) < 60 for x, y in parts) and (gaps or got == was)
 
 
+@pytest.mark.parametrize("gap", [(999, 1000), (1000, 1001), (999, 1001)])
+def test_an_unknown_base_beside_a_deletion_opens_the_deleted_bases_once(gap):
+    r = random.Random(3)
+    rs = lambda n: "".join(r.choice("ACGT") for _ in range(n))  # noqa: E731
+    one = rs(1000) + "ACC" + rs(997)
+    two = one[:1000] + one[1003:]   # what GRCh38 has on SMN2, and a copy named SMN1 carries there
+    region = "G" * 50 + one + "C" * 50 + two + "T" * 50
+    g, h = ce.Gene("SMN2", 2100, 4097, "+"), ce.Gene("SMN1", 50, 2050, "+")
+    calls, gaps, unread = ce.on_gene(region, g, h, [], [[2100 + x for x in gap]])
+    assert not calls and not unread and all(50 + 995 <= a <= b <= 50 + 1006 for a, b in gaps)
+    got, _, skipped = heldout.compose(region, 50, 2050, [(a, b, region[a:b], "N" * (b - a)) for a, b in gaps])
+    assert not skipped and len(got) == 2000 and got.count("N") >= 4 and "N" in got[1000:1003]
+
+
+def test_an_unknown_end_inside_extra_bases_never_turns_round():
+    r = random.Random(4)
+    one = "".join(r.choice("ACGT") for _ in range(2000)); two = one[:1000] + "TTTTTTTTTT" + one[1000:]
+    region = one + two
+    for a in range(995, 1012):
+        for b in range(a + 1, 1015):
+            _, gaps, _ = ce.on_gene(region, ce.Gene("SMN2", 2000, 4010, "+"), ce.Gene("SMN1", 0, 2000, "+"), [], [[2000 + a, 2000 + b]])
+            assert gaps and all(x <= y for x, y in gaps) and gaps[-1][1] - gaps[0][0] <= b - a + 10
+
+
 def test_both_commands_name_smn_copies_by_the_rule_of_the_locus(world, tmp_path, monkeypatch):
     d, _, _ = world
     monkeypatch.setitem(ce.NAMED_BY_FLANK, "SMN", 500)
