@@ -32,9 +32,9 @@ def test_run_list_takes_the_newest_base_calling_and_only_the_named_sets():
 
 def test_the_person_has_no_role_and_the_choice_repeats():
     ids = [f"p{i}" for i in range(20)]
-    who, able = s.choose(ids, ids[:5], {i: [] for i in ids[:15]}, set(ids[2:]) | {"other"}, KEY)
-    assert able == 10 and who in ids[5:15]
-    assert who == s.choose(ids[::-1], ids[:5], {i: [] for i in ids[:15]}, ids[2:], KEY)[0]
+    able = s.choose(ids, ids[:5], {i: [] for i in ids[:15]}, set(ids[2:]) | {"other"}, KEY)
+    assert len(able) == 10 and set(able) == set(ids[5:15])
+    assert able == s.choose(ids[::-1], ids[:5], {i: [] for i in ids[:15]}, ids[2:], KEY)
 
 
 def line(name, cigar, seq, start=0, flag=0, target="SMN1"):
@@ -136,3 +136,22 @@ def test_stream_writes_parts_in_order_and_refuses_another_file(tmp_path, monkeyp
     ask.etag = "other"
     with pytest.raises(RuntimeError):
         s.do_stream(ask, io.BytesIO())
+
+
+def test_calls_are_compared_with_the_assembly_and_unnamed_ones_only_where_they_add_something():
+    one = "ACGTTGCAATCCGGATTACAGGCATCAGTCGTAACGTGCT"
+    two = one[:20] + "C" + one[21:]                        # the genes differ at base 20
+    windows = [{"window_key": "SMN", "copy_key": g, "contig": "chr5", "start": at, "strand": "+", "sequence": seq,
+                "blocks": [[0, 0, 40]]} for g, at, seq in (("SMN1", 1000, one), ("SMN2", 100, two))]
+    usable = [["1.1", "usable", []]]
+    person = {"mask": {"SMN1": [[1000, 1040]], "SMN2": [[100, 140]]}, "changes": [
+        ["SMN1", 1005, "G", "T", usable], ["SMN2", 110, "C", "A", usable], ["SMN2", 125, "C", "", usable]]}
+    calls = [dict(zip(("gene", "position", "ref", "alt"), x)) for x in (
+        ("SMN1", "1005", "G", "T"), ("unknown", "1005", "G", "T"),      # the second only repeats the first
+        ("unknown", "1010", "C", "A"),                                  # SMN2's change, gene not known
+        ("unknown", "1020", "G", "C"),                                  # SMN2's own base
+        ("SMN1", "1025", "C", ""),                                      # SMN2's deletion on SMN1
+        ("SMN2", "131", "T", "G"))]                                     # nobody has it
+    got = sorted((r["class"], r["kind"]) for r in s.compare(person, calls, windows))
+    assert got == [("correct_copy", "one base"), ("false_call", "one base"), ("unassigned", "one base"),
+                   ("wrong_copy", "indel")]

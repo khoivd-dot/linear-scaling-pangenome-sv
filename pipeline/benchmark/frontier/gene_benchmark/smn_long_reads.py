@@ -10,6 +10,7 @@
     smn_long_reads.py identity --person ID --genotypes calls.tsv --out FILE.json RUN.sam ...
     smn_long_reads.py name --out DIR SMN1.sam SMN2.sam
     smn_long_reads.py table --targets DIR --out FILE.tsv SMN1.vcf SMN2.vcf unknown.vcf
+    smn_long_reads.py compare --people people.jsonl --windows windows_SMN.jsonl --out private/ledger.jsonl DIR ...
 
 The rules are in docs/frontier/FRONTIER_SMN_LONG_READS.md. Everything but `targets` is about one person: it belongs
 outside the repository, and only sizes and times are for others. Positions are GRCh38, 0-based half-open.
@@ -23,12 +24,12 @@ import subprocess
 import sys
 import time
 from bisect import bisect_left
-from collections import defaultdict
+from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gene_benchmark import eligibility as e, variant_count as v  # noqa: E402
+from gene_benchmark import eligibility as e, match, person_reference, variant_count as v  # noqa: E402
 
 RERUNS = ("UCSC_HPRC_ONT_Year1_R10", "UCSC_HPRC_NANOPORE_YEAR2_R10", "UCSC_HPRC_NANOPORE_YEAR3_R10",
           "UCSC_HPRC_PLUS_nanopore_R10")                   # HPRC's R10.4.1 runs of people first read with R9.4.1
@@ -68,10 +69,9 @@ def run_lists(listing, used):
 
 
 def choose(anchored, roles, runs, genotyped, key):
-    """The first person by keyed digest among those the rule allows, and how many it allows."""
-    able = sorted((set(anchored) & set(runs) & set(genotyped)) - set(roles),
+    """The people the rule allows, in the order of their keyed digest."""
+    return sorted((set(anchored) & set(runs) & set(genotyped)) - set(roles),
                   key=lambda i: e.keyed_digest(key, ["smn long reads", i]))
-    return able[0], len(able)
 
 
 def do_choose(a):
@@ -87,19 +87,20 @@ def do_choose(a):
     runs = {i: r for i, r in runs.items() if first[i] == {"R941"}}
     anchored = {p["id"] for p in map(json.loads, open(a.people)) if p["locus"] == "SMN"}
     roles = {line.split("\t")[0].strip() for line in open(a.roles)}
-    who, able = choose(anchored, roles, runs, set().union(*map(e.read_index, a.genotyped)), e.custodian_key(a.key))
-    lines = []
-    for size, path in runs[who]:
-        head = subprocess.run(["curl", "-sSfI", BUCKET + path], capture_output=True, text=True, check=True).stdout
-        etag = re.search(r'(?im)^etag: "([^"]+)"', head)[1]
-        if int(re.search(r"(?im)^content-length: (\d+)", head)[1]) != size:
-            raise ValueError("a file has changed since it was listed")
-        lines.append(f"{BUCKET}{path}\t{size}\t{etag}\n")
-    a.out.mkdir(parents=True, exist_ok=True)
-    (a.out / "runs.tsv").write_text("".join(lines))
-    (a.out / "person.txt").write_text(who + "\n")
+    able = choose(anchored, roles, runs, set().union(*map(e.read_index, a.genotyped)), e.custodian_key(a.key))
+    for n, who in enumerate(able, 1):
+        lines = []
+        for size, path in runs[who]:
+            head = subprocess.run(["curl", "-sSfI", BUCKET + path], capture_output=True, text=True, check=True).stdout
+            etag = re.search(r'(?im)^etag: "([^"]+)"', head)[1]
+            if int(re.search(r"(?im)^content-length: (\d+)", head)[1]) != size:
+                raise ValueError("a file has changed since it was listed")
+            lines.append(f"{BUCKET}{path}\t{size}\t{etag}\n")
+        (a.out / str(n)).mkdir(parents=True, exist_ok=True)
+        (a.out / str(n) / "runs.tsv").write_text("".join(lines))
+        (a.out / str(n) / "person.txt").write_text(who + "\n")
     print(json.dumps({"anchored_at_smn": len(anchored), "with_new_runs": len(anchored & set(runs)),
-                      "allowed_by_the_rule": able, "people_with_new_runs": len(runs)}))
+                      "allowed_by_the_rule": len(able), "people_with_new_runs": len(runs)}))
 
 
 def window(gene):
@@ -357,13 +358,71 @@ def do_table(a):
         out.writerows(sorted(rows))
 
 
+def as_predictions(calls, wins):
+    """Rows of `table` in the form match.py reads. An unnamed molecule's change has no copy and lies on SMN1's place.
+
+    Unnamed molecules only add what named ones do not show. Where the genes differ, their base says nothing new.
+    """
+    out = []
+    for n, r in enumerate(calls):
+        at = int(r["position"])
+        if max(len(r["ref"]), len(r["alt"])) < v.SMALL:
+            out.append({"prediction_key": f"{r['gene']}.{n:04d}", "endpoint": "smn.small_variant", "value": "present",
+                        "status": "called", "dose": None, "phase_set": None, "haplotypes": None,
+                        "copy_key": None if r["gene"] == "unknown" else r["gene"],
+                        "variant": {"build": "GRCh38", "contig": SMN["contig"], "start": at, "end": at + len(r["ref"]),
+                                    "ref": r["ref"], "alt": r["alt"], "strand": "+"}})
+    image = {}
+    for p in out:
+        w = wins[p["copy_key"] or "SMN1"]
+        moved = {g: match.transfer(match.trim(w, p["variant"]), w, y) for g, y in wins.items()}
+        image[p["prediction_key"]] = {(g, match.shifts(wins[g].seq, x)[0]) for g, x in moved.items() if x}
+    named = set().union(*(image[p["prediction_key"]] for p in out if p["copy_key"]))
+    return [p for p in out if p["copy_key"] or len(image[p["prediction_key"]]) == len(wins)
+            and not image[p["prediction_key"]] & named]
+
+
+def compare(person, calls, windows):
+    """match.py's rows for one person's table against their assembly, each with "indel" or "one base"."""
+    reference, mask = person_reference.rows("SMN", "person", person, windows, "smn_long_reads")
+    wins = {w["copy_key"]: match.Window(w) for w in windows}
+    predictions = as_predictions(calls, wins)
+    variant = {r[k]: r["variant"] for k, rs in (("unit_key", reference), ("prediction_key", predictions)) for r in rs}
+    out = match.match_window(wins, reference, predictions, mask["intervals"])
+    for r in out:
+        x = [variant[k] for k in r["truth_keys"] or r["prediction_keys"]]
+        r["kind"] = "one base" if all(len(y["ref"]) == len(y["alt"]) == 1 for y in x) else "indel"
+    return out
+
+
+def do_compare(a):
+    """Counts over all people together. DIR: what one run of the steps left, with person.txt. Rows per person go to --out."""
+    e.outside_repo(a.out, Path(__file__).resolve().parents[4])
+    people = {p["id"]: p for p in map(json.loads, open(a.people)) if p["locus"] == "SMN"}
+    windows = [json.loads(line) for line in open(a.windows)]
+    kinds, seen, absent = {"one base": Counter(), "indel": Counter()}, Counter(), Counter()
+    with open(a.out, "w") as f:
+        for d in map(Path, a.dir):
+            person = people[(d / "person.txt").read_text().strip()]
+            for r in compare(person, csv.DictReader(open(d / "calls.tsv"), delimiter="\t"), windows):
+                kinds[r["kind"]][r["class"]] += 1
+                f.write(json.dumps({"dir": d.name, **r}) + "\n")
+            named = json.loads((d / "name.json").read_text())["parts_named"]
+            seen.update(named)
+            if person["mask_reason"] == "complete":       # every copy of a gene is known
+                absent.update({g: named.get(g, 0) for g in set(SMN["genes"]) - {c[1] for c in person["copies"]}})
+    print(json.dumps({"people": len(a.dir), "changes": kinds, "molecules_named": seen,
+                      "molecules_named_for_a_gene_the_person_lacks": sum(absent.values())}, indent=1))
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="what", required=True)
-    parts = {k: sub.add_parser(k) for k in ("choose", "targets", "stream", "fit", "keep", "identity", "name", "table")}
+    parts = {k: sub.add_parser(k) for k in ("choose", "targets", "stream", "fit", "keep", "identity", "name", "table",
+                                                "compare")}
     for k, names in {"choose": ("people", "roles", "listing", "index", "key", "out"), "targets": ("out",),
                      "keep": ("out",), "identity": ("genotypes", "out"), "name": ("out",),
-                     "table": ("targets", "out")}.items():
+                     "table": ("targets", "out"), "compare": ("people", "windows", "out")}.items():
         for n in names:
             parts[k].add_argument(f"--{n}", type=Path, required=True)
     parts["choose"].add_argument("--genotyped", type=Path, nargs="+", required=True)
@@ -373,6 +432,7 @@ def main():
     parts["stream"].add_argument("--threads", type=int, default=8)
     for k in ("keep", "identity"):
         parts[k].add_argument("sam", nargs="+")
+    parts["compare"].add_argument("dir", nargs="+")
     for k in ("name", "table"):
         for n in ("smn1", "smn2", *(["unknown"] if k == "table" else [])):
             parts[k].add_argument(n, type=Path)
