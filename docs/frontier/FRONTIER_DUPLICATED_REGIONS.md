@@ -42,4 +42,6 @@ HPRC's terms for using Release 3 have to be read before anything is published. T
 
 ## Result of the screen
 
-Not run yet.
+**First run, 24 December 2026: the check was not complete.** 22q11.2 passed (24%) and both SMN genes failed (3%), as expected. *CYP2D6* had no share at all, because its copies are shorter than 10 kb and the list holds only longer ones. That was a mistake in the rule, not a finding about the gene. By the rule no region may be chosen from this run.
+
+**Correction, made after seeing that run:** *CYP2D6* is measured on GIAB's list of all segmental duplications. The cutoff, the region list and the other three places stay as they were.

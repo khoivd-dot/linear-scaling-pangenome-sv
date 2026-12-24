@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Rank GRCh38's duplicated regions by how much of them short reads could tell apart.
 
-    region_screen.py segdups.bed.gz covered.bed genes.gtf.gz out.json
+    region_screen.py segdups_gt10kb.bed.gz segdups.bed.gz covered.bed genes.gtf.gz out.json
 
-covered.bed comes from unique_words.c. The rule and its limits: docs/frontier/FRONTIER_DUPLICATED_REGIONS.md.
+covered.bed comes from unique_words.c, run on both lists merged. The rule and its limits: docs/frontier/FRONTIER_DUPLICATED_REGIONS.md.
 Uses the public reference only, no person's data.
 """
 import gzip
@@ -18,6 +18,7 @@ MAX_LENGTH = 5_000_000     # longest region to build a graph of
 CUTOFF = 0.20              # share of duplicated bases under a word that occurs once
 AUTOSOMES = {f"chr{i}" for i in range(1, 23)}
 # places where the answer is known: short reads worked at the first two and not at the SMN genes
+# (CYP2D6 lies in copies under 10 kb, so it is measured on GIAB's list of all segmental duplications)
 CONTROLS = {"22q11.2": ("chr22", 18_600_000, 21_500_000, True), "CYP2D6": ("chr22", 42_126_498, 42_130_810, True),
             "SMN1": ("chr5", 70_924_940, 70_953_015, False), "SMN2": ("chr5", 70_049_522, 70_077_595, False)}
 
@@ -81,10 +82,10 @@ def read_genes(path):
     return genes
 
 
-def screen(dup, covered, genes):
+def screen(dup, short, covered, genes):
     controls = {}
     for name, (c, a, b, works) in CONTROLS.items():
-        n, share = measure(dup, covered, c, a, b)
+        n, share = measure(short if name == "CYP2D6" else dup, covered, c, a, b)
         controls[name] = {"duplicated": n, "share": share, "expected_to_pass": works, "as_expected": n > 0 and (share >= CUTOFF) == works}
     regions, dropped = [], {"short": 0, "long": []}
     for c in sorted(AUTOSOMES & dup.keys(), key=lambda c: int(c[3:])):
@@ -111,9 +112,9 @@ def screen(dup, covered, genes):
 
 
 def main():
-    dup, covered = read_bed(sys.argv[1]), read_bed(sys.argv[2])
-    out = screen(dup, covered, read_genes(sys.argv[3]))
-    with open(sys.argv[4], "w") as f:
+    dup, short, covered = map(read_bed, sys.argv[1:4])
+    out = screen(dup, short, covered, read_genes(sys.argv[4]))
+    with open(sys.argv[5], "w") as f:
         json.dump(out, f, indent=1)
     print("controls", json.dumps(out["controls"]), "ok" if out["controls_ok"] else "NOT as expected")
     print(len(out["regions"]), "regions,", sum(r["passes"] for r in out["regions"]), "pass")

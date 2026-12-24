@@ -50,19 +50,20 @@ def test_unique_words_matches_a_plain_count(tmp_path):
 def test_screen_regions_controls_and_genes():
     dup = {c: rs.Bases(rs.merge(v)) for c, v in {
         "chr1": [(0, 80_000), (150_000, 200_000), (1_000_000, 1_050_000), (2_000_000, 8_000_000)],
-        "chr22": [(18_600_000, 18_800_000), (42_126_000, 42_131_000)],
+        "chr22": [(18_600_000, 18_800_000)],
         "chr5": [(70_049_000, 70_078_000), (70_924_000, 70_954_000)], "chrX": [(0, 500_000)]}.items()}
+    short = {"chr22": rs.Bases([[42_123_000, 42_132_000]])}
     covered = {"chr1": rs.Bases([[0, 39_000]]), "chr22": rs.Bases([[18_600_000, 18_700_000], [42_126_000, 42_131_000]])}
     genes = [("chr1", 10_000, 20_000, "IN"), ("chr1", 70_000, 100_000, "EDGE"), ("chr1", 160_000, 170_000, "CLOSED")]
-    out = rs.screen(dup, covered, genes)
+    out = rs.screen(dup, short, covered, genes)
     assert out["controls_ok"] and out["controls"]["22q11.2"]["share"] == 0.5
     first = next(r for r in out["regions"] if r["region"] == "chr1:1-200000")
     assert (first["duplicated"], first["share"], first["passes"]) == (130_000, 0.3, True)
     assert first["genes"] == [["CLOSED", 0.0], ["IN", 1.0]]
-    assert out["dropped"] == {"short": 4, "long": [["chr1", 2_000_000, 8_000_000, 6_000_000, 0.0]]}
+    assert out["dropped"] == {"short": 3, "long": [["chr1", 2_000_000, 8_000_000, 6_000_000, 0.0]]}
     assert not any("chrX" in r["region"] for r in out["regions"])
 
 
 def test_a_control_without_duplicated_bases_is_not_as_expected():
-    out = rs.screen({"chr1": rs.Bases([[0, 10]])}, {}, [])
+    out = rs.screen({"chr1": rs.Bases([[0, 10]])}, {}, {}, [])
     assert not out["controls_ok"]
