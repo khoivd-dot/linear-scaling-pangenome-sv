@@ -62,7 +62,7 @@ The new HPRC runs have to be read whole: 137 GB per person (87 to 196), about 4.
 
 | Set | Terms found |
 |---|---|
-| HPRC | [CC0](https://github.com/awslabs/open-data-registry/blob/main/datasets/hpgp-data.yaml) in Amazon's registry. HPRC also has a data use protocol on humanpangenome.org, which this environment cannot open. The new runs belong to Release 3, whose paper is not out. **Someone has to read that page before a result is published** |
+| HPRC | [CC0](https://github.com/awslabs/open-data-registry/blob/main/datasets/hpgp-data.yaml) in Amazon's registry. HPRC's own data pages were read on 24 December ([summary](FRONTIER_LITERATURE.md#hprcs-rules-for-its-data)): open use, no waiting period found, credit to HPRC and a preprint required. They do not name Release 3, to which the new runs belong |
 | Vienna | [No restrictions](https://github.com/awslabs/open-data-registry/blob/main/datasets/1kg-ont-vienna.yaml), cite the paper. The wait for the first main paper ended with its publication in 2025 |
 | Consortium | "Publicly available" in its paper. No licence text was found |
 
@@ -118,5 +118,4 @@ Four links between the two remain:
 - The shortest molecule that places a change (B07). It decides who can take part.
 - Whether power is enough with 33 to 45 people (B06). [Its table](FRONTIER_GENE_LONG_READS_SCORING.md#what-a-study-could-show) says a gain of 5 points needs 27 or 33 people, depending on whether changes that only match the other gene count.
 - How many positions the HiFi rule masks.
-- HPRC's data use protocol for reads whose paper is not out.
 - The new runs of 13 of the 157 people have no complete statistics, and the run list still needs a check for duplicates of one run with two base-callings.

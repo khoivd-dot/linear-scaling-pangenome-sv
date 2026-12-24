@@ -11,7 +11,7 @@ Status: **count of 24 December 2026, from file names, file sizes and ID lists.**
 | 1000 Genomes 30x short reads | 145 |
 | No known relative in Release 2, or among people this project has used | **137** |
 
-57 are of African, 25 of East Asian, 25 of South Asian, 23 of European and 7 of American ancestry, by the 1000 Genomes groups. The earlier number of 145 people outside Release 2 came from the corrected reads. That it equals the third row is chance.
+People are not counted by continental group here, because [HPRC's data rules](FRONTIER_LITERATURE.md#hprcs-rules-for-its-data) advise against such labels unless a study needs and explains them. The earlier number of 145 people outside Release 2 came from the corrected reads. That it equals the third row is chance.
 
 "Relative" means anyone linked through a published pedigree or listed as related by the 1000 Genomes Project, to the third degree where that is given. Families are joined through people outside the lists too. Relatives nobody has reported cannot be found this way. "Used" means any ID that occurs in the repository, plus the list of people named in the project's earlier work.
 
@@ -38,7 +38,8 @@ The papers were found through PubMed. The ctyper row relies on the paper and the
 
 - **How good the new assemblies are.** HPRC's files with HMM-Flagger's list of doubtful stretches exist for 44 of the 137 so far. Without such a list a person needs another check of the target regions.
 - **Whether both haplotypes cross each region.** This can only be seen by opening the assemblies, so it comes after the rules are fixed.
-- **Choosing the 50.** I suggest one person per family, in the order of a keyed digest, replaced by the next one if a region is not whole. The list of the 137 stays with the custodian.
-- **HPRC's terms of use for Release 3**, which cannot be opened from here.
+- **Choosing the 50.** One person per family, in the order of a keyed digest, replaced by the next one if a region is not whole. No population or continental group plays a part. The list of the 137 stays with the custodian.
+
+**Terms of use.** HPRC's pages were read on 24 December ([summary](FRONTIER_LITERATURE.md#hprcs-rules-for-its-data)). Use is open, no waiting period was found, and Release 3 is not named. A paper has to credit HPRC and appear as a preprint, and nobody may try to find out who a person is.
 
 Code: [`release3_people.py`](../../pipeline/benchmark/frontier/gene_benchmark/release3_people.py).

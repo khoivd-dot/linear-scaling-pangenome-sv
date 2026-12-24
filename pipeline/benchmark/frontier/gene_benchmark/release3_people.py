@@ -13,7 +13,7 @@ import csv
 import json
 import re
 import sys
-from collections import Counter, defaultdict
+from collections import defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -71,9 +71,7 @@ def main():
                              set(a.used.read_text().split()), links)
     people = steps[-1][1]
     a.out.write_text("".join(f"{i}\n" for i in sorted(people)))
-    groups = Counter(r[6] for r in trios[1:] if r[1] in people)
-    print(json.dumps({"steps": {n: len(p) for n, p in steps}, "families": families,
-                      "superpopulations": dict(groups.most_common())}, indent=1))
+    print(json.dumps({"steps": {n: len(p) for n, p in steps}, "families": families}, indent=1))
 
 
 if __name__ == "__main__":
