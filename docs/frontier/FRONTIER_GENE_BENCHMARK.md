@@ -123,6 +123,7 @@ State on 2026-12-24, 00:30 UTC: every job is done except 21, which is running, a
 | 24 | B07: arm A's side version with its large site split into records (`arm_a_deletions.py`) | At most 5% of the real gene copies are lost on both builds. Done: 2 of 71 on each |
 | 25 | B07: the count of job 23 made from the assemblies themselves | It shows whether the genes or the exports are the cause. Done: the genes |
 | 26 | B06: repeat the calibration of job 2 with the matching rule added after the CYP2D6 pilot | The chosen settings stay the same, or the change is recorded before the registration. Done: they stay the same ([details](FRONTIER_GENE_SCORING.md#fifth-result-the-changed-matching-rule-on-22q112-2026-12-24)) |
+| 27 | B07: which share of SMN variants a long molecule can place on its gene, and what each arm's panel adds, on molecules cut from assemblies (`molecule_reach.py`) | The shares exist for 10 to 100 kb before any long read is opened. Done: 99.98% at the length of the best public set, without a panel; B places at most 0.02% that A does not ([details](FRONTIER_GENE_LONG_READS_ARMS.md)) |
 
 #### Results of the first jobs
 
@@ -293,5 +294,6 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B06 | Accept unphased records when all of an arm's records in a cluster together spell what the reference spells there | One haplotype written in two equal ways got different scores. Changed after the CYP2D6 result was seen, for every arm; both results are reported |
 | 2026-12-24 | B00, B06, B07 | Score no SMN reads and keep the SMN reference sealed until Khoa has chosen how SMN goes on | Neither gene has a marker, so by the rule fixed before the count the readout can place nothing |
 | 2026-12-24 | Khoa | Keep the SMN question and answer it with long reads | Khoa's decision of 00:46 UTC, after the marker counts. Short reads cannot name the gene |
-| 2026-12-24 | B00, B02 | Use only long reads that did not help build the reference assemblies for any threshold or result | Otherwise an error in the assembly would count as a correct call. By ID lists alone, such reads exist for at most 24 of the SMN candidates |
+| 2026-12-24 | B00, B02 | Use only long reads that did not help build the reference assemblies for any threshold or result | Otherwise an error in the assembly would count as a correct call. The first count found such reads for at most 24 SMN candidates; with HPRC's newer nanopore runs it is 33 of 55 ([data](FRONTIER_GENE_LONG_READS_DATA.md)) |
 | 2026-12-24 | B06 | Pass five checks on paper before a long read is opened, among them how large a gain is possible at all | At SMN the short-read pilot was stopped by a property of the genes that could have been counted first |
+| 2026-12-24 | B06, B07 | Do not compare B+ with A+ at SMN on long reads without a new decision by Khoa | A long molecule names its gene without a graph, so the two arms would differ by far less than any possible study could show |

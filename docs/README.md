@@ -59,6 +59,9 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_GENE_SCORING.md](frontier/FRONTIER_GENE_SCORING.md) | Gene benchmark: matching and scoring rules (draft, not frozen) | `gene_benchmark/constants_22q_run*.json`, `families_22q_run*.json`, `families_smn_counts_*.json`, `families_cyp2d6_counts_*.json` |
 | [FRONTIER_GENE_REGISTRATION.md](frontier/FRONTIER_GENE_REGISTRATION.md) | Gene benchmark: draft registration for the SMN question, with what is still open. Not registered, on hold | none |
 | [FRONTIER_GENE_PILOT_GATE.md](frontier/FRONTIER_GENE_PILOT_GATE.md) | Gene benchmark: how the pilot is judged, written before its first call, and its result at CYP2D6. Cutoffs not approved | `frontier/FRONTIER_GENE_DECISIONS.csv`, `gene_benchmark/readout_rule_cyp2d6.json`, `pilot_gate_cyp2d6.json` |
+| [FRONTIER_GENE_LONG_READS_DATA.md](frontier/FRONTIER_GENE_LONG_READS_DATA.md) | Gene benchmark: which public long reads did not help build the reference assemblies, for how many people, and what that means for the reference (draft) | `gene_benchmark/long_read_sets.json` |
+| [FRONTIER_GENE_LONG_READS_ARMS.md](frontier/FRONTIER_GENE_LONG_READS_ARMS.md) | Gene benchmark: how many SMN variants a long molecule can place on its gene, and what a graph still adds: almost nothing with the longest reads (design, no read opened) | `gene_benchmark/molecule_reach.json` |
+| [FRONTIER_GENE_LONG_READS_SCORING.md](frontier/FRONTIER_GENE_LONG_READS_SCORING.md) | Gene benchmark: scoring, study size and pilot rules for SMN with long reads (draft, written before any long read was opened) | none |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper
