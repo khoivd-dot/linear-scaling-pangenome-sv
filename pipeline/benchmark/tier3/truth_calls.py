@@ -10,7 +10,6 @@ For one region and one haplotype BAM (HPRC release 2, assembly vs GRCh38_no_alt)
 REF.fa uses Ensembl names ("21"); output uses CHROM ("chr21").
 """
 import argparse
-import pysam
 
 
 def callable_intervals(alns, start, end, min_cov_len, min_call_len, min_mapq):
@@ -66,6 +65,7 @@ def calls(aln, ref, lo, hi):
 
 
 def main(argv=None):
+    import pysam
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("bam"); ap.add_argument("ref"); ap.add_argument("chrom")
     ap.add_argument("start", type=int); ap.add_argument("end", type=int); ap.add_argument("out")

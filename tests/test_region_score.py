@@ -37,18 +37,35 @@ def test_a_group_counts_by_its_size_in_the_draw():
     assert rs.contrast(table(gains), dict(a1="a", a2="a", b1="b", b2="b"), {"a": 1, "b": 3}, "pathwalk", "standard")["gain"] == 3
 
 
-def test_testing_stops_at_the_first_step_that_is_not_shown():
-    gains = {"a1": (5, 0, 5), "a2": (5.1, 0, 5), "b1": (5, 0, 5), "b2": (5.1, 0, 5)}
+def test_no_worse_than_hprcs_route_comes_first_and_testing_stops_at_the_first_step_not_shown():
+    gains = {"a1": (5, 0, 0.1), "a2": (5.1, 0, 0), "b1": (5, 0, 0), "b2": (5.1, 0, 0.1)}
     out = rs.score(table(gains), SCREEN)
-    assert [(s["against"], s["tested"], s["shown"]) for s in out["steps"]] == [
-        ("standard", True, True), ("standard_keep", True, False), ("mc", False, False)]
+    assert [(s["against"], s["claim"], s["tested"], s["shown"]) for s in out["steps"]] == [
+        ("mc", "no worse", True, True), ("standard", "better", True, True), ("standard_keep", "better", True, False),
+        ("mc", "better", False, False)]
     assert out["passed_over"] == ["a0", "b0"]
+    behind = rs.score(table({r: (5, 5, -2 - i / 10) for i, r in enumerate(gains)}), SCREEN)["steps"]
+    assert behind[0]["verdict"] == "worse" and not any(s["shown"] for s in behind)   # nothing is claimed over the standard then
 
 
-def test_a_gain_below_one_point_is_not_shown():
+@pytest.mark.parametrize("gain, low, high, says", [
+    (3, 1, 5, "better"), (0.9, 0.5, 1.3, "no worse"), (0.1, -0.8, 1.0, "no worse"), (0, -0.9, 0.9, "same within the margin"),
+    (0, -1, 1, "not settled"), (-0.5, -1.5, 0.5, "not settled"), (-0.5, -0.9, -0.1, "same within the margin"),
+    (-3, -5, -1, "worse"), (5, -2, 12, "not settled")])
+def test_what_an_interval_says(gain, low, high, says):
+    assert rs.verdict(gain, low, high) == says
+
+
+def test_a_gain_below_one_point_is_not_called_better():
     gains = {r: (0.9, 0.9, 0.9) for r in ("a1", "a2", "b1", "b2")}
-    first = rs.score(table(gains), SCREEN)["steps"][0]
-    assert first["interval"][0] > 0 and not first["shown"]
+    step = rs.score(table(gains), SCREEN)["steps"][1]
+    assert step["interval"][0] > 0 and step["tested"] and not step["shown"]
+
+
+def test_a_true_loss_of_the_whole_margin_passes_as_no_worse_in_one_of_40_studies():
+    assert rs.chance_no_worse(30, 50, 2, 3.7, [35, 44, 63], -1.0) == pytest.approx(0.025, abs=0.0005)
+    se, tc, df = rs.expected_error(30, 50, 0, 8, [35, 44, 63])   # all variance from people: 8 / sqrt(50) times the weights
+    assert (df, round(tc, 3)) == (27, 2.052) and se == pytest.approx(8 / 50 ** 0.5 * (7130 / 142 ** 2 / 10) ** 0.5)
 
 
 def write(path, rows):

@@ -5,7 +5,8 @@
         TABLE.tsv has one row per region, person and arm: region, person, arm, status, tp_truth, fn, tp_call, fp.
         status is "called" or "failed". A failed run counts as no calls. OUT.json holds totals and nobody's name.
     region_score.py power OUT.json
-        The smallest mean gain that the study shows with 90% power, for several spreads between regions.
+        For several spreads between regions: the smallest mean gain that the study shows with 90% power, and the chance of showing
+        "no worse than HPRC's route" for several true differences.
 
 Gains are differences of F1 in points (0.01 of F1). Standard library only.
 """
@@ -18,8 +19,9 @@ from collections import defaultdict
 
 ARMS = ("standard", "standard_keep", "pathwalk", "mc")
 FIRST = "pathwalk"
-STEPS = ("standard", "standard_keep", "mc")   # tested in this order; the first one that is not shown ends the testing
-ALPHA, MARGIN = 0.05, 1.0
+# tested in this order; the first one that is not shown ends the testing. mc, HPRC's route, is the main comparison
+STEPS = (("mc", "no worse"), ("standard", "better"), ("standard_keep", "better"), ("mc", "better"))
+ALPHA, MARGIN = 0.05, 1.0   # MARGIN points: the least mean gain called better, and the loss that "no worse" rules out
 MIN_TRUTH, MIN_PEOPLE = 20, 20
 
 
@@ -79,6 +81,16 @@ def read_table(path):
     return out
 
 
+def verdict(gain, low, high):
+    if low > 0 and gain >= MARGIN:
+        return "better"
+    if high < 0 and gain <= -MARGIN:
+        return "worse"
+    if low > -MARGIN:
+        return "same within the margin" if high < MARGIN else "no worse"
+    return "not settled"
+
+
 def contrast(table, groups, sizes, first, second):
     """Mean gain of first over second in the drawn-from regions, every region of a group with equal weight, and its interval.
 
@@ -105,7 +117,7 @@ def contrast(table, groups, sizes, first, second):
             "sd_between_regions": round(math.sqrt(var), 2), "regions": len(means), "people": len(people),
             "regions_ahead": sum(m > 0 for m in means), "regions_behind": sum(m < 0 for m in means),
             "by_group": {g: round(statistics.mean(v), 2) for g, v in sorted(by_group.items())},
-            "shown": bool(mean - half > 0 and mean >= MARGIN)}
+            "verdict": verdict(mean, mean - half, mean + half)}
 
 
 def score(table, screen):
@@ -116,10 +128,10 @@ def score(table, screen):
     few = sorted(r for r, people in table.items() if len(people) < MIN_PEOPLE)
     must(not few, f"fewer than {MIN_PEOPLE} people: {few}. Take the group's next region before any call is made")
     steps, going = [], True
-    for other in STEPS:
+    for other, claim in STEPS:
         c = contrast(table, groups, sizes, FIRST, other)
-        c.update({"against": other, "tested": going})
-        c["shown"] = c["shown"] and going
+        shows = c["verdict"] == "better" or claim == "no worse" and c["verdict"] in ("no worse", "same within the margin")
+        c.update({"against": other, "claim": claim, "tested": going, "shown": going and shows})
         going = c["shown"]
         steps.append(c)
     rows = {r: {"people": len(p), "group": groups[r],
@@ -131,13 +143,23 @@ def score(table, screen):
 
 
 # ---------------------------------------------------------------- study size
-def smallest(regions, people, between, within, sizes, power=0.9):
-    """Smallest true mean gain whose interval lies above zero with the given power; regions are split evenly over the groups."""
-    total, each = sum(sizes), regions // len(sizes)
+def expected_error(regions, people, between, within, sizes):
+    """(standard error of the mean gain, t for the interval, degrees of freedom); regions are split evenly over the groups."""
     df = regions - len(sizes)
-    se = math.sqrt((between ** 2 + within ** 2 / people) * sum((s / total) ** 2 for s in sizes) / each)
-    tc = t_quantile(1 - ALPHA / 2, df)
+    share = sum((s / sum(sizes)) ** 2 for s in sizes) / (regions // len(sizes))
+    return math.sqrt((between ** 2 + within ** 2 / people) * share), t_quantile(1 - ALPHA / 2, df), df
+
+
+def smallest(regions, people, between, within, sizes, power=0.9):
+    """Smallest true mean gain whose interval lies above zero with the given power."""
+    se, tc, df = expected_error(regions, people, between, within, sizes)
     return se * solve(lambda x: t_power(tc, df, x) - power, 0, 60)
+
+
+def chance_no_worse(regions, people, between, within, sizes, true):
+    """Chance that the interval lies above -MARGIN when the true mean gain is `true`."""
+    se, tc, df = expected_error(regions, people, between, within, sizes)
+    return t_power(tc, df, (true + MARGIN) / se)
 
 
 def study_size(sizes):
@@ -145,7 +167,12 @@ def study_size(sizes):
             "sd_between_people_in_one_region": [3.7, 8.0, 12.0], "regions_in_the_draw": sizes,
             "table": [{"regions": r, "people": p, "sd_between_regions": b,
                        "smallest_gain": [round(smallest(r, p, b, w, sizes), 1) for w in (3.7, 8.0, 12.0)]}
-                      for p in (25, 50) for r in (9, 18, 30, 45) for b in (0, 2, 4, 6, 8, 10)]}
+                      for p in (25, 50) for r in (9, 18, 30, 45) for b in (0, 2, 4, 6, 8, 10)],
+            "no_worse": {"what": f"Chance of showing that path-walk is no worse than HPRC's route (interval above -{MARGIN:g}), 50 people",
+                         "true_difference": [0.5, 0.0, -0.5, -1.0], "sd_between_people_in_one_region": 3.7,
+                         "table": [{"regions": r, "sd_between_regions": b,
+                                    "chance": [round(chance_no_worse(r, 50, b, 3.7, sizes, d), 3) for d in (0.5, 0.0, -0.5, -1.0)]}
+                                   for r in (18, 30, 45) for b in (0, 0.5, 1, 1.5, 2, 3, 4)]}}
 
 
 def main(argv):

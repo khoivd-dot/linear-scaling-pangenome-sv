@@ -1,41 +1,78 @@
 # Duplicated regions: how the study is scored, and how large it has to be (B06, B09)
 
-Status: **draft of 24 December 2026, written before any graph, call or read of these regions existed.** The design is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). The cutoffs below are Claude's proposals. Khoa approves them with the design and its cost, before the main run.
+Status: **draft of 24 December 2026, written before any graph, call or read of these regions existed. The main comparison was changed later that day, after the panels of the three development regions were built and before any read was opened** ([why](#why-the-main-comparison-changed)). The design is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). The cutoffs below are Claude's proposals. Khoa approves them with the design and its cost, before the main run.
 
 **Nine random regions are too few. I recommend 30.** Nine can show a gain of 5.9 points, the mean of Test 2, only if regions differ by 4 points or less (standard deviation). They can show 3 points only if regions hardly differ. Thirty can show 3 points up to a spread of 4.6. More people do not help: 25 and 50 give almost the same answer. The graphs of 30 regions are estimated at about $1.50 for the standard panel instead of $0.50, and each person's reads are read once whatever the number of regions.
 
+**The main comparison is path-walk against HPRC's route, and the claim I expect is "no worse", not "better".** Both panels keep almost everything the assemblies say, so there is little left to win.
+
 ## The primary comparison
 
-**Path-walk against the standard export, both read by PanGenie from the same 30x reads, in regions drawn at random.** The question is about duplicated regions in general, so a region counts once, whatever its length and however many people were tested in it.
+**Path-walk against HPRC's route (`mc`), both read by PanGenie from the same 30x reads, in regions drawn at random.** The question is about duplicated regions in general, so a region counts once, whatever its length and however many people were tested in it.
 
 1. For each person and region, the F1 of each panel arm, scored as in [Test 2](FRONTIER_REALISTIC2.md): `rtg vcfeval`, genotypes have to match, only duplicated bases, only where both of the person's haplotypes can be judged.
-2. The gain is path-walk's F1 minus the standard panel's, in points. The mean over people gives one gain per region.
+2. The gain is path-walk's F1 minus the other panel's, in points. The mean over people gives one gain per region.
 3. Regions of one readability group count equally. The three groups are weighted by the 35, 44 and 63 regions they were drawn from, so the result speaks for all 142.
 4. The 95% interval comes from the spread of the regions inside their groups (t distribution, 27 degrees of freedom with 30 regions). The spread of the people is added, because the same people are tested everywhere. This makes the interval a little too wide. In simulated studies without a true gain, at least 95% of the intervals held zero (400 studies for each of four settings).
 
-**Path-walk is called better if the whole interval lies above zero and the mean gain is at least 1 point.** Both conditions come from Test 2. The number of regions where it is ahead and behind is always given beside it.
+The interval gives one of five answers. A difference of 1 point is the smallest one that counts, in both directions:
+
+| Answer | Condition |
+|---|---|
+| better | the whole interval lies above zero, and the mean gain is at least 1 point |
+| worse | the whole interval lies below zero, and the mean loss is at least 1 point |
+| same within the margin | the whole interval lies between -1 and +1 |
+| no worse | the whole interval lies above -1 |
+| not settled | anything else |
+
+The two conditions for "better" come from Test 2. "No worse" uses the same point: a gain under 1 point is not called better, so a loss under 1 point is not called worse. A loss of 1 point can still be a good part of what either route gains over the standard export. The mean and its interval are therefore always given with the word, and so is the number of regions where path-walk is ahead and behind.
 
 `region_score.py score` does this and gives totals only.
+
+### Why the main comparison changed
+
+The first version of this page tested path-walk against the standard export first and against HPRC's route last. Then the [panels of the three development regions](FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions) showed how much of the assemblies' own sequence each panel keeps, counted where it differs from GRCh38:
+
+| Panel | Kept |
+|---|---|
+| standard export | 92.6 to 97.8% |
+| path-walk, defaults | 97.5 to 99.2% |
+| path-walk, `--exact` | 100% |
+| HPRC's route | 98.8 to 100% |
+
+A win over the standard export would now say little, because HPRC's route repairs the same losses. The comparison that matters goes first.
+
+### What I expect
+
+Written on 24 December 2026, before any read was opened. These are guesses, put here so that the result can be held against them.
+
+- **Against HPRC's route: a difference of less than 1 point, in either direction.** "No worse" is likely if regions differ little. "Better" would surprise me. With `--exact` both panels hold nearly the same alleles of the same people, and what is left is where one bubble ends and the next begins. With its defaults path-walk loses up to 2.5% of the changed pieces, so a small loss is more likely than a gain.
+- **Against the standard export: a gain of 1 to 5 points.** On 22q11.2 path-walk kept 97.8% of the changed pieces and the standard export [95.6%](FRONTIER_GENE_ARMS.md), and Test 2 found 5.9 points inside duplications. The gaps here are of similar size.
+- **If path-walk comes out more than 1 point ahead of HPRC's route, I look for a mistake in our version of that route first**, because the panels give no reason for it.
+
+**What the study is worth if the two are equal.** HPRC's way of preparing a panel [does not work with PGGB graphs](FRONTIER_LITERATURE.md). "No worse" would mean that a PGGB graph written out by path-walk can be used for short reads with at most 1 point of F1 lost against the route the field uses. It would not be a reason to change from Minigraph-Cactus, whose graphs were also faster to build here. The gene table and the comparison with the other tools do not depend on which panel wins.
 
 ### Who is in it
 
 - **A person counts in a region with at least 20 truth records there.** An F1 from fewer is mostly noise. This depends on the assembly alone and is settled before any call.
 - **A region needs 20 such people.** Otherwise the next region of its group takes its place, also before any call. The program lists every region that was passed over, and each one needs a written reason.
 - **A run that fails is repeated once.** If it fails again it counts as no calls, for that arm. Nobody is left out because of a bad result.
+- **Path-walk runs in one version**, its defaults or `--exact`. The choice is made on the development people by F1 against the truth, never by the gain over HPRC's route, and it is written down before any other region is read.
 - **All four arms are scored on the same truth records.** If `vcfeval` gives up on a stretch in one arm, the stretch is left out for all.
 - All regions and people are scored once, at the end. Nobody looks at gains before that, and the number of regions does not change after the first look.
 
-## Three steps, one after the other
+## Four steps, one after the other
 
-A win over a weak baseline would mislead. Path-walk is therefore tested against three panels, in this order, each at the 5% level. Testing ends at the first step that is not shown, so the three tests together keep the 5%.
+Each step is tested at the 5% level, in this order. Testing ends at the first step that is not shown, so the four together keep the 5%.
 
-| Step | Path-walk against | What a gain allows us to say |
-|---|---|---|
-| 1 | the standard export | Better than the export this project has used so far |
-| 2 | the same without the 10 kb limit | The gain does not come from a filter setting of ours |
-| 3 | HPRC's route (Minigraph-Cactus) | Better than the route the field uses |
+| Step | Path-walk against | Has to be | What it allows us to say |
+|---|---|---|---|
+| 1 | HPRC's route (Minigraph-Cactus) | no worse | At most 1 point behind the route the field uses |
+| 2 | the standard export | better | Better than the export this project has used so far |
+| 3 | the same without the 10 kb limit | better | The gain does not come from a filter setting of ours |
+| 4 | HPRC's route | better | Better than the route the field uses |
 
-If step 1 holds and step 2 does not, the text says that the limit may explain the gain. Steps after the end are reported with their numbers and the word "not tested". The other pairs of panels are described only.
+If step 1 is not shown, no gain over the standard export is claimed either, even if step 1 failed only because its interval was too wide. I accept that price: a gain over our own export matters little as long as the field's route may be ahead. If step 2 holds and step 3 does not, the text says that the limit may explain the gain. Steps after the end are reported with their numbers and the words "not tested". The other pairs of panels are described only.
 
 ## How large the study has to be
 
@@ -51,6 +88,18 @@ The smallest mean gain, in points, that is shown with 90% power with 50 people:
 | 10 | 13.5 | 8.5 | 6.4 | 5.1 |
 
 These figures assume a spread of 8 points between people inside one region. Test 2 had 3.7, but on about 1,900 records per person. A middle-sized region here may have about 500, and fewer records mean more noise. With 3.7 or 12 instead of 8, the figures change by at most 0.8 points, mostly where the regions hardly differ. All values, also for 25 people, are in [`region_study_size.json`](../results/region_study_size.json) (`region_score.py power`).
+
+**For "no worse than HPRC's route", 30 regions are enough if that difference varies little from region to region.** The chance of showing it, with 50 people and Test 2's spread of 3.7 points between people:
+
+| Spread between regions (SD, points) | Truly 0.5 ahead | Truly equal | Truly 0.5 behind | Truly 1 behind |
+|---|---|---|---|---|
+| 0.5 | 100% | 100% | 94% | 2.5% |
+| 1 | 100% | 99% | 62% | 2.5% |
+| 1.5 | 100% | 90% | 37% | 2.5% |
+| 2 | 96% | 70% | 24% | 2.5% |
+| 3 | 71% | 39% | 13% | 2.5% |
+
+With a spread of 8 points between people, "truly equal" falls to 92% at a spread of 1 between regions and 61% at 2. If the development regions already differ by more than 2 points in this comparison, Khoa hears before the main run that the first step may stay unsettled even if the two are equal. 45 regions would raise 70% to 87%.
 
 **The spread between regions is unknown.** No published comparison of two exports by region was found ([search](FRONTIER_LITERATURE.md#findings-that-affect-the-design)). Test 2 is one region, and it was picked and worked on for months, so its 5.9 points may be more than an average region gives.
 
@@ -74,8 +123,10 @@ These figures assume a spread of 8 points between people inside one region. Test
 
 One variant can be written as one long allele or as several short ones. The four panels do this differently, and a score that counts records would then compare spellings.
 
-1. **Every arm's genotypes are turned back into sequence.** For each bubble, the two haplotypes that PanGenie chose are spelled out and aligned to GRCh38 with the program and settings that made the truth. The variants that come out are scored. The arm's own records are never scored directly. The result with the arm's own spelling, as in Test 2, is printed beside it.
-2. **This route has to pass a test on development people before anything else is scored.** Giving each arm the truth's own haplotypes for the bubbles its panel covers has to return an F1 of at least 99.5 on those bubbles. The same haplotypes through two arms may differ by at most 0.5 points. If not, the route is repaired first.
+1. **Every arm's genotypes are turned back into sequence.** The two alleles that PanGenie chose for each bubble are put into the GRCh38 window, which gives two sequences per person. PanGenie does not say which alleles lie on one chromosome, so the first allele of each bubble goes on the first sequence. `vcfeval` ignores this too. Each sequence is aligned to the window with minimap2's asm5 settings, and the variants are read off with the program that made the truth. HPRC's alignments behind the development people's truth used the same settings in Winnowmap. The arm's own records are never scored directly. The result with the arm's own spelling, as in Test 2, is printed beside it.
+    - The variants that are read off have to give back the sequence they came from. Where they do not, or where no alignment covers a bubble in one piece, the bubble's own allele is used as one record. The number of these is given for each arm.
+    - A bubble without a full genotype counts as GRCh38, so its variants count as missed. The same holds for a bubble that the panel does not have.
+2. **This route has to pass a test on development people before anything else is scored.** Each arm gets the truth's own sequence in the bubbles its panel has, in place of PanGenie's choice. That has to return an F1 of at least 99.5 on those bubbles, in every arm, and the arms may differ by at most 0.5 points. If not, the route is repaired first.
 3. **Large variants are scored apart.** `vcfeval` silently skips every allele over 1,000 bases. I tested this with version 3.13: of three deletions of 900, 1,100 and 3,000 bases it scored the first alone. Test 2 has the same limit. F1 is therefore a result for changes up to 1 kb, and over 99% of these are small ones.
 
 | Class, by the longer allele | Matched by | Reported as |
@@ -85,6 +136,10 @@ One variant can be written as one long allele or as several short ones. The four
 | 50 bases to 1 kb | `vcfeval`, and the tolerant rule | share found, inside F1, and with the tolerant rule |
 | 1 to 10 kb | tolerant rule | share found and share of calls that are right |
 | over 10 kb | tolerant rule | the same |
+
+Steps 1 and 2 are [`region_calls.py`](../../pipeline/benchmark/frontier/region_calls.py), `score` and `check`. The large classes and the gene table below have no program yet.
+
+**The truth of the new people.** HPRC's Winnowmap alignments, used for the truth in Test 2, may not exist for them. Their truth can then be made from the sequence of the window in their own two assemblies, aligned as in step 1 (`region_calls.py truth`). On the development people both kinds of truth are made, if their windows are at hand, and the check gives the F1 of one against the other.
 
 - The tolerant rule is the project's own: same kind, both ends within 500 bases, size and sequence at least 70% alike. If one arm still writes a large change in pieces, neighbouring pieces of the same kind on one haplotype of one bubble are joined first, for the truth and for all arms alike.
 - Insertions and deletions are listed apart, and so are duplications where the inserted sequence is a copy of its neighbour.
@@ -137,7 +192,7 @@ I also propose one line for what laboratories have today: the public GATK calls 
 |---|---|---|
 | Before any graph | both haplotypes cross the region in enough panel people, and the readable share holds in their copies ([next check](FRONTIER_DUPLICATED_REGIONS.md#a-second-set-regions-with-a-disease-gene)) | next region of the group |
 | Before any call | 20 people with 20 truth records, and at least half of the duplicated bases can be judged on average | next region of the group |
-| Panels | the share of panel haplotypes left unknown differs by at most 5 points between path-walk and the standard panel | the cause is written down before a call is made. The region stays if the cause is how the method works |
+| Panels | the share of panel haplotypes left unknown differs by at most 5 points between path-walk and each other panel | the cause is written down before a call is made. The region stays if the cause is how the method works |
 | Development people | outside duplications at least 95% of genotypes agree, as in Test 2 | the read handling is repaired first |
 | Development people | the spelling test above passes | the route is repaired first |
 | Cost | the estimate from the development run lies within the ceiling | fewer people first, then Khoa decides |
@@ -146,6 +201,7 @@ A gain or a loss on the development regions stops nothing and changes no rule he
 
 ## What the result will not say
 
+- **It speaks only for duplicated regions that assemblies cross in one piece.** In the hardest group (20 to 40% readable) 12 of the 23 regions looked at were replaced, most of them because too few assemblies cross them or because GRCh38 itself has no clear end there. In the other two groups it was 4 of 15 and none of 11 ([check](FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-of-step-1)). The replaced ones are probably the most rearranged, and nothing here applies to them.
 - Nothing about places that failed the screen, such as SMN, or about regions over 1.5 Mb.
 - Nothing about sequence that the assemblies do not resolve. The share of duplicated bases that could be judged stands beside every result.
 - The truth and the reads come from the same cell lines, so a change that arose in culture counts as a true one.
