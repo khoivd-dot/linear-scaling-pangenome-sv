@@ -222,8 +222,16 @@ def subsets(items, seq, lo, hi):
     return out
 
 
+def whole(items, seq, lo, hi):
+    """What all records of a cluster spell together, or None if they cannot sit on one haplotype."""
+    if together(items) is False or any(overlap(a["at"], b["at"]) for a, b in itertools.combinations(items, 2)):
+        return None
+    return spell(seq, [i["at"] for i in items], lo, hi)
+
+
 def pair_up(truth, calls, seq, rule=None):
-    """Disjoint, smallest groups of reference units and call records that spell the same sequence.
+    """Disjoint, smallest groups of reference units and call records that spell the same sequence. Records without a
+    known phase are only taken together when they are all the arm has in the cluster and spell all the reference has.
 
     Returns [(unit keys, call keys, equivalence rule)] and {(side, key): why it could not be settled}."""
     groups, open_, clusters, end = [], {}, [], None
@@ -235,7 +243,9 @@ def pair_up(truth, calls, seq, rule=None):
         cl[side].append(i)
         cl[2][1] = end = max(hi, cl[2][1])
     for ts, cs, (lo, hi) in clusters:
+        every = tuple(ts), tuple(cs)
         one = {shifts(seq, c["at"])[0]: c for c in reversed(cs)}
+        done = len(groups)
         for t in list(ts):   # plain matches first, so a dense cluster still gets them
             c = one.pop(shifts(seq, t["at"])[0], None)
             if c:
@@ -243,6 +253,10 @@ def pair_up(truth, calls, seq, rule=None):
                 ts.remove(t)
                 cs.remove(c)
         if not ts or not cs:
+            continue
+        spelled = whole(every[0], seq, lo, hi)
+        if spelled is not None and spelled == whole(every[1], seq, lo, hi):
+            groups[done:] = [(*(frozenset(i["key"] for i in rows) for rows in every), "whole_cluster")]
             continue
         if max(len(ts), len(cs)) > MAX_ITEMS:
             open_.update({(side, i["key"]): "search_limit" for side, rows in enumerate((ts, cs)) for i in rows})
