@@ -27,7 +27,7 @@ pip install pyyaml pytest              # minimum for the test suite
 python3 -m pytest -q                   # 706 tests, about a minute; pysam, mappy, samtools and minimap2 enable optional ones
 make demo                              # synthetic end-to-end run, no external data
 python3 scripts/build_site_results.py  # rebuild web/public/data/results.json after adding results
-python3 scripts/make_readme_figures.py # rebuild docs/figures/ (README Figures 1-4)
+python3 scripts/make_readme_figures.py # rebuild docs/figures/ (README figures)
 python3 scripts/readme_glance.py       # rewrite the results table in the README
 python3 scripts/make_paper_figures.py  # rebuild docs/paper/figures/
 ```
