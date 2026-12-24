@@ -76,30 +76,32 @@ If step 1 is not shown, no gain over the standard export is claimed either, even
 
 ## How large the study has to be
 
-The smallest mean gain, in points, that is shown with 90% power with 50 people:
+The smallest true mean gain, in points, that comes out as "better" with 90% power, with 50 people:
 
 | Spread between regions (SD, points) | 9 regions | 18 regions | 30 regions | 45 regions |
 |---|---|---|---|---|
-| 0 | 1.5 | 1.0 | 0.7 | 0.6 |
-| 2 | 3.1 | 1.9 | 1.5 | 1.2 |
-| 4 | 5.6 | 3.5 | 2.6 | 2.1 |
-| 6 | 8.2 | 5.1 | 3.9 | 3.1 |
+| 0 | 1.9 (1.5) | 1.4 (1.0) | 1.3 (0.7) | 1.2 (0.6) |
+| 2 | 3.3 (3.1) | 2.1 (1.9) | 1.6 (1.5) | 1.5 (1.2) |
+| 4 | 5.7 (5.6) | 3.6 (3.5) | 2.7 (2.6) | 2.2 (2.1) |
+| 6 | 8.3 (8.2) | 5.2 (5.1) | 3.9 | 3.1 |
 | 8 | 10.9 | 6.8 | 5.1 | 4.1 |
-| 10 | 13.5 | 8.5 | 6.4 | 5.1 |
+| 10 | 13.6 (13.5) | 8.5 | 6.4 | 5.1 |
 
-These figures assume a spread of 8 points between people inside one region. Test 2 had 3.7, but on about 1,900 records per person. A middle-sized region here may have about 500, and fewer records mean more noise. With 3.7 or 12 instead of 8, the figures change by at most 0.8 points, mostly where the regions hardly differ. All values, also for 25 people, are in [`region_study_size.json`](../results/region_study_size.json) (`region_score.py power`).
+**These numbers were corrected on 24 December 2026, before any score was read. Where a figure changed, the old one is in brackets, here and in the next table.** The first version left out two parts of the scoring rule: the interval also contains the spread between people, and "better" needs a mean gain of at least 1 point. The old figures were therefore too good, most of all where regions hardly differ. The advice does not change: 30 regions, not 9. The new figures agree with studies simulated through the scoring program itself, and a test now checks that.
+
+These figures assume a spread of 8 points between people inside one region. Test 2 had 3.7, but on about 1,900 records per person. A middle-sized region here may have about 500, and fewer records mean more noise. With 3.7 or 12 instead of 8, the figures change by at most 0.9 points, mostly where the regions hardly differ. All values, also for 25 people, are in [`region_study_size.json`](../results/region_study_size.json) (`region_score.py power`).
 
 **For "no worse than HPRC's route", 30 regions are enough if that difference varies little from region to region.** The chance of showing it, with 50 people and Test 2's spread of 3.7 points between people:
 
 | Spread between regions (SD, points) | Truly 0.5 ahead | Truly equal | Truly 0.5 behind | Truly 1 behind |
 |---|---|---|---|---|
-| 0.5 | 100% | 100% | 94% | 2.5% |
-| 1 | 100% | 99% | 62% | 2.5% |
-| 1.5 | 100% | 90% | 37% | 2.5% |
-| 2 | 96% | 70% | 24% | 2.5% |
-| 3 | 71% | 39% | 13% | 2.5% |
+| 0.5 | 100% | 100% | 87% (94%) | 0.7% (2.5%) |
+| 1 | 100% | 99% | 55% (62%) | 1.5% (2.5%) |
+| 1.5 | 100% | 88% (90%) | 33% (37%) | 1.9% (2.5%) |
+| 2 | 96% | 68% (70%) | 22% (24%) | 2.1% (2.5%) |
+| 3 | 70% (71%) | 38% (39%) | 13% | 2.3% (2.5%) |
 
-With a spread of 8 points between people, "truly equal" falls to 92% at a spread of 1 between regions and 61% at 2. If the development regions already differ by more than 2 points in this comparison, Khoa hears before the main run that the first step may stay unsettled even if the two are equal. 45 regions would raise 70% to 87%.
+With a spread of 8 points between people, "truly equal" falls to 83% (first given as 92%) at a spread of 1 between regions and 52% (61%) at 2. If the development regions already differ by more than 2 points in this comparison, Khoa hears before the main run that the first step may stay unsettled even if the two are equal. 45 regions would raise 68% to 86%.
 
 **The spread between regions is unknown.** No published comparison of two exports by region was found ([search](FRONTIER_LITERATURE.md#findings-that-affect-the-design)). Test 2 is one region, and it was picked and worked on for months, so its 5.9 points may be more than an average region gives.
 
@@ -110,7 +112,7 @@ With a spread of 8 points between people, "truly equal" falls to 92% at a spread
 - The development regions show other things that the plan needs: the spread between people, the records per person, the share that can be judged, the cost, and whether the four panels can be built at all.
 - If their measured spread is above 5 points, Khoa hears before the main run that even 30 regions may show nothing smaller than 3 to 4 points.
 
-**If the budget is short, cut people before regions.** Going from 50 people to 25 changes the figures for 30 regions by at most 0.4 points. The per-gene results below do gain from 50. If a region costs far more than expected, 18 is the lowest number I would run as a test. With nine I would call the study descriptive from the start.
+**If the budget is short, cut people before regions.** Going from 50 people to 25 changes the figures for 30 regions by at most 0.5 points. The per-gene results below do gain from 50. If a region costs far more than expected, 18 is the lowest number I would run as a test. With nine I would call the study descriptive from the start.
 
 ## The set with disease genes
 
@@ -127,6 +129,7 @@ One variant can be written as one long allele or as several short ones. The four
     - The variants that are read off have to give back the sequence they came from. Where they do not, or where no alignment covers a bubble in one piece, the bubble's own allele is used as one record. The number of these is given for each arm.
     - A bubble without a full genotype counts as GRCh38, so its variants count as missed. The same holds for a bubble that the panel does not have.
 2. **This route has to pass a test on development people before anything else is scored.** Each arm gets the truth's own sequence in the bubbles its panel has, in place of PanGenie's choice. That has to return an F1 of at least 99.5 on those bubbles, in every arm, and the arms may differ by at most 0.5 points. If not, the route is repaired first.
+    - **The first run on the ten development people failed: 99.2 to 99.95, below 99.5 in every region.** The cause is a setting of `vcfeval`. If a person has two changes that overlap, one on each chromosome, such as deletions of one and of two bases in one run of A, `vcfeval` can use only one of them. The other counts as missed and as wrong, even if the calls are the truth itself. In the person whose files were at hand, all 24 records that HPRC's route lost lay in such a place. The option `--ref-overlap` allows both. It is now set for every arm. It was changed on 24 December 2026, before any score of these genotypes was read, and the check has to pass again. Test 2 ran without it, so its F1 values carry this loss, in all of its arms alike.
 3. **Large variants are scored apart.** `vcfeval` silently skips every allele over 1,000 bases. I tested this with version 3.13: of three deletions of 900, 1,100 and 3,000 bases it scored the first alone. Test 2 has the same limit. F1 is therefore a result for changes up to 1 kb, and over 99% of these are small ones.
 
 | Class, by the longer allele | Matched by | Reported as |

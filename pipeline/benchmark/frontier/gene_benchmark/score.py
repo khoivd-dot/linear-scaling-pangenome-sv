@@ -227,19 +227,26 @@ def event_table(rows, refs, donors, returned, bp):
 
 
 def claim_keys(b, ledger, wins):
-    """Per arm, specimen and endpoint: the claims made, as (copy, change) -> what each turned out to be."""
+    """Per arm, specimen and endpoint: the claims made, as (copy, change) -> what each turned out to be. A change is named by its
+    place on the claimed copy, so the key does not depend on what else the arm got right. Joined false calls are listed singly."""
+    # shortcut: a wrong call spelled in other pieces than the other arm's counts as another claim; spell clusters when B12 needs it
+    refs = {(r["specimen_key"], r["endpoint"], r["unit_key"]): r for r in b["reference"]}
     preds = {(r["specimen_key"], r["endpoint"], r["arm"], r["prediction_key"]): r for r in b["prediction"]
              if r["replicate"] == b["protocol"]["replicate"]}
+
+    def place(row, key, copy):
+        w, at = next((w, at) for w in wins.values() for at in [match.locate(row["variant"], w)] if at)
+        image = match.item(row, key, at, w, row["endpoint"].endswith(".sv"))["image"]
+        return (copy, image[copy]) if copy in image else min(image.items())
     out = collections.defaultdict(dict)
     for r in ledger:
         if r["class"] not in CLAIM:
             continue
         cell = (r["specimen_key"], r["endpoint"], r["arm"])
         ps = [preds[(*cell, k)] for k in r["prediction_keys"]]
-        change = r["truth_keys"][0] if r["truth_keys"] else frozenset(
-            (at, match.shifts(w[at].seq, match.trim(w[at], x["variant"]))[0])
-            for x in ps for w in wins.values() for at in [match.locate(x["variant"], w)] if at)
-        out[cell][(ps[0]["copy_key"], change)] = CLAIM[r["class"]]
+        for x in ps[:1] if r["truth_keys"] else ps:
+            what = (refs[(*cell[:2], r["truth_keys"][0])], "unit_key") if r["truth_keys"] else (x, "prediction_key")
+            out[cell][(x["copy_key"], place(*what, x["copy_key"]))] = CLAIM[r["class"]]
     return out
 
 

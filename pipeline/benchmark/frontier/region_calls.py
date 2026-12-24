@@ -7,7 +7,7 @@
         OUT_DIR/score.json: totals, also by size of the change; from 50 bases up with a tolerant rule beside vcfeval. An arm without a genotype file counts as failed.
     region_calls.py check WORK REGION SEGDUPS.bed OUT.json --rtg RTG [--truth truth/r] [--arms A,B] [--own truth/w]
         The same route with the truth's own sequence in every bubble that the arm's panel has, in place of PanGenie's choice.
-        --own also scores a second truth, made with the truth command, against the first. Totals only.
+        --own also scores a second truth, made with the truth command, against the first, for the people who have it. Totals only.
     region_calls.py truth REGION.fa OUT_PREFIX HAP.fa...
         The truth from a haplotype's own sequence of the window (region_people.py person), for people without a published
         alignment: OUT_PREFIX_SAMPLE_HAP.vcf and .bed, as tier3/truth_calls.py writes them.
@@ -26,6 +26,7 @@ import gzip
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 from collections import Counter, namedtuple
@@ -221,7 +222,9 @@ def compare(d, truth, calls, bed, sd, rtg, tmp):
     """{name: (vcfeval's counts inside duplications, small())} for calls {name: (h1, h2)}, all on the same truth records, and
     the number of bases left out.
 
-    vcfeval drops a stretch it finds too complex. Such a stretch is then left out for every name."""
+    vcfeval drops a stretch it finds too complex. Such a stretch is then left out for every name. --ref-overlap: without it
+    vcfeval cannot use both of two changes that overlap on different chromosomes, such as deletions of one and of two bases in
+    one run of A, and counts one of them as missed and as wrong even if the calls are the truth itself."""
     os.makedirs(tmp, exist_ok=True)
     ref = os.path.join(d.work, "ref.fa")
     header = ["##fileformat=VCFv4.2\n", f"##contig=<ID={d.chrom},length={d.start + len(d.R)}>\n",
@@ -239,7 +242,7 @@ def compare(d, truth, calls, bed, sd, rtg, tmp):
             od = os.path.join(tmp, "eval_" + name)
             subprocess.run(["rm", "-rf", od], check=True)
             p = subprocess.run([rtg, "vcfeval", "-b", base, "-c", path, "-t", os.path.join(d.work, "sdf"), "-e", regions, "-o", od,
-                                "--vcf-score-field", "QUAL", "-T", "4"], capture_output=True, text=True)
+                                "--vcf-score-field", "QUAL", "--ref-overlap", "-T", "4"], capture_output=True, text=True)
             if p.returncode:
                 raise SystemExit(f"FATAL: vcfeval failed: {(p.stdout + p.stderr)[-500:]}")
             hard |= too_complex(p.stdout + p.stderr)
@@ -318,6 +321,7 @@ def score(d, region, arms, out_dir, rtg):
 
 def check(d, region, arms, rtg, tmp, own=None):
     route, total, second = {a: Counter() for a in arms}, {a: Counter() for a in arms}, Counter()
+    owners = [p for p in d.people if own and all(os.path.exists(f"{os.path.join(d.work, own)}_{p}_{h}.vcf") for h in "12")]
     for person in d.people:
         truth, bed = truth_of(d, person)
         for a in arms:
@@ -332,16 +336,17 @@ def check(d, region, arms, rtg, tmp, own=None):
                 mine = realistic.intersect(bed, realistic.merge([(d.chrom, d.start + s, d.start + e) for s, e in spans]))
                 got, _ = compare(d, [set(h.values()) for h in inside], {a: [spell(d.R, list(h), route[a]) for h in inside]}, mine, d.sd, rtg, tmp)
                 total[a] += got[a][0]
-        if own:
+        if person in owners:
             haps, other = truth_of(d, person, os.path.join(d.work, own))
             got, _ = compare(d, truth, {"own": haps}, realistic.intersect(bed, other), d.sd, rtg, tmp)
             second += got["own"][0]
+    shutil.rmtree(tmp, ignore_errors=True)   # the last person's records
     f = {a: f1(total[a]) for a in arms}
     ok = None not in f.values() and min(f.values()) >= LEAST_F1 and max(f.values()) - min(f.values()) <= MOST_APART
     out = {"region": region, "people": len(d.people), "rule": {"least_f1": LEAST_F1, "most_apart": MOST_APART}, "passes": ok,
            "arms": {a: {"f1": f[a], **total[a], "route": dict(route[a])} for a in arms}}
     if own:
-        out["own_truth_against_the_published_alignment"] = {"f1": f1(second), **second}
+        out["own_truth_against_the_published_alignment"] = {"people": len(owners), "f1": f1(second), **second}
     return out
 
 

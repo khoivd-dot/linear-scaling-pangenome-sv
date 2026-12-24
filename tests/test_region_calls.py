@@ -108,6 +108,7 @@ def world(tmp_path, seed=1):
         v = rc.trim(*rc.record(ref, *v))
         for h in ((0, 1) if both else (rnd.randrange(2),)):
             haps[h].append(v)
+    haps[0].append((50_350, 50_356, "")); haps[1].append((50_352, 50_359, ""))   # two deletions that overlap, one on each chromosome
     w = tmp_path / "work"
     for x in ("panels", "geno", "truth"):
         (w / x).mkdir(parents=True)
@@ -158,4 +159,8 @@ def test_right_genotypes_score_100_in_every_arm_whatever_the_size_of_its_bubbles
     rc.main(["check", *base, str(tmp_path / "check.json"), "--rtg", RTG, "--arms", "standard,mc", "--own", "truth/w"])
     out = json.loads((tmp_path / "check.json").read_text())
     assert out["passes"] and out["own_truth_against_the_published_alignment"]["f1"] == 100
+    assert out["own_truth_against_the_published_alignment"]["people"] == 1 and not (tmp_path / "check_tmp").exists()
+    rc.main(["check", *base, str(tmp_path / "check.json"), "--rtg", RTG, "--arms", "mc", "--own", "truth/nobody"])
+    out = json.loads((tmp_path / "check.json").read_text())
+    assert out["passes"] and out["own_truth_against_the_published_alignment"]["people"] == 0
     assert '"P"' not in json.dumps(out)

@@ -300,6 +300,36 @@ def test_plan_example_same_change_on_two_copies():
     assert out["additional_calls"]["A+_not_B+"]["wrong_copy"] == 1
 
 
+def test_a_claim_that_both_arms_make_is_not_an_extra_call():
+    """The row it sits in differs: A+ only says SMN2, B+ says SMN1 as well."""
+    ref = [truth("t1", "SMN1", var("SMN1", 200))]
+    out = run(bundle(ref, [call("a", "SMN2", var("SMN2", 200), arm="A+"), call("b", "SMN1", var("SMN1", 200)),
+                           call("c", "SMN2", var("SMN2", 200))]))[0]["endpoints"][E]["additional_calls"]
+    assert (out["B+_not_A+"]["n"], out["B+_not_A+"]["correct"], out["A+_not_B+"]["n"]) == (1, 1, 0)
+    out = run(bundle(ref, [call("a", "SMN1", var("SMN1", 320), arm="A+"), call("b", "SMN1", var("SMN1", 320)),
+                           call("c", "SMN1", var("SMN1", 325))]))[0]["endpoints"][E]["additional_calls"]
+    assert (out["B+_not_A+"]["n"], out["A+_not_B+"]["n"]) == (1, 0)   # B+ has a second wrong call beside the shared one
+
+
+def test_neighbouring_wrong_calls_count_once_whatever_else_the_arm_got_right():
+    """Both arms have two wrong calls 5 bases apart on SMN2. For A+ they are the right changes on a copy too many."""
+    ref = [truth(f"t{p}", "SMN1", var("SMN1", p)) for p in (200, 205)]
+    calls = [call(f"{g}{p}", g, var(g, p), arm="A+") for g in ("SMN1", "SMN2") for p in (200, 205)]
+    calls += [call(f"b{p}", "SMN1", var("SMN1", p)) for p in (200, 205)] + [call(f"x{p}", "SMN2", var("SMN2", p)) for p in (320, 325)]
+    out = run(bundle(ref, calls))[0]["endpoints"][E]
+    assert [out["arms"][a]["false_calls"]["calls"] for a in ("A+", "B+")] == [1, 1]
+    assert out["contrast"]["harms"]["false_calls"]["estimate"] == 0
+
+
+def test_a_dose_does_not_depend_on_how_the_neighbour_is_spelled():
+    ref = [truth("t1", "SMN1", var("SMN1", 296), dose=2), truth("t2", "SMN1", var("SMN1", 300, "TCAG", "TGTG"), dose=1)]
+    calls = [call(f"{a}1", "SMN1", var("SMN1", 296), arm=a, dose=2) for a in ("A+", "B+")]
+    calls += [call("a2", "SMN1", ref[1]["variant"], arm="A+", dose=1), call("b2", "SMN1", var("SMN1", 301, "C", "G"), dose=1),
+              call("b3", "SMN1", var("SMN1", 302, "A", "T"), dose=1)]
+    arms = run(bundle(ref, calls))[0]["endpoints"][E]["arms"]
+    assert [(arms[a]["dose_exact"]["num"], arms[a]["dose_exact"]["den"]) for a in ("A+", "B+")] == [(2, 2), (2, 2)]
+
+
 def test_calling_every_copy_earns_no_copy_credit():
     both = [call("a", "SMN1", var("SMN1", 200)), call("b", "SMN2", var("SMN2", 200))]
     one = [truth("t1", "SMN1", var("SMN1", 200))]
