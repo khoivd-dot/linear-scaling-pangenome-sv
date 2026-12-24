@@ -47,3 +47,46 @@ NA12878 (orange), scored against GIAB HG001 v4.2.1. Lines join one person's two 
 Data: `docs/results/tier4_runs/tier4_cuts_n6_*_rep{1,2}.json`, `docs/results/tier4_runs/tier4_hard_n6_*_repe1.json`,
 `docs/results/frontier_runs/frontier_realistic_rept2.json`. Write-ups: [TIER5.md](../tiers/TIER5.md),
 [FRONTIER_E1.md](../frontier/FRONTIER_E1.md), [FRONTIER_REALISTIC2.md](../frontier/FRONTIER_REALISTIC2.md).
+
+## Figure 3. Follow-up experiments on graph building
+
+![Figure 3](figure-3.png)
+
+**a**, E3, pre-registered. Paired change in path-walk in-SD F1 when the wfmash alignments are filtered before the graph is
+built, `-p 95 -k 79`, 40 haplotypes. Points are medians, lines 95% intervals of the median. At 17q21.31, the
+target, the positional filter gave +0.0043; the rule asked for +0.05, so the claim was dropped.
+**b**, E4, pre-registered. How well each score picks out the quarter of 10 kb windows where graph calls disagree most with
+the truth (AUC, both loci, `-p 98 -k 311`; lines are 95% intervals from resampling 500 kb blocks). The excess-copy map reaches
+0.710 against a bar of 0.70, and the SD annotation alone 0.741. The first three rows
+are about `vg deconstruct` errors, the last about path-walk errors. **c**, E6, descriptive. Cost of 100-haplotype builds at
+17q21.31 (`-p 98 -k 311`), divided by the monolithic build of the same replicate. Bars are replicate 1, open circles
+replicate 2. Peak memory of the largest chunk is 0.39 of the monolithic
+build. **d**, Distance between graphs of the same 100 haplotypes, as node splits and merges along the haplotype paths. Two
+monolithic builds of one input differ by 880 per Mb. This counts node boundaries
+and says nothing about accuracy. Lower rows have one point per replicate.
+Data: `docs/results/frontier_runs/frontier_e3_p95k79_rep1.json`, `frontier_e4_rep1.json`, `frontier_e6.json`. Write-ups:
+[FRONTIER_E3.md](../frontier/FRONTIER_E3.md), [FRONTIER_E4.md](../frontier/FRONTIER_E4.md),
+[FRONTIER_E6.md](../frontier/FRONTIER_E6.md).
+
+## Figure 4. Gene benchmark in development: SMN1/SMN2 and CYP2D6
+
+![Figure 4](figure-4.png)
+
+Nothing here is an accuracy result, and no final case has been opened. **a**, CYP2D6 pilot, 4 test
+people, small variants in CYP2D6 and CYP2D7. All three panels use the same readout of short reads. By the rules written
+beforehand (filled) A+ had 165 variants on the correct copy, B+
+166 and C+ 170, C+ with
+4 wrong. The matching rule was changed for all panels after this result had been
+seen; scored again (open), B+ and C+ are equal. The filled points stay the pilot's result. Four people cannot show a gain,
+and the reference comes from the same kind of assembly as the panels. The y axis starts at 80%. **b**, Can a short piece of
+sequence name the gene? For each gene, the largest share of its assembled copies that carry one 51-base sequence found in no
+copy of the partner gene. The readout needs 90%. SMN1 and SMN2 miss it (31 and 71 bases give the same shares), so the SMN
+question cannot be scored with short reads. The copies come from the 20 development people in the panel. **c**, Usable variants per person in people
+the project had already used. Boxes span the quartiles, white lines the median, thin lines the full range.
+**d**, Simulated power against the number of families, for a true gain of 2.9 points and a margin of
+1 point. The variant counts are those in **c**; the gain and the way the panels disagree come from
+22q11.2, so the curves are optimistic. At most 59 candidate people qualify for SMN and 132 for CYP2D6, before relatives are grouped.
+Data: `docs/results/gene_benchmark/pilot_gate_cyp2d6.json`, `marker_limits.json`, `smn_variant_count.json`,
+`cyp2d6_variant_count.json`, `families_smn_counts_both.json`, `families_cyp2d6_counts_{both,cyp2d6_only}.json`. Write-ups:
+[FRONTIER_GENE_PILOT_GATE.md](../frontier/FRONTIER_GENE_PILOT_GATE.md), [FRONTIER_GENE_ARMS.md](../frontier/FRONTIER_GENE_ARMS.md),
+[FRONTIER_GENE_REFERENCE.md](../frontier/FRONTIER_GENE_REFERENCE.md), [FRONTIER_GENE_SCORING.md](../frontier/FRONTIER_GENE_SCORING.md).

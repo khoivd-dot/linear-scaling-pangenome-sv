@@ -1,0 +1,13 @@
+metric,layout,replicate,value,monolithic_value,ratio
+cpu_s,monox,rep1,7643.9,15869.4,0.4817
+cpu_s,monox,rep2,9515.9,13674.5,0.6959
+cpu_s,windows0,rep1,11193.0,15869.4,0.7053
+cpu_s,windows0,rep2,10198.9,13674.5,0.7458
+max_wall_s,monox,rep1,2107.7,4267.2,0.4939
+max_wall_s,monox,rep2,2660.3,3721.4,0.7149
+max_wall_s,windows0,rep1,1673.0,4267.2,0.3921
+max_wall_s,windows0,rep2,1336.4,3721.4,0.3591
+max_peak_rss_mb,monox,rep1,7583.2,7736.8,0.9801
+max_peak_rss_mb,monox,rep2,7625.7,7653.4,0.9964
+max_peak_rss_mb,windows0,rep1,3002.8,7736.8,0.3881
+max_peak_rss_mb,windows0,rep2,2967.6,7653.4,0.3877
