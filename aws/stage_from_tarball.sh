@@ -13,8 +13,17 @@ URL="${1:?TARBALL_URL}"; NAMES="${2:?BLOCK_NAMES_FILE}"; DEST="${3:?DEST}"
 WORK=$(mktemp -d /tmp/stage.XXXX); trap 'rm -rf "$WORK"' EXIT
 grep -v '^\s*$' "$NAMES" | sed 's#.*#*/&_all_seqs.fasta#' > "$WORK/patterns.txt"
 echo "Streaming $URL for $(wc -l < "$WORK/patterns.txt") blocks"
-# tar exits non-zero when a listed block is absent; the count check below reports that.
-curl -fsSL --retry 5 "$URL" | tar -xz -C "$WORK" --wildcards --no-anchored -T "$WORK/patterns.txt" 2> "$WORK/tar.err" || true
+# tar exits non-zero when a listed block is absent, which the count below reports. Any other failure
+# (a transfer that breaks off leaves the last block half written) stops here.
+set +e
+curl -fsSL --retry 5 "$URL" | tar -xz -C "$WORK" --wildcards --no-anchored -T "$WORK/patterns.txt" 2> "$WORK/tar.err"
+RC=("${PIPESTATUS[@]}")
+set -e
+if [ "${RC[0]}" -ne 0 ] || grep -qv -e "Not found in archive" -e "Exiting with failure" "$WORK/tar.err"; then
+  cat "$WORK/tar.err" >&2
+  echo "FATAL: the download or the archive is incomplete (curl exit ${RC[0]}, tar exit ${RC[1]}); nothing staged" >&2
+  exit 1
+fi
 : > "$WORK/list.txt"
 while read -r f; do
   name=$(basename "$f")

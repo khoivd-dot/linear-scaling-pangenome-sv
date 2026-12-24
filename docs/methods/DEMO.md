@@ -30,7 +30,7 @@ After `make demo`:
 ```
 work/demo/
 ├── baseline.gfa              # Monolithic synthetic graph (502 nodes)
-├── merged.gfa                # Merged chunk graph (599 nodes)
+├── merged.gfa                # Merged chunk graph (511 nodes)
 ├── chunk_manifest.tsv        # 3 overlapping chunks
 └── chunks/
     ├── chunk_0001.gfa

@@ -284,29 +284,26 @@ def reads_merge(sample, out, shard_jsons):
 
 # ---------------------------------------------------------------- truth and vcfeval
 def read_haploid(path):
-    """{(pos1, REF): ALT} of a haploid truth VCF (tier3/truth_calls.py, tier4/giab_truth.py)."""
+    """{(pos1, REF): {ALT, ...}} of a haploid truth VCF (tier3/truth_calls.py, tier4/giab_truth.py). One haplotype can have
+    two ALTs there: a changed base and an insertion right behind it."""
     out = {}
     for line in open(path):
         if line.startswith("#"):
             continue
         f = line.split("\t")
-        out.setdefault((int(f[1]), f[3].upper()), f[4].upper())
+        out.setdefault((int(f[1]), f[3].upper()), set()).add(f[4].upper())
     return out
 
 
 def diploid_records(h1, h2):
-    """Phased diploid records from two haploid {(pos, REF): ALT} maps: 1|1, 1|0, 0|1 or 1|2 (two ALTs, same REF)."""
+    """Phased diploid records from two haploid {(pos, REF): {ALT, ...}} maps: 1|1, 1|0, 0|1 or 1|2 (two ALTs, same REF)."""
     recs = []
-    for key in sorted(set(h1) | set(h2)):
-        a, b = h1.get(key), h2.get(key)
-        if a and b and a == b:
-            recs.append((key[0], key[1], [a], "1|1"))
-        elif a and b:
-            recs.append((key[0], key[1], [a, b], "1|2"))
-        elif a:
-            recs.append((key[0], key[1], [a], "1|0"))
-        else:
-            recs.append((key[0], key[1], [b], "0|1"))
+    for p, ref in sorted(set(h1) | set(h2)):
+        a, b = h1.get((p, ref), set()), h2.get((p, ref), set())
+        both, a, b = sorted(a & b), sorted(a - b), sorted(b - a)
+        k = min(len(a), len(b))
+        recs += [(p, ref, [x], "1|1") for x in both] + [(p, ref, [x, y], "1|2") for x, y in zip(a, b)]
+        recs += [(p, ref, [x], "1|0") for x in a[k:]] + [(p, ref, [x], "0|1") for x in b[k:]]
     return recs
 
 

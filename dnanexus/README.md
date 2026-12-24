@@ -71,10 +71,10 @@ All `dnanexus/*.sh` scripts detect it automatically.
 
 ## Instance Types
 
-Configure via `DX_INSTANCE_TYPE` environment variable:
+Configure via the `PGGB_INSTANCE_TYPE` environment variable:
 
 ```bash
-export DX_INSTANCE_TYPE=mem3_ssd1_v2_x32  # for larger assemblies
+export PGGB_INSTANCE_TYPE=mem3_ssd1_v2_x32  # for larger assemblies
 ```
 
 ## Data Flow

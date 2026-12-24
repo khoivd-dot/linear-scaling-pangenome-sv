@@ -8,6 +8,7 @@ import argparse
 import glob
 import json
 import os
+import sys
 
 STATS = ("nodes", "edges", "total_bp", "components", "paths")
 
@@ -64,6 +65,8 @@ def main(argv=None):
         for m in ("pathwalk", "pathwalk_refill"):  # frontier E1, workflow input pathwalk
             if os.path.exists(os.path.join(d, f"truth_{m}.json")):
                 run["graphs"][os.path.basename(d)][f"truth_{m}"] = truth(os.path.join(d, f"truth_{m}.json"))
+    if not run["graphs"]:   # the workflow commits this file over the one of an earlier run
+        sys.exit(f"no graph.json under {a.results}: not writing an empty summary")
     json.dump(run, open(a.out, "w"), indent=1)
     for k, v in run["graphs"].items():
         t1, t2 = v["truth_a100k"], v["truth_a10k"]

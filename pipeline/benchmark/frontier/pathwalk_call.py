@@ -395,8 +395,8 @@ def main(argv=None):
             for (s, h), spans in sorted(covered.items()):
                 fh.writelines(f"{chrom}\t{offset + x}\t{offset + y}\t{s}\t{h}\n" for x, y in sorted(spans))
     if a.audit:
-        rcount = collections.Counter(n for n, _ in rsteps)
-        audit["reference_nodes_over_max_visits"] = sum(1 for n in {n for n, d in rsteps} if rcount[n] > a.max_ref_visits)
+        # visits are counted per node and direction, as the filter above does
+        audit["reference_nodes_over_max_visits"] = len({n for (n, _), k in collections.Counter(rsteps).items() if k > a.max_ref_visits})
         zero_audit(recs, calls, covered, haps, len(R), audit)
         with open(a.audit, "w") as fh:
             json.dump({"schema_version": 1, "settings": {"max_ref_visits": a.max_ref_visits, "refill_ends": a.refill_ends,

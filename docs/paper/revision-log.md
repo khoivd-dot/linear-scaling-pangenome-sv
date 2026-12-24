@@ -25,3 +25,8 @@ Not yet applied (SHOULD-FIX or larger):
 - Path-walk Methods detail (aligner, chain weights, refill on inversions) marked `[MISSING]`.
 - Optional new experiments that would let the wording be stronger (Reviewer A 11a-b): path-walk on the six-haplotype chunked graphs, and replicate E3c builds at 22q11.2 and at `-p 98 -k 311`. Not run; wording was narrowed instead.
 - vcfeval sensitivity check for per-haplotype truvari scores (Reviewer A 17).
+
+## Corrections from the code check (2026-12-24)
+
+- Table 5b footnote named the wrong quantity: 0.0079 is the mean absolute difference per haplotype between two monolithic builds, not a difference in median F1 (that is 0.0214). The footnote and the E3c paragraph now also give the median paired difference, 0.0028 (new ledger row N-F163), which is what the table reports for chunked against monolithic graphs (-0.0020 to +0.0023). Chunking stays within build noise, by less than the old text suggested.
+- Table 3, truth F1: the column was headed "HG00673, HG00733" but pools HG002 as well. Header corrected, no value changed. For the first two people alone the values are 0.974 instead of 0.976 (N = 6), 0.970 instead of 0.972 (N = 20) and 0.967 instead of 0.969 (N = 40).

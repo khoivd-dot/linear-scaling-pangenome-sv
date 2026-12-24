@@ -54,7 +54,7 @@ for name, cpu, wall, rss, per, f1, hg, seam in arm:
     s = "-" if name.startswith("Mono") else v(seam, 0, " ; ")
     rows.append([name, v(cpu), v(wall), v(rss), v(per), v(f1, 0), v(hg), s])
 table("Table 3. The 31 Mb chr21 long arm (chr21:15-46 Mb), one build per layout, `-p 90`.",
-      ["Layout", "CPU (h)", "Longest job (min)", "Peak memory of largest job (GB)", "CPU-s per Mb per haplotype", "Truth F1 (HG00673, HG00733)", "HG002 vs GIAB Q100 F1 (hap1 / hap2)", "Seams passed"],
+      ["Layout", "CPU (h)", "Longest job (min)", "Peak memory of largest job (GB)", "CPU-s per Mb per haplotype", "Truth F1 (HG00673, HG00733, HG002)", "HG002 vs GIAB Q100 F1 (hap1 / hap2)", "Seams passed"],
       rows, "The monolithic build produced no graph at N = 20 and N = 40 on a 16 GB runner. Truth F1 with `vcfbub -a 100000`; `-a 10000` gives the same values (ledger).")
 
 table("Table 4. Cost and accuracy at 100 haplotypes of 17q21.31 (E6), `-p 98 -k 311`, two replicates, ratios to the monolithic build.",
@@ -85,7 +85,7 @@ table("Table 5b. 40 haplotypes (E3 graphs, one build per arm, post hoc E3c): med
        ["17q21.31, `-p 95 -k 79`", v("N-F160"), v("N-F068"), "N-F160, N-F068"],
        ["22q11.2, `-p 98 -k 311`", v("N-F161"), v("N-F081"), "N-F161, N-F081"],
        ["17q21.31, `-p 98 -k 311`", v("N-F162"), v("N-F077"), "N-F162, N-F077"]],
-      f"Path-walk build noise was measured once: two monolithic builds at 17q21.31 `-p 95 -k 79` differed by {v('N-F060')} in median in-SD F1. The intervals resample haplotypes within one build pair and do not include build-to-build variation.")
+      f"Path-walk build noise was measured once: two monolithic builds at 17q21.31 `-p 95 -k 79` differed by {v('N-F060')} in in-SD F1 per haplotype on average (mean absolute difference); the median paired difference, the measure used in this table, was {v('N-F163')}. The intervals resample haplotypes within one build pair and do not include build-to-build variation.")
 
 rows = []
 for locus, ids in [("22q11.2", ("N-K002", "N-K001", "N-K016", "N-K003")), ("SMN1/SMN2", ("N-K005", "N-K004", "N-K017", "N-K006")),

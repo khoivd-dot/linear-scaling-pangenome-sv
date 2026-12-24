@@ -83,6 +83,8 @@ def analyze(fasta_path):
         if status == "FAIL":
             failed.append((name, "; ".join(reasons)))
 
+    if sum(n.startswith("GRCh38") for n in order) != 1:
+        failed.append(("GRCh38", "the input needs exactly one GRCh38 sequence"))
     if total > MAX_TOTAL:
         failed.append(("TOTAL", f"total {total} > {MAX_TOTAL}"))
 

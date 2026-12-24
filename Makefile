@@ -1,4 +1,4 @@
-.PHONY: help check demo test web setup fetch-index verify-index download prepare-ref prepare prepare-seq baseline chunks merge benchmark linear dipcall svim-asm variants clean deploy dnanexus-setup dnanexus-pipeline freeze-web-results run-real-benchmark run-variant-comparison
+.PHONY: help check demo test web setup fetch-index verify-index download prepare-ref prepare map prepare-seq baseline chunks merge benchmark linear dipcall svim-asm variants clean deploy dnanexus-setup dnanexus-pipeline freeze-web-results run-real-benchmark run-variant-comparison
 
 help:
 	@echo "Targets:"
@@ -9,7 +9,7 @@ help:
 	@echo "  Validation:   make linear && make variants"
 
 check:;	@bash scripts/check_environment.sh
-demo:;	@echo "=== Demo ===" && python3 scripts/setup_demo.py && python3 pipeline/export/build_web_dataset.py && python3 scripts/sync_web_results.py
+demo:;	@echo "=== Demo ===" && python3 scripts/setup_demo.py && python3 pipeline/export/build_web_dataset.py && python3 scripts/sync_web_results.py && echo "web/public/data now holds the demo. Restore the real data with: git checkout web/public/data"
 test:;	@python3 -m pytest tests/ -v
 web:;	@cd web && npm run dev
 setup:;	@pip install pyyaml pytest && cd web && npm install
@@ -21,8 +21,10 @@ fetch-index:;	@python3 scripts/fetch_hprc_index.py
 verify-index:;	@python3 scripts/fetch_hprc_index.py --verify-urls
 download:;	@python3 scripts/download_hprc.py --execute
 prepare-ref:;	@bash scripts/prepare_reference.sh
-prepare: prepare-seq
-prepare-seq:;	@python3 pipeline/prepare/prepare_sequences.py
+prepare: map prepare-seq
+map:;	@python3 pipeline/prepare/map_chromosome.py
+prepare-seq: map
+	@python3 pipeline/prepare/prepare_sequences.py
 baseline:;	@bash pipeline/baseline/build_baseline.sh
 chunks:;	@python3 pipeline/parallel/make_chunks.py && python3 pipeline/parallel/build_all_chunks.py --execute
 merge:;	@python3 pipeline/merge/merge_graphs.py

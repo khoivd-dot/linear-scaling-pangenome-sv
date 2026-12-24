@@ -56,7 +56,7 @@ echo ""
 
 echo "--- Required Pipeline Tools ---"
 check_tool "python3" "REQUIRED"
-check_tool "pip3" "REQUIRED" || check_tool "pip" "REQUIRED"
+if command -v pip3 > /dev/null || ! command -v pip > /dev/null; then check_tool "pip3" "REQUIRED"; else check_tool "pip" "REQUIRED"; fi
 check_tool "git" "REQUIRED"
 check_tool "docker" "REQUIRED"
 

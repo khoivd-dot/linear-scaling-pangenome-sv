@@ -19,6 +19,11 @@ def _parse_tags(fields, start=3):
     return {f.split(":")[0]: f for f in fields[start:] if ":" in f}
 
 
+def _tag(key, value):
+    """A tag as GFA text. Parsed tags keep their whole field (LN:i:4), tags set in code only their value."""
+    return value if str(value).startswith(f"{key}:") else f"{key}:Z:{value}"
+
+
 def _split_orient(seg_str):
     if seg_str and seg_str[-1] in ("+", "-"):
         return seg_str[:-1], seg_str[-1]
@@ -69,7 +74,7 @@ class Header:
     def to_gfa(self):
         parts = ["H", f"VN:Z:{self.version}"]
         for k, v in self.metadata.items():
-            parts.append(f"{k}:Z:{v}")
+            parts.append(_tag(k, v))
         return TAB.join(parts)
 
     @classmethod
@@ -99,7 +104,7 @@ class Segment:
         seq = self.sequence if self.sequence else "*"
         parts = ["S", self.name, seq]
         for k, v in self.tags.items():
-            parts.append(f"{k}:Z:{v}")
+            parts.append(_tag(k, v))
         return TAB.join(parts)
 
     @classmethod
@@ -128,7 +133,7 @@ class Link:
         parts = ["L", self.from_node, self.from_orient,
                  self.to_node, self.to_orient, self.overlap]
         for k, v in self.tags.items():
-            parts.append(f"{k}:Z:{v}")
+            parts.append(_tag(k, v))
         return TAB.join(parts)
 
     @classmethod
@@ -155,7 +160,7 @@ class Path:
         ov_str = ",".join(self.overlaps) if self.overlaps else "*"
         parts = ["P", self.path_name, seg_str, ov_str]
         for k, v in self.tags.items():
-            parts.append(f"{k}:Z:{v}")
+            parts.append(_tag(k, v))
         return TAB.join(parts)
 
     @classmethod
@@ -222,7 +227,7 @@ class Walk:
         parts = ["W", self.sample, self.haplotype, self.contig,
                  str(self.start), str(self.end), _segments_to_walk(self.path)]
         for k, v in self.tags.items():
-            parts.append(f"{k}:Z:{v}")
+            parts.append(_tag(k, v))
         return TAB.join(parts)
 
     @classmethod
@@ -230,7 +235,7 @@ class Walk:
         wr = fields[6] if len(fields) > 6 and fields[6] != "*" else ""
         return cls(
             fields[1], fields[2], fields[3],
-            int(fields[4]), int(fields[5]),
+            *(int(x) if x != "*" else 0 for x in fields[4:6]),   # optional in GFA 1.1
             path=_walk_to_segments(wr),
             tags=_parse_tags(fields, 7),
         )

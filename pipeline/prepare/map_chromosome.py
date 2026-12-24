@@ -87,6 +87,8 @@ def main():
     min_cov = mapping_cfg.get("min_query_coverage", 0.90)
 
     chrom, rs, re = tgt["chromosome"], tgt["start"], tgt["end"]
+    if chrom != "chr21":
+        sys.exit(f"FATAL: this script only maps chr21 (config asks for {chrom})")
     print(f"=== Interval Mapping: {chrom}:{rs}-{re} "
           f"({re - rs} bp, 0-based half-open) ===")
     print(f"  Thresholds: MAPQ>={min_mapq}, query_coverage>={min_cov}")
@@ -96,6 +98,7 @@ def main():
         print("No manifest."); sys.exit(1)
     samples = list(csv.DictReader(open(mp)))
 
+    os.makedirs("work/preparation", exist_ok=True)
     os.makedirs("results/preparation", exist_ok=True)
     ref = "work/reference/GRCh38_chr21.fa"
     if not os.path.exists(ref):

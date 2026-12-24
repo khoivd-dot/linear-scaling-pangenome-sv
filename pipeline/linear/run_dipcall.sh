@@ -210,8 +210,9 @@ for SAMPLE in "${SAMPLES[@]}"; do
     if command -v bcftools &>/dev/null; then
         SV_VCF="${PREFIX}.sv.vcf.gz"
         # dipcall emits explicit REF/ALT (no symbolic alleles), so SV length
-        # is |len(ALT) - len(REF)|. Keep biallelic records only.
-        bcftools view -f PASS "$DIP_VCF" \
+        # is |len(ALT) - len(REF)|. Keep biallelic records only. dipcall writes "."
+        # (not PASS) for a record that no filter hit.
+        bcftools view -f .,PASS "$DIP_VCF" \
           | bcftools norm -m-any -f "$REF" \
           | bcftools filter -i "abs(strlen(ALT)-strlen(REF)) >= ${MIN_SVLEN}" \
           | bcftools sort -Oz -o "$SV_VCF"

@@ -3,6 +3,7 @@
 Tiny hand-made GFAs; expected records are worked out by hand from the node sequences.
 The reference path GRCh38#0#chr1:1000-1100 starts at 1000, so POS = 1000 + 0-based offset + 1.
 """
+import json
 import os
 import random
 import sys
@@ -182,3 +183,15 @@ def test_guide_example_runs_as_written(tmp_path):
     src.write_text(graph)
     pathwalk_call.main([str(src), str(out)])
     assert [x for x in out.read_text().splitlines() if x[0] != "#"] == records.splitlines()
+
+
+def test_audit_counts_visits_like_the_filter(tmp_path):
+    """Node 2 is crossed three times forward and three times reverse: under a limit of 5 the filter keeps it, over 2 it does not."""
+    gfa = tmp_path / "a.gfa"
+    steps = "1+,2+,2-,2+,2-,2+,2-,3+"
+    gfa.write_text("S\t1\tACGTACGTAC\nS\t2\tGATTACAGG\nS\t3\tCCTTGGAACC\n"
+                   f"P\tGRCh38#0#chr1:0-74\t{steps}\t*\nP\tS#1#c\t{steps}\t*\n")
+    for limit, n in ((5, 0), (2, 1)):
+        out = tmp_path / "a.json"
+        pathwalk_call.main([str(gfa), str(tmp_path / "a.vcf"), "--audit", str(out), "--max-ref-visits", str(limit)])
+        assert json.load(open(out))["counts"]["reference_nodes_over_max_visits"] == n

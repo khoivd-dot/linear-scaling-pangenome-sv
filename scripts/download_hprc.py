@@ -26,6 +26,7 @@ def main():
     p.add_argument("--dest", default="work/downloads"); a = p.parse_args()
     rows = load_manifest(); os.makedirs(a.dest, exist_ok=True)
     print(f"Found {len(rows)} assemblies\n")
+    failed = []
     for r in rows:
         sm, hap, name = r.get("sample_id","?"), r.get("haplotype","?"), r.get("assembly_name","?")
         uri = r.get("assembly","").strip(); gz = os.path.join(a.dest, f"{name}.fa.gz")
@@ -36,11 +37,11 @@ def main():
             else:
                 print(f"  DOWNLOAD {name} ({sm} {hap})..."); sys.stdout.flush()
                 try: subprocess.run(["aws","s3","cp","--no-sign-request",uri,gz], check=True)
-                except subprocess.CalledProcessError: continue
+                except subprocess.CalledProcessError: failed.append(name); continue
                 except FileNotFoundError: print("FAILED: aws CLI not found"); sys.exit(1)
             if os.path.exists(gz):
                 if check_gzip(gz): print(f"    OK ({os.path.getsize(gz)/1e6:.0f} MB, gzip valid)")
-                else: print(f"    gzip FAILED, removing"); os.remove(gz)
+                else: print("    gzip FAILED, removing"); os.remove(gz); failed.append(name)
         elif a.decompress:
             fa = os.path.join(a.dest, f"{name}.fa")
             if not os.path.exists(gz): print(f"  SKIP decompress {name}"); continue
@@ -48,6 +49,7 @@ def main():
             decompress(gz, fa); print(f"  DECOMPRESS -> {name}.fa ({os.path.getsize(fa)/1e6:.0f} MB)")
         else:
             print(f"  QUEUED {name}: aws s3 cp --no-sign-request {uri} {gz}")
+    if failed: print(f"FATAL: {len(failed)} of {len(rows)} downloads failed: {', '.join(failed)}", file=sys.stderr); sys.exit(1)
     if not a.execute and not a.decompress:
         print(f"\nDownload: {sys.argv[0]} --execute\nDecompress: {sys.argv[0]} --decompress")
         print("Keep .fa.gz compressed for DNAnexus storage. Decompress only for local use.")
