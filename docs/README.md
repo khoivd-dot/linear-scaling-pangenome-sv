@@ -22,6 +22,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [METHODS.md](methods/METHODS.md) | Pipeline methods |
 | [ARCHITECTURE.md](methods/ARCHITECTURE.md) | Code architecture |
 | [STATIC_RESULTS_ARCHITECTURE.md](methods/STATIC_RESULTS_ARCHITECTURE.md) | How results become static site data |
+| [PATHWALK_GUIDE.md](methods/PATHWALK_GUIDE.md) | How to run path-walk calling on your own graph, with a small example, and when not to |
 | [DEMO.md](methods/DEMO.md) | Synthetic demo walkthrough |
 | [DNANEXUS.md](methods/DNANEXUS.md) | DNAnexus applets and operations |
 
