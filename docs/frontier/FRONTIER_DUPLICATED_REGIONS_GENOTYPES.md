@@ -1,6 +1,6 @@
 # Duplicated regions: ten development people, five panels
 
-Status: **rules written on 24 December 2026, before any read of these regions was opened. The reads were genotyped the same day ([result](#result-so-far)). No panel is scored yet, because the spelling check fails narrowly and has to be repaired first.** This page belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). The [panels](FRONTIER_DUPLICATED_REGIONS_PANELS.md) of the three development regions exist. Here PanGenie reads them with real people for the first time.
+Status: **rules written on 24 December 2026, before any read of these regions was opened. The reads were genotyped the same day. The rule picks path-walk with `--exact` for the main test ([result](#result-so-far)).** This page belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). The [panels](FRONTIER_DUPLICATED_REGIONS_PANELS.md) of the three development regions exist. Here PanGenie reads them with real people for the first time.
 
 The run has three jobs. It decides which version of path-walk the main test uses. It tests the route from reads to score before that route is used on anyone new. And it measures what a person and a region cost. It is not a result about path-walk: the regions and people are for development, and three regions are too few.
 
@@ -55,19 +55,30 @@ Only totals are published, as in Test 2. Genotypes, sequences and results of sin
 
 ## Result so far
 
-**All 150 runs of PanGenie worked, and a person costs much less than feared. Which panel genotypes best is still open.** The scoring rules let no score be made before the spelling route passes its check, and it does not pass yet. Test 2's old score exists but is not shown here, so that the repair cannot be made with the outcome in view.
+**The main test uses path-walk with `--exact`.** The defaults are 1.4 points lower on average and lower in all three regions. They could only have stayed by being more than 0.5 points higher.
 
-| Check | Result |
+| F1 on duplicated bases, mean of ten people | Defaults | `--exact` | Defaults minus `--exact` |
+|---|---|---|---|
+| chr15 | 73.8 | 76.4 | -2.5 |
+| chr16 | 90.8 | 91.1 | -0.3 |
+| chr22 | 91.7 | 93.1 | -1.4 |
+| Mean | 85.5 | 86.9 | -1.4 |
+
+The other panels are on the [scoring page](FRONTIER_DUPLICATED_REGIONS_SCORING.md). These people and regions are for development, so the numbers set the design and are no evidence for a panel.
+
+**The scoring program had to be repaired first.** Before any score was made, its check gave 99.19 to 99.95 where 99.5 is needed, and on chr15 the panels were 0.69 apart where 0.5 is allowed. The matching tool could not use two overlapping changes on different chromosomes at the same time. With that option set, the check gives 100 for every panel and region. The genotypes are the same ones, and no read was opened again.
+
+**The scoring program was changed once more after the first scores were read.** It now compares spellings in small groups of changes. The first scores gave -1.6 points instead of -1.4, with the same sign in every region, so the choice does not depend on it.
+
+[Test 2's score](#truth-and-score), which decides nothing, agrees on average and not in every region: 72.9 and 74.8 on chr15, 90.1 and 89.8 on chr16, 90.3 and 91.0 on chr22 (defaults first).
+
+| Other checks | Result |
 |---|---|
-| Runs that failed | 0 of 150 |
+| Runs of PanGenie that failed | 0 of 150 |
 | Reads in each person's file | the same number as in Test 2, for all ten |
 | Genotypes that agree outside duplications, by panel (at least 95%) | 96.7 to 98.2%, passed |
-| Spelling check: F1 of the truth's own sequence on the same route (at least 99.5) | 99.19 to 99.95, **not passed** in any region |
-| Spelling check: largest distance between two panels (at most 0.5) | 0.69, 0.33 and 0.25, **not passed** on chr15 |
 
-The spelling route is repaired by the scoring program's owner. After that the same genotypes are scored, and the rule above picks the path-walk version. No read has to be opened again.
-
-One person has no published chain file, so their own windows could not be cut out. The rehearsal of the second truth has nine people. This does not touch the scores.
+One person has no published chain file, so their own windows could not be cut out. The second truth, made from the people's own sequence, was tried on nine people. This does not touch the scores.
 
 ### What it cost
 
