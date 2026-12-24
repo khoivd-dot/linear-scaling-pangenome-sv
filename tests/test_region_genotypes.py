@@ -68,6 +68,22 @@ def test_costs_are_kept_apart_and_name_nobody(tmp_path):
     assert got["index"]["chr1_1-9"]["runs"] == 1 and "HG" not in str(got)
 
 
+def test_the_forecast_adds_up():
+    took = lambda s, c: {"seconds": s, "processor_seconds": c}  # noqa: E731
+    got = {"cost": {"fetch": {"": took(0, 0)}, "extract": {"": took(3600, 7200)}, "share": {"": took(0, 0)}, "index": {"chr1_0-9": took(45, 45)},
+                    "genotype": {"chr1_0-9": took(45, 90)}, "truth": {"chr1_0-9": took(0, 0)}, "score": {"chr1_0-9": took(0, 0)}}}
+    panels = {"chr1_0-9": {"steps": {"graph": {"seconds": 900, "cpu_seconds": 1800}}}}
+    people = {"use": {"draw, a": ["chr1:0-9", "chr2:0-9"], "draw_disease, a": ["chr2:0-9", None]},
+              "regions": {"chr1:0-9": {"window": "chr1:0-1000000"}, "chr2:0-9": {"window": "chr2:0-10000000"}}}
+    x = rg.forecast(got, panels, people, (10,))
+    assert x["regions"] == 1 and x["megabases"] == 10
+    # held: an hour on 8 processors and the assemblies; 36 s for a megabase and four panels; that and 15 minutes on 4 processors
+    assert x["processor_hours"]["person"]["held"] == pytest.approx(8.14, abs=0.01)
+    assert x["processor_hours"]["person_and_regions"] == {"held": 0.8, "busy": 0.2}
+    assert x["processor_hours"]["regions"] == {"held": 10.8, "busy": 5.1}
+    assert x["people"]["10"]["held"] == 100
+
+
 def test_words_come_from_the_window_and_every_panel(tmp_path):
     pysam = pytest.importorskip("pysam")
     window = "ACGTTGCATCGGATTACAGATTTACCGATCATAGGCTTACGG"
