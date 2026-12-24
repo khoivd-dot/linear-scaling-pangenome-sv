@@ -140,3 +140,21 @@ Data: `docs/results/region_screen.json`, `region_people.json`, `region_study_siz
 [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md),
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
+
+## Figure 7. How faithful the first panels of the duplicated regions are
+
+![Figure 7](figure-7.png)
+
+Panels of the three development regions (chr15:43558938-43749512, chr16:20411068-20607534, chr22:23306926-23644932, GRCh38), built from 40 haplotypes of 20 people. No read
+has been opened, so nothing here says how well PanGenie genotypes with a panel. Each haplotype was cut into pieces of about 25
+bases and compared with what the panel says about it. "HPRC's route" is a Minigraph-Cactus graph of the same people with its own VCF. It is not HPRC's
+own panel, which holds other people. The other four come from one PGGB graph per region. **a**, Of the pieces in which the assembly
+differs from GRCh38 (5,929, 11,851, 28,630; slightly different numbers without the 10 kb limit), the share that the panel does not spell exactly as the
+assembly does. HPRC's route keeps 98.8 to 100%, path-walk with its defaults 97.5 to 99.2% and the standard export
+92.6 to 97.8%. On chr22 HPRC's route misses 2 pieces. Without the 10 kb limit the standard export changes by at most 0.4 points. **b**, All compared
+pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
+another sequence at some pieces, from two known faults in its records that `--exact` repairs. `--exact` is exploratory and
+proposed for the main test, not decided. **c**, Time for each region on a machine with 4 processors and 32 GB, the
+checks included.
+Data: `docs/results/region_panels_development.json`. Write-up:
+[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
