@@ -1,0 +1,245 @@
+{
+ "schema_version": "1",
+ "date": "2026-12-24",
+ "tool": "Locityper 1.8.2",
+ "commit": "44350a7bf3f899613785f02b7f814e547980f4e4",
+ "machine": "c2d-standard-8 (8 processors, 32 GB)",
+ "what": "What Locityper costs with the study's own panel, on three development people. Not a result about how good it is.",
+ "people": 3,
+ "job_seconds": 1065,
+ "loci": {
+  "PPIP5K1": {
+   "region": "chr15:43558938-43749512",
+   "genes": [
+    "PPIP5K1"
+   ],
+   "bases": 67836,
+   "haplotypes": 19,
+   "of": 40,
+   "left_out": {
+    "an end is missing or there twice": 21
+   },
+   "people": 3,
+   "answered": 3
+  },
+  "CKMT1B-STRC": {
+   "region": "chr15:43558938-43749512",
+   "genes": [
+    "CKMT1B",
+    "STRC"
+   ],
+   "bases": 30747,
+   "haplotypes": 25,
+   "of": 40,
+   "left_out": {
+    "an end is missing or there twice": 15
+   },
+   "people": 3,
+   "answered": 3
+  },
+  "CATSPER2": {
+   "region": "chr15:43558938-43749512",
+   "genes": [
+    "CATSPER2"
+   ],
+   "bases": 55360,
+   "haplotypes": 28,
+   "of": 40,
+   "left_out": {
+    "an end is missing or there twice": 12
+   },
+   "people": 3,
+   "answered": 3
+  },
+  "CKMT1A": {
+   "region": "chr15:43558938-43749512",
+   "genes": [
+    "CKMT1A"
+   ],
+   "bases": 9398,
+   "haplotypes": 20,
+   "of": 40,
+   "left_out": {
+    "under half or over twice as long as GRCh38": 9,
+    "an end is missing or there twice": 11
+   },
+   "people": 3,
+   "answered": 3
+  },
+  "ACSM5": {
+   "region": "chr16:20411068-20607534",
+   "genes": [
+    "ACSM5"
+   ],
+   "bases": 46865,
+   "haplotypes": 40,
+   "of": 40,
+   "left_out": {},
+   "people": 3,
+   "answered": 3
+  },
+  "ACSM2A": {
+   "region": "chr16:20411068-20607534",
+   "genes": [
+    "ACSM2A"
+   ],
+   "bases": 51284,
+   "haplotypes": 40,
+   "of": 40,
+   "left_out": {},
+   "people": 3,
+   "answered": 3
+  },
+  "ACSM2B": {
+   "region": "chr16:20411068-20607534",
+   "genes": [
+    "ACSM2B"
+   ],
+   "bases": 60217,
+   "haplotypes": 40,
+   "of": 40,
+   "left_out": {},
+   "people": 3,
+   "answered": 3
+  },
+  "IGLL1": {
+   "region": "chr22:23306926-23644932",
+   "genes": [
+    "IGLL1"
+   ],
+   "bases": 19187,
+   "haplotypes": 40,
+   "of": 40,
+   "left_out": {},
+   "people": 3,
+   "answered": 3
+  },
+  "DRICH1": {
+   "region": "chr22:23306926-23644932",
+   "genes": [
+    "DRICH1"
+   ],
+   "bases": 43952,
+   "haplotypes": 39,
+   "of": 40,
+   "left_out": {
+    "under half or over twice as long as GRCh38": 1
+   },
+   "people": 3,
+   "answered": 3
+  }
+ },
+ "same_choice_with_default_read_places": {
+  "people": 1,
+  "loci": 9,
+  "same": 8
+ },
+ "fetched_from": {
+  "places": 7,
+  "bases": 412751
+ },
+ "changes_on_grch38": {
+  "chr15_43558938-43749512": {
+   "bubbles": 1653,
+   "edits": 914,
+   "edits_in_own_spelling": 536
+  },
+  "chr16_20411068-20607534": {
+   "bubbles": 4866,
+   "edits": 2649,
+   "edits_in_own_spelling": 468
+  },
+  "chr22_23306926-23644932": {
+   "bubbles": 1500,
+   "edits": 523,
+   "edits_in_own_spelling": 0
+  }
+ },
+ "cost": {
+  "count_words": {
+   "runs": 1,
+   "seconds": 157,
+   "processor_seconds": 1244,
+   "most_mb": 17294
+  },
+  "loci": {
+   "runs": 1,
+   "seconds": 16,
+   "processor_seconds": 16,
+   "most_mb": 700
+  },
+  "copies": {
+   "runs": 1,
+   "seconds": 43,
+   "processor_seconds": 94,
+   "most_mb": 13495
+  },
+  "target": {
+   "runs": 1,
+   "seconds": 9,
+   "processor_seconds": 11,
+   "most_mb": 124
+  },
+  "augment": {
+   "runs": 1,
+   "seconds": 6,
+   "processor_seconds": 33,
+   "most_mb": 520
+  },
+  "fetch": {
+   "runs": 3,
+   "seconds": 73,
+   "processor_seconds": 67,
+   "most_mb": 131
+  },
+  "background": {
+   "runs": 3,
+   "seconds": 7,
+   "processor_seconds": 6,
+   "most_mb": 312
+  },
+  "genotype": {
+   "runs": 3,
+   "seconds": 119,
+   "processor_seconds": 200,
+   "most_mb": 926
+  },
+  "genotype_default": {
+   "runs": 1,
+   "seconds": 110,
+   "processor_seconds": 184,
+   "most_mb": 788
+  }
+ },
+ "genotype_step": {
+  "reading_seconds": 97.3,
+  "loci_seconds": 21.4,
+  "seconds_per_100kb_of_locus_with_39_or_40_haplotypes": 6.97
+ },
+ "estimate_all_37_regions": {
+  "genes": 130,
+  "genes_beyond_their_window": [
+   "ANAPC1",
+   "HYDIN",
+   "PROS1"
+  ],
+  "loci": 120,
+  "locus_bases": 5608403,
+  "longest_locus": 271835,
+  "loci_over_100_kb": 12,
+  "seconds_per_person": 568,
+  "seconds_once": 849,
+  "seconds_once_by_step": {
+   "setup, inputs": 116,
+   "count_words": 157,
+   "loci": 293,
+   "copies": 64,
+   "target": 131,
+   "augment": 87
+  },
+  "dollars_per_hour": 0.4,
+  "dollars_for_25_people": 1.67,
+  "dollars_for_50_people": 3.25,
+  "hours_for_50_people": 8.1
+ }
+}

@@ -3,7 +3,8 @@
 
     region_locityper.py loci PANELS GENES.gtf.gz REGION_SCREEN.json OUT REGION...
         PANELS/REGION.fa (region_people.py input) -> OUT/loci.bed and OUT/seqs/LOCUS.fa for `locityper target`, OUT/ref.fa and
-        OUT/loci.json. A locus is one gene, or genes that touch, with up to 10 kb on each side. Loci do not overlap.
+        OUT/loci.json. A locus is one gene, or genes that touch, with up to 10 kb on each side. Loci do not overlap. A locus that loses
+        more than a tenth of the panel's haplotypes is joined with its neighbour. OUT/left_out.json: genes without a locus, and why.
     region_locityper.py copies OUT HITS.paf
         OUT/copies.bed: the loci and every place of GRCh38 that looks like one of them (minimap2 -c), to fetch reads from.
     region_locityper.py calls PANELS OUT DB GENO WORK
@@ -30,6 +31,7 @@ from region_genotypes import costs  # noqa: E402
 
 ARM, REF = "locityper", "GRCh38"
 K, FLANK, NEAR = 31, 10_000, 1_000      # genes less than NEAR apart are one locus
+KEEP, LONGEST = 0.9, 300_000             # a locus with fewer of the haplotypes is joined with the next one, up to this length
 COPY_LEAST, COPY_ALIKE = 1_000, 0.9     # an alignment that counts as a copy
 HEAD = "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t"
 
@@ -66,8 +68,9 @@ def zones(genes, size):
 
 
 def cut(R, haps, spots):
-    """[(start, end, {haplotype: sequence}, why others are left out)] for the zones. Both ends are words that GRCh38 and the haplotype have
-    exactly once. Of all words in a zone it takes one that most haplotypes have, and then the one closest to the wished cut."""
+    """[(names, start, end, {haplotype: sequence}, why others are left out)] for the zones. Both ends are words that GRCh38 and the
+    haplotype have exactly once. Of all words in a zone it takes one that most haplotypes have, and then the one closest to the wished cut.
+    Between similar genes such words can be rare. A locus that loses too many haplotypes there is joined with the nearer neighbour."""
     words = defaultdict(list)
     for _, left, right in spots:
         for a, b, _ in (left, right):
@@ -82,13 +85,13 @@ def cut(R, haps, spots):
         return {w: i for w, i in seen.items() if i >= 0}
     own = once(R)
     at = {n: once(s) for n, s in haps.items()}
-    out = []
-    for names, left, right in spots:
+
+    def one(names, left, right):
         ends, have = [], at
         for (a, b, wish), side in ((left, 0), (right, K)):
             fit = [(-sum(R[p:p + K] in x for x in have.values()), abs(p + side - wish), p) for p in range(a, b - K + 1) if R[p:p + K] in own]
             if not fit:
-                raise SystemExit(f"FATAL: no word of {'-'.join(names)} is unique beside it")
+                return names, left[2], right[2], {}, {"no word beside it is unique": len(haps)}
             ends.append(min(fit)[2])
             have = {n: x for n, x in have.items() if R[ends[-1]:ends[-1] + K] in x}   # the other end is chosen for those that have this one
         s, e = ends[0], ends[1] + K
@@ -103,8 +106,18 @@ def cut(R, haps, spots):
                 lost["unknown bases"] += 1
             else:
                 got[n] = seq[p:q + K]
-        out.append((s, e, got, dict(lost)))
-    return out
+        return names, s, e, got, dict(lost)
+
+    spots, out = list(spots), [one(*x) for x in spots]
+    while True:
+        # (haplotypes, gap, index of the left one) of every pair that would help a poor locus
+        pairs = [(len(out[i][3]), spots[j + 1][1][1] - spots[j][2][0], j) for i in range(len(out)) if len(out[i][3]) < KEEP * len(haps)
+                 for j in (i - 1, i) if 0 <= j < len(out) - 1 and spots[j + 1][2][2] - spots[j][1][2] <= LONGEST]
+        if not pairs:
+            return out
+        j = min(pairs)[2]
+        spots[j:j + 2] = [(spots[j][0] + spots[j + 1][0], spots[j][1], spots[j + 1][2])]
+        out[j:j + 2] = [one(*spots[j])]
 
 
 def loci(panels, gtf, screen, out, regions):
@@ -112,26 +125,31 @@ def loci(panels, gtf, screen, out, regions):
     os.makedirs(os.path.join(out, "seqs"), exist_ok=True)
     with open(screen) as fh:
         wanted = {r["region"]: {g for g, _ in r["genes"]} for r in json.load(fh)["regions"]}
-    everything, table = read_genes(gtf), {}
+    everything, table, without = read_genes(gtf), {}, {}
     with open(os.path.join(out, "loci.bed"), "w") as bed, open(os.path.join(out, "ref.fa"), "w") as ref:
         for region in regions:
             chrom, start, R, haps = panel(os.path.join(panels, region.replace(":", "_") + ".fa"))
             genes = {g: (s - start, e - start) for c, s, e, g in everything if c == chrom and g in wanted[region] and start <= s and e <= start + len(R)}
-            if set(genes) != wanted[region]:
-                raise SystemExit(f"FATAL: genes of {region} that are not in its window: {sorted(wanted[region] - set(genes))}")
-            spots = zones(genes, len(R))
-            for (names, *_), (s, e, got, lost) in zip(spots, cut(R, haps, spots)):
-                name = "-".join(names)
+            why = {g: "reaches beyond the window" for g in sorted(wanted[region] - set(genes))}   # region_genes.py leaves them out too
+            for names, s, e, got, lost in cut(R, haps, zones(genes, len(R))):
+                if not got:   # with GRCh38 alone Locityper would always answer "no change"
+                    why.update({g: "no panel haplotype could be cut out" for g in names})
+                    continue
+                name = "-".join(names) if len(names) < 6 else f"{names[0]}-to-{names[-1]}"   # it becomes a folder's name
                 with open(os.path.join(out, "seqs", name + ".fa"), "w") as fh:
                     fh.write(f">{REF}\n{R[s:e]}\n" + "".join(f">{n}\n{x}\n" for n, x in got.items()))
                 bed.write(f"{chrom}\t{start + s}\t{start + e}\t{name}\tseqs/{name}.fa\n")
                 ref.write(f">{name}\n{R[s:e]}\n")
                 sizes = [len(x) for x in got.values()]
                 table[name] = {"region": region, "genes": names, "bases": e - s, "haplotypes": len(got), "of": len(haps), "left_out": lost,
-                               "shortest": min(sizes, default=0), "longest": max(sizes, default=0),
+                               "shortest": min(sizes), "longest": max(sizes),
                                "beside_the_genes": [min(genes[g][0] for g in names) - s, e - max(genes[g][1] for g in names)]}
+            if why:
+                without[region] = why
     with open(os.path.join(out, "loci.json"), "w") as fh:
         json.dump(table, fh, indent=1)
+    with open(os.path.join(out, "left_out.json"), "w") as fh:
+        json.dump(without, fh, indent=1)
 
 
 def copies(out, paf):
@@ -213,6 +231,8 @@ def spread(v):
 def summary(out, work, geno, steps, path, other=None):
     with open(os.path.join(out, "loci.json")) as fh:
         table = json.load(fh)
+    with open(os.path.join(out, "left_out.json")) as fh:
+        without = json.load(fh)
     people = sorted(os.listdir(geno))
     for locus, x in table.items():
         got = [result(geno, p, locus) for p in people]
@@ -236,8 +256,8 @@ def summary(out, work, geno, steps, path, other=None):
     with open(os.path.join(out, "copies.bed")) as fh:
         places = [int(e) - int(s) for _, s, e in map(str.split, fh)]
     with open(path, "w") as fh:
-        json.dump({"schema_version": "1", "people": len(people), "loci": table, "fetched_from": {"places": len(places), "bases": sum(places)},
-                   "changes_on_grch38": route, "cost": costs(steps)}, fh, indent=1)
+        json.dump({"schema_version": "1", "people": len(people), "loci": table, "genes_without_a_locus": without,
+                   "fetched_from": {"places": len(places), "bases": sum(places)}, "changes_on_grch38": route, "cost": costs(steps)}, fh, indent=1)
 
 
 def main(argv=None):
