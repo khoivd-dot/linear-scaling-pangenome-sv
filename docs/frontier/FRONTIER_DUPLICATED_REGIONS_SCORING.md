@@ -166,7 +166,7 @@ The table covers every protein-coding gene that is at least half duplicated, in 
 - Whether the genotype is right as well is a separate column.
 - A wrong copy can be seen only if the similar copy lies in the same window. Otherwise the gene is marked "wrong copy cannot be seen". For these genes the class is empty and never zero.
 - The interval resamples people. A gene where fewer than 20 people carry a change gets counts without an interval.
-- **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. The primary F1 uses no limit, as in Test 2.
+- **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. For PanGenie the limits to try are a genotype quality of 0, 10, 20, 30, 50, 100, 200, 500 and 1,000. They were fixed on 24 December 2026, before the development people were genotyped. The primary F1 uses no limit, as in Test 2.
 - Genes are not ranked, and no gene is called safe for clinical use.
 
 ## What can be compared with each other tool
