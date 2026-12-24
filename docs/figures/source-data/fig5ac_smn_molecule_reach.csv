@@ -1,0 +1,81 @@
+reads,graph_build,way,share_right_pct,share_wrong_pct
+all 10 kb,1,no panel,11.18,0.0
+all 10 kb,1,standard panel (A),68.79,29.32
+all 10 kb,1,path-walk panel (B),59.87,5.44
+all 10 kb,1,no-graph panel (C),60.8,5.93
+all 10 kb,2,no panel,10.99,0.0
+all 10 kb,2,standard panel (A),67.47,32.24
+all 10 kb,2,path-walk panel (B),58.41,5.95
+all 10 kb,2,no-graph panel (C),60.69,5.84
+all 20 kb,1,no panel,40.68,0.0
+all 20 kb,1,standard panel (A),80.5,39.03
+all 20 kb,1,path-walk panel (B),84.43,7.77
+all 20 kb,1,no-graph panel (C),86.6,7.82
+all 20 kb,2,no panel,41.06,0.0
+all 20 kb,2,standard panel (A),79.96,37.43
+all 20 kb,2,path-walk panel (B),83.59,8.63
+all 20 kb,2,no-graph panel (C),86.5,8.31
+all 30 kb,1,no panel,67.27,0.0
+all 30 kb,1,standard panel (A),93.15,36.01
+all 30 kb,1,path-walk panel (B),97.02,7.75
+all 30 kb,1,no-graph panel (C),97.27,8.82
+all 30 kb,2,no panel,68.65,0.0
+all 30 kb,2,standard panel (A),91.6,32.73
+all 30 kb,2,path-walk panel (B),95.92,8.04
+all 30 kb,2,no-graph panel (C),96.69,7.83
+all 40 kb,1,no panel,93.74,0.0
+all 40 kb,1,standard panel (A),98.61,29.11
+all 40 kb,1,path-walk panel (B),98.99,5.47
+all 40 kb,1,no-graph panel (C),99.04,6.81
+all 40 kb,2,no panel,93.72,0.0
+all 40 kb,2,standard panel (A),98.86,26.68
+all 40 kb,2,path-walk panel (B),99.52,6.16
+all 40 kb,2,no-graph panel (C),99.51,6.29
+all 60 kb,1,no panel,99.59,0.0
+all 60 kb,1,standard panel (A),99.9,19.92
+all 60 kb,1,path-walk panel (B),99.88,3.48
+all 60 kb,1,no-graph panel (C),99.91,3.86
+all 60 kb,2,no panel,99.22,0.0
+all 60 kb,2,standard panel (A),99.8,18.9
+all 60 kb,2,path-walk panel (B),99.95,3.45
+all 60 kb,2,no-graph panel (C),100.0,3.81
+all 100 kb,1,no panel,99.93,0.0
+all 100 kb,1,standard panel (A),100.0,10.06
+all 100 kb,1,path-walk panel (B),100.0,1.45
+all 100 kb,1,no-graph panel (C),100.0,1.85
+all 100 kb,2,no panel,100.0,0.0
+all 100 kb,2,standard panel (A),100.0,8.79
+all 100 kb,2,path-walk panel (B),100.0,1.49
+all 100 kb,2,no-graph panel (C),100.0,1.99
+N50 15 kb,1,no panel,28.02,0.0
+N50 15 kb,1,standard panel (A),74.13,36.37
+N50 15 kb,1,path-walk panel (B),75.39,7.21
+N50 15 kb,1,no-graph panel (C),78.05,7.11
+N50 15 kb,2,no panel,28.12,0.0
+N50 15 kb,2,standard panel (A),74.07,35.16
+N50 15 kb,2,path-walk panel (B),72.82,8.09
+N50 15 kb,2,no-graph panel (C),77.04,7.43
+N50 30 kb,1,no panel,84.25,0.0
+N50 30 kb,1,standard panel (A),96.16,32.75
+N50 30 kb,1,path-walk panel (B),97.74,6.77
+N50 30 kb,1,no-graph panel (C),98.1,7.1
+N50 30 kb,2,no panel,84.37,0.0
+N50 30 kb,2,standard panel (A),95.73,32.36
+N50 30 kb,2,path-walk panel (B),97.41,7.6
+N50 30 kb,2,no-graph panel (C),97.82,7.27
+N50 60 kb,1,no panel,99.05,0.0
+N50 60 kb,1,standard panel (A),99.86,24.82
+N50 60 kb,1,path-walk panel (B),99.94,4.68
+N50 60 kb,1,no-graph panel (C),99.91,5.09
+N50 60 kb,2,no panel,98.94,0.0
+N50 60 kb,2,standard panel (A),99.79,23.96
+N50 60 kb,2,path-walk panel (B),99.76,5.68
+N50 60 kb,2,no-graph panel (C),99.75,5.82
+N50 100 kb,1,no panel,99.98,0.0
+N50 100 kb,1,standard panel (A),99.98,14.74
+N50 100 kb,1,path-walk panel (B),99.98,2.05
+N50 100 kb,1,no-graph panel (C),99.98,2.76
+N50 100 kb,2,no panel,99.98,0.0
+N50 100 kb,2,standard panel (A),100.0,13.54
+N50 100 kb,2,path-walk panel (B),99.98,2.41
+N50 100 kb,2,no-graph panel (C),99.98,2.86

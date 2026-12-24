@@ -1,0 +1,5 @@
+place,readable_share,expected
+22q11.2,0.2387,pass
+CYP2D6,0.6211,pass
+SMN1,0.0312,fail
+SMN2,0.0336,fail

@@ -1,0 +1,9 @@
+read_n50_kb,compared_with,largest_share_only_pathwalk_places_pct
+15,standard panel,17.88
+15,standard panel without the 10 kb limit,9.16
+30,standard panel,3.07
+30,standard panel without the 10 kb limit,2.01
+60,standard panel,0.16
+60,standard panel without the 10 kb limit,0.11
+100,standard panel,0.02
+100,standard panel without the 10 kb limit,0.0

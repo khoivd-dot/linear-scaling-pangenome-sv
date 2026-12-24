@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the four summary figures shown in README.md, with source data and legends.
+"""Build the six summary figures shown in README.md, with source data and legends.
 
 Every plotted number is read from the committed result files:
   docs/results/tier1_controls.json                         Fig. 1a-b
@@ -14,6 +14,9 @@ Every plotted number is read from the committed result files:
   docs/results/gene_benchmark/marker_limits.json           Fig. 4b
   docs/results/gene_benchmark/{smn,cyp2d6}_variant_count.json Fig. 4c
   docs/results/gene_benchmark/families_*_counts_*.json     Fig. 4d
+  docs/results/gene_benchmark/molecule_reach.json          Fig. 5a-c
+  docs/results/gene_benchmark/long_read_sets.json          Fig. 5d
+  docs/results/region_screen.json                          Fig. 6
 
 Outputs go to docs/figures/: figure-N.{png,svg}, source-data/figN<panel>.csv and
 README.md (the generated legends). Output is byte-stable across runs.
@@ -47,7 +50,7 @@ C = {
     "windows1m": "#009E73", "shift": "#E69F00", "random": "#999999",
     "sdsplit": "#CC79A7", "ctrl": "#E69F00", "pathwalk": "#009E73",
     "refill": "#56B4E9", "limit": "#B22222", "monox": "#E69F00", "direct": "#999999",
-    "smn": "#0072B2", "cyp2d6": "#D55E00",
+    "smn": "#0072B2", "cyp2d6": "#D55E00", "nopanel": "#0072B2",
 }
 
 ARM_MB = 31.0  # chr21:15-46 Mb, the Tier 4 arm (docs/tiers/TIER4.md)
@@ -577,7 +580,176 @@ def figure4():
     return {"before": before[0], "after": after[0], "near": near, "copies": copies, "var": var, "sims": sims}
 
 
-def legend_md(f1, f2, f3, f4):
+# ----------------------------------------------------------------- Figure 5
+def figure5():
+    reach = load("gene_benchmark/molecule_reach.json")
+    builds = [reach["graph_build_1"], reach["graph_build_2"]]
+    ways = [("no panel", "flank", C["nopanel"]), ("standard panel (A)", "panel of A, margin 3", C["mono"]),
+            ("path-walk panel (B)", "panel of B, margin 3", C["pathwalk"]), ("no-graph panel (C)", "panel of C, margin 3", C["direct"])]
+    kbs = [10, 20, 30, 40, 60, 100]
+    mixes = [(15, "N50 15 kb, spread 0.2, depth 15"), (30, "N50 30 kb, spread 0.7, depth 15"),
+             (60, "N50 60 kb, spread 0.7, depth 15"), (100, "N50 100 kb, spread 0.7, depth 15")]
+
+    def share(b, reads, way, key):
+        return 100 * b["read_sets"][f"{reads}, errors 0.05"]["ways"][way][key]
+
+    def lead(reads, other):  # most favourable for path-walk over builds, error rates and margins
+        return 100 * max(b["read_sets"][f"{reads}, errors {e}"]["pairs"][f"B against {other}, margin {m}"]["only_first"]
+                         for b in builds for e in ("0.01", "0.05") for m in (1, 3, 5))
+
+    reads = [(f"all {k} kb", f"{k} kb") for k in kbs] + [(f"N50 {k} kb", m) for k, m in mixes]
+    write_csv("fig5ac_smn_molecule_reach.csv", ["reads", "graph_build", "way", "share_right_pct", "share_wrong_pct"],
+              [[lab, i + 1, w, round(share(b, r, key, "right"), 2), round(share(b, r, key, "wrong"), 2)]
+               for lab, r in reads for i, b in enumerate(builds) for w, key, _ in ways])
+    leads = {(k, o): lead(m, o) for k, m in mixes for o in ("A", "A-keep")}
+    write_csv("fig5b_smn_pathwalk_lead.csv", ["read_n50_kb", "compared_with", "largest_share_only_pathwalk_places_pct"],
+              [[k, {"A": "standard panel", "A-keep": "standard panel without the 10 kb limit"}[o], round(v, 2)]
+               for (k, o), v in leads.items()])
+    sets = load("gene_benchmark/long_read_sets.json")
+    rows = [("HPRC new nanopore (R10.4.1)", sets["sets"]["hprc_r10_rerun"]), ("1000 Genomes nanopore, Vienna", sets["sets"]["kg_ont_vienna"]),
+            ("HPRC Fiber-seq, nanopore", sets["sets"]["hprc_fiberseq_ont"]), ("HPRC Fiber-seq, HiFi", sets["sets"]["hprc_fiberseq_hifi"]),
+            ("1000 Genomes nanopore, consortium", sets["sets"]["kg_ont_consortium"]), ("1000 Genomes HiFi", sets["sets"]["kg_pacbio_hifi"]),
+            ("any nanopore set", sets["together"]["rerun_or_consortium_or_vienna_or_fiberseq_ont"])]
+    people = [(lab, v["smn_candidates_of_52_55_59"][1]) for lab, v in rows]
+    write_csv("fig5d_smn_independent_long_reads.csv", ["set", "smn_candidates_of_55"], people)
+
+    fig = plt.figure(figsize=(WIDTH, 112 * MM))
+    gs = fig.add_gridspec(2, 2, left=0.085, right=0.985, top=0.93, bottom=0.10, hspace=0.55, wspace=0.30)
+    ax = fig.add_subplot(gs[0, 0])
+    for lab, key, col in ways:
+        ax.plot(kbs, [share(builds[0], f"{k} kb", key, "right") for k in kbs], color=col, marker="o", ms=3, label=lab)
+        ax.scatter(kbs, [share(builds[1], f"{k} kb", key, "right") for k in kbs], s=9, facecolor="white", edgecolor=col,
+                   linewidth=0.5, zorder=4)
+    ax.set_xticks(kbs)
+    ax.set_xlim(5, 104)
+    ax.set_ylim(0, 103)
+    ax.set_xlabel("Length of every molecule (kb)")
+    ax.set_ylabel("Variants placed on the right gene (%)")
+    h, lab = ax.get_legend_handles_labels()
+    h.append(Line2D([], [], marker="o", ls="", ms=3, mfc="white", mec="#222222", mew=0.5))
+    ax.legend(h, lab + ["second graph build"], loc="lower right")
+    letter(ax, "a", -0.15)
+
+    ax = fig.add_subplot(gs[0, 1])
+    bw = 0.36
+    for j, (o, lab, col) in enumerate((("A", "the standard panel", C["mono"]), ("A-keep", "the same without its 10 kb limit", C["monox"]))):
+        for i, (k, _) in enumerate(mixes):
+            v, x = leads[k, o], i + (j - 0.5) * bw
+            ax.bar(x, v, bw * 0.92, color=col, label=lab if i == 0 else None)
+            ax.text(x, v + 0.3, f"{v:.2f}" if v < 1 else f"{v:.1f}", ha="center", va="bottom", fontsize=5)
+    ax.set_xticks(range(len(mixes)))
+    ax.set_xticklabels([f"{k}" for k, _ in mixes])
+    ax.set_ylim(0, 21)
+    ax.set_yticks([0, 5, 10, 15, 20])
+    ax.set_xlabel("Read N50 (kb, mixed lengths)")
+    ax.set_ylabel("Variants that only path-walk places\n(%, largest over all settings)")
+    ax.legend(title="compared with", title_fontsize=5.5, alignment="left", loc="upper right")
+    letter(ax, "b", -0.17)
+
+    ax = fig.add_subplot(gs[1, 0])
+    bw = 0.27
+    for j, (lab, key, col) in enumerate(ways[1:]):
+        for i, (k, m) in enumerate(mixes):
+            x = i + (j - 1) * bw
+            ax.bar(x, share(builds[0], m, key, "wrong"), bw * 0.92, color=col, label=lab if i == 0 else None)
+            ax.scatter(x, share(builds[1], m, key, "wrong"), s=8, facecolor="white", edgecolor="#222222", linewidth=0.5, zorder=4)
+    assert not any(share(b, r, "flank", "wrong") for b in builds for _, r in reads)
+    ax.set_xticks(range(len(mixes)))
+    ax.set_xticklabels([f"{k}" for k, _ in mixes])
+    ax.set_ylim(0, 42)
+    ax.set_xlabel("Read N50 (kb, mixed lengths)")
+    ax.set_ylabel("Variants with 3 or more molecules\nnamed for the wrong gene (%)")
+    h, lab = ax.get_legend_handles_labels()
+    ax.legend(h + [Line2D([], [], ls="")], lab + ["no panel: 0 everywhere"], loc="upper right")
+    letter(ax, "c", -0.15)
+
+    ax = fig.add_subplot(gs[1, 1])
+    for i, (lab, v) in enumerate(people):
+        y = len(people) - 1 - i
+        ax.barh(y, v, 0.62, color="#888888" if i == len(people) - 1 else C["smn"])
+        ax.text(v + 0.8, y, f"{v}", ha="left", va="center", fontsize=5.5)
+    ax.axvline(55, color="#555555", lw=0.6, ls=(0, (3, 2)))
+    ax.text(54.3, 5.6, "all 55\ncandidates", ha="right", va="center", fontsize=5, color="#555555")
+    ax.set_yticks(range(len(people)))
+    ax.set_yticklabels([lab for lab, _ in people][::-1])
+    ax.set_xlim(0, 58)
+    ax.set_xlabel("SMN candidates with reads that did not build the reference")
+    pos = ax.get_position()  # room for the long row names
+    ax.set_position([pos.x0 + 0.09, pos.y0, pos.width - 0.09, pos.height])
+    letter(ax, "d", -0.45)
+    save(fig, "figure-5")
+    best = mixes[-1][1]
+    return {"people": builds[0]["people"], "copies": builds[0]["assembled_copies"], "leads": leads,
+            "alone": min(share(b, best, "flank", "right") for b in builds),
+            "keep_wrong": sorted(share(b, best, "panel of A-keep, margin 3", "wrong") for b in builds),
+            "new": people[0][1], "any": people[-1][1]}
+
+
+# ----------------------------------------------------------------- Figure 6
+def figure6():
+    d = load("region_screen.json")
+    cut, regions, controls = 100 * d["rule"]["cutoff"], d["regions"], d["controls"]
+    role = {}  # in each group's random order the first is for development and the next three for the main test
+    for order in d["draw"].values():
+        role.update({order[0]: "development", **{r: "main test" for r in order[1:4]}})
+    write_csv("fig6ac_region_screen.csv", ["region_grch38", "length_bp", "duplicated_bp", "readable_share", "passes", "drawn_for"],
+              [[r["region"], r["length"], r["duplicated"], r["share"], "yes" if r["passes"] else "no", role.get(r["region"], "")]
+               for r in regions])
+    write_csv("fig6b_known_places.csv", ["place", "readable_share", "expected"],
+              [[k, v["share"], "pass" if v["expected_to_pass"] else "fail"] for k, v in controls.items()])
+    npass = sum(r["passes"] for r in regions)
+
+    fig = plt.figure(figsize=(WIDTH, 62 * MM))
+    gs = fig.add_gridspec(1, 3, left=0.06, right=0.985, top=0.88, bottom=0.17, wspace=0.34, width_ratios=[1.1, 0.8, 1.2])
+    ax = fig.add_subplot(gs[0, 0])
+    for x in range(0, 100, 5):
+        n = sum(x <= 100 * r["share"] < x + 5 for r in regions)
+        ax.bar(x + 2.5, n, 4.6, color=C["windows0"] if x >= cut else "#bbbbbb")
+    assert all(0 <= r["share"] < 1 for r in regions)
+    ax.axvline(cut, color=C["limit"], lw=0.6, ls=(0, (3, 2)))
+    ax.text(0.03, 1.0, f"{len(regions) - npass} fail", transform=ax.transAxes, ha="left", va="bottom", fontsize=5.5, color="#555555")
+    ax.text(0.62, 1.0, f"{npass} pass", transform=ax.transAxes, ha="center", va="bottom", fontsize=5.5)
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Readable share of the region (%)")
+    ax.set_ylabel("Duplicated regions")
+    letter(ax, "a", -0.18)
+
+    ax = fig.add_subplot(gs[0, 1])
+    for x, (k, v) in enumerate(controls.items()):
+        ax.bar(x, 100 * v["share"], 0.6, color=C["windows0"] if v["expected_to_pass"] else "#bbbbbb")
+        ax.text(x, 100 * v["share"] + 1.2, f"{100 * v['share']:.0f}", ha="center", va="bottom", fontsize=5.5)
+    ax.axhline(cut, color=C["limit"], lw=0.6, ls=(0, (3, 2)))
+    ax.text(3.45, cut + 1, f"{cut:.0f}% needed", ha="right", va="bottom", fontsize=5, color=C["limit"])
+    ax.set_xticks(range(len(controls)))
+    ax.set_xticklabels([f"{k}\n({'pass' if v['expected_to_pass'] else 'fail'})" for k, v in controls.items()], fontsize=5)
+    ax.set_xlim(-0.5, 3.5)
+    ax.set_ylim(0, 70)
+    ax.set_ylabel("Readable share (%)")
+    letter(ax, "b", -0.24)
+
+    ax = fig.add_subplot(gs[0, 2])
+    for key, lab, kw in ((None, "not drawn", dict(s=5, color="#cccccc", lw=0)),
+                         ("main test", "drawn, main test", dict(s=16, color=C["pathwalk"], edgecolor="white", linewidth=0.4)),
+                         ("development", "drawn, development", dict(s=16, color=C["shift"], edgecolor="white", linewidth=0.4))):
+        pts = [r for r in regions if role.get(r["region"]) == key]
+        ax.scatter([100 * r["share"] for r in pts], [r["length"] / 1e6 for r in pts], label=f"{lab} ({len(pts)})",
+                   zorder=2 if key is None else 3, **kw)
+    ax.axvline(cut, color=C["limit"], lw=0.6, ls=(0, (3, 2)), zorder=1)
+    ax.set_yscale("log")
+    ax.set_yticks([0.1, 0.3, 1, 3])
+    ax.set_yticklabels(["0.1", "0.3", "1", "3"])
+    ax.minorticks_off()
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Readable share of the region (%)")
+    ax.set_ylabel("Length of the region (Mb)")
+    ax.legend(ncol=3, loc="lower right", bbox_to_anchor=(1.02, 1.0), columnspacing=0.7, handletextpad=0.1)
+    letter(ax, "c", -0.17)
+    save(fig, "figure-6")
+    return {"n": len(regions), "pass": npass, "mb": sum(r["duplicated"] for r in regions) / 1e6,
+            "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "drawn": len(role)}
+
+
+def legend_md(f1, f2, f3, f4, f5, f6):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -674,6 +846,45 @@ Data: `docs/results/gene_benchmark/pilot_gate_cyp2d6.json`, `marker_limits.json`
 `cyp2d6_variant_count.json`, `families_smn_counts_both.json`, `families_cyp2d6_counts_{{both,cyp2d6_only}}.json`. Write-ups:
 [FRONTIER_GENE_PILOT_GATE.md](../frontier/FRONTIER_GENE_PILOT_GATE.md), [FRONTIER_GENE_ARMS.md](../frontier/FRONTIER_GENE_ARMS.md),
 [FRONTIER_GENE_REFERENCE.md](../frontier/FRONTIER_GENE_REFERENCE.md), [FRONTIER_GENE_SCORING.md](../frontier/FRONTIER_GENE_SCORING.md).
+
+## Figure 5. SMN1 and SMN2 with long reads: a count made before any read was opened
+
+![Figure 5](figure-5.png)
+
+Panels a-c are simulated. The {f5["copies"]} assembled SMN copies of {f5["people"]} development people were cut into invented molecules,
+15 per gene copy, and each person's own copies were left out of the panels. They show what a read can place, not how well a
+program calls variants in it. A variant counts as placed when at least three molecules name the right gene. **a**, Share placed
+when all molecules have one length, with 5% errors and a margin of 3 differences before a panel names a molecule. Lines are the
+first graph build, open circles the second. "No panel" uses only the 10 kb after the gene. **b**, The largest share of variants
+that the path-walk panel places and the standard panel does not, over both graph builds, two error rates and three margins, for
+reads of mixed length. It is one-sided: with short reads the standard panel also places variants that path-walk misses. At N50
+100 kb the share is {f5["leads"][100, "A"]:.2f}%, and the reads alone place {f5["alone"]:.2f}%. "Without its 10 kb limit" leaves out the
+`vcfbub -a 10000` filter. **c**, Share of variants at which three or more molecules carry the name of the wrong gene, with the settings of
+**a**. One variant can have three right and three wrong molecules at once. Without the 10 kb limit the standard panel has
+{f5["keep_wrong"][0]:.0f} to {f5["keep_wrong"][1]:.0f}% at N50 100 kb. **d**, People whose public long reads did not help build the reference assembly,
+out of the 55 SMN candidates anchored at 20 kb. The new HPRC runs cover {f5["new"]}; adding the other nanopore sets, some of them
+short or thin, gives {f5["any"]}. Sets overlap. These are counts from ID lists, and nobody is confirmed as eligible yet.
+Data: `docs/results/gene_benchmark/molecule_reach.json`, `long_read_sets.json`. Write-ups:
+[FRONTIER_GENE_LONG_READS_ARMS.md](../frontier/FRONTIER_GENE_LONG_READS_ARMS.md),
+[FRONTIER_GENE_LONG_READS_DATA.md](../frontier/FRONTIER_GENE_LONG_READS_DATA.md),
+[FRONTIER_GENE_LONG_READS_SCORING.md](../frontier/FRONTIER_GENE_LONG_READS_SCORING.md).
+
+## Figure 6. Which duplicated regions short reads can test
+
+![Figure 6](figure-6.png)
+
+Counted from the GRCh38 reference alone; no person's data was used. The readable share is the part of a region's duplicated
+bases that lies under at least one 31-base word found once in the genome. The rule, with its 20% cutoff, was merged before the
+run. **a**, All {f6["n"]} regions with at least 100 kb of duplicated sequence, in steps of 5%. {f6["pass"]} pass and hold
+{f6["pass_mb"]:.0f} of the {f6["mb"]:.0f} million duplicated bases. **b**, Four places with a known answer, and what the rule had to give
+for each. All four came out as expected. *CYP2D6* had no share in the first run, because its copies are shorter than the list's
+10 kb, and was then measured on the list of all segmental duplications. **c**, Length and share of every region. The
+{f6["drawn"]} coloured regions were drawn at random (seed 42), four from each of three groups of share, from the passing ones that are at most 1.5 Mb long and hold a gene
+that is at least half duplicated, without 22q11.2 and 17q21.31. The y axis is logarithmic. Passing is necessary and not
+sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
+either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
+path-walk would do better there.
+Data: `docs/results/region_screen.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md).
 """
 
 
@@ -682,7 +893,7 @@ def main():
     SRC.mkdir(parents=True, exist_ok=True)
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

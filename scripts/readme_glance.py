@@ -84,10 +84,31 @@ def rows():
     smn = load("gene_benchmark/marker_limits.json")["SMN build 1"]["sources"]["assemblies"]
     marks = [k[g]["marks"] for k in smn["named_by_the_rule"].values() for g in ("SMN1", "SMN2")]
     assert not any(marks)
-    yield ("Can short reads place a variant on SMN1 or SMN2?", "Not with this readout; the question moves to long reads",
+    yield ("Can short reads place a variant on SMN1 or SMN2?", "Not with this readout",
            f"No sequence of 31, 51 or 71 bases is in 90% of one gene's copies and in none of the other's "
            f"({smn['copies']} assembled copies)", "[4b](#figure-4)",
            "[Gene arms](docs/frontier/FRONTIER_GENE_ARMS.md#no-k-mer-inside-the-genes-tells-smn1-from-smn2)")
+
+    reach = load("gene_benchmark/molecule_reach.json")
+    sets = [reach[b]["read_sets"][f"N50 100 kb, spread 0.7, depth 15, errors {e}"]
+            for b in ("graph_build_1", "graph_build_2") for e in ("0.01", "0.05")]
+    alone = min(s["ways"]["flank"]["right"] for s in sets)
+    lead = max(s["pairs"][f"B against A, margin {m}"]["only_first"] for s in sets for m in (1, 3, 5))
+    assert alone > 0.99 and lead < 0.01  # the answer below
+    yield ("Does the graph help place SMN variants when reads are long? Simulated", "No, long reads name the gene without it",
+           f"Molecules with N50 100 kb place {100 * alone:.2f}% of variants with no panel; the path-walk panel places at most "
+           f"{100 * lead:.2f}% that the standard panel does not (cut from the assembled copies of "
+           f"{reach['graph_build_1']['people']} people, no real read opened)", "[5a-b](#figure-5)",
+           "[Long-read arms](docs/frontier/FRONTIER_GENE_LONG_READS_ARMS.md)")
+
+    d = load("region_screen.json")
+    assert d["controls_ok"]
+    yield ("Which duplicated regions can short reads test at all? Rule fixed before the run",
+           "Most, judged by the reference alone",
+           f"{sum(r['passes'] for r in d['regions'])} of {len(d['regions'])} regions have a readable share of at least "
+           f"{100 * d['rule']['cutoff']:.0f}%; all {len(d['controls'])} places with a known answer came out as expected. "
+           "It does not show whether path-walk helps there", "[6](#figure-6)",
+           "[Region screen](docs/frontier/FRONTIER_DUPLICATED_REGIONS.md)")
 
 
 def table():

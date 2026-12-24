@@ -90,3 +90,42 @@ Data: `docs/results/gene_benchmark/pilot_gate_cyp2d6.json`, `marker_limits.json`
 `cyp2d6_variant_count.json`, `families_smn_counts_both.json`, `families_cyp2d6_counts_{both,cyp2d6_only}.json`. Write-ups:
 [FRONTIER_GENE_PILOT_GATE.md](../frontier/FRONTIER_GENE_PILOT_GATE.md), [FRONTIER_GENE_ARMS.md](../frontier/FRONTIER_GENE_ARMS.md),
 [FRONTIER_GENE_REFERENCE.md](../frontier/FRONTIER_GENE_REFERENCE.md), [FRONTIER_GENE_SCORING.md](../frontier/FRONTIER_GENE_SCORING.md).
+
+## Figure 5. SMN1 and SMN2 with long reads: a count made before any read was opened
+
+![Figure 5](figure-5.png)
+
+Panels a-c are simulated. The 71 assembled SMN copies of 20 development people were cut into invented molecules,
+15 per gene copy, and each person's own copies were left out of the panels. They show what a read can place, not how well a
+program calls variants in it. A variant counts as placed when at least three molecules name the right gene. **a**, Share placed
+when all molecules have one length, with 5% errors and a margin of 3 differences before a panel names a molecule. Lines are the
+first graph build, open circles the second. "No panel" uses only the 10 kb after the gene. **b**, The largest share of variants
+that the path-walk panel places and the standard panel does not, over both graph builds, two error rates and three margins, for
+reads of mixed length. It is one-sided: with short reads the standard panel also places variants that path-walk misses. At N50
+100 kb the share is 0.02%, and the reads alone place 99.98%. "Without its 10 kb limit" leaves out the
+`vcfbub -a 10000` filter. **c**, Share of variants at which three or more molecules carry the name of the wrong gene, with the settings of
+**a**. One variant can have three right and three wrong molecules at once. Without the 10 kb limit the standard panel has
+4 to 6% at N50 100 kb. **d**, People whose public long reads did not help build the reference assembly,
+out of the 55 SMN candidates anchored at 20 kb. The new HPRC runs cover 33; adding the other nanopore sets, some of them
+short or thin, gives 45. Sets overlap. These are counts from ID lists, and nobody is confirmed as eligible yet.
+Data: `docs/results/gene_benchmark/molecule_reach.json`, `long_read_sets.json`. Write-ups:
+[FRONTIER_GENE_LONG_READS_ARMS.md](../frontier/FRONTIER_GENE_LONG_READS_ARMS.md),
+[FRONTIER_GENE_LONG_READS_DATA.md](../frontier/FRONTIER_GENE_LONG_READS_DATA.md),
+[FRONTIER_GENE_LONG_READS_SCORING.md](../frontier/FRONTIER_GENE_LONG_READS_SCORING.md).
+
+## Figure 6. Which duplicated regions short reads can test
+
+![Figure 6](figure-6.png)
+
+Counted from the GRCh38 reference alone; no person's data was used. The readable share is the part of a region's duplicated
+bases that lies under at least one 31-base word found once in the genome. The rule, with its 20% cutoff, was merged before the
+run. **a**, All 273 regions with at least 100 kb of duplicated sequence, in steps of 5%. 226 pass and hold
+87 of the 113 million duplicated bases. **b**, Four places with a known answer, and what the rule had to give
+for each. All four came out as expected. *CYP2D6* had no share in the first run, because its copies are shorter than the list's
+10 kb, and was then measured on the list of all segmental duplications. **c**, Length and share of every region. The
+12 coloured regions were drawn at random (seed 42), four from each of three groups of share, from the passing ones that are at most 1.5 Mb long and hold a gene
+that is at least half duplicated, without 22q11.2 and 17q21.31. The y axis is logarithmic. Passing is necessary and not
+sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
+either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
+path-walk would do better there.
+Data: `docs/results/region_screen.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md).
