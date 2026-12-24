@@ -1,5 +1,5 @@
 {
- "what": "Smallest mean F1 gain, in points, shown with 90% power (two-sided 5%, interval above zero)",
+ "what": "Smallest true mean F1 gain, in points, called better with 90% power (two-sided 5%, interval above zero and a mean of at least 1)",
  "sd_between_people_in_one_region": [
   3.7,
   8.0,
@@ -16,9 +16,9 @@
    "people": 25,
    "sd_between_regions": 0,
    "smallest_gain": [
-    1.0,
-    2.1,
-    3.2
+    1.3,
+    2.6,
+    4.0
    ]
   },
   {
@@ -26,9 +26,9 @@
    "people": 25,
    "sd_between_regions": 2,
    "smallest_gain": [
-    2.9,
-    3.4,
-    4.2
+    3.0,
+    3.8,
+    4.8
    ]
   },
   {
@@ -37,8 +37,8 @@
    "sd_between_regions": 4,
    "smallest_gain": [
     5.5,
-    5.8,
-    6.3
+    6.0,
+    6.7
    ]
   },
   {
@@ -46,9 +46,9 @@
    "people": 25,
    "sd_between_regions": 6,
    "smallest_gain": [
-    8.1,
-    8.3,
-    8.7
+    8.2,
+    8.5,
+    9.0
    ]
   },
   {
@@ -57,8 +57,8 @@
    "sd_between_regions": 8,
    "smallest_gain": [
     10.8,
-    11.0,
-    11.2
+    11.1,
+    11.5
    ]
   },
   {
@@ -67,8 +67,8 @@
    "sd_between_regions": 10,
    "smallest_gain": [
     13.5,
-    13.6,
-    13.8
+    13.7,
+    14.0
    ]
   },
   {
@@ -76,9 +76,9 @@
    "people": 25,
    "sd_between_regions": 0,
    "smallest_gain": [
-    0.6,
-    1.3,
-    2.0
+    1.2,
+    1.7,
+    2.5
    ]
   },
   {
@@ -86,9 +86,9 @@
    "people": 25,
    "sd_between_regions": 2,
    "smallest_gain": [
-    1.8,
-    2.2,
-    2.6
+    1.9,
+    2.4,
+    3.0
    ]
   },
   {
@@ -96,9 +96,9 @@
    "people": 25,
    "sd_between_regions": 4,
    "smallest_gain": [
-    3.4,
-    3.6,
-    3.9
+    3.5,
+    3.8,
+    4.2
    ]
   },
   {
@@ -107,8 +107,8 @@
    "sd_between_regions": 6,
    "smallest_gain": [
     5.1,
-    5.2,
-    5.4
+    5.3,
+    5.6
    ]
   },
   {
@@ -118,7 +118,7 @@
    "smallest_gain": [
     6.8,
     6.9,
-    7.0
+    7.2
    ]
   },
   {
@@ -126,9 +126,9 @@
    "people": 25,
    "sd_between_regions": 10,
    "smallest_gain": [
-    8.4,
     8.5,
-    8.7
+    8.6,
+    8.8
    ]
   },
   {
@@ -136,9 +136,9 @@
    "people": 25,
    "sd_between_regions": 0,
    "smallest_gain": [
-    0.5,
-    1.0,
-    1.5
+    1.2,
+    1.4,
+    1.9
    ]
   },
   {
@@ -146,9 +146,9 @@
    "people": 25,
    "sd_between_regions": 2,
    "smallest_gain": [
-    1.3,
-    1.6,
-    2.0
+    1.5,
+    1.8,
+    2.3
    ]
   },
   {
@@ -157,8 +157,8 @@
    "sd_between_regions": 4,
    "smallest_gain": [
     2.6,
-    2.7,
-    3.0
+    2.8,
+    3.2
    ]
   },
   {
@@ -167,8 +167,8 @@
    "sd_between_regions": 6,
    "smallest_gain": [
     3.8,
-    3.9,
-    4.1
+    4.0,
+    4.2
    ]
   },
   {
@@ -178,7 +178,7 @@
    "smallest_gain": [
     5.1,
     5.2,
-    5.3
+    5.4
    ]
   },
   {
@@ -186,9 +186,9 @@
    "people": 25,
    "sd_between_regions": 10,
    "smallest_gain": [
-    6.3,
     6.4,
-    6.5
+    6.4,
+    6.6
    ]
   },
   {
@@ -196,9 +196,9 @@
    "people": 25,
    "sd_between_regions": 0,
    "smallest_gain": [
-    0.4,
-    0.8,
-    1.2
+    1.1,
+    1.3,
+    1.5
    ]
   },
   {
@@ -206,9 +206,9 @@
    "people": 25,
    "sd_between_regions": 2,
    "smallest_gain": [
-    1.1,
-    1.3,
-    1.6
+    1.4,
+    1.5,
+    1.8
    ]
   },
   {
@@ -217,8 +217,8 @@
    "sd_between_regions": 4,
    "smallest_gain": [
     2.1,
-    2.2,
-    2.4
+    2.3,
+    2.5
    ]
   },
   {
@@ -228,7 +228,7 @@
    "smallest_gain": [
     3.1,
     3.2,
-    3.3
+    3.4
    ]
   },
   {
@@ -238,7 +238,7 @@
    "smallest_gain": [
     4.1,
     4.2,
-    4.3
+    4.4
    ]
   },
   {
@@ -248,7 +248,7 @@
    "smallest_gain": [
     5.1,
     5.2,
-    5.2
+    5.3
    ]
   },
   {
@@ -256,9 +256,9 @@
    "people": 50,
    "sd_between_regions": 0,
    "smallest_gain": [
-    0.7,
-    1.5,
-    2.3
+    1.2,
+    1.9,
+    2.8
    ]
   },
   {
@@ -267,8 +267,8 @@
    "sd_between_regions": 2,
    "smallest_gain": [
     2.8,
-    3.1,
-    3.5
+    3.3,
+    3.9
    ]
   },
   {
@@ -277,8 +277,8 @@
    "sd_between_regions": 4,
    "smallest_gain": [
     5.4,
-    5.6,
-    5.8
+    5.7,
+    6.1
    ]
   },
   {
@@ -287,8 +287,8 @@
    "sd_between_regions": 6,
    "smallest_gain": [
     8.1,
-    8.2,
-    8.4
+    8.3,
+    8.5
    ]
   },
   {
@@ -298,7 +298,7 @@
    "smallest_gain": [
     10.8,
     10.9,
-    11.0
+    11.1
    ]
   },
   {
@@ -307,8 +307,8 @@
    "sd_between_regions": 10,
    "smallest_gain": [
     13.5,
-    13.5,
-    13.6
+    13.6,
+    13.7
    ]
   },
   {
@@ -316,9 +316,9 @@
    "people": 50,
    "sd_between_regions": 0,
    "smallest_gain": [
-    0.4,
-    1.0,
-    1.4
+    1.2,
+    1.4,
+    1.8
    ]
   },
   {
@@ -326,9 +326,9 @@
    "people": 50,
    "sd_between_regions": 2,
    "smallest_gain": [
-    1.7,
-    1.9,
-    2.2
+    1.8,
+    2.1,
+    2.4
    ]
   },
   {
@@ -337,8 +337,8 @@
    "sd_between_regions": 4,
    "smallest_gain": [
     3.4,
-    3.5,
-    3.7
+    3.6,
+    3.8
    ]
   },
   {
@@ -347,8 +347,8 @@
    "sd_between_regions": 6,
    "smallest_gain": [
     5.1,
-    5.1,
-    5.3
+    5.2,
+    5.4
    ]
   },
   {
@@ -358,7 +358,7 @@
    "smallest_gain": [
     6.8,
     6.8,
-    6.9
+    7.0
    ]
   },
   {
@@ -368,7 +368,7 @@
    "smallest_gain": [
     8.4,
     8.5,
-    8.5
+    8.6
    ]
   },
   {
@@ -376,9 +376,9 @@
    "people": 50,
    "sd_between_regions": 0,
    "smallest_gain": [
-    0.3,
-    0.7,
-    1.1
+    1.1,
+    1.3,
+    1.4
    ]
   },
   {
@@ -386,9 +386,9 @@
    "people": 50,
    "sd_between_regions": 2,
    "smallest_gain": [
-    1.3,
     1.5,
-    1.7
+    1.6,
+    1.8
    ]
   },
   {
@@ -397,8 +397,8 @@
    "sd_between_regions": 4,
    "smallest_gain": [
     2.6,
-    2.6,
-    2.7
+    2.7,
+    2.9
    ]
   },
   {
@@ -408,7 +408,7 @@
    "smallest_gain": [
     3.8,
     3.9,
-    3.9
+    4.0
    ]
   },
   {
@@ -428,23 +428,13 @@
    "smallest_gain": [
     6.3,
     6.4,
-    6.4
+    6.5
    ]
   },
   {
    "regions": 45,
    "people": 50,
    "sd_between_regions": 0,
-   "smallest_gain": [
-    0.3,
-    0.6,
-    0.9
-   ]
-  },
-  {
-   "regions": 45,
-   "people": 50,
-   "sd_between_regions": 2,
    "smallest_gain": [
     1.1,
     1.2,
@@ -454,11 +444,21 @@
   {
    "regions": 45,
    "people": 50,
+   "sd_between_regions": 2,
+   "smallest_gain": [
+    1.4,
+    1.5,
+    1.5
+   ]
+  },
+  {
+   "regions": 45,
+   "people": 50,
    "sd_between_regions": 4,
    "smallest_gain": [
     2.1,
-    2.1,
-    2.2
+    2.2,
+    2.3
    ]
   },
   {
@@ -508,8 +508,8 @@
     "chance": [
      1.0,
      1.0,
-     0.957,
-     0.025
+     0.827,
+     0.002
     ]
    },
    {
@@ -517,9 +517,9 @@
     "sd_between_regions": 0.5,
     "chance": [
      1.0,
-     1.0,
-     0.758,
-     0.025
+     0.998,
+     0.599,
+     0.007
     ]
    },
    {
@@ -527,119 +527,119 @@
     "sd_between_regions": 1,
     "chance": [
      0.999,
-     0.926,
-     0.401,
-     0.025
-    ]
-   },
-   {
-    "regions": 18,
-    "sd_between_regions": 1.5,
-    "chance": [
-     0.953,
-     0.679,
-     0.228,
-     0.025
-    ]
-   },
-   {
-    "regions": 18,
-    "sd_between_regions": 2,
-    "chance": [
-     0.798,
-     0.462,
-     0.152,
-     0.025
-    ]
-   },
-   {
-    "regions": 18,
-    "sd_between_regions": 3,
-    "chance": [
-     0.476,
-     0.244,
-     0.092,
-     0.025
-    ]
-   },
-   {
-    "regions": 18,
-    "sd_between_regions": 4,
-    "chance": [
-     0.3,
-     0.158,
-     0.069,
-     0.025
-    ]
-   },
-   {
-    "regions": 30,
-    "sd_between_regions": 0,
-    "chance": [
-     1.0,
-     1.0,
-     0.998,
-     0.025
-    ]
-   },
-   {
-    "regions": 30,
-    "sd_between_regions": 0.5,
-    "chance": [
-     1.0,
-     1.0,
-     0.943,
-     0.025
-    ]
-   },
-   {
-    "regions": 30,
-    "sd_between_regions": 1,
-    "chance": [
-     1.0,
-     0.995,
-     0.622,
-     0.025
-    ]
-   },
-   {
-    "regions": 30,
-    "sd_between_regions": 1.5,
-    "chance": [
-     0.998,
      0.897,
-     0.365,
-     0.025
+     0.324,
+     0.014
+    ]
+   },
+   {
+    "regions": 18,
+    "sd_between_regions": 1.5,
+    "chance": [
+     0.943,
+     0.642,
+     0.196,
+     0.019
+    ]
+   },
+   {
+    "regions": 18,
+    "sd_between_regions": 2,
+    "chance": [
+     0.781,
+     0.437,
+     0.137,
+     0.021
+    ]
+   },
+   {
+    "regions": 18,
+    "sd_between_regions": 3,
+    "chance": [
+     0.464,
+     0.235,
+     0.087,
+     0.023
+    ]
+   },
+   {
+    "regions": 18,
+    "sd_between_regions": 4,
+    "chance": [
+     0.294,
+     0.154,
+     0.067,
+     0.024
+    ]
+   },
+   {
+    "regions": 30,
+    "sd_between_regions": 0,
+    "chance": [
+     1.0,
+     1.0,
+     0.986,
+     0.003
+    ]
+   },
+   {
+    "regions": 30,
+    "sd_between_regions": 0.5,
+    "chance": [
+     1.0,
+     1.0,
+     0.875,
+     0.007
+    ]
+   },
+   {
+    "regions": 30,
+    "sd_between_regions": 1,
+    "chance": [
+     1.0,
+     0.992,
+     0.547,
+     0.015
+    ]
+   },
+   {
+    "regions": 30,
+    "sd_between_regions": 1.5,
+    "chance": [
+     0.997,
+     0.879,
+     0.327,
+     0.019
     ]
    },
    {
     "regions": 30,
     "sd_between_regions": 2,
     "chance": [
-     0.961,
-     0.699,
-     0.236,
-     0.025
+     0.956,
+     0.678,
+     0.217,
+     0.021
     ]
    },
    {
     "regions": 30,
     "sd_between_regions": 3,
     "chance": [
-     0.714,
-     0.391,
-     0.132,
-     0.025
+     0.705,
+     0.381,
+     0.126,
+     0.023
     ]
    },
    {
     "regions": 30,
     "sd_between_regions": 4,
     "chance": [
-     0.479,
-     0.246,
-     0.093,
-     0.025
+     0.472,
+     0.24,
+     0.09,
+     0.024
     ]
    },
    {
@@ -649,7 +649,7 @@
      1.0,
      1.0,
      1.0,
-     0.025
+     0.003
     ]
    },
    {
@@ -658,8 +658,8 @@
     "chance": [
      1.0,
      1.0,
-     0.993,
-     0.025
+     0.978,
+     0.008
     ]
    },
    {
@@ -668,8 +668,8 @@
     "chance": [
      1.0,
      1.0,
-     0.805,
-     0.025
+     0.748,
+     0.015
     ]
    },
    {
@@ -677,39 +677,39 @@
     "sd_between_regions": 1.5,
     "chance": [
      1.0,
-     0.98,
-     0.517,
-     0.025
+     0.974,
+     0.477,
+     0.019
     ]
    },
    {
     "regions": 45,
     "sd_between_regions": 2,
     "chance": [
-     0.996,
-     0.868,
-     0.337,
-     0.025
+     0.995,
+     0.855,
+     0.315,
+     0.022
     ]
    },
    {
     "regions": 45,
     "sd_between_regions": 3,
     "chance": [
-     0.88,
-     0.552,
-     0.18,
-     0.025
+     0.874,
+     0.541,
+     0.173,
+     0.023
     ]
    },
    {
     "regions": 45,
     "sd_between_regions": 4,
     "chance": [
-     0.658,
-     0.351,
-     0.121,
-     0.025
+     0.652,
+     0.345,
+     0.118,
+     0.024
     ]
    }
   ]

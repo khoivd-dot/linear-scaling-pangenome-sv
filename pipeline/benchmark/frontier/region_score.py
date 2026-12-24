@@ -5,12 +5,13 @@
         TABLE.tsv has one row per region, person and arm: region, person, arm, status, tp_truth, fn, tp_call, fp.
         status is "called" or "failed". A failed run counts as no calls. OUT.json holds totals and nobody's name.
     region_score.py power OUT.json
-        For several spreads between regions: the smallest mean gain that the study shows with 90% power, and the chance of showing
+        For several spreads between regions: the smallest mean gain that the study calls better with 90% power, and the chance of showing
         "no worse than HPRC's route" for several true differences.
 
 Gains are differences of F1 in points (0.01 of F1). Standard library only.
 """
 import csv
+import functools
 import json
 import math
 import statistics
@@ -31,15 +32,16 @@ def must(ok, why):
 
 
 # ---------------------------------------------------------------- t distribution
-def t_power(tc, df, shift):
-    """P(T > tc) for a t variable with df degrees of freedom and noncentrality shift, by Simpson's rule over its chi part."""
+def t_power(tc, df, shift, extra=0, least=-math.inf):
+    """P(Z + shift > tc * sqrt(S^2 + extra), and > least), by Simpson's rule over S, the root of a chi-square over its df degrees
+    of freedom. Without extra and least it is the power of a t test with noncentrality shift."""
     log_c = math.log(2) + df / 2 * math.log(df / 2) - math.lgamma(df / 2)
     top, n = 1 + 12 / math.sqrt(df), 2000
     total = 0.0
     for i in range(1, n + 1):
         s = top * i / n
         dens = math.exp(log_c + (df - 1) * math.log(s) - df * s * s / 2)
-        total += dens * 0.5 * math.erfc((tc * s - shift) / math.sqrt(2)) * (4 if i % 2 else 2 if i < n else 1)
+        total += dens * 0.5 * math.erfc((max(tc * math.sqrt(s * s + extra), least) - shift) / math.sqrt(2)) * (4 if i % 2 else 2 if i < n else 1)
     return total * top / n / 3
 
 
@@ -51,6 +53,7 @@ def solve(f, lo, hi):
     return hi
 
 
+@functools.lru_cache(None)
 def t_quantile(p, df):
     return solve(lambda x: 1 - t_power(x, df, 0) - p, 0, 200)
 
@@ -144,26 +147,28 @@ def score(table, screen):
 
 # ---------------------------------------------------------------- study size
 def expected_error(regions, people, between, within, sizes):
-    """(standard error of the mean gain, t for the interval, degrees of freedom); regions are split evenly over the groups."""
+    """(standard error of the mean gain, t for the interval, degrees of freedom, what the people's spread adds to the interval's
+    variance in contrast(), as a share of the true variance); regions are split evenly over the groups."""
     df = regions - len(sizes)
     share = sum((s / sum(sizes)) ** 2 for s in sizes) / (regions // len(sizes))
-    return math.sqrt((between ** 2 + within ** 2 / people) * share), t_quantile(1 - ALPHA / 2, df), df
+    var = (between ** 2 + within ** 2 / people) * share
+    return math.sqrt(var), t_quantile(1 - ALPHA / 2, df), df, within ** 2 / (people * regions) / var
 
 
 def smallest(regions, people, between, within, sizes, power=0.9):
-    """Smallest true mean gain whose interval lies above zero with the given power."""
-    se, tc, df = expected_error(regions, people, between, within, sizes)
-    return se * solve(lambda x: t_power(tc, df, x) - power, 0, 60)
+    """Smallest true mean gain that verdict() calls better with the given power."""
+    se, tc, df, extra = expected_error(regions, people, between, within, sizes)
+    return se * solve(lambda x: t_power(tc, df, x, extra, MARGIN / se) - power, 0, 60)
 
 
 def chance_no_worse(regions, people, between, within, sizes, true):
     """Chance that the interval lies above -MARGIN when the true mean gain is `true`."""
-    se, tc, df = expected_error(regions, people, between, within, sizes)
-    return t_power(tc, df, (true + MARGIN) / se)
+    se, tc, df, extra = expected_error(regions, people, between, within, sizes)
+    return t_power(tc, df, (true + MARGIN) / se, extra)
 
 
 def study_size(sizes):
-    return {"what": "Smallest mean F1 gain, in points, shown with 90% power (two-sided 5%, interval above zero)",
+    return {"what": f"Smallest true mean F1 gain, in points, called better with 90% power (two-sided 5%, interval above zero and a mean of at least {MARGIN:g})",
             "sd_between_people_in_one_region": [3.7, 8.0, 12.0], "regions_in_the_draw": sizes,
             "table": [{"regions": r, "people": p, "sd_between_regions": b,
                        "smallest_gain": [round(smallest(r, p, b, w, sizes), 1) for w in (3.7, 8.0, 12.0)]}

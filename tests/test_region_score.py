@@ -1,5 +1,6 @@
 """Duplicated-regions study: the pre-written comparison and its study size, on invented numbers."""
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -62,10 +63,31 @@ def test_a_gain_below_one_point_is_not_called_better():
     assert step["interval"][0] > 0 and step["tested"] and not step["shown"]
 
 
-def test_a_true_loss_of_the_whole_margin_passes_as_no_worse_in_one_of_40_studies():
-    assert rs.chance_no_worse(30, 50, 2, 3.7, [35, 44, 63], -1.0) == pytest.approx(0.025, abs=0.0005)
-    se, tc, df = rs.expected_error(30, 50, 0, 8, [35, 44, 63])   # all variance from people: 8 / sqrt(50) times the weights
+def test_a_true_loss_of_the_whole_margin_passes_as_no_worse_in_one_of_40_studies_at_most():
+    assert 0.02 < rs.chance_no_worse(30, 50, 2, 3.7, [35, 44, 63], -1.0) < 0.025   # under 2.5%, as contrast() widens the interval
+    assert rs.chance_no_worse(30, 50, 2, 0.001, [35, 44, 63], -1.0) == pytest.approx(0.025, abs=0.0005)
+    se, tc, df, extra = rs.expected_error(30, 50, 0, 8, [35, 44, 63])   # all variance from people: 8 / sqrt(50) times the weights
     assert (df, round(tc, 3)) == (27, 2.052) and se == pytest.approx(8 / 50 ** 0.5 * (7130 / 142 ** 2 / 10) ** 0.5)
+    assert extra == pytest.approx(142 ** 2 * 10 / 7130 / 30)
+
+
+@pytest.mark.parametrize("between, within, gain", [(0, 8, None), (0.5, 3.7, -0.5)])
+def test_the_study_size_is_what_simulated_studies_give(between, within, gain):
+    """Studies of 30 regions and 50 people through contrast(): the smallest gain has to come out as better in 90%, and a small
+    loss as no worse as often as the table says."""
+    sizes, rnd, n = {"a": 35, "b": 44, "c": 63}, random.Random(4), 300
+    groups = {f"{g}{i}": g for g in sizes for i in range(10)}
+    args = (30, 50, between, within, list(sizes.values()))
+    true, chance = (rs.smallest(*args), 0.9) if gain is None else (gain, rs.chance_no_worse(*args, gain))
+    says = []
+    for _ in range(n):
+        t = {}
+        for r in groups:
+            m = rnd.gauss(true, between)
+            t[r] = {p: {"pathwalk": rnd.gauss(m, within), "mc": 0.0} for p in range(50)}
+        says.append(rs.contrast(t, groups, sizes, "pathwalk", "mc")["verdict"])
+    share = sum(v == "better" if gain is None else v in ("better", "no worse", "same within the margin") for v in says) / n
+    assert share == pytest.approx(chance, abs=0.06)
 
 
 def write(path, rows):

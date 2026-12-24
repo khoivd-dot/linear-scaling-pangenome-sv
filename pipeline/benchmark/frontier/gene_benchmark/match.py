@@ -258,9 +258,11 @@ def pair_up(truth, calls, seq, rule=None):
                 cs.remove(c)
         if not ts or not cs:
             continue
-        spelled = whole(every[0], seq, lo, hi)
-        if spelled is not None and spelled == whole(every[1], seq, lo, hi):
-            groups[done:] = [(*(frozenset(i["key"] for i in rows) for rows in every), "whole_cluster")]
+        # what the plain matches leave over, all of it together; if that fails, the whole cluster without them
+        agree = next(((rows, at) for rows, at in (((ts, cs), len(groups)), (every, done))
+                      for x in [whole(rows[0], seq, lo, hi)] if x is not None and x == whole(rows[1], seq, lo, hi)), None)
+        if agree:
+            groups[agree[1]:] = [(*(frozenset(i["key"] for i in rows) for rows in agree[0]), "whole_cluster")]
             continue
         if max(len(ts), len(cs)) > MAX_ITEMS:
             open_.update({(side, i["key"]): "search_limit" for side, rows in enumerate((ts, cs)) for i in rows})
@@ -436,7 +438,7 @@ def match_window(wins, reference, predictions, masks, status="called", sv=False,
                                                       "unresolved") else "verified"})
 
     # 2. copies, one to one inside each change
-    kinds = []
+    kinds, late = [], {}   # late: calls on a copy too many and their class, joined with their neighbours in step 3
     for t in truth:
         k = next((k for k in kinds if same(k[0], t)), None)
         if k is None:
@@ -493,19 +495,19 @@ def match_window(wins, reference, predictions, masks, status="called", sv=False,
                 emit("detected", t, group(t, None, y))
             else:
                 emit("missed." + silence(t), t)
-        for c in extra:
-            emit("false_call", keys=leftover(c))
-        for c in unsure:
-            emit("unverified_call", keys=leftover(c))
+        late.update(dict.fromkeys((x for c in unsure for x in leftover(c)), "unverified_call"))
+        late.update(dict.fromkeys((x for c in extra for x in leftover(c)), "false_call"))
         for y in spare:
             sure = not loose and all(c in at or absent(k[0], c) for c in wins)
-            emit("false_call" if sure else "unverified_call", keys=leftover(None, y))
+            late.update(dict.fromkeys(leftover(None, y), "false_call" if sure else "unverified_call"))
 
-    # 3. calls that match no reference unit on any copy
+    # 3. calls that match no reference unit on any copy, and those on a copy too many
     used, rest = {x for r in out for x in r["prediction_keys"]}, collections.defaultdict(list)
     for c in calls:
-        if c["key"] not in used:
-            if any(u["row"]["resolution"] == "out_of_scope" and same(c, u) for u in unknown):
+        if c["key"] in late or c["key"] not in used:
+            if c["key"] in late:
+                cls = late[c["key"]]
+            elif any(u["row"]["resolution"] == "out_of_scope" and same(c, u) for u in unknown):
                 cls = "out_of_scope"
             elif c["key"] in bad:
                 cls = "conflict_call"

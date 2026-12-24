@@ -57,7 +57,7 @@ The readout can also read a change on both genes when it has a place on only one
 | Copy-correct recovery | `correct_copy` / present units with a known copy |
 | Wrong-copy burden | `wrong_copy` / the same denominator, and / definite assignments. A second line adds `over_placed` |
 | Precision | claims on the correct copy / claims the reference can judge, with low and high bounds that count unverified claims as wrong or right |
-| False calls | claims on a verified-absent copy, per donor returned and per callable Mb. Calls within 10 bp on one copy count once |
+| False calls | claims on a verified-absent copy, per donor returned and per callable Mb. Calls within 10 bp on one copy count once, also when they are right changes reported on a copy too many |
 | Dose | exact / correct-copy units with a known dose |
 | Counts, structures, star alleles | exact / all resolved specimens, and / called. A failed run stays in the first denominator. Homologs may swap. Tandem order and repeated copies may not |
 | Not fully resolved | a value marked partial is never exact, for example when a tool chose the arrangement of three or more CYP2D6 copies by convention |
@@ -65,7 +65,7 @@ The readout can also read a change on both genes when it has a place on only one
 | In options | the truth is the printed value or one of the listed alternatives / all resolved specimens. A list that contains the truth is `set_compatible`, never exact |
 | Alleles a tool cannot report | specimens listed in `cannot_report` stay in every denominator above. Exact agreement without them is printed beside it |
 | Dosage | absolute deviation per exon block. Whole-count agreement only after `max_distance` is set; anything farther from a whole count is gray, and never scored where the assay itself is gray |
-| Extra calls | claims one arm makes and the other does not: correct, wrong copy, unassigned, contradicted, unresolved, with bounds |
+| Extra calls | claims one arm makes and the other does not: correct, wrong copy, unassigned, contradicted, unresolved, with bounds. Here every wrong change counts by itself, also where neighbours are one false call above |
 
 An arm that lacks an endpoint is left out of that endpoint's plan. It does not score zero.
 
@@ -275,4 +275,5 @@ The run stops on a family that crosses partitions, two specimens of one donor, a
 - The 10 bp cluster gap, the limit of 6 changes and the 10 bp false-call gap come from 22q11.2, where joint matches are rare. SMN calls may need other values.
 - The family simulation draws one donor per family, so it does not model relatives in the same study. It reuses the no-call and failure rates of the development donors and adds none.
 - Precision in the report includes right claims made where the mask is closed, while wrong claims there are only "unresolved". It can therefore look too high in people with a small mask. The low and high bounds printed beside it cover this. The pilot's error share leaves such claims out.
+- A failed run makes no false calls, so in the paired comparison an arm that fails on some people looks safer by that measure. The failure is charged as lost coverage, and the table gives false calls per donor returned.
 - A hybrid copy has no window of its own unless B02 supplies one. Until then, extra claims on it are unverified.
