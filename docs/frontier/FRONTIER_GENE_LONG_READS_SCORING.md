@@ -1,0 +1,112 @@
+# Gene benchmark: scoring, study size and pilot rules for SMN with long reads (B06, B09)
+
+Status: **draft, written on 24 December 2026 before any long read was opened.** Khoa chose that day to keep the SMN question and move it to long reads, because [short reads cannot tell SMN1 from SMN2](FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read). The cutoffs are Claude's proposals. B07 writes how the arms work, B02 which reads exist. No paid run on long reads starts before Khoa has approved the design and its cost.
+
+**The answer to the size question first.** Khoa kept SMN because 50 to 59 families could show a gain of 4 to 5 points. **That no longer holds if only people with independent long reads can take part.** B02's first count of ID lists gives at most 24 such people, or fewer if some are in both lists. They could show a gain of about 5 to 6 points at best, and only if long reads can place every change.
+
+## The question
+
+It stays as it was: among verified small variants whose gene is known, how much does B+ change the share found on the correct gene compared with A+? Units, denominator, masks and copy classes stay those of [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md). A change that no read can place stays in the denominator and counts as not found.
+
+## Is B+ against A+ still the right comparison?
+
+Perhaps not. With short reads the panel had to say which gene a read came from. A long molecule that covers a variant and enough of the 10 kb after the gene names the gene by itself. The graph could then still help in two ways: with its list of known changes, and by naming molecules that stop short of that stretch. C+ has a panel too, so what is left for B+ against A+ is only the difference between two exports of one graph.
+
+Two things follow, whatever B07 finds:
+
+1. **An arm without a panel is added.** It reads the same molecules with the same naming rule and calls variants from them directly. Without it nobody could tell whether any panel is of use.
+2. **The largest possible gain is known before reads are opened.** B+ cannot gain more than the share of changes that B places on the right gene and A does not. B07 counts this on the panel's assemblies, cut into molecules, with each person's own copies left out of the panel.
+
+| What the count shows | What I propose to Khoa |
+|---|---|
+| B finds enough that A misses (see the smallest gain below), and more than the arm without a panel | Keep B+ minus A+ as the main comparison |
+| A and B hardly differ, but the panel arms find more than the arm without a panel | Ask instead what a panel adds. That is a new main question and Khoa's decision |
+| No arm differs enough from the others | No comparison. Describe what long reads can do at SMN and stop there |
+
+## What changes in the scoring
+
+| Topic | Short reads | Long reads |
+|---|---|---|
+| Naming the gene | from the panel's k-mers | from the molecule, by the reference's rule where it covers enough of the 10 kb after the gene |
+| What "correct gene" shows | the panel's names agree with the reference | the variant and that stretch lie on one molecule. The rule itself is the reference's own and is not tested by this |
+| Molecule without a name | the change is reported without a gene | the same, class `unassigned`. It never counts as a wrong gene and never as found on the correct one |
+| Phase | none | known inside a block of linked molecules, unknown between blocks |
+| Evidence | read pairs | molecules. All alignments of one molecule count once |
+| Typical errors | few, mostly wrong bases | more, mostly insertions and deletions in runs of one base |
+| Number of copies with the change | from depth | from molecules, or from separate copies where they can be told apart. It stays a secondary result |
+
+**Two changes to `match.py` are needed before a call is scored.** Both concern a method that reports phase in several blocks, which no arm did so far.
+
+- Two records in different blocks are now treated as lying on different haplotypes, so they can never be matched together. The truth is that nobody knows. They have to be treated like records without phase.
+- The same change reported in two blocks is now counted as two copies. The number of copies has to be left open instead.
+
+**Single bases and small insertions or deletions** are always shown separately. Both count in the main result. If no readout rule passes the error limit with both, but one passes with single bases alone, the main result is limited to single bases. That is decided on the thresholds people only, before a test person is read, and is written in the result. Of the 121 changes in the thresholds people's reference, 110 are single bases.
+
+**The reads must not have built the reference.** The assemblies come from HPRC's own long reads. An arm that reads those same molecules is tested on the data behind the answer, and an error in them would count as a correct call. HPRC reads may therefore be used to test the software and to measure cost. They may not choose a threshold, pass a check or support a result.
+
+## What a study could show
+
+The table gives the smallest gain that a study shows with 90% power, in points of all changes a person has. It uses the number of changes in 38 development people, a margin of 1 point, and the share of changes on which the arms disagree at 22q11.2 (12%).
+
+| People | All changes | Without changes that only match the other gene |
+|---|---|---|
+| 13 | 6.6 | 7.2 |
+| 16 | 6.1 | 6.7 |
+| 20 | 5.6 | 6.1 |
+| 24 | 5.2 | 5.6 |
+| 59 | 3.7 | 4.0 |
+
+A gain of 5 points needs 27 or 33 people, a gain of 4 points 47 or 59. This is a normal approximation. At 59 people it agrees with the [simulation](FRONTIER_GENE_SCORING.md#third-result-smn-counts-2026-12-23), which gave 4 and 5 in whole points. For fewer than about 30 people it is somewhat optimistic. The simulation has to be run for the real number of people before anything is registered.
+
+Three things can move these numbers:
+
+- **Not every change can be placed.** If reads can place half of them, all of the gain has to come from that half. With 24 people the arms would then have to differ by about 8 points among the changes that can be placed.
+- **The arms may disagree less than at 22q11.2.** Fewer people are then needed for the same gain, but the gain gets smaller too, because it can never exceed the share on which they disagree. At CYP2D6 with short reads B+ and A+ differed on one variant in 185. A true difference that small cannot be shown with any number of people available here, whatever the reads.
+- **More people.** Independent reads for HPRC people, or other people with an assembly and a second read set, would help more than any change to the method.
+
+If the largest possible gain from B07's count is below the smallest gain for the people B02 finds, the comparison can be described but not claimed. I would then advise against paying for it as a test of path-walk.
+
+## Rules for a new development pilot
+
+### Who takes part
+
+1. **Everyone needs independent long reads**, chosen from published read length and depth by a limit that B02 and B07 write down before any read is opened. A person is never left out after a call was seen.
+2. **The four test people can serve again at SMN.** No SMN read of theirs was opened, no call exists and their SMN reference has stayed sealed. Known about them are their group (routine or difficult), their share in totals over 38 people, and their CYP2D6 results.
+3. **The four thresholds people can serve again as thresholds people.** Their SMN reference is open, but no SMN call was ever made for them.
+4. Someone without such reads is replaced from the other development people outside the panel, in the order of the same keyed digest and from the same group. A place that cannot be filled stays empty and is reported.
+5. No candidate for the final study takes part.
+
+With fewer than four test people the pilot can only be exploratory.
+
+### Before a read is opened
+
+All of these come from B07's count on assemblies, with read lengths mixed as in the real read sets, and from metadata. If one fails, the pilot does not start.
+
+| Check | Passes when | Why |
+|---|---|---|
+| Changes that can be placed | at least 50% of a person's changes, as a mean, in A+ and in B+ | The gate asks for 50% found, and real reads do no better than this count |
+| Enough claims | the thresholds people's changes times that share give at least 60 | With 121 changes, 50% is just enough. More people are the way out, not a lower number |
+| Wrong names | at most 5% of the named molecules get the wrong gene | This is the error limit of the readout rule |
+| Room for a gain | the share that B places and A does not is at least the smallest gain for the people available | Otherwise the result is known in advance. Khoa can still choose a descriptive pilot |
+| Cost | Khoa has approved a ceiling for it | |
+
+### The readout rule
+
+B07 lists at most nine settings before a read is opened, the same for every arm. The thresholds people choose one by the [written steps](FRONTIER_GENE_ARMS.md#who-sets-the-thresholds): at least 60 judged claims in each arm, a mean error share of at most 5%, then the highest mean recovery. Ties within 2 points go to the setting that asks for more evidence. The arm without a panel takes part in the choice like the others. If no setting passes, the test people are not read.
+
+### The gate on the test people
+
+The [nine checks and their cutoffs](FRONTIER_GENE_PILOT_GATE.md#the-checks-on-the-test-people) stay. Three additions:
+
+- **Against A without the 10 kb limit (A-keep).** A+ stays the comparison. A gain over A+ that disappears against A-keep puts the locus on hold, because it would come from a setting of ours.
+- **Against the arm without a panel.** If that arm finds as much as B+ or more, the locus is on hold. The panel then adds nothing.
+- **Rerun noise** is still measured with the second graph build. The arm without a panel uses no graph and has none.
+
+Four people cannot show a gain. "Go on" means that the comparison works, and it opens no final case.
+
+## Still open
+
+- The number of people with independent reads, and the length and depth of these reads (B02).
+- What single molecules can place, how often short ones get the wrong name, and where the arms differ (B07).
+- One run of the family simulation with the real number of people and the disagreement that B07 finds.
+- Whether the assembly remains a fair reference (B02), and Khoa's choice of the main comparison.
