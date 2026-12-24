@@ -2330,5 +2330,408 @@
     }
    }
   }
+ },
+ "job_21": {
+  "status": "Output of the same scripts for A-keep with its added site split into records, and the readout's names of the panel copies beside the assemblies' (23 December 2026).",
+  "commit": "34bc7031afebd93ed9b7c1db283ca578f64b7a6a",
+  "reads_or_calls_used": false,
+  "SMN build 1": {
+   "A_keep_split": {
+    "causes": {
+     "schema_version": "1",
+     "haplotypes": 40,
+     "local": {},
+     "naming": {
+      "kmers_only_one_gene_has": {
+       "SMN1": 983,
+       "SMN2": 1002
+      },
+      "control_GRCh38": {
+       "copy at SMN1": "SMN1",
+       "copy at SMN2": "SMN2"
+      },
+      "assembled_copies": {
+       "SMN2": 25,
+       "SMN1": 43,
+       "unclear": 3
+      },
+      "haplotypes_by_names": {
+       "SMN1 + SMN2": 21,
+       "SMN1": 6,
+       "SMN2 + SMN2": 1,
+       "SMN1 + unclear": 2,
+       "SMN1 + SMN1": 7,
+       "unclear": 1,
+       "SMN2": 2
+      }
+     },
+     "assemblies": {
+      "copies": 71,
+      "haplotypes_by_copies": {
+       "2": 31,
+       "1": 9
+      },
+      "haplotypes_with_copies_on_both_strands": 23
+     },
+     "windows": {
+      "GRCh38 as it is": {
+       "SMN1": {
+        "windows": 40,
+        "exact": 0,
+        "no_copy_aligns": 0,
+        "median": 32.5,
+        "lowest": 2,
+        "highest": 87,
+        "sum": 1539
+       },
+       "SMN2": {
+        "windows": 40,
+        "exact": 0,
+        "no_copy_aligns": 0,
+        "median": 41.0,
+        "lowest": 1,
+        "highest": 81,
+        "sum": 1744
+       }
+      },
+      "A": {
+       "SMN1": {
+        "windows": 37,
+        "exact": 8,
+        "no_copy_aligns": 0,
+        "median": 18,
+        "lowest": 0,
+        "highest": 41,
+        "sum": 621
+       },
+       "SMN2": {
+        "windows": 32,
+        "exact": 2,
+        "no_copy_aligns": 0,
+        "median": 14.0,
+        "lowest": 0,
+        "highest": 72,
+        "sum": 727
+       },
+       "window_holds_copy_named": {
+        "SMN1": {
+         "SMN1": 32,
+         "SMN2": 3,
+         "unclear": 2
+        },
+        "SMN2": {
+         "SMN2": 22,
+         "unclear": 2,
+         "SMN1": 8
+        }
+       },
+       "names_by_the_readouts_rule": {
+        "SMN1 window: export says SMN1, assembly says SMN1": 34,
+        "SMN1 window: export says SMN1, assembly says SMN2": 1,
+        "SMN1 window: export says SMN2, assembly says SMN2": 2,
+        "SMN2 window: export says SMN1, assembly says SMN1": 1,
+        "SMN2 window: export says SMN2, assembly says SMN1": 9,
+        "SMN2 window: export says SMN2, assembly says SMN2": 22
+       },
+       "dropped_windows": {
+        "a_record_deletes_it, assembly has 1, inserted sequence holds 0": 7,
+        "a_record_replaces_it_by_a_gene_copy, assembly has 1, inserted sequence holds 1": 4
+       },
+       "kept_windows_more_than_half_unknown": {},
+       "copies_in_inserted_sequence_by_strand": {
+        "-": 2
+       },
+       "copies_per_haplotype": {
+        "assembly has 2, windows give 2, inserted sequence holds 0": 31,
+        "assembly has 1, windows give 1, inserted sequence holds 0": 7,
+        "assembly has 1, windows give 0, inserted sequence holds 1": 2
+       },
+       "assembled_copies_lost": 2
+      }
+     }
+    },
+    "open_share": {
+     "schema_version": "1",
+     "unit": "panel haplotypes times gene copies on GRCh38",
+     "arms": {
+      "A": {
+       "genes": {
+        "SMN1": {
+         "copies": 40,
+         "copies_dropped": 3,
+         "copies_partly_unknown": 22,
+         "bp": 1117160,
+         "unknown_bp": 83916,
+         "joined_unknown_bp": 83917
+        },
+        "SMN2": {
+         "copies": 40,
+         "copies_dropped": 8,
+         "copies_partly_unknown": 28,
+         "bp": 1117080,
+         "unknown_bp": 223689,
+         "joined_unknown_bp": 223707
+        }
+       },
+       "unknown_share": 0.13768,
+       "joined_unknown_share": 0.13769
+      }
+     }
+    },
+    "sites_that_delete_a_gene": {
+     "schema_version": "1",
+     "limit": 10000,
+     "raw_sites_that_span_a_gene": {
+      "level 0, 2 genes inside, removed by the limit": 1
+     },
+     "windows": {
+      "assembly has 2, raw sites say: other_sequence_with_the_genes": 62,
+      "assembly has 1, raw sites say: deletes_a_gene": 18
+     },
+     "wrong_bases_of_A_by_what_the_raw_sites_say": {
+      "other_sequence_with_the_genes": {
+       "windows": 62,
+       "wrong_bases": 1348,
+       "windows_without_one": 3
+      },
+      "deletes_a_gene": {
+       "windows": 18,
+       "wrong_bases": 416,
+       "windows_without_one": 1
+      }
+     },
+     "sites_added": 1,
+     "records_they_were_split_into": 4613,
+     "haplotypes_that_lose_a_gene_at_them": 9
+    }
+   },
+   "names_by_the_readouts_rule": {
+    "A": {
+     "SMN1 window: export says SMN1, assembly says SMN1": 37,
+     "SMN1 window: export says SMN1, assembly says SMN2": 3,
+     "SMN2 window: export says SMN2, assembly says SMN1": 16,
+     "SMN2 window: export says SMN2, assembly says SMN2": 24
+    },
+    "B": {
+     "SMN1 window: export says SMN1, assembly says SMN1": 22,
+     "SMN1 window: export says SMN2, assembly says SMN2": 7,
+     "SMN1 window: export says no name, assembly says no copy": 1,
+     "SMN2 window: export says SMN1, assembly says SMN1": 17,
+     "SMN2 window: export says SMN2, assembly says SMN2": 18
+    },
+    "C": {
+     "SMN1 window: export says SMN1, assembly says SMN1": 20,
+     "SMN1 window: export says SMN2, assembly says SMN2": 2,
+     "SMN2 window: export says SMN1, assembly says SMN1": 14,
+     "SMN2 window: export says SMN2, assembly says SMN2": 12
+    },
+    "D": {
+     "SMN1 window: export says SMN1, assembly says SMN1": 22,
+     "SMN1 window: export says SMN2, assembly says SMN2": 7,
+     "SMN1 window: export says no name, assembly says no copy": 1,
+     "SMN2 window: export says SMN1, assembly says SMN1": 17,
+     "SMN2 window: export says SMN2, assembly says SMN2": 18
+    }
+   }
+  },
+  "SMN build 2": {
+   "A_keep_split": {
+    "causes": {
+     "schema_version": "1",
+     "haplotypes": 40,
+     "local": {},
+     "naming": {
+      "kmers_only_one_gene_has": {
+       "SMN1": 983,
+       "SMN2": 1002
+      },
+      "control_GRCh38": {
+       "copy at SMN1": "SMN1",
+       "copy at SMN2": "SMN2"
+      },
+      "assembled_copies": {
+       "SMN2": 25,
+       "SMN1": 43,
+       "unclear": 3
+      },
+      "haplotypes_by_names": {
+       "SMN1 + SMN2": 21,
+       "SMN1": 6,
+       "SMN2 + SMN2": 1,
+       "SMN1 + unclear": 2,
+       "SMN1 + SMN1": 7,
+       "unclear": 1,
+       "SMN2": 2
+      }
+     },
+     "assemblies": {
+      "copies": 71,
+      "haplotypes_by_copies": {
+       "2": 31,
+       "1": 9
+      },
+      "haplotypes_with_copies_on_both_strands": 23
+     },
+     "windows": {
+      "GRCh38 as it is": {
+       "SMN1": {
+        "windows": 40,
+        "exact": 0,
+        "no_copy_aligns": 0,
+        "median": 32.5,
+        "lowest": 2,
+        "highest": 87,
+        "sum": 1539
+       },
+       "SMN2": {
+        "windows": 40,
+        "exact": 0,
+        "no_copy_aligns": 0,
+        "median": 41.0,
+        "lowest": 1,
+        "highest": 81,
+        "sum": 1744
+       }
+      },
+      "A": {
+       "SMN1": {
+        "windows": 37,
+        "exact": 8,
+        "no_copy_aligns": 0,
+        "median": 18,
+        "lowest": 0,
+        "highest": 41,
+        "sum": 631
+       },
+       "SMN2": {
+        "windows": 32,
+        "exact": 4,
+        "no_copy_aligns": 0,
+        "median": 14.0,
+        "lowest": 0,
+        "highest": 72,
+        "sum": 709
+       },
+       "window_holds_copy_named": {
+        "SMN1": {
+         "SMN1": 32,
+         "SMN2": 3,
+         "unclear": 2
+        },
+        "SMN2": {
+         "SMN2": 22,
+         "unclear": 2,
+         "SMN1": 8
+        }
+       },
+       "names_by_the_readouts_rule": {
+        "SMN1 window: export says SMN1, assembly says SMN1": 34,
+        "SMN1 window: export says SMN1, assembly says SMN2": 1,
+        "SMN1 window: export says SMN2, assembly says SMN2": 2,
+        "SMN2 window: export says SMN1, assembly says SMN1": 1,
+        "SMN2 window: export says SMN2, assembly says SMN1": 9,
+        "SMN2 window: export says SMN2, assembly says SMN2": 22
+       },
+       "dropped_windows": {
+        "a_record_deletes_it, assembly has 1, inserted sequence holds 0": 7,
+        "a_record_replaces_it_by_a_gene_copy, assembly has 1, inserted sequence holds 1": 4
+       },
+       "kept_windows_more_than_half_unknown": {},
+       "copies_in_inserted_sequence_by_strand": {
+        "-": 2
+       },
+       "copies_per_haplotype": {
+        "assembly has 2, windows give 2, inserted sequence holds 0": 31,
+        "assembly has 1, windows give 1, inserted sequence holds 0": 7,
+        "assembly has 1, windows give 0, inserted sequence holds 1": 2
+       },
+       "assembled_copies_lost": 2
+      }
+     }
+    },
+    "open_share": {
+     "schema_version": "1",
+     "unit": "panel haplotypes times gene copies on GRCh38",
+     "arms": {
+      "A": {
+       "genes": {
+        "SMN1": {
+         "copies": 40,
+         "copies_dropped": 3,
+         "copies_partly_unknown": 24,
+         "bp": 1117160,
+         "unknown_bp": 83927,
+         "joined_unknown_bp": 83927
+        },
+        "SMN2": {
+         "copies": 40,
+         "copies_dropped": 8,
+         "copies_partly_unknown": 24,
+         "bp": 1117080,
+         "unknown_bp": 223544,
+         "joined_unknown_bp": 223548
+        }
+       },
+       "unknown_share": 0.13762,
+       "joined_unknown_share": 0.13762
+      }
+     }
+    },
+    "sites_that_delete_a_gene": {
+     "schema_version": "1",
+     "limit": 10000,
+     "raw_sites_that_span_a_gene": {
+      "level 0, 2 genes inside, removed by the limit": 1
+     },
+     "windows": {
+      "assembly has 2, raw sites say: other_sequence_with_the_genes": 62,
+      "assembly has 1, raw sites say: deletes_a_gene": 18
+     },
+     "wrong_bases_of_A_by_what_the_raw_sites_say": {
+      "other_sequence_with_the_genes": {
+       "windows": 62,
+       "wrong_bases": 1340,
+       "windows_without_one": 5
+      },
+      "deletes_a_gene": {
+       "windows": 18,
+       "wrong_bases": 416,
+       "windows_without_one": 1
+      }
+     },
+     "sites_added": 1,
+     "records_they_were_split_into": 4613,
+     "haplotypes_that_lose_a_gene_at_them": 9
+    }
+   },
+   "names_by_the_readouts_rule": {
+    "A": {
+     "SMN1 window: export says SMN1, assembly says SMN1": 37,
+     "SMN1 window: export says SMN1, assembly says SMN2": 3,
+     "SMN2 window: export says SMN2, assembly says SMN1": 16,
+     "SMN2 window: export says SMN2, assembly says SMN2": 24
+    },
+    "B": {
+     "SMN1 window: export says SMN1, assembly says SMN1": 22,
+     "SMN1 window: export says SMN2, assembly says SMN2": 7,
+     "SMN1 window: export says no name, assembly says no copy": 1,
+     "SMN2 window: export says SMN1, assembly says SMN1": 17,
+     "SMN2 window: export says SMN2, assembly says SMN2": 18
+    },
+    "C": {
+     "SMN1 window: export says SMN1, assembly says SMN1": 20,
+     "SMN1 window: export says SMN2, assembly says SMN2": 2,
+     "SMN2 window: export says SMN1, assembly says SMN1": 14,
+     "SMN2 window: export says SMN2, assembly says SMN2": 12
+    },
+    "D": {
+     "SMN1 window: export says SMN1, assembly says SMN1": 22,
+     "SMN1 window: export says SMN2, assembly says SMN2": 7,
+     "SMN1 window: export says no name, assembly says no copy": 1,
+     "SMN2 window: export says SMN1, assembly says SMN1": 17,
+     "SMN2 window: export says SMN2, assembly says SMN2": 18
+    }
+   }
+  }
  }
 }
