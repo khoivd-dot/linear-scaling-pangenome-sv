@@ -226,6 +226,7 @@ def main(argv=None):
     else:
         names = ("A", "A-keep", "B", "C", "D")
         jobs = [(b, build, arm, k) for (b, build), arm, k in itertools.product(enumerate(a.build, 1), names, K)]
+        jobs.sort(key=lambda j: j[2] != "A-keep")   # the export that was never read goes first, so a fault shows early
         got = {}
         with concurrent.futures.ProcessPoolExecutor(a.jobs) as pool:
             for part in pool.map(functools.partial(one_panel, source=a.source, genes_tsv=a.genes, ref_dir=a.ref_dir), jobs):

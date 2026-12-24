@@ -73,6 +73,7 @@ def test_a_change_on_both_genes_is_one_unit_and_gene_names_do_not_matter(world):
 
 
 def test_reach_counts_what_only_one_panel_has(world, tmp_path):
+    pytest.importorskip("mappy")   # the readout lays the two genes on each other with it
     w = world
     R, at = w["R"], w["at"]
     (tmp_path / "in.fa").write_text(f">GRCh38#0#chr5:1000-{1000 + len(R)}\n{R}\n" + "".join(f">{s}#{h}#c\n{R}\n" for s in "pq" for h in (1, 2)))
