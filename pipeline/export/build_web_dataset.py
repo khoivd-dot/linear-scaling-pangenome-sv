@@ -197,7 +197,8 @@ def _extract_sample_graph(g, sample, hap, graph_label):
     sample_counts = _sample_count_map(g)
 
     nodes = []
-    for seg_name in include:
+    # The selected path first, so the cap below cuts neighbours before path nodes and always cuts the same ones.
+    for seg_name in sorted(include, key=lambda s: (s not in selected, _node_sort_key(s))):
         seg = g.segments.get(seg_name)
         if seg is None:
             continue
@@ -267,7 +268,7 @@ def _stitch_status(graphs, graph_meta):
     if graph_meta.get("stitched", {}).get("edges", 0) < 1000:
         return "PLACEHOLDER_LINEAR_ONLY"
     # Check if stitch is a copy of baseline
-    base_sha = _file_sha256(graphs.get("baseline", ""))
+    base_sha = _file_sha256(graphs["baseline"]) if "baseline" in graphs else None
     stitch_sha = _file_sha256(graphs["stitched"])
     if base_sha and stitch_sha and base_sha == stitch_sha:
         return "BASELINE_COPY_DEMO_ONLY"
@@ -336,9 +337,6 @@ def main():
         }
 
     samples = _manifest_samples(samples_by_graph)
-    has_real_baseline = os.path.exists("results/baseline/baseline.gfa")
-    data_mode = "real" if has_real_baseline else "synthetic"
-
     os.makedirs("results/web/graphs", exist_ok=True)
     written = 0
     for label, path in graphs.items():
@@ -376,8 +374,10 @@ def main():
         "variant_equivalence": "NOT_RUN",
     }
 
-    has_real_baseline = pipeline_status["baseline"] == "AVAILABLE"
-    has_real_stitch = pipeline_status["stitch"] not in ("NOT_IMPLEMENTED", "PLACEHOLDER_LINEAR_ONLY")
+    # Graphs under work/demo are invented; only those under results/ count as real.
+    has_real_baseline = graphs.get("baseline", "").startswith("results/")
+    has_real_stitch = graphs.get("stitched", "").startswith("results/") and \
+        pipeline_status["stitch"] not in ("NOT_IMPLEMENTED", "PLACEHOLDER_LINEAR_ONLY")
     if has_real_baseline and has_real_stitch:
         data_mode = "real"
     elif has_real_baseline:

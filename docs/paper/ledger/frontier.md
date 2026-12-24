@@ -166,6 +166,11 @@ Source: git working tree only. Table below is the verbatim output of `python3 do
 | N-F156 | 1.1 kb mono; 3.3 kb chunked | path bp per split or merge | E6: replicate floor expressed as one edit per X kb of path (write-up 1.1 kb and 3.3 kb) | computed from the floors |
 | N-F157 | 0.048 vs 0.112 | median haplotype revisit share | E6 post hoc: windows0 vs mono, rep 1 (write-up 0.048 vs 0.112) | docs/results/frontier_runs/frontier_e6.json ["graphs"]["rep1"][...]["path_revisit_share"]["median_haplotype"] |
 | N-F158 | 13-13 RC paths; ratio of medians 1.37-1.91 | RC path edits / forward path edits | E6: reverse-complemented paths' median edit count over forward paths', across the 9 101-path pairs (write-up: 13 RC paths, 1.4-1.9 x; cause untested) | docs/results/frontier_runs/frontier_e6.json ["edit_distance"][*]["per_path"] names ending _RC |
+| N-F159 | 0.892 vs 0.789 | F1 | E3c context: median per-haplotype in-SD F1 by vg deconstruct (vcfbub -a 10000), chunked windows0 vs monolithic, 22q11.2, -p 95 -k 79, 40 haplotypes, 1 build | tier4_e3_n40_p95k79_rep1.json truth_a10k per_hap |
+| N-F160 | 0.823 vs 0.728 | F1 | E3c context: median per-haplotype in-SD F1 by vg deconstruct (vcfbub -a 10000), chunked windows0 vs monolithic, 17q21.31, -p 95 -k 79, 40 haplotypes, 1 build | tier4_e3_n40_p95k79_rep1.json truth_a10k per_hap |
+| N-F161 | 0.826 vs 0.749 | F1 | E3c context: median per-haplotype in-SD F1 by vg deconstruct (vcfbub -a 10000), chunked windows0 vs monolithic, 22q11.2, -p 98 -k 311, 40 haplotypes, 1 build | tier4_e3_n40_p98k311_rep1.json truth_a10k per_hap |
+| N-F162 | 0.905 vs 0.852 | F1 | E3c context: median per-haplotype in-SD F1 by vg deconstruct (vcfbub -a 10000), chunked windows0 vs monolithic, 17q21.31, -p 98 -k 311, 40 haplotypes, 1 build | tier4_e3_n40_p98k311_rep1.json truth_a10k per_hap |
+| N-F163 | 0.0028 | F1 (/median difference/) | E3 build noise: spot-check M vs rep 1 M, size of the median paired in-SD path-walk F1 difference, 17q21.31, -p 95 -k 79, 40 haplotypes | tier4_e3 repspot1 vs rep1, r17.mono |
 
 ## Recomputation checks (recomputed vs JSON-stored field or write-up literal)
 

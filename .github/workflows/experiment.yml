@@ -499,9 +499,11 @@ jobs:
             git add docs/results/tier4_runs/$OUT
             for f in $E3OUT $E3PL; do mkdir -p docs/results/frontier_runs && cp $f docs/results/frontier_runs/ && git add docs/results/frontier_runs/$f; done
             git diff --cached --quiet || git commit -q -m "Tier 4 run summary: $OUT (run ${{ inputs.from_run || github.run_id }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with: { name: "tier4-${{ needs.t4-plan.outputs.set }}-n${{ needs.t4-plan.outputs.n }}-${{ inputs.pggb }}-rep${{ inputs.rep }}", path: "tier4_*.json", retention-days: 90 }
 
   # Frontier E3 arm C after the fact (frontier/FRONTIER_E3.md, Deviations 1): path-walk on the stitched windows0 graphs of
@@ -567,6 +569,8 @@ jobs:
           for f in sorted(glob.glob("res/*/truth_pathwalk_refill.json")):
               out["graphs"][os.path.basename(os.path.dirname(f))] = {"truth_pathwalk_refill": json.load(open(f))}
           json.dump(out, open(sys.argv[1], "w"), indent=1)
+          if not out["graphs"]:
+              os.remove(sys.argv[1]); sys.exit("no scored graph: not writing an empty summary over a committed one")
           print({g: v["truth_pathwalk_refill"]["all"]["sd"]["f1"] for g, v in out["graphs"].items()})
           PY
           echo "OUT=$OUT" >> $GITHUB_ENV
@@ -579,8 +583,9 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier E3 arm C path-walk summary: $OUT (builds of run ${{ inputs.from_run }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
 
   # ---------------------------------------------------------------- Frontier E2 (docs/frontier/FRONTIER_E2.md)
   # HPRC release 2's own PGGB VCFs in segmental-duplication loci, scored against the Tier 4 truth.
@@ -663,6 +668,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
+          set -o pipefail
           mkdir -p res/p98-k311/r22
           curl -sS -f https://s3-us-west-2.amazonaws.com/human-pangenomics/pangenomes/freeze/release2/pggb/gfas/by-chromosome/20251014_hprc25272.p98-k311.chr22.gfa.zst \
             | zstd -dc | python3 pipeline/benchmark/frontier/e2.py revisits r22 res/p98-k311/r22/revisits.json
@@ -702,9 +708,11 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier E2 run summary: $OUT (run ${{ inputs.from_run || github.run_id }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with: { name: "frontier-e2-rep${{ inputs.rep }}", path: "frontier_e2_*.json", retention-days: 90 }
 
   # ---------------------------------------------------------------- Frontier E1b (docs/frontier/FRONTIER_E1.md)
@@ -755,6 +763,7 @@ jobs:
           ls -l $R/locus.gfa
       - name: Protein-coding genes in the locus (Ensembl 112)
         run: |
+          set -o pipefail
           read -r _ START END < <(python3 pipeline/benchmark/tier4/sets.py region $L)
           curl -sS -f --retry 6 --retry-all-errors --retry-delay 10 https://ftp.ensembl.org/pub/release-112/gtf/homo_sapiens/Homo_sapiens.GRCh38.112.chr.gtf.gz \
             | zcat | awk -F'\t' -v c=${CHROM#chr} -v s=$START -v e=$END '$1==c && $3=="gene" && $9 ~ /gene_biotype "protein_coding"/ && $4-1 < e && $5 > s {
@@ -816,9 +825,11 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier E1b run summary: $OUT (run ${{ github.run_id }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with: { name: "frontier-e1b-rep${{ inputs.rep }}", path: "frontier_e1b_*.json", retention-days: 90 }
 
   # ---------------------------------------------------------------- Frontier validation (docs/frontier/FRONTIER_VALIDATION.md)
@@ -881,8 +892,9 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier planted-variant run summary: $OUT (run ${{ github.run_id }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: "frontier-plant-rep${{ inputs.rep }}", path: /home/runner/work4/res/, retention-days: 30 }
@@ -995,6 +1007,7 @@ jobs:
         sample: [HG00733, HG00673, HG002]
     env: { W: /home/runner/work4, S: "${{ matrix.sample }}" }
     steps:
+      - uses: actions/checkout@v4
       - name: Free disk, samtools (Ubuntu package), the NYGC GRCh38 reference the CRAMs were written against
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
@@ -1005,6 +1018,7 @@ jobs:
             curl -sS -f --retry 6 --retry-all-errors --retry-delay 10 -o $f $B/$f; done
       - name: Extract reads (primary alignments, no duplicates or QC failures)
         run: |
+          set -o pipefail   # a read transfer that breaks off must fail the step
           SUB=""
           case $S in
             HG00733) ERR=ERR3988823;; HG00673) ERR=ERR3988814;;   # 1000G_698_related_high_coverage.sequence.index
@@ -1155,9 +1169,11 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier held-out run summary: $OUT (run ${{ github.run_id }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with: { name: "frontier-heldout-rep${{ inputs.rep }}", path: "frontier_heldout_*.json", retention-days: 90 }
 
   # ---------------------------------------------------------------- Frontier realistic held-out (docs/frontier/FRONTIER_REALISTIC.md)
@@ -1448,9 +1464,11 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier realistic run summary: $OUT (run ${{ github.run_id }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with: { name: "frontier-realistic-rep${{ inputs.rep }}", path: "frontier_realistic_*.json", retention-days: 90 }
 
   # ---------------------------------------------------------------- Frontier diagnosis step 1a (docs/frontier/FRONTIER_GENOTYPING_NEXT.md)
@@ -1537,9 +1555,11 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier diagnosis run summary: $OUT (run ${{ github.run_id }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with: { name: "frontier-diagnose-rep${{ inputs.rep }}", path: "frontier_diagnose_*.json", retention-days: 90 }
 
   # Frontier E3 go/no-go (docs/frontier/FRONTIER_E3.md section 4): the 20 people of tier4/haps_e3.tsv at 17q21.31, pggb's own
@@ -1649,9 +1669,11 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier E3 go/no-go summary: $OUT (run ${{ github.run_id }})"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
       - uses: actions/upload-artifact@v4
+        if: ${{ !cancelled() }}
         with: { name: "e3-gonogo-rep${{ inputs.rep }}", path: "frontier_e3_gonogo_*.json", retention-days: 90 }
       - uses: actions/upload-artifact@v4
         with: { name: "e3-paf-rep${{ inputs.rep }}", path: "/home/runner/work4/in/r17.*.paf", retention-days: 30 }
@@ -1712,8 +1734,9 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp frontier_e4_dryrun.json docs/results/frontier_runs/
             git add docs/results/frontier_runs/frontier_e4_dryrun.json
             git diff --cached --quiet || git commit -q -m "Frontier E4 pre-freeze dry run (callable BEDs only)"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
 
   e2c-partition:
     if: inputs.stage == 'frontier-e4' && inputs.rep == 'pilot'
@@ -1867,8 +1890,9 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp $OUT docs/results/frontier_runs/
             git add docs/results/frontier_runs/$OUT
             git diff --cached --quiet || git commit -q -m "Frontier E4 summary: $OUT"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1
 
   # ---------------------------------------------------------------- Frontier E6 (docs/frontier/FRONTIER_E6.md)
   # tier4-e6 (dispatched twice, rep 1 and rep 2) builds and scores the 100-haplotype graphs. frontier-e6-compare takes
@@ -1963,5 +1987,6 @@ jobs:
             git fetch -q origin $BR && git reset -q --hard FETCH_HEAD && mkdir -p docs/results/frontier_runs && cp frontier_e6.json docs/results/frontier_runs/
             git add docs/results/frontier_runs/frontier_e6.json
             git diff --cached --quiet || git commit -q -m "Frontier E6 summary: frontier_e6.json"
-            git push -q origin HEAD:$BR && break; sleep $((i * 10))
+            git push -q origin HEAD:$BR && exit 0; sleep $((i * 10))
           done
+          echo "::error::the result was not committed after five tries"; exit 1

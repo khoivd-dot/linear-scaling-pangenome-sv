@@ -15,7 +15,7 @@ than about 1 Mb.
   converting the suffix. seqwish reads it as 1,000,000, and its batched
   transitive closure then loses merges across batch edges. A 2.9 Mb
   monolithic build of 22q11.2 came out with 12.3 Mb of node sequence. With a
-  numeric `-B` the same alignments give 4.3 Mb. The 1 Mb chr21 builds are not
+  numeric `-B` the same alignments give 4.4 Mb. The 1 Mb chr21 builds are not
   affected (checked at 5 and 40 haplotypes). `config/pipeline.yaml` now sets
   `transclose_batch: 100000000` and every runner passes it.
 - **Seams stay clean up to 40 haplotypes.** Three zero-overlap chunks add 0 to

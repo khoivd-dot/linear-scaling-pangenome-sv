@@ -147,7 +147,6 @@ def _validate_and_build():
         ],
         "validation": validation,
         "files": {
-            "benchmark": "benchmark.json",
             "timing": "timing.json",
             "graph_comparison": "graph_comparison.json",
             "path_comparison": "path_comparison.json",

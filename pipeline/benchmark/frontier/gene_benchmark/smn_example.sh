@@ -36,7 +36,7 @@ esac
 get() { curl -fsS --retry 5 -C - -o "$2" "$1"; }
 CRAM=$WORK/$SAMPLE.cram REF=$WORK/GRCh38_full_analysis_set_plus_decoy_hla.fa
 [ -f "$CRAM.ok" ] || { get "$S3/1000G_2504_high_coverage/data/$RUN/$SAMPLE.final.cram" "$CRAM"
-                       echo "$MD5  $CRAM" | md5sum -c - && touch "$CRAM.ok"; }
+                       echo "$MD5  $CRAM" | md5sum -c -; touch "$CRAM.ok"; }
 [ -s "$CRAM.crai" ] || get "$S3/1000G_2504_high_coverage/data/$RUN/$SAMPLE.final.cram.crai" "$CRAM.crai"
 [ -f "$REF.ok" ] || { get "$S3/technical/reference/GRCh38_reference_genome/$(basename "$REF")" "$REF"
                       get "$S3/technical/reference/GRCh38_reference_genome/$(basename "$REF").fai" "$REF.fai"

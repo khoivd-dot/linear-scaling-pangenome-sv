@@ -85,6 +85,10 @@ export default function Explorer() {
   }, [basePath, graphMode, selSampleB, selHapB]);
   useEffect(() => { loadGraphB(); }, [loadGraphB]);
 
+  // Stable handlers: GraphExplorer lays the whole graph out again when they change.
+  const selectNode = useCallback((i: NodeInfo | null) => { setNodeInfo(i); setEdgeInfo(null); }, []);
+  const selectEdge = useCallback((e: EdgeInfo | null) => { setEdgeInfo(e); setNodeInfo(null); }, []);
+
   const samples: { sample: string; haplotypes: string[]; hap_labels?: Record<string, string> }[] =
     manifest?.samples?.length ? manifest.samples : FALLBACK_SAMPLES;
   const hapLabels: Record<string, string> = samples.find(s => s.sample === selSample)?.hap_labels || {};
@@ -166,8 +170,7 @@ export default function Explorer() {
       </div>
       <div>
         <GraphExplorer graph={sg}
-          onNodeSelect={(i) => { setNodeInfo(i); setEdgeInfo(null); }}
-          onEdgeSelect={(e) => { setEdgeInfo(e); setNodeInfo(null); }} />
+          onNodeSelect={selectNode} onEdgeSelect={selectEdge} />
         {sg && sg.nodes.length <= 3 && graphMode === "baseline" && (
           <div className="card" style={{ marginTop: 12, fontSize: 15, color: "var(--ink-2)" }}>
             <strong>Heads up:</strong> this view shows only {sg.nodes.length} node{sg.nodes.length===1?"":"s"} because
@@ -272,8 +275,9 @@ export default function Explorer() {
 
   const renderCompare = () => {
     const hapLabelsB: Record<string, string> = samples.find(s => s.sample === selSampleB)?.hap_labels || {};
-    const idA = new Set((sg?.nodes || []).map(n => n.id));
-    const idB = new Set((sgB?.nodes || []).map(n => n.id));
+    // Compare the whole paths: `nodes` is a capped drawing (at most 4,000) that also holds neighbours.
+    const idA = new Set((sg?.path?.steps || []).map(s => s.node));
+    const idB = new Set((sgB?.path?.steps || []).map(s => s.node));
     const shared = sg && sgB ? Array.from(idA).filter(id => idB.has(id)).length : null;
     const onlyA = sg && sgB ? Array.from(idA).filter(id => !idB.has(id)).length : null;
     const onlyB = sg && sgB ? Array.from(idB).filter(id => !idA.has(id)).length : null;
@@ -300,8 +304,7 @@ export default function Explorer() {
             </div>
             {sg && <div>
               <div className="inspector-row"><span>Path length</span><span>{(sg.path?.length_bp ?? 0).toLocaleString()} bp</span></div>
-              <div className="inspector-row"><span>Nodes</span><span>{sg.nodes?.length ?? 0}</span></div>
-              <div className="inspector-row"><span>Edges</span><span>{sg.edges?.length ?? 0}</span></div>
+              <div className="inspector-row"><span>Nodes on the path</span><span>{idA.size.toLocaleString("en-US")}</span></div>
             </div>}
           </div>
           <div className="compare-panel">
@@ -317,8 +320,7 @@ export default function Explorer() {
             </div>
             {sgB && <div>
               <div className="inspector-row"><span>Path length</span><span>{(sgB.path?.length_bp ?? 0).toLocaleString()} bp</span></div>
-              <div className="inspector-row"><span>Nodes</span><span>{sgB.nodes?.length ?? 0}</span></div>
-              <div className="inspector-row"><span>Edges</span><span>{sgB.edges?.length ?? 0}</span></div>
+              <div className="inspector-row"><span>Nodes on the path</span><span>{idB.size.toLocaleString("en-US")}</span></div>
             </div>}
           </div>
         </div>
@@ -371,6 +373,7 @@ export default function Explorer() {
   };
 
   return (<>
+    {latest?.data_mode === "synthetic" && <p className="callout-warn">Demo data: small invented graphs, not a result.</p>}
     <div className="tabs" role="tablist" aria-label="Views" onKeyDown={onTabKey}>
       {tabs.map(t => (
         <button key={t.key} id={`tab-${t.key}`} role="tab" aria-selected={tab === t.key} aria-controls="tab-panel"

@@ -108,3 +108,32 @@ def test_manifest_samples_merge():
     by_name = {s["sample"]: s for s in samples}
     assert by_name["GRCh38"]["haplotypes"] == ["0"]
     assert sorted(by_name["HG00673"]["haplotypes"]) == ["1", "2"]
+
+
+def _chain(n):
+    """n nodes on a path, each with one neighbour that only another haplotype uses."""
+    out = [f"S\t{i}\tA" for i in range(1, 2 * n + 1)]
+    out += [f"L\t{i}\t+\t{i + 1}\t+\t0M" for i in range(1, n)] + [f"L\t{i}\t+\t{n + i}\t+\t0M" for i in range(1, n + 1)]
+    return "\n".join(out + ["P\tGRCh38#0#chr21\t" + ",".join(f"{i}+" for i in range(1, n + 1)) + "\t*"]) + "\n"
+
+
+def test_cap_keeps_the_path_and_is_the_same_every_time(monkeypatch):
+    monkeypatch.setattr(bwd, "WEB_GRAPH_MAX_NODES", 60)
+    out = bwd._extract_sample_graph(GfaGraph.parse(_chain(50)), "GRCh38", "0", "baseline")
+    assert [n["id"] for n in out["nodes"]] == [str(i) for i in range(1, 61)]
+    assert out["truncated"] and len(out["path"]["steps"]) == 50
+
+
+def test_demo_graphs_are_not_called_real(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    for where, mode in (("work/demo", "synthetic"), ("results/baseline", "real_baseline_pending_stitch")):
+        os.makedirs(where)
+        open(os.path.join(where, "baseline.gfa"), "w").write(LINEAR_GFA)
+        bwd.main()
+        assert json.load(open("results/web/manifest.json"))["run"]["data_mode"] == mode
+
+
+def test_stitched_graph_without_a_baseline(tmp_path):
+    p = tmp_path / "m.gfa"
+    p.write_text(LINEAR_GFA)
+    assert bwd._stitch_status({"stitched": str(p)}, {"stitched": {"edges": 5000}}) == "IMPLEMENTED"

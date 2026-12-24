@@ -122,8 +122,8 @@ def bubble_spans(path, start):
 
 
 def diploid(chrom, start, h1, h2):
-    """VCF lines of two sets of variants. Unlike realistic.diploid_records it keeps two variants of one haplotype that share
-    position and REF, such as a changed base and an insertion behind it."""
+    """VCF lines of two sets of variants. Two variants of one haplotype can share position and REF, such as a changed base and
+    an insertion behind it; both are kept."""
     lines = []
     for p, ref in sorted({r[:2] for r in h1 | h2}):
         a, b = ({r[2] for r in h if r[:2] == (p, ref)} for h in (h1, h2))

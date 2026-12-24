@@ -54,7 +54,7 @@ git -C "$CALLER" checkout -q "$PIN"
 test "$(git -C "$CALLER" rev-parse HEAD)" = "$PIN"
 grep -q "Apache License" "$CALLER/LICENSE.txt"
 [ -f "$WORK/py.ok" ] || { python3 -m pip install -q --only-binary=:all: --target "$WORK/py" ${PACKAGES-numpy==1.26.4 scipy==1.11.4 \
-  pandas==2.1.4 statsmodels==0.14.1 pysam==0.22.1 pytest==8.3.4} && touch "$WORK/py.ok"; }
+  pandas==2.1.4 statsmodels==0.14.1 pysam==0.22.1 pytest==8.3.4}; touch "$WORK/py.ok"; }
 export PYTHONPATH=$WORK/py
 
 (cd "$CALLER" && python3 -m pytest -q caller depth_calling) > "$WORK/unit_tests.txt" 2>&1 || true   # reported, not fatal

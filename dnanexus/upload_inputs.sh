@@ -13,6 +13,15 @@ if [ -z "$PROJECT_ID" ]; then
     exit 1
 fi
 echo "Project: $PROJECT_ID"
+
+FAILED=0
+put() {   # put FILE FOLDER: upload, and remember a failure
+    if dx upload "$1" --destination "$2" --brief; then
+        echo "  UPLOADED: $2$(basename "$1")"
+    else
+        echo "  FAILED: $1" >&2; FAILED=$((FAILED + 1))
+    fi
+}
 echo ""
 
 # 1. HPRC assemblies (.fa.gz — the native HPRC format)
@@ -25,8 +34,7 @@ if ls work/downloads/*.fa.gz 2>/dev/null; then
         if [ -n "$EXISTING" ]; then
             echo "  EXISTS: /data/hprc/$NAME (skipping upload)"
         else
-            dx upload "$GZ" --destination /data/hprc/ --brief 2>/dev/null || true
-            echo "  UPLOADED: /data/hprc/$NAME"
+            put "$GZ" /data/hprc/
         fi
     done
     echo "  -> /data/hprc/"
@@ -38,8 +46,7 @@ echo ""
 # 2. HPRC manifest
 if [ -f "work/manifests/hprc_selected.csv" ]; then
     echo "Uploading HPRC manifest..."
-    dx upload work/manifests/hprc_selected.csv --destination /data/hprc/ --brief 2>/dev/null || true
-    echo "  -> /data/hprc/hprc_selected.csv"
+    put work/manifests/hprc_selected.csv /data/hprc/
 else
     echo "  SKIP: manifest not found"
 fi
@@ -52,8 +59,7 @@ if [ -f "work/reference/GRCh38_chr21.fa" ]; then
     if [ -n "$EXISTING" ]; then
         echo "  EXISTS: /data/reference/GRCh38_chr21.fa (skipping upload)"
     else
-        dx upload work/reference/GRCh38_chr21.fa --destination /data/reference/ --brief 2>/dev/null || true
-        echo "  UPLOADED: /data/reference/"
+        put work/reference/GRCh38_chr21.fa /data/reference/
     fi
 else
     echo "  SKIP: GRCh38_chr21.fa not found"
@@ -62,9 +68,9 @@ echo ""
 
 # 4. Config
 echo "Uploading pipeline config..."
-dx upload config/pipeline.yaml --destination /data/ --brief 2>/dev/null || true
-dx upload config/samples.yaml --destination /data/ --brief 2>/dev/null || true
-echo "  -> /data/"
+put config/pipeline.yaml /data/
+put config/samples.yaml /data/
 echo ""
 
+[ "$FAILED" -eq 0 ] || { echo "FATAL: $FAILED uploads failed" >&2; exit 1; }
 echo "=== Upload Complete ==="

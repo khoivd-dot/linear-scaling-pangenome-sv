@@ -16,7 +16,7 @@ Graph edit distance counts node-boundary edits (pancat) and is not a measure of 
 
 **Table 3. The 31 Mb chr21 long arm (chr21:15-46 Mb), one build per layout, `-p 90`.**
 
-| Layout | CPU (h) | Longest job (min) | Peak memory of largest job (GB) | CPU-s per Mb per haplotype | Truth F1 (HG00673, HG00733) | HG002 vs GIAB Q100 F1 (hap1 / hap2) | Seams passed |
+| Layout | CPU (h) | Longest job (min) | Peak memory of largest job (GB) | CPU-s per Mb per haplotype | Truth F1 (HG00673, HG00733, HG002) | HG002 vs GIAB Q100 F1 (hap1 / hap2) | Seams passed |
 |---|---|---|---|---|---|---|---|
 | Monolithic, N = 6 | 2.75 | 48.8 | 12.05 | 53.2 | 0.976 | 0.980 / 0.980 | - |
 | hotspots1m (29 chunks), N = 6 | 2.88 | 3.4 | 0.97 | 55.7 | 0.976 | 0.980 / 0.980 | 28/28 |
@@ -63,7 +63,7 @@ Deconstruct calls filtered with `vcfbub -l 0 -a 10000`. Truth: assembly-derived 
 | 22q11.2, `-p 98 -k 311` | 0.826 vs 0.749 | -0.0020 [-0.0036, +0.0008] |
 | 17q21.31, `-p 98 -k 311` | 0.905 vs 0.852 | +0.0021 [-0.0009, +0.0055] |
 
-Path-walk build noise was measured once: two monolithic builds at 17q21.31 `-p 95 -k 79` differed by 0.0079 in median in-SD F1. The intervals resample haplotypes within one build pair and do not include build-to-build variation.
+Path-walk build noise was measured once: two monolithic builds at 17q21.31 `-p 95 -k 79` differed by 0.0079 in in-SD F1 per haplotype on average (mean absolute difference); the median paired difference, the measure used in this table, was 0.0028. The intervals resample haplotypes within one build pair and do not include build-to-build variation.
 
 **Table 6. HPRC release 2 released PGGB calls (`p98-k311`) against assembly-derived truth, HG00673, HG00733 and HG002 (E2, one scoring run).**
 

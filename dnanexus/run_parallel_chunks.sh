@@ -54,7 +54,9 @@ echo "  Expected chunks: $EXPECTED_CHUNKS"
 # === BUILD APPLET (capture APPLET_ID via --brief, not by rediscovering) ===
 APPLET_ID="${PGGB_APPLET_ID:-}"
 echo ""
-if [ -z "$APPLET_ID" ]; then
+if [ -z "$APPLET_ID" ] && [ "$DRY_RUN" = true ]; then
+    APPLET_ID="dry-run-applet"
+elif [ -z "$APPLET_ID" ]; then
     echo "  Building pggb_chunk applet..."
     cd "$(dirname "$0")/applets/pggb_chunk"
     APPLET_ID=$(dx build --destination /applets/pggb_chunk/ --brief 2>/dev/null || echo "")
@@ -93,6 +95,17 @@ while IFS=$'\t' read -r CID _ _ _ _ _ _ _ _; do
     echo ""
     echo "  Chunk $CID ..."
 
+    if [ "$DRY_RUN" = true ]; then
+        echo "    DRY RUN: would upload $CID.fa, launch job"
+        UPLOADED_COUNT=$((UPLOADED_COUNT + 1))
+        JOB_IDS+=("dry-run-$CID")
+        CHUNK_IDS+=("$CID")
+        continue
+    fi
+
+    # A graph of an earlier run must not pass for this run's result
+    [ ! -f "work/chunks/${CID}.gfa" ] || mv "work/chunks/${CID}.gfa" "work/chunks/${CID}.gfa.old"
+
     # Upload chunk FASTA — MUST succeed
     echo "    Uploading FASTA..."
     FASTA_FILE_ID=$(dx upload "$FA" --destination "$CHUNK_DIR/" --brief 2>/dev/null || echo "")
@@ -106,15 +119,6 @@ while IFS=$'\t' read -r CID _ _ _ _ _ _ _ _; do
     # Launch chunk job — MUST succeed
     echo "    Launching PGGB job..."
     PGGB_CONFIG_JSON=$(python3 scripts/gen_pggb_config.py)
-    
-    if [ "$DRY_RUN" = true ]; then
-        echo "    DRY RUN: would upload $CID.fa, launch job"
-        UPLOADED_COUNT=$((UPLOADED_COUNT + 1))
-        JOB_IDS+=("dry-run-$CID")
-        CHUNK_IDS+=("$CID")
-        continue
-    fi
-    
     JOB_ID=$(dx run "$APPLET_ID" \
         -i fasta="$FASTA_FILE_ID" \
         -i pggb_config_json="$PGGB_CONFIG_JSON" \
@@ -136,6 +140,11 @@ echo "=== Submitted $CHUNK_COUNT chunks, ${#JOB_IDS[@]} jobs, $UPLOADED_COUNT up
 if [ "${#JOB_IDS[@]}" -ne "$EXPECTED_CHUNKS" ] || [ "$UPLOADED_COUNT" -ne "$EXPECTED_CHUNKS" ]; then
     echo "FATAL: Expected $EXPECTED_CHUNKS jobs, got ${#JOB_IDS[@]} jobs, $UPLOADED_COUNT uploads"
     exit 1
+fi
+
+if [ "$DRY_RUN" = true ]; then
+    echo "DRY RUN complete: nothing was built, uploaded or launched."
+    exit 0
 fi
 
 # === WAIT FOR JOBS ===
@@ -173,7 +182,7 @@ try:
     outputs = d.get('output', {})
     if 'gfa' in outputs:
         f = outputs['gfa']
-        if isinstance(f, dict): print(f.get('$dnanexus_link', ''))
+        if isinstance(f, dict): print(f.get('\$dnanexus_link', ''))
         else: print(str(f))
 except: pass
 " 2>/dev/null || echo "")

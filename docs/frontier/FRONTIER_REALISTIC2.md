@@ -120,6 +120,7 @@ vcfeval genotype-match F1 inside GIAB v3.3 segdups, within each person's callabl
 - **Cost line.** "GitHub runners are free on this public repository" was wrong at the time of fixing: the repository was private.
 
 - **Note added on 23 December 2026, not part of the registration.** The path-walk panel shows GRCh38 where path-walk had not compared a haplotype. In duplications, 12.8% of the truth records lie where that happened for at least one panel haplotype. Scoring the saved calls without those stretches leaves path-walk ahead in 11 of 11 people. The verdict and every number above are unchanged. See [FRONTIER_GENE_ARMS.md](FRONTIER_GENE_ARMS.md#stretches-that-path-walk-did-not-compare-and-test-2).
+- **Correction of the scoring code, 24 December 2026.** `realistic.read_haploid` kept one truth record where a haplotype has two at the same position with the same REF (a changed base with an insertion right behind it). It now keeps both. Counted in the saved truth files, this lost 1 of 29,711 in-SD records, in HG02293; NA12878, whose margin is thin, lost none. One record cannot change a criterion, so nothing was rescored and the numbers above stand.
 
 ## What this does and does not show
 

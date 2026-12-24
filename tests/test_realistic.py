@@ -56,10 +56,19 @@ def test_partners_keep_other_chromosomes_overlapping_the_region(tmp_path):
 
 
 def test_diploid_records():
-    h1 = {(10, "A"): "G", (20, "C"): "T", (30, "G"): "A"}
-    h2 = {(10, "A"): "G", (20, "C"): "CA", (40, "T"): "C"}
+    h1 = {(10, "A"): {"G"}, (20, "C"): {"T"}, (30, "G"): {"A"}}
+    h2 = {(10, "A"): {"G"}, (20, "C"): {"CA"}, (40, "T"): {"C"}}
     assert realistic.diploid_records(h1, h2) == [(10, "A", ["G"], "1|1"), (20, "C", ["T", "CA"], "1|2"),
                                                 (30, "G", ["A"], "1|0"), (40, "T", ["C"], "0|1")]
+
+
+def test_two_changes_of_one_haplotype_at_one_base_are_both_kept(tmp_path):
+    """C>T with GGG inserted right behind it: tier3/truth_calls.py writes two records with the same position and REF."""
+    vcf = tmp_path / "h1.vcf"
+    vcf.write_text("#CHROM\n" + "".join(f"c\t10\t.\tC\t{alt}\t60\tPASS\t.\tGT\t1\n" for alt in ("T", "CGGG")))
+    h1 = realistic.read_haploid(vcf)
+    assert realistic.diploid_records(h1, {}) == [(10, "C", ["CGGG"], "1|0"), (10, "C", ["T"], "1|0")]
+    assert realistic.diploid_records(h1, {(10, "C"): {"T"}}) == [(10, "C", ["T"], "1|1"), (10, "C", ["CGGG"], "1|0")]
 
 
 def test_parse_vcfeval_summary_takes_the_none_row():

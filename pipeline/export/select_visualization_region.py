@@ -168,7 +168,7 @@ def main():
     args = ap.parse_args()
 
     result = select_region(args.gfa, args.window_bp, args.step_bp)
-    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    os.makedirs(os.path.dirname(args.out) or ".", exist_ok=True)
     with open(args.out, "w") as f:
         json.dump(result, f, indent=2)
     print(json.dumps(result, indent=2))

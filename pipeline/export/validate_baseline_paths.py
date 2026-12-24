@@ -22,6 +22,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", ".."))
 from pipeline.merge.gfa import GfaGraph, parse_pansn
+from pipeline.merge.merge_graphs import walks_as_paths
 
 TARGET_LEN = 1_000_000
 TOLERANCE = 2_000_000  # allow up to 2 Mb for real biological variation
@@ -34,7 +35,7 @@ FULL_CONTIG_THRESHOLD = None  # disabled — use spelled length only
 
 
 def analyze(gfa_path):
-    g = GfaGraph.parse_file(gfa_path)
+    g = walks_as_paths(GfaGraph.parse_file(gfa_path))
     rows = []
     for pn in sorted(g.paths.keys()):
         s, h, contig, start, end, chunk = parse_pansn(pn)
@@ -69,7 +70,9 @@ def analyze(gfa_path):
         r["spelled_sequence_bp"] <= TOLERANCE for r in rows
     )
 
-    if any_full_contig:
+    if not any(r["spelled_sequence_bp"] for r in rows):
+        status = "NO_PATHS"
+    elif any_full_contig:
         status = "INVALID_FOR_1MB_BENCHMARK"
     elif lengths_plausible:
         status = "VALID_1MB_BENCHMARK"
@@ -88,6 +91,7 @@ def analyze(gfa_path):
             "contigs, not the intended 1 Mb chr21:20,000,000-21,000,000 slice. "
             "Its timing must NOT be used as the official 1 Mb baseline."
             if any_full_contig
+            else "The graph has no path with sequence, so nothing was checked." if status == "NO_PATHS"
             else "All paths appear to be within the 1 Mb target."
         ),
     }

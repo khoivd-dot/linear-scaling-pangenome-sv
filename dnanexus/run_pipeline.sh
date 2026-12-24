@@ -40,7 +40,7 @@ for F in HG00673_mat_hprc_r2_v1.0.1.fa.gz HG00673_pat_hprc_r2_v1.0.1.fa.gz \
 done
 if [ "$MISSING" -gt 0 ]; then
     python3 scripts/download_hprc.py --execute || true
-    bash dnanexus/upload_inputs.sh
+    bash dnanexus/upload_inputs.sh || echo "  WARNING: some uploads failed; this run goes on with the local files"
 else
     echo "  All 4 present. No download needed."
 fi
@@ -90,6 +90,8 @@ fi
 echo "[5/9] Baseline PGGB graph (DNAnexus applet)"
 BASELINE_GFA="results/baseline/baseline.gfa"
 mkdir -p results/baseline
+# A baseline of an earlier run must not pass for this run's result
+for f in "$BASELINE_GFA" results/baseline/run_metadata.json; do [ ! -f "$f" ] || mv "$f" "$f.old"; done
 if [ -n "${DX_PROJECT_ID:-${DX_PROJECT_CONTEXT_ID:-}}" ]; then
     echo "  Building pggb_baseline applet..."
     BASELINE_APPLET=$(cd dnanexus/applets/pggb_baseline && dx build --destination /applets/pggb_baseline/ --brief 2>/dev/null || echo "")
@@ -178,7 +180,7 @@ echo "  baseline: PASS"
 echo "  chunks: PASS"
 echo "  parallel_execution: PASS"
 if [ -f "results/merge/boundary_report.tsv" ]; then
-    BR_PASS=$(grep -c $'\tPASS$' "results/merge/boundary_report.tsv" 2>/dev/null || echo 0)
+    BR_PASS=$(awk -F'\t' 'NR==1 { for (i=1; i<=NF; i++) if ($i=="status") c=i; next } c && $c=="PASS" { n++ } END { print n+0 }' "results/merge/boundary_report.tsv")
     BR_TOTAL=$(tail -n +2 "results/merge/boundary_report.tsv" 2>/dev/null | wc -l | tr -d ' ')
     echo "  stitch: IMPLEMENTED (boundaries $BR_PASS/$BR_TOTAL PASS)"
 else
