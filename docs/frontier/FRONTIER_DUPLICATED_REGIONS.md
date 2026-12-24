@@ -1,6 +1,6 @@
 # Duplicated regions: which ones can short reads test?
 
-Status: **draft of 24 December 2026. The screen's rule was merged before the screen ran. The study it prepares needs Khoa's choice first.**
+Status: **draft of 24 December 2026. Khoa chose this direction that day (01:12 UTC). The screen's rule was merged before the screen ran. No graph has been built and nobody's reads have been opened for it. The design with its cost goes to Khoa before the main run.**
 
 At SMN neither short nor long reads leave the graph export anything to win ([why](FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count)). At 22q11.2 path-walk was ahead inside duplications in all 11 people of [Test 2](FRONTIER_REALISTIC2.md). That is one region. A claim about duplicated regions in general needs several, named before anyone's result is seen. This page picks candidates with the public reference genome alone, for a few cents. SMN showed why that comes first: the genes had no word that tells them apart, and we found out only after building the graphs.
 
@@ -23,7 +23,7 @@ Code: [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/).
 
 ## What the study would ask
 
-Does a panel written by path-walk genotype duplicated regions better than the standard export, from ordinary 30x short reads? The parts below are a sketch. They become a design with a cost once Khoa has chosen this direction and the screen has run.
+Does a panel written by path-walk genotype duplicated regions better than the standard export, from ordinary 30x short reads? The parts below are a sketch. They become a design with a cost after the checks below on development people.
 
 | Part | Sketch |
 |---|---|
@@ -42,6 +42,41 @@ HPRC's terms for using Release 3 have to be read before anything is published. T
 
 ## Result of the screen
 
-**First run, 24 December 2026: the check was not complete.** 22q11.2 passed (24%) and both SMN genes failed (3%), as expected. *CYP2D6* had no share at all, because its copies are shorter than 10 kb and the list holds only longer ones. That was a mistake in the rule, not a finding about the gene. By the rule no region may be chosen from this run.
+**226 of 273 regions pass.** Together they hold 87 of the 113 million duplicated bases. All four places with a known answer came out as expected: 22q11.2 has a readable share of 24%, *CYP2D6* 62%, *SMN1* and *SMN2* 3%. All regions with their genes are in [`region_screen.json`](../results/region_screen.json).
 
-**Correction, made after seeing that run:** *CYP2D6* is measured on GIAB's list of all segmental duplications. The cutoff, the region list and the other three places stay as they were.
+| Readable share | Regions | Duplicated bases |
+|---|---|---|
+| under 20%, fail | 47 | 26.5 million |
+| 20 to 40% | 55 | 33.7 million |
+| 40 to 60% | 71 | 22.4 million |
+| 60% or more | 100 | 30.5 million |
+
+**The cutoff rules out places like SMN. It does not show that everything below it is hopeless.** Test 2's region was measured as one piece of 2.9 Mb. The screen also splits it, and its two largest duplicated blocks then have 17% and 10%, so they would fail alone. Path-walk's lead in Test 2 came from the whole. I keep the cutoff, because changing it now would mean choosing it after the result.
+
+### Two corrections after the first run
+
+1. ***CYP2D6* had no share at all.** Its copies are shorter than 10 kb and the list holds only longer ones. It is now measured on GIAB's list of all segmental duplications. The cutoff, the region list and the other three places did not change.
+2. **The second run counted readable bases from outside the list of long duplications.** Some shares rose, one to 103%, which gave the mistake away. The program now counts only bases inside the list it divides by, and a test covers it. The shares are those of the first run again.
+
+## The draw
+
+A result for duplicated regions in general needs regions that nobody picked because they looked promising. They are therefore drawn. A region can be drawn if it passes, is at most 1.5 Mb long and has a protein-coding gene that is at least half duplicated. 22q11.2 and 17q21.31 are left out, because the project has worked on them. This leaves 35, 44 and 63 regions in the three groups. They are put in a random order with seed 42, the project's usual one, and no other seed was tried. The first of each group is for development, and the next three are for the main test. A region that fails the next check is replaced by the next one of its group.
+
+| Group | Region (GRCh38) | Length | Readable | Genes that are at least half duplicated |
+|---|---|---|---|---|
+| 20 to 40% | chr15:43558938-43749512 | 190 kb | 31% | *CATSPER2*, *CKMT1A*, *CKMT1B*, *PPIP5K1*, *STRC* |
+| 20 to 40% | chr16:18073544-18931063 | 857 kb | 25% | *NOMO2*, *NPIPA8*, *NPIPA9*, *SMG1* |
+| 20 to 40% | chr14:18862645-19987693 | 1125 kb | 28% | *OR11H2*, *OR4K15*, *OR4M1*, *OR4N2*, *OR4Q3* and others |
+| 20 to 40% | chr18:10028-131692 | 121 kb | 38% | *TUBB8B* |
+| 40 to 60% | chr16:20411068-20607534 | 196 kb | 56% | *ACSM2A*, *ACSM2B*, *ACSM5* |
+| 40 to 60% | chr12:31042402-31201044 | 158 kb | 59% | *DDX11* |
+| 40 to 60% | chr16:29035180-29638675 | 603 kb | 42% | *BOLA2*, *BOLA2-SMG1P6*, *NPIPB11*, *NPIPB12*, *SLX1B* and others |
+| 40 to 60% | chr2:113283971-113672162 | 388 kb | 49% | *FOXD4L1*, *RABL2A*, *ZNG1B* |
+| 60% or more | chr22:23306926-23644932 | 338 kb | 83% | *DRICH1*, *IGLL1* |
+| 60% or more | chr16:87856140-88277048 | 420 kb | 76% | *CA5A* |
+| 60% or more | chr3:129999066-130212775 | 213 kb | 62% | *ALG1L2* |
+| 60% or more | chr1:202368480-202646058 | 277 kb | 80% | *PPP1R12B* |
+
+The draw was written after the shares were known and before any graph, assembly or read of these regions was looked at.
+
+**Next check, on the graph panel's own people (Release 2 assemblies):** both haplotypes cross the region without a gap in enough people to build a graph, and the readable share stays at 20% or more when the words are counted over their assembled copies.
