@@ -90,7 +90,6 @@ A known weakness: all task threads share one project folder, so the separation b
 | Someone independent to hold the evaluation labels | Khoa | A person or service outside this project |
 | Permission and specimen identity of the candidates | B01, Khoa | Review of the data terms |
 | The question itself | Khoa | The choice after the SMN marker count |
-| Repeat of the 22q11.2 calibration with the matching rule of 23 December | B06, B00 | Running |
 | Margins, limits and minimum families ([table](FRONTIER_GENE_DECISIONS.csv), all blank) | B06, approved by Khoa | More development families than the pilot has |
 | Cost ceiling for the final run | Khoa | Cost measured in the pilot |
 

@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-24, 00:15 UTC: every job is done except 21 and 26, which are running, and the SMN parts of 12 and 13. Those stopped before any SMN read was scored, because the readout cannot name the gene there (jobs 23 and 25). Khoa has been asked how the SMN question should go on. Everything so far comes to about $6 by estimate; the bill has not been checked.
+State on 2026-12-24, 00:30 UTC: every job is done except 21, which is running, and the SMN parts of 12 and 13. Those stopped before any SMN read was scored, because the readout cannot name the gene there (jobs 23 and 25). Khoa has been asked how the SMN question should go on. Everything so far comes to about $6 by estimate; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -122,7 +122,7 @@ State on 2026-12-24, 00:15 UTC: every job is done except 21 and 26, which are ru
 | 23 | B07: name the SMN panel copies by the reference's rule and count what then marks each gene (`locus_pilot.sh panels`), with one CYP2D6 readout repeated | The counts exist before any SMN read is scored, and the repeated rows are identical. Done: they are, and in B, C and D nothing marks either gene |
 | 24 | B07: arm A's side version with its large site split into records (`arm_a_deletions.py`) | At most 5% of the real gene copies are lost on both builds. Done: 2 of 71 on each |
 | 25 | B07: the count of job 23 made from the assemblies themselves | It shows whether the genes or the exports are the cause. Done: the genes |
-| 26 | B06: repeat the calibration of job 2 with the matching rule added after the CYP2D6 pilot | The chosen settings stay the same, or the change is recorded before the registration |
+| 26 | B06: repeat the calibration of job 2 with the matching rule added after the CYP2D6 pilot | The chosen settings stay the same, or the change is recorded before the registration. Done: they stay the same ([details](FRONTIER_GENE_SCORING.md#fifth-result-the-changed-matching-rule-on-22q112-2026-12-24)) |
 
 #### Results of the first jobs
 
