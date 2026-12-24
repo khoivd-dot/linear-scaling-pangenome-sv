@@ -24,10 +24,11 @@ A research codebase. It builds PGGB pangenome graphs in parallel chunks, stitche
 
 ```bash
 pip install pyyaml pytest              # minimum for the test suite
-python3 -m pytest -q                   # 693 tests, about a minute; pysam, mappy, samtools and minimap2 enable optional ones
+python3 -m pytest -q                   # 700 tests, about a minute; pysam, mappy, samtools and minimap2 enable optional ones
 make demo                              # synthetic end-to-end run, no external data
 python3 scripts/build_site_results.py  # rebuild web/public/data/results.json after adding results
-python3 scripts/make_readme_figures.py # rebuild docs/figures/ (README Figures 1-2)
+python3 scripts/make_readme_figures.py # rebuild docs/figures/ (README Figures 1-4)
+python3 scripts/readme_glance.py       # rewrite the results table in the README
 python3 scripts/make_paper_figures.py  # rebuild docs/paper/figures/
 ```
 
@@ -36,7 +37,7 @@ Anything over about 10 minutes (PGGB builds, truth scoring, PanGenie) runs on Gi
 ## Rules
 
 1. **Numbers come from files.** Every figure, table and README number must trace to a committed result file. Compute numbers in code; do not retype them. If you add a result, regenerate the site data and figures and run the tests (`tests/test_site_results.py` fails on stale site data).
-2. **Update the README in the same change.** Test count (badge, Quick start, Current state), the findings tables, the experiment table, the repo map and Configuration must match the code.
+2. **Update the README in the same change.** Pull requests of the gene benchmark are an exception: README.md is updated after they are merged, unless they change a result file that its table reads. `tests/test_readme.py` then fails until `python3 scripts/readme_glance.py` has been run. For everything else: Test count (badge, Quick start, Current state), the findings tables, the experiment table, the repo map and Configuration must match the code.
 3. **Pre-registered tests stay frozen.** `docs/frontier/FRONTIER_REALISTIC*.md` and `docs/frontier/FRONTIER_E3.md` fix their rules before the run. After the freeze, add a Deviations section; never edit rules or thresholds to fit a result.
 4. **Replicate before claiming.** Two monolithic PGGB builds of the same input differed by up to 9 nodes and 47 bp in earlier, smaller builds and by 205 nodes and 3.2 kb at 100 haplotypes (E6), so a single-run difference of that size is noise.
 5. **Check defaults in code.** Before writing "X's default", read the pinned tool's source or help. PGGB sets no default `vcfbub -a`. Score with `-a 10000`: Tier 3 found that `-a 100000` drops nested sites in collapsed duplications.
