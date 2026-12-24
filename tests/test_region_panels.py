@@ -71,11 +71,12 @@ def test_the_seqfile_starts_with_grch38_and_refuses_a_split_haplotype(tmp_path):
 def test_the_summary_names_panels_and_nobody(tmp_path):
     (tmp_path / "steps.tsv").write_text("graph_pggb\t58\t103\t381\n")
     (tmp_path / "panel_mc.json").write_text(json.dumps({"records": 3, "samples": ["S1"]}))
-    arms = lambda *x: json.dumps({"totals": {"haplotypes": 2}, "arms": {k: {"status": {"verified": 1}} for k in x}})
+    arms = lambda *x: json.dumps({"totals": {"segments_source_differs": 4}, "arms": {k: {"segments": {"matches_source": 3}} for k in x}})
     (tmp_path / "reconstruct.json").write_text(arms("A", "B", "C", "D"))
     (tmp_path / "reconstruct_keep.json").write_text(arms("A"))
-    rp.summary(str(tmp_path), str(tmp_path / "s.json"))
-    got = json.loads((tmp_path / "s.json").read_text())
+    rp.main(["collect", str(tmp_path / "s.json"), str(tmp_path)])
+    got = json.loads((tmp_path / "s.json").read_text())[tmp_path.name]
     assert got["steps"] == {"graph_pggb": {"seconds": 58, "cpu_seconds": 103, "peak_memory_mb": 381}}
     assert set(got["panels"]) == {"standard", "standard_keep", "pathwalk", "pathwalk_exact", "mc"}
+    assert got["panels"]["mc"]["changed_pieces"] == {"all": 4, "recovered": 3}
     assert "S1" not in json.dumps(got)

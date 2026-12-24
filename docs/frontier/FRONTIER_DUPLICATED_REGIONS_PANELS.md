@@ -1,6 +1,6 @@
 # Duplicated regions: the four panels
 
-Status: **rules written on 24 December 2026, before any assembly was opened at these regions. Step 1 ran the same day ([result](#result-of-step-1)). The panels have not been built yet.** This page belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md), which is [scored](FRONTIER_DUPLICATED_REGIONS_SCORING.md) under rules of its own. It covers two things: which of the drawn regions the panel people's assemblies can carry, and how the four panels that PanGenie reads are made.
+Status: **rules written on 24 December 2026, before any assembly was opened at these regions. Both steps ran the same day: [which regions the assemblies cross](#result-of-step-1), and [the panels of the three development regions](#result-the-three-development-regions). No reads have been opened.** This page belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md), which is [scored](FRONTIER_DUPLICATED_REGIONS_SCORING.md) under rules of its own. It covers two things: which of the drawn regions the panel people's assemblies can carry, and how the four panels that PanGenie reads are made.
 
 The panel people are the 20 donors of [Test 2](FRONTIER_REALISTIC2.md), 40 haplotypes from HPRC Release 2 ([list](../../pipeline/benchmark/tier4/haps_heldout.tsv)). No Release 3 assembly is opened. No reads are used here.
 
@@ -54,6 +54,51 @@ The check took 43 minutes on 4 processors with 32 GB for all 40 assemblies.
 - **Every panel is checked against the assemblies** it came from: the records are put back into GRCh38, and the result is compared with each haplotype (`arms.py reconstruct`).
 
 Then the script runs on the three development regions. Seconds, processor seconds and the highest memory of every step are recorded, because the cost estimate for Khoa needs them. The development regions may change the settings above. Any change is written here before the other regions are built.
+
+## Result: the three development regions
+
+**HPRC's route is the panel to beat.** It keeps the assemblies' own sequence better than path-walk with its defaults in all three regions, and much better than our standard export. The numbers say how faithful each panel is. They do not say how well PanGenie genotypes with it, because no reads have been opened.
+
+All 40 haplotypes are in every panel. Each haplotype was cut into pieces of about 25 bases and compared with what the panel says about it. The table counts only pieces in which the assembly differs from GRCh38, and gives the share that the panel spells exactly as the assembly does.
+
+| Panel | chr15:43.6 Mb | chr16:20.4 Mb | chr22:23.3 Mb |
+|---|---|---|---|
+| `standard` | 92.6% | 97.1% | 97.8% |
+| `standard_keep` | 92.4% | 97.2% | 98.2% |
+| `pathwalk` | 97.5% | 98.2% | 99.2% |
+| `mc` | 98.8% | 100% | 100% |
+| `pathwalk_exact` | 100% | 100% | 100% |
+| Changed pieces | 5,929 | 11,851 | 28,630 |
+
+`standard_keep` rests on slightly different pieces (5,942, 11,768 and 28,687), because its larger sites leave other places to compare. "100%" for `mc` on chr22 is 28,628 of 28,630.
+
+- **The 10 kb limit hardly matters here.** Taking it away changes the standard export by at most 0.4 points. At *SMN* it was the main cause of loss.
+- **What the standard export loses is mostly genotypes set to missing**, not wrong sequence.
+- **Path-walk's own losses are its two known record faults.** The converter had to skip 178 to 269 of its overlapping calls in each region. `--exact` repairs both faults and loses nothing.
+
+**What follows for the main test:**
+
+1. **A win over `standard` alone would prove little.** The comparison that counts is path-walk against `mc`. `mc` misses at most 1.2% of the changed pieces, so I do not expect a gain over it as large as Test 2's 5.9 points over the standard export. Only reads can show whether there is one.
+2. **I propose `--exact` as the path-walk arm of the main test.** It is not decided by this page. Both versions are built, so the development people's reads can compare them, and the choice has to be written down before any other region is built. Test 2 used the defaults, and its result stands as it is.
+
+All numbers: [`region_panels_development.json`](../results/region_panels_development.json).
+
+### Time, memory and cost
+
+Measured one region at a time on a machine with 4 processors and 32 GB:
+
+| Step | chr15 (281 kb) | chr16 (286 kb) | chr22 (505 kb) |
+|---|---|---|---|
+| PGGB graph | 251 s | 261 s | 468 s |
+| Minigraph-Cactus graph and VCF | 149 s | 153 s | 158 s |
+| `standard_keep`, mostly vcfwave | 4 s | 42 s | 358 s |
+| Everything else together | 21 s | 18 s | 39 s |
+| Whole region | 425 s | 474 s | 1,023 s |
+| Most memory added by a step | 0.7 GB | 1.4 GB | 2.5 GB |
+
+Lengths include the ends. Together with its setup the machine ran for 36 minutes.
+
+**The other 34 regions should cost about $3 to $5 to build, an estimate.** They hold 18.5 Mb. PGGB took about 3,000 to 3,300 processor seconds per Mb here, and 7,600 for Test 2's one region of 2.9 Mb, so 17 to 39 processor hours. With the other steps, and with processors that are not always busy, that is about 40 to 70 processor hours at $0.07, or 5 to 9 hours on 8 processors. The least certain step is `standard_keep`: vcfwave's time grows with the size of a site and not only of the region, and three of the regions are longer than 1 Mb. The script for the other regions has to give it a time limit and go on without this panel where the limit is reached. The present one would stop.
 
 ## Running it
 
