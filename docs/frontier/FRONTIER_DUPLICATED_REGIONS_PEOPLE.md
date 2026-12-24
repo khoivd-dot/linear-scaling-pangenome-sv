@@ -1,0 +1,44 @@
+# Duplicated regions: who can be a new test person? (B01)
+
+Status: **count of 24 December 2026, from file names, file sizes and ID lists.** No Release 3 assembly was opened, in the target regions or elsewhere. The design they are for is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). Counts: [`release3_people.json`](../results/gene_benchmark/release3_people.json).
+
+**137 people from 134 families can take part. The plan needs about 50.**
+
+| Step | People left |
+|---|---|
+| Two assembled haplotypes in HPRC's Release 3 folder (Verkko 2.3.2) | 354 |
+| Not in Release 2, neither its assemblies nor its nanopore or HiFi reads | 154 |
+| 1000 Genomes 30x short reads | 145 |
+| No known relative in Release 2, or among people this project has used | **137** |
+
+57 are of African, 25 of East Asian, 25 of South Asian, 23 of European and 7 of American ancestry, by the 1000 Genomes groups. The earlier number of 145 people outside Release 2 came from the corrected reads. That it equals the third row is chance.
+
+"Relative" means anyone linked through a published pedigree or listed as related by the 1000 Genomes Project, to the third degree where that is given. Families are joined through people outside the lists too. Relatives nobody has reported cannot be found this way. "Used" means any ID that occurs in the repository, plus the list of people named in the project's earlier work.
+
+## Which tools have seen them?
+
+| Tool | What it brings along | How many of the 137 are in it |
+|---|---|---|
+| ctyper ([paper](https://doi.org/10.1038/s41588-025-02346-4)) | A finished database of gene copies: HPRC Release 1 (92 haplotypes), the Chinese Pangenome Consortium (114), HGSVC (18), two complete genomes, GRCh38 and CHM13 | None. None of the 137 is among HPRC's first-year assemblies or in HGSVC's tables, and the Chinese consortium sequenced its own volunteers |
+| Locityper ([paper](https://doi.org/10.1038/s41588-025-02362-4)) | No fixed database. The user gives the haplotypes; the paper used HPRC Release 1 | None, if it gets our own panel |
+| SDrecall ([paper](https://doi.org/10.1186/s13059-025-03928-5)) | Nothing from a cohort, except an optional list of common variants from the authors' own 498 control samples. Tested on HG002 to HG007 | None |
+| Parascopy ([paper](https://doi.org/10.1038/s41467-022-30930-3)) | Ready parameters from the 2,504 unrelated people of the 1000 Genomes Project, for 167 regions | **135** |
+| PanGenie | The panel we give it | None |
+
+The papers were found through PubMed. The ctyper row relies on the paper and the names of its [published files](https://zenodo.org/records/16340156); the database was not opened.
+
+**What follows for the comparison:**
+
+1. **ctyper and our arms do not start with the same panel.** Its database holds the Release 1 people and the Chinese assemblies, ours the Release 2 people. A difference then mixes method and panel. ctyper can be given another database with its companion tool, which would have to be tested on development people. Otherwise the result has to be labelled "as published".
+2. **Parascopy needs its own parameters.** Its ready ones were fitted to the short reads of almost all test people. No correct answers went into them, so this is a mild leak, but it is avoidable: fit them on 1000 Genomes people outside the test. Its paper needs many samples for this, which adds reading cost.
+3. **The tools' authors have already published results for these people.** ctyper was run on the 2,504 (135 of the 137) and Locityper on all 3,202 (all 137). These results may not be looked at before the rules are fixed.
+4. **For some genes measured copy numbers are public**, collected in Parascopy's Table 1. Two of them lie in the drawn regions: *HYDIN* (2 of the 137) and *FCGR3A/B* (5). That is too few for a result, but useful as an independent check.
+
+## Still open
+
+- **How good the new assemblies are.** HPRC's files with HMM-Flagger's list of doubtful stretches exist for 44 of the 137 so far. Without such a list a person needs another check of the target regions.
+- **Whether both haplotypes cross each region.** This can only be seen by opening the assemblies, so it comes after the rules are fixed.
+- **Choosing the 50.** I suggest one person per family, in the order of a keyed digest, replaced by the next one if a region is not whole. The list of the 137 stays with the custodian.
+- **HPRC's terms of use for Release 3**, which cannot be opened from here.
+
+Code: [`release3_people.py`](../../pipeline/benchmark/frontier/gene_benchmark/release3_people.py).

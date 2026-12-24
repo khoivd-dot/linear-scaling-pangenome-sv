@@ -1,0 +1,35 @@
+{
+ "date": "2026-12-24",
+ "what": "People of HPRC Release 3 who can be new test people for short reads in duplicated regions. File names, file sizes and ID lists only; no Release 3 assembly was opened.",
+ "steps": {
+  "two assembled haplotypes in Release 3": 354,
+  "not in Release 2": 154,
+  "1000 Genomes 30x short reads": 145,
+  "no known relative in Release 2 or used before": 137
+ },
+ "families": 134,
+ "superpopulations": {
+  "AFR": 57,
+  "EAS": 25,
+  "SAS": 25,
+  "EUR": 23,
+  "AMR": 7
+ },
+ "with_hmm_flagger_files": 44,
+ "seen_by_tools": {
+  "ctyper_database": 0,
+  "locityper_published_panel": 0,
+  "sdrecall_benchmark": 0,
+  "parascopy_published_parameters": 135,
+  "parascopy_paper_table1_measured_copy_numbers": {
+   "SMN1/2": 74,
+   "AMY1": 13,
+   "APOBEC3A/B": 12,
+   "PMS2": 7,
+   "FCGR3A/B": 5,
+   "RHD/RHCE": 3,
+   "SRGAP2": 3,
+   "HYDIN": 2
+  }
+ }
+}
