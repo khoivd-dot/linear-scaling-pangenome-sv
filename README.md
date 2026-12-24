@@ -1,6 +1,6 @@
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-771%20passed%2C%2012%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-807%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -104,10 +104,11 @@ The pilot's August charts (single-point speed and accuracy, modelled scaling) ar
 
 ## Recent changes
 
-Covers every pull request merged up to #116 (2026-12-24, 14:53 UTC).
+Covers every pull request merged up to #119 (2026-12-24, 15:04 UTC).
 
 | Date | What changed | Pull requests |
 |---|---|---|
+| 24 Dec | Check of the whole codebase for bugs. No published accuracy number changes. The website's Compare tab was wrong (GRCh38 and HG00673's paternal copy share 73% of the graph pieces on their paths, not 99%), and so were a heading and a footnote in the paper's tables. The rest are faults that could have given a wrong result without an error | [#117](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/117), [#119](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/119) |
 | 24 Dec | Ten development people are genotyped with the five panels in the three development regions, and the cost is measured. No panel is scored yet: the check of the scoring route fails narrowly and has to be repaired first | [#116](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/116) |
 | 24 Dec | Locityper, another tool to compare on duplicated regions, can be run with this project's own panel at the genes there. Tested on invented sequence only; no result yet | [#114](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/114) |
 | 24 Dec | SMN with long reads: the steps ran on one development person. Reading all 33 candidates would take about 16 hours and $6 on one machine. Eight more development people come next | [#103](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/103), [#111](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/111) |
@@ -154,7 +155,7 @@ What to take from it:
 - **Check monolithic VCFs in duplicated regions.** When a reference path loops through collapsed paralogs, `vg deconstruct` can put hundreds of kb of variants under one short top-level bubble, and `vcfbub -l 0 -a 100000` (the filter this project first scored with; PGGB itself sets no `-a` default) drops them all. At `-p 98` the monolithic 22q11.2 VCF lost 86% of the truth calls. `pipeline/benchmark/tier3/path_revisits.py` shows the loops; scoring with `--bub "-l 0 -a 10000"` recovers the calls.
 - **Chunking pays off around 40 haplotypes.** At N = 40 three chunks use 0.98 to 1.04 times the monolithic CPU across two replicates, the longest chunk finishes in 39 to 42% of the monolithic wall time, and peak memory stays near 970 MB per chunk against 2.3 to 2.4 GB monolithic.
 - **Replicate everything.** The pinned PGGB image is not deterministic: two monolithic builds of the same input differed by up to 9 nodes and 47 bp in small builds, which is the size of most effects above, and by 205 nodes and 3.2 kb at 100 haplotypes ([E6](docs/frontier/FRONTIER_E6.md)).
-- **seqwish bug, fixed here.** The pinned PGGB build (commit 4225c6c) passes its default `-B 10M` to seqwish unparsed, and seqwish then falls back to 1 Mb batches without a message ([cause](docs/upstream/pggb-transclose-batch.md)), so any input sequence over about 1 Mb comes out under-collapsed (22q11.2: 12.3 Mb of node sequence instead of 4.3 Mb). `config/pipeline.yaml` now sets `transclose_batch: 100000000` and every runner passes it; set `PGGB_TRANSCLOSE_BATCH=pggb-default` to get the old behaviour. The 1 Mb chr21 results are not affected.
+- **seqwish bug, fixed here.** The pinned PGGB build (commit 4225c6c) passes its default `-B 10M` to seqwish unparsed, and seqwish then falls back to 1 Mb batches without a message ([cause](docs/upstream/pggb-transclose-batch.md)), so any input sequence over about 1 Mb comes out under-collapsed (22q11.2: 12.3 Mb of node sequence instead of 4.4 Mb). `config/pipeline.yaml` now sets `transclose_batch: 100000000` and every runner passes it; set `PGGB_TRANSCLOSE_BATCH=pggb-default` to get the old behaviour. The 1 Mb chr21 results are not affected.
 
 The paper draft (revised 2026-12-13, all tiers and frontier experiments) is [docs/paper/manuscript.md](docs/paper/manuscript.md), generated from `manuscript.src.md` by `python3 docs/paper/number_refs.py`. Every number in it comes from the ledger scripts in [docs/paper/ledger/](docs/paper/ledger/), which read the committed result files; [paper-ledger.md](docs/paper/paper-ledger.md) lists the open items and [verification-report.md](docs/paper/verification-report.md) says what is still missing before submission. The November draft and its five figures are kept in [docs/history/manuscript-2026-11-28.md](docs/history/manuscript-2026-11-28.md) and [docs/paper/figures/](docs/paper/figures/).
 
@@ -282,7 +283,8 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run the 783 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
+make test            # Run the 823 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
+# make demo replaces web/public/data; get the real data back with: git checkout web/public/data
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -290,15 +292,14 @@ To run the full pipeline on real HPRC data, see [DNAnexus](#dnanexus).
 
 ### Explore the real 1 Mb chr21 benchmark
 
-[web-lemon-zeta-40.vercel.app](https://web-lemon-zeta-40.vercel.app) shows the real HPRC baseline in five tabs:
+[web-lemon-zeta-40.vercel.app](https://web-lemon-zeta-40.vercel.app) shows the 1 Mb region in four tabs, below the results charts:
 
 | Tab | Content |
 |-----|---------|
 | Explore | Interactive Cytoscape graph with color-coded shared/unique DNA |
-| Results | 10,389 nodes, 14,185 edges |
-| Chunks | 3 overlapping 400 Kb chunks |
-| Compare | Compare any two people's DNA |
-| Speed | Measured build time, monolithic vs longest chunk, at 1, 10 and 31 Mb, with a cost table |
+| Compare | How much of the graph two people's paths share, counted over the whole paths |
+| Chunks | 3 chunks of 333 kb without overlap |
+| Graph numbers | Built in one go: 10,400 nodes, 14,201 edges. Stitched from the 3 chunks: 10,393 nodes, 14,190 edges |
 
 ## How it works
 
@@ -553,11 +554,11 @@ flowchart LR
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 783 pytest tests |
+| `tests/` | 823 pytest tests |
 
 ## Current state
 
-`python3 -m pytest -q` reports 771 passed, 12 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, one needs both, two need igzip and one needs rtg). Without pysam and mappy, 640 pass and 43 skip.
+`python3 -m pytest -q` reports 807 passed, 16 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, five need both, two need igzip and one needs rtg). Without pysam and mappy, 669 pass and 48 skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
@@ -568,7 +569,7 @@ flowchart LR
 | Merge (disjoint union) | ✅ | Namespace-safe concatenation, diagnostic only |
 | Overlap-aware stitch | ✅ | `overlap_aware_stitch()`; `make demo` EQUIVALENT, 5 components |
 | Synthetic demo | ✅ | `make demo` generates full vertical slice |
-| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters, E4 map and tests, E2b locus consistency, E6 edit-distance parsing, gene benchmark contracts, scoring, arms, long-read reach and cost ceiling, SMN from long reads, region screen, panels, genotypes, Locityper, gene table and scoring, README table and links |
+| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters, E4 map and tests, E2b locus consistency, E6 edit-distance parsing, gene benchmark contracts, scoring, arms, long-read reach and cost ceiling, SMN from long reads, region screen, panels, genotypes, Locityper, gene table and scoring, the local build, workflow and cloud scripts, README table and links |
 | Web explorer | ✅ Interactive | Cytoscape.js graph, sample/haplotype selector, inspector, 4 tabs, real JSON loading |
 | Web dataset export | ✅ | `pipeline/export/build_web_dataset.py`: GFA → bounded compact JSON (no sequences) |
 | Web JSON guard | ✅ | `guard_no_genomic()` blocks GFA/FASTA/VCF/BAM/CRAM; `WEB_MAX_FILE_MB` size guard |
