@@ -186,7 +186,7 @@ The three numbers are for 100, 20 and 5 kb of non-duplicated sequence beside the
 
 SMNCopyNumberCaller and Parascopy totals were made from the same 30x reads, so they are not independent. Single optical-map molecules cannot cross the 1.48 Mb block: their N50 was 262 kb in [a study of 154 people](https://pmc.ncbi.nlm.nih.gov/articles/PMC6399254/).
 
-The two large sources share no reads with the arms. They do share the cell lines, so a copy gained or lost in culture would go unnoticed. In people whose assembly was phased with Hi-C, the Omni-C reads did the phasing, so those people have to use the low-coverage genomes. No final candidate has both a parent-phased assembly and a low-coverage genome. Whether Omni-C depth can count gene copies has not been shown in any source found so far. Its even coverage is the manufacturer's claim.
+The two large sources share no reads with the arms. They do share the cell lines, so a copy gained or lost in culture would go unnoticed. In people whose assembly was phased with Hi-C, the Omni-C reads did the phasing, so those people have to use the low-coverage genomes. No final candidate has both a parent-phased assembly and a low-coverage genome. Before the test below, no source was found that shows gene copies can be counted from Omni-C depth.
 
 ### The test on development people
 
@@ -219,6 +219,27 @@ A source that passes at a locus may give the copy total of the final people ther
 The correction is one number for each source and locus: the median of raw total divided by assembly copies over the development people. In the test, each person's total is corrected by the median of the other people. The correction and the word list are then fixed, before any candidate is measured.
 
 The two sources would serve different final people, so they are also compared in the development people who have both, 21 at SMN and 34 at CYP2D6. They count as interchangeable at a locus when at least 80% of the pairs lie within half a copy of each other. That line is lower because the errors of both sources add up. None of these people is parent-phased. The comparison of parent-phased with other people inside Omni-C covers that gap in part.
+
+#### Result: usable at SMN, not at CYP2D6
+
+The totals were measured on 23 and 24 December 2026 at commit 85465d0 on Google Cloud ([`copy_total.json`](../results/gene_benchmark/copy_total.json)). All 37 low-coverage genomes and all 152 Omni-C files were read. The two machines that shared the Omni-C files both read one of them and got the same counts. The two SMN rows and the two CYP2D6 rows were also worked out a second time with separate code, which gave the same number of people within the limit.
+
+| | SMN, low coverage | SMN, Omni-C | CYP2D6, low coverage | CYP2D6, Omni-C |
+|---|---|---|---|---|
+| Within half a copy | 20 of 21 | 35 of 37 | 20 of 34 | 56 of 72 |
+| The same, in people without four copies | 9 of 10 | 13 of 13 | 3 of 11 | 15 of 20 |
+| The same, parent-phased people | none | 13 of 13 | none | 25 of 34 |
+| Spread, in copies | 0.22 | 0.21 | 0.58 | 0.49 |
+| Lowest and highest distance | -0.71 to 0.39 | -0.34 to 0.60 | -1.08 to 2.34 | -0.85 to 1.03 |
+| Outcome by the rule | **passes** | **passes** | **fails** | **fails** |
+
+**SMN.** Both sources pass, and in the 21 people who have both they agree within half a copy in 19. A final person may therefore use either one: 50, 53 or 56 of the 52, 55 or 59 SMN candidates have one that is allowed for them. The corrections are now fixed at 0.919 for low coverage and 0.9294 for Omni-C, together with the word list (SHA-256 `cfc38890…af30`). No candidate has been measured.
+
+About 1 in 20 totals was off by half a copy or more. A final person whose total disagrees with the assembly is not opened, so this will cost a few people whose assembly is right.
+
+**CYP2D6.** Both sources are dropped. Omni-C missed the 80% line with 78%, and its totals are 0.34 copies higher in parent-phased people than in the others, which alone would have ruled it out. The two sources agree in only 12 of 34 people. Their errors are not related (correlation 0.1), so they come from the reads and not from wrong assemblies. The list has only 357 words at CYP2D6, against 5,233 at SMN. The spread is more than twice what chance alone would give with this list (0.22 copies for low coverage and 0.24 for Omni-C), so more reads of the same kind are unlikely to be enough.
+
+CYP2D6 is left without an independent copy total, except for the 3 to 5 candidates in GeT-RM. Until another source passes this rule, the CYP2D6 genes of the other candidates cannot be opened for scoring. The [long nanopore runs](FRONTIER_GENE_LONG_READS_DATA.md) that did not build the assemblies cover 93 of the 131 CYP2D6 candidates, and one molecule can span the whole locus. They could be tested next, as long as the arms at CYP2D6 stay with short reads.
 
 ## How many variants one person has
 
