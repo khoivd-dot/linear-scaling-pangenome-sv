@@ -72,6 +72,23 @@ def test_stretches_that_vcfeval_gave_up_on_are_read_from_its_message():
     assert rc.too_complex(text) == {(99, 251)}
 
 
+def test_large_changes_match_by_place_size_and_sequence_once_per_haplotype():
+    rnd = random.Random(5)
+    new = lambda n: "".join(rnd.choice("ACGT") for _ in range(n))  # noqa: E731
+    ref, ins, dup = new(20_000), new(1_500), None
+    dup = ref[9_000:9_300]
+    at = lambda *e: rc.record(ref, *e)  # noqa: E731
+    truth = [{at(5_000, 5_000, ins), at(9_300, 9_300, dup), at(15_000, 15_052, "")}, {at(5_000, 5_000, ins)}]
+    # the insertion 300 bases away and a tenth shorter on one haplotype only, the deletion 4 bases shorter and in two pieces
+    calls = [{at(5_300, 5_300, ins[:1_350]), at(15_000, 15_020, ""), at(15_030, 15_058, ""), at(12_000, 12_000, new(80))}, set()]
+    got = rc.shares(rc.large(ref, truth, calls, lambda x: True))
+    assert got["truth"] == {"1 to 10 kb": {"insertion": {"all": 2, "matched": 1}},
+                            "50 bases to 1 kb": {"deletion": {"all": 1, "matched": 1}, "duplication": {"all": 1, "matched": 0}}}
+    assert got["calls"] == {"1 to 10 kb": {"insertion": {"all": 1, "matched": 1}}, "50 bases to 1 kb": {"insertion": {"all": 1, "matched": 0}}}
+    assert not rc.large(ref, truth, calls, lambda x: False)
+    assert rc.same_event(rc.Event(0, 0, "insertion", 60, ins[:60]), rc.Event(0, 0, "insertion", 60, ins[60:120])) is None
+
+
 # ---------------------------------------------------------------- the whole route, with minimap2 and vcfeval
 START, SIZE = 1000, 160_000
 
@@ -132,6 +149,11 @@ def test_right_genotypes_score_100_in_every_arm_whatever_the_size_of_its_bubbles
     got = {r[2]: r[3:] for r in rows}
     n = int(got["mc"][1])
     assert n > 60 and got["mc"][2] == got["mc"][4] == "0" and got["standard"] == got["mc"]
+    arms = json.loads((tmp_path / "out/score.json").read_text())["arms"]
+    for size in arms["mc"]["found_by_vcfeval"].values():
+        assert size["all"] == size["matched"] > 0
+    for side in arms["mc"]["tolerant_rule"].values():
+        assert {k: v["all"] - v["matched"] for k, v in side["50 bases to 1 kb"].items()} == {"deletion": 0, "insertion": 0}
     assert got["pathwalk"] == ["failed", "0", str(n), "0", "0"]     # no genotype file: no calls, and it is said
     rc.main(["check", *base, str(tmp_path / "check.json"), "--rtg", RTG, "--arms", "standard,mc", "--own", "truth/w"])
     out = json.loads((tmp_path / "check.json").read_text())

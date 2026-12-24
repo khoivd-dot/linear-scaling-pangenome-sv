@@ -137,12 +137,14 @@ One variant can be written as one long allele or as several short ones. The four
 | 1 to 10 kb | tolerant rule | share found and share of calls that are right |
 | over 10 kb | tolerant rule | the same |
 
-Steps 1 and 2 are [`region_calls.py`](../../pipeline/benchmark/frontier/region_calls.py), `score` and `check`. The large classes and the gene table below have no program yet.
+The program is [`region_calls.py`](../../pipeline/benchmark/frontier/region_calls.py): `score` for steps 1 and 3 and the classes, `check` for step 2. The gene table below has no program yet.
 
 **The truth of the new people.** HPRC's Winnowmap alignments, used for the truth in Test 2, may not exist for them. Their truth can then be made from the sequence of the window in their own two assemblies, aligned as in step 1 (`region_calls.py truth`). On the development people both kinds of truth are made, if their windows are at hand, and the check gives the F1 of one against the other.
 
-- The tolerant rule is the project's own: same kind, both ends within 500 bases, size and sequence at least 70% alike. If one arm still writes a large change in pieces, neighbouring pieces of the same kind on one haplotype of one bubble are joined first, for the truth and for all arms alike.
-- Insertions and deletions are listed apart, and so are duplications where the inserted sequence is a copy of its neighbour.
+- The tolerant rule is the project's own: same kind, both ends within 500 bases, size and sequence at least 70% alike. Pieces of the same kind on one haplotype with at most 50 unchanged bases between them are joined first, for the truth and for all arms alike.
+- With the tolerant rule a change counts once for each haplotype that has it. If a person has it on both and the arm gives it to one, one of the two is missed.
+- A change just under 50 bases (35 or more) can be the partner of one over 50, but is not counted itself. Otherwise a deletion of 52 bases that is called as 48 would be both missed and a wrong call.
+- Insertions and deletions are listed apart, and so are duplications, where the inserted sequence is at least 70% like the sequence beside it.
 - A class is given by the truth's record. The share found then has the same denominator in every arm. No F1 is given per class, because a wrong call has no truth record to take its class from. Wrong calls are counted by their own size instead.
 - Classes describe the result. They are not tested.
 
