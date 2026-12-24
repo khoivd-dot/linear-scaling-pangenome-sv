@@ -108,7 +108,7 @@ With a spread of 8 points between people, "truly equal" falls to 83% (first give
 **The three development regions cannot settle it.** A standard deviation from three values is too rough: the true one can be from 0.6 to 4.4 times the measured one (90% interval). It also mixes the differences between the three groups into the spread. So:
 
 - The validity of the result does not depend on a guess. The interval uses the spread that the main regions show.
-- The number of regions is fixed now, at 30, and not after the development regions. (It was raised later the same day, [with the reasons](#what-this-means-for-the-size).) These are the next ones in the [drawn order](FRONTIER_DUPLICATED_REGIONS.md#the-draw), ten for each group, so nothing new has to be drawn.
+- The number of regions is fixed now, at 30, and not after the development regions. (A larger number is recommended since later the same day, [with the reasons](#what-this-means-for-the-size).) These are the next ones in the [drawn order](FRONTIER_DUPLICATED_REGIONS.md#the-draw), ten for each group, so nothing new has to be drawn.
 - The development regions show other things that the plan needs: the spread between people, the records per person, the share that can be judged, the cost, and whether the four panels can be built at all.
 - If their measured spread is above 5 points, Khoa hears before the main run that even 30 regions may show nothing smaller than 3 to 4 points.
 
@@ -143,6 +143,23 @@ Read on 24 December 2026, after the [check of the scoring route](#matching-one-s
 
 Path-walk finds more because its panel lacks fewer of these changes: 377 are missing from it and 700 from the standard export. It also reports more that is wrong. These counts say nearly nothing about placing a change on the right copy. Only *STRC* and *CKMT1A* have a similar copy inside their window, with 239 changes together. There path-walk and HPRC's route put 3 on the wrong copy, and the standard export none.
 
+Each gene without a limit: the share of changes found on the right copy, and in brackets how many findings are wrong.
+
+| Gene | Changes | Standard | Path-walk `--exact` | HPRC's route |
+|---|---|---|---|---|
+| *CKMT1B* | 157 | 83% (20 of 150) | 92% (3 of 147) | 94% (12 of 159) |
+| *STRC* | 158 | 80% (19 of 146) | 78% (14 of 140) | 79% (14 of 141) |
+| *CKMT1A* | 81 | 77% (2 of 64) | 78% (0 of 63) | 78% (0 of 63) |
+| *CATSPER2* | 749 | 88% (20 of 682) | 93% (40 of 733) | 91% (30 of 682) |
+| *PPIP5K1* | 794 | 75% (29 of 625) | 87% (81 of 776) | 87% (84 of 775) |
+| *ACSM5* | 1,052 | 88% (44 of 965) | 93% (56 of 1,031) | 93% (56 of 1,032) |
+| *ACSM2A* | 1,215 | 90% (22 of 1,111) | 91% (38 of 1,149) | 92% (39 of 1,152) |
+| *ACSM2B* | 1,082 | 87% (24 of 964) | 87% (41 of 985) | 87% (39 of 984) |
+| *IGLL1* | 168 | 62% (12 of 117) | 86% (13 of 156) | 87% (11 of 157) |
+| *DRICH1* | 396 | 86% (10 of 351) | 80% (9 of 327) | 85% (9 of 347) |
+
+The defaults of path-walk find 58% in *CKMT1B* and 57% in *CKMT1A*, where `--exact` finds 92% and 78%. Ten people are too few to compare single genes. All classes, at every limit for the ten together, are in the result file.
+
 **What still limits these numbers.** HPRC's route has more changes in its own spelling than the others: 135 of 8,392 on chr16, where path-walk has 7 of 8,901. The check passes with them, but it uses the truth's sequence and not PanGenie's choices, so a small loss for HPRC's route there is possible. The scores made before the spelling was compared in small groups are nearly the same: `--exact` minus HPRC's route is -0.2 instead of -0.1, and minus the standard export 0.9 instead of 1.0. Both sets are in [`region_scores_development.json`](../results/region_scores_development.json).
 
 ### What this means for the size
@@ -155,7 +172,7 @@ With 2.2 points between people, 25 people are as good as 50, and more regions he
 | 45 | 100 / 87 / 55% | 1.2 / 1.4 / 1.6 |
 | 60 (15, 20 and 25 by group) | 100 / 96 / 70% | 1.2 / 1.3 / 1.5 |
 
-- **I now recommend 60 regions with 25 people instead of 30 with 50**, because both need the same number of genotyping runs. Khoa decides. This changes the number after the development scores were read. It is sound because those three regions are not part of the main result and no region of the main test has been read. The next regions come in the drawn order and by the same rule, the 30 already chosen stay in, and the number is final before the first main region is read.
+- **I now recommend 60 regions with 25 people instead of 30 with 50**, because both need the same number of genotyping runs. Khoa decides, and until then the number is open. The advice changed after the development scores were read. A larger number is still sound because those three regions are not part of the main result and no region of the main test has been read. The next regions come in the drawn order and by the same rule, the 30 already chosen stay in, and the number is final before the first main region is read.
 - **The hardest group cannot give 20.** It has 35 regions, 14 of the 26 checked have passed, and one is for development. So the split is 15, 20 and 25, which also follows the sizes of the groups. If the hardest group runs out before 15, it keeps what it has, and no other group fills the gap.
 - **If the true gain over the standard export is 1.0 points, the study calls it "better" only half the time**, with any number of regions, because the margin is 1 point. I do not lower the margin after seeing these results.
 
