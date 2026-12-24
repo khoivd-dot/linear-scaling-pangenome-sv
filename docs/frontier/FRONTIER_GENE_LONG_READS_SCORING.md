@@ -23,6 +23,12 @@ Two things follow, whatever B07 finds:
 | A and B hardly differ, but the panel arms find more than the arm without a panel | Ask instead what a panel adds. That is a new main question and Khoa's decision |
 | No arm differs enough from the others | No comparison. Describe what long reads can do at SMN and stop there |
 
+**What an arm may report**, fixed before B07's count was seen. The count has two versions. In the plain one, an arm may report any change that its molecules show. In the other, it may report only changes that its own panel has.
+
+- The main result uses the plain version, because a real long-read caller works that way.
+- The check for room below takes the larger gain of the two, so that stopping is safe.
+- If only the second version leaves room, B's advantage comes from the restriction itself. B+ against A+ is then not the main comparison.
+
 ## What changes in the scoring
 
 | Topic | Short reads | Long reads |
@@ -87,7 +93,7 @@ All of these come from B07's count on assemblies, with read lengths mixed as in 
 | Changes that can be placed | at least 50% of a person's changes, as a mean, in A+ and in B+ | The gate asks for 50% found, and real reads do no better than this count |
 | Enough claims | the thresholds people's changes times that share give at least 60 | With 121 changes, 50% is just enough. More people are the way out, not a lower number |
 | Wrong names | at most 5% of the named molecules get the wrong gene | This is the error limit of the readout rule |
-| Room for a gain | the share that B places and A does not is at least the smallest gain for the people available | Otherwise the result is known in advance. Khoa can still choose a descriptive pilot |
+| Room for a gain | the share that B places and A does not, in the version where it is larger, is at least the smallest gain for the people available | Otherwise the result is known in advance. Khoa can still choose a descriptive pilot |
 | Cost | Khoa has approved a ceiling for it | |
 
 ### The readout rule
