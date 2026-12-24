@@ -18,7 +18,7 @@ Every plotted number is read from the committed result files:
   docs/results/gene_benchmark/long_read_sets.json          Fig. 5d
   docs/results/region_screen.json                          Fig. 6a-c
   docs/results/region_people.json                          Fig. 6c
-  docs/results/region_study_size.json                      Fig. 6d
+  docs/results/region_study_size.json                      Fig. 6d-e
   docs/results/region_panels_development.json              Fig. 7a-c
 
 Outputs go to docs/figures/: figure-N.{png,svg}, source-data/figN<panel>.csv and
@@ -714,10 +714,16 @@ def figure6():
     power = {(t["regions"], t["sd_between_regions"]): t["smallest_gain"][at] for t in size["table"] if t["people"] == people}
     write_csv("fig6d_study_size.csv", ["regions", "sd_between_regions_points", "smallest_gain_points"],
               [[n, sd, v] for (n, sd), v in power.items()])
+    same = size["no_worse"]
+    planned = [t for t in same["table"] if t["regions"] == 30]
+    chance = {(diff, t["sd_between_regions"]): 100 * c for t in planned for diff, c in zip(same["true_difference"], t["chance"])}
+    write_csv("fig6e_no_worse.csv", ["regions", "true_difference_points", "sd_between_regions_points", "chance_percent"],
+              [[30, diff, sd, round(v, 1)] for (diff, sd), v in chance.items()])
 
-    fig = plt.figure(figsize=(WIDTH, 112 * MM))
-    gs = fig.add_gridspec(2, 2, left=0.075, right=0.985, top=0.93, bottom=0.10, hspace=0.55, wspace=0.26)
-    ax = fig.add_subplot(gs[0, 0])
+    fig = plt.figure(figsize=(WIDTH, 116 * MM))
+    top = fig.add_gridspec(1, 2, left=0.065, right=0.985, top=0.94, bottom=0.63, wspace=0.2)
+    low = fig.add_gridspec(1, 3, left=0.065, right=0.985, top=0.43, bottom=0.095, wspace=0.36)
+    ax = fig.add_subplot(top[0])
     for x in range(0, 100, 5):
         n = sum(x <= 100 * r["share"] < x + 5 for r in regions)
         ax.bar(x + 2.5, n, 4.6, color=C["windows0"] if x >= cut else "#bbbbbb")
@@ -728,9 +734,9 @@ def figure6():
     ax.set_xlim(0, 100)
     ax.set_xlabel("Readable share of the region (%)")
     ax.set_ylabel("Duplicated regions")
-    letter(ax, "a", -0.13)
+    letter(ax, "a", -0.10)
 
-    ax = fig.add_subplot(gs[0, 1])
+    ax = fig.add_subplot(top[1])
     for x, (k, v) in enumerate(controls.items()):
         ax.bar(x, 100 * v["share"], 0.6, color=C["windows0"] if v["expected_to_pass"] else "#bbbbbb")
         ax.text(x, 100 * v["share"] + 1.2, f"{100 * v['share']:.0f}", ha="center", va="bottom", fontsize=5.5)
@@ -741,9 +747,9 @@ def figure6():
     ax.set_xlim(-0.5, 3.5)
     ax.set_ylim(0, 70)
     ax.set_ylabel("Readable share (%)")
-    letter(ax, "b", -0.13)
+    letter(ax, "b", -0.10)
 
-    ax = fig.add_subplot(gs[1, 0])
+    ax = fig.add_subplot(low[0])
     for key, lab, kw in ((None, "not drawn", dict(s=5, color="#cccccc", lw=0)),
                          ("random", "random set", dict(s=15, color=C["pathwalk"], edgecolor="white", linewidth=0.4)),
                          ("development", "development", dict(s=15, color=C["shift"], edgecolor="white", linewidth=0.4)),
@@ -762,25 +768,38 @@ def figure6():
     ax.set_xlim(0, 100)
     ax.set_xlabel("Readable share of the region (%)")
     ax.set_ylabel("Length of the region (Mb)")
-    ax.legend(ncol=5, loc="lower left", bbox_to_anchor=(-0.08, 1.0), columnspacing=0.5, handletextpad=0.0, fontsize=5)
-    letter(ax, "c", -0.13)
+    ax.legend(ncol=2, loc="lower left", bbox_to_anchor=(-0.02, 1.0), columnspacing=0.8, handletextpad=0.2, fontsize=5)
+    letter(ax, "c", -0.20)
 
-    ax = fig.add_subplot(gs[1, 1])
+    ax = fig.add_subplot(low[1])
     for n, col in ((9, "#bbbbbb"), (18, C["windows"]), (30, C["pathwalk"]), (45, C["windows0"])):
         xs = sorted(sd for m, sd in power if m == n)
         ax.plot(xs, [power[n, sd] for sd in xs], color=col, marker="o", ms=2.8, lw=1.4 if n == 30 else 0.8,
                 label=f"{n} regions" + (" (proposed)" if n == 30 else ""))
     ax.set_xlim(-0.2, 10.3)
     ax.set_ylim(0, 14.5)
-    ax.set_xlabel("Spread of the gain between regions (SD, F1 points; unknown)")
+    ax.set_xlabel("Spread of the gain between regions\n(SD, F1 points; unknown)")
     ax.set_ylabel("Smallest mean gain that can\nbe shown (F1 points)")
-    ax.legend(loc="upper left")
-    letter(ax, "d", -0.13)
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=2, columnspacing=0.8)
+    letter(ax, "d", -0.20)
+
+    ax = fig.add_subplot(low[2])
+    for diff, lab, col in ((0.5, "0.5 points ahead", C["pathwalk"]), (0.0, "equal", C["mono"]), (-0.5, "0.5 points behind", C["shift"]),
+                           (-1.0, "1 point behind", C["limit"])):
+        xs = sorted(sd for d_, sd in chance if d_ == diff)
+        ax.plot(xs, [chance[diff, sd] for sd in xs], color=col, marker="o", ms=2.8, label=lab)
+    ax.set_xlim(-0.1, max(xs) + 0.1)
+    ax.set_ylim(0, 103)
+    ax.set_xlabel("Spread of the difference between regions\n(SD, F1 points; unknown)")
+    ax.set_ylabel("Chance of showing \"no worse than\nHPRC's route\" (%)")
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=2, columnspacing=0.8, title="Path-walk is truly", title_fontsize=5.5, alignment="left")
+    letter(ax, "e", -0.20)
     save(fig, "figure-6")
     return {"n": len(regions), "pass": npass, "mb": sum(r["duplicated"] for r in regions) / 1e6,
             "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "replaced": sum(v == "replaced" for v in role.values()), "rule": check["rule"],
             "hard": [sum(role.get(r) == k for r in d["draw"]["20 to 40%"]) for k in ("replaced", "random", "development")], "disease": len(disease),
-            "both": sum(role.get(r) == "random" for r in disease), "power": power, "sd_people": spread_people, "people": people}
+            "both": sum(role.get(r) == "random" for r in disease), "power": power, "sd_people": spread_people, "people": people,
+            "chance": chance, "no_worse_sd": same["sd_between_people_in_one_region"]}
 
 
 def figure7():
@@ -1001,10 +1020,13 @@ region was kept if both haplotypes of at least {f6["rule"]["people"]} of the {f6
 read it there. The first kept region of a group is for development, the next ten are for the main test. {f6["replaced"]} regions failed and
 were replaced (crosses), {f6["hard"][0]} of them among the first {sum(f6["hard"])} with a share of 20 to 40%. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of {f6["disease"]} holds regions with a gene that ClinVar names as the cause of a
-disease (rings; {f6["both"]} of them are also in the random set). **d**, Smallest mean gain of path-walk that the study could show with 90% power,
+disease (rings; {f6["both"]} of them are also in the random set). **d**, Smallest mean gain of path-walk over another panel that the study could show with 90% power,
 with {f6["people"]} people and an assumed spread of {f6["sd_people"]:.0f} points between people in one region. Nobody knows yet how much regions differ. If the
-spread is 4 points, 9 regions can show a gain of {f6["power"][9, 4]:.1f} points and 30 a gain of {f6["power"][30, 4]:.1f}. The study is a draft and
-not approved. Passing is necessary and not
+spread is 4 points, 9 regions can show a gain of {f6["power"][9, 4]:.1f} points and 30 a gain of {f6["power"][30, 4]:.1f}. **e**, The study's first step since 24
+December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
+showing it with 30 regions, {f6["people"]} people and Test 2's spread of {f6["no_worse_sd"]} points between people, for four true differences. If the two are truly equal it is
+{f6["chance"][0.0, 1]:.0f}% at a spread of 1 point between regions and {f6["chance"][0.0, 2]:.0f}% at 2. At 1 point behind, the edge of the margin, it is {f6["chance"][-1.0, 1]:.1f}% by design. The study is a
+draft and not approved. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
@@ -1025,8 +1047,8 @@ differs from GRCh38 ({", ".join(f"{n:,}" for n in f7["n"])}; slightly different 
 assembly does. HPRC's route keeps {f7["span"]["mc"][0]:.1f} to {f7["span"]["mc"][1]:.0f}%, path-walk with its defaults {f7["span"]["pathwalk"][0]:.1f} to {f7["span"]["pathwalk"][1]:.1f}% and the standard export
 {f7["span"]["standard"][0]:.1f} to {f7["span"]["standard"][1]:.1f}%. On chr22 HPRC's route misses {f7["mc"][2]["all"] - f7["mc"][2]["recovered"]} pieces. Without the 10 kb limit the standard export changes by at most {f7["gap"]:.1f} points. **b**, All compared
 pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
-another sequence at some pieces, from two known faults in its records that `--exact` repairs. `--exact` is exploratory and
-proposed for the main test, not decided. **c**, Time for each region on a machine with 4 processors and 32 GB, the
+another sequence at some pieces, from two known faults in its records that `--exact` repairs. Which of the
+two versions the main test uses is decided on development people, by a rule written before their reads of these regions were opened. **c**, Time for each region on a machine with 4 processors and 32 GB, the
 checks included.
 Data: `docs/results/region_panels_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).

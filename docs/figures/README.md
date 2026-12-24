@@ -129,10 +129,13 @@ region was kept if both haplotypes of at least 16 of the 20 panel people cross i
 read it there. The first kept region of a group is for development, the next ten are for the main test. 16 regions failed and
 were replaced (crosses), 12 of them among the first 23 with a share of 20 to 40%. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of 6 holds regions with a gene that ClinVar names as the cause of a
-disease (rings; 2 of them are also in the random set). **d**, Smallest mean gain of path-walk that the study could show with 90% power,
+disease (rings; 2 of them are also in the random set). **d**, Smallest mean gain of path-walk over another panel that the study could show with 90% power,
 with 50 people and an assumed spread of 8 points between people in one region. Nobody knows yet how much regions differ. If the
-spread is 4 points, 9 regions can show a gain of 5.6 points and 30 a gain of 2.6. The study is a draft and
-not approved. Passing is necessary and not
+spread is 4 points, 9 regions can show a gain of 5.6 points and 30 a gain of 2.6. **e**, The study's first step since 24
+December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
+showing it with 30 regions, 50 people and Test 2's spread of 3.7 points between people, for four true differences. If the two are truly equal it is
+100% at a spread of 1 point between regions and 70% at 2. At 1 point behind, the edge of the margin, it is 2.5% by design. The study is a
+draft and not approved. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
@@ -153,8 +156,8 @@ differs from GRCh38 (5,929, 11,851, 28,630; slightly different numbers without t
 assembly does. HPRC's route keeps 98.8 to 100%, path-walk with its defaults 97.5 to 99.2% and the standard export
 92.6 to 97.8%. On chr22 HPRC's route misses 2 pieces. Without the 10 kb limit the standard export changes by at most 0.4 points. **b**, All compared
 pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
-another sequence at some pieces, from two known faults in its records that `--exact` repairs. `--exact` is exploratory and
-proposed for the main test, not decided. **c**, Time for each region on a machine with 4 processors and 32 GB, the
+another sequence at some pieces, from two known faults in its records that `--exact` repairs. Which of the
+two versions the main test uses is decided on development people, by a rule written before their reads of these regions were opened. **c**, Time for each region on a machine with 4 processors and 32 GB, the
 checks included.
 Data: `docs/results/region_panels_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
