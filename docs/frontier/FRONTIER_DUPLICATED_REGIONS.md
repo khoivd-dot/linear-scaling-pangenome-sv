@@ -27,7 +27,7 @@ Code: [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/).
 
 | Part | Plan |
 |---|---|
-| Regions | 3 for development, 9 drawn at random and 6 drawn among those with a disease gene ([lists](#the-draw)). 22q11.2 again as a repeat with new people |
+| Regions | 3 for development, 30 drawn at random (raised from 9, which [are too few](FRONTIER_DUPLICATED_REGIONS_SCORING.md#how-large-the-study-has-to-be)) and 6 drawn among those with a disease gene ([lists](#the-draw)). 22q11.2 again as a repeat with new people |
 | People | About 50 of the up to 145 people of HPRC Release 3 who are not in Release 2, with two assembled haplotypes and 1000 Genomes 30x reads. The number that is usable is not known yet |
 | Panel | Release 2 people only. Release 3 assemblies stay out of every panel and unopened at the target regions until the rules are fixed |
 | Panel arms, all read by PanGenie | Standard export; the same without the 10 kb limit; path-walk; HPRC's published route (Minigraph-Cactus, no vcfwave) with the same people |
@@ -65,7 +65,7 @@ HPRC's terms for using Release 3 have to be read before anything is published. T
 
 ## The draw
 
-A result for duplicated regions in general needs regions that nobody picked because they looked promising. They are therefore drawn. A region can be drawn if it passes, is at most 1.5 Mb long and has a protein-coding gene that is at least half duplicated. 22q11.2 and 17q21.31 are left out, because the project has worked on them. This leaves 35, 44 and 63 regions in the three groups. They are put in a random order with seed 42, the project's usual one, and no other seed was tried. The first of each group is for development, and the next three are for the main test. A region that fails the next check is replaced by the next one of its group.
+A result for duplicated regions in general needs regions that nobody picked because they looked promising. They are therefore drawn. A region can be drawn if it passes, is at most 1.5 Mb long and has a protein-coding gene that is at least half duplicated. 22q11.2 and 17q21.31 are left out, because the project has worked on them. This leaves 35, 44 and 63 regions in the three groups. They are put in a random order with seed 42, the project's usual one, and no other seed was tried. The first of each group is for development, and the next ten are for the main test. The first plan had three; the table shows those, and the rest are in the result file in the same order. A region that fails the next check is replaced by the next one of its group.
 
 | Group | Region (GRCh38) | Length | Readable | Genes that are at least half duplicated |
 |---|---|---|---|---|

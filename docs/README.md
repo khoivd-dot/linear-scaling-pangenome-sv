@@ -64,6 +64,8 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_GENE_LONG_READS_ARMS.md](frontier/FRONTIER_GENE_LONG_READS_ARMS.md) | Gene benchmark: how many SMN variants a long molecule can place on its gene, and what a graph still adds: almost nothing with the longest reads (design, no read opened) | `gene_benchmark/molecule_reach.json` |
 | [FRONTIER_GENE_LONG_READS_SCORING.md](frontier/FRONTIER_GENE_LONG_READS_SCORING.md) | Gene benchmark: scoring, study size and pilot rules for SMN with long reads (rules written before any long read was opened; recommends against the path-walk comparison) | none |
 | [FRONTIER_DUPLICATED_REGIONS.md](frontier/FRONTIER_DUPLICATED_REGIONS.md) | Which duplicated regions of the genome short reads can test at all, from the reference alone, the regions drawn for a study, and its sketch (draft) | `region_screen.json` |
+| [FRONTIER_DUPLICATED_REGIONS_SCORING.md](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md) | How the duplicated-regions study is scored and why it needs 30 random regions (draft, written before any graph or read of them) | `region_study_size.json` |
+| [FRONTIER_SMN_LONG_READS_ALONE.md](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) | How many SMN variants long reads alone find on the right gene: question, scoring and stopping rules (draft, no long read opened) | none yet |
 | [FRONTIER_LITERATURE.md](frontier/FRONTIER_LITERATURE.md) | Literature and data check of 24 December 2026: recent papers, competing tools with licences, and new public people outside Release 2 | none |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
