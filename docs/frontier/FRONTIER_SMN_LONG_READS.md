@@ -1,6 +1,6 @@
 # SMN with long reads alone (B02)
 
-Status: **one development person has been read (24 December 2026). The steps work, and reading all 33 candidates would cost about $6 and take 16 hours.** Khoa chose this direction on 24 December, next to the study of [duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). Eight more development people come next. No candidate's reads may be opened before Khoa has seen the cost and the rules are fixed. The question, the rule for the person and the steps below were written before any read was opened.
+Status: **nine development people have been read (24 December 2026). In the seven of the last eight who could be checked, 254 of 269 changes were found on the right gene, 11 without a gene, 4 were missed and none was put on the wrong gene.** The 15 failures had one cause, which has been repaired. The repaired steps still have to pass on people they have not seen. Reading all 33 candidates would cost about $6. Khoa chose this direction on 24 December, next to the study of [duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). No candidate's reads may be opened before Khoa has seen the cost and the rules are fixed.
 
 ## The question
 
@@ -46,7 +46,7 @@ Applied on 24 December after the rule was committed (`52f2442`): 25 of the 38 ha
 
 1. **Find.** Each file is streamed once and never stored. Every molecule is mapped to four pieces of GRCh38: SMN1 and SMN2, each with 10 kb on both sides, and two single-copy stretches of 100 kb beside the duplicated block. A molecule is kept if at least 5 kb of it match one piece with 95% identity. Its mapping quality is not looked at, because a molecule that fits both genes has a quality of zero.
 2. **Name.** The molecule is mapped to each gene alone. Over the part of the 10 kb after the gene that it covers, the gene with at least 10 fewer differences gives the name. This is the reference's own rule. A molecule that holds two copies of the gene is treated as two.
-3. **Call.** longcallD runs three times with its nanopore settings: on the molecules named SMN1, on those named SMN2, and on those without a name. A change that only the last group shows is "gene unknown".
+3. **Call.** longcallD runs three times with its nanopore settings: on the molecules named SMN1, on those named SMN2, and on those without a name. A change that only the last group shows is "gene unknown". Two rules were added after the eight development people ([why](#what-was-repaired)). A changed base that the caller leaves out is added if at least 15% of the molecules there, and at least five, show it. An insertion or deletion, or an added base, is dropped if it sits on the molecules of one strand more than chance explains (Fisher's exact test, 5%).
 4. **Report.** One row per change inside a gene, with its gene, the number of molecules that show it and the number that cover it. Insertions and deletions are written the way the reference writes them.
 
 Step 1 differs from B07's plan, which mapped to all of GRCh38. Mapping to the four pieces needs far less memory and time. Molecules from elsewhere in the genome are kept out by the 5 kb and 95% limits. The depth beside SMN shows whether too many or too few came through.
@@ -81,6 +81,44 @@ One person can't show what goes wrong. The rule above allows nine people, and th
 - Every error is looked at. The steps may change if the cause is a fault in them, and each change is written down here with its reason. After that the settings are fixed for the [thresholds and test people](FRONTIER_SMN_LONG_READS_ALONE.md#what-stops-it).
 - Results are published for all together, never for one person.
 
+### What came out
+
+Totals over the seven people with a complete mask, by the rules above and before any repair ([data](../results/gene_benchmark/smn_long_reads_development.json)):
+
+| Reading | Right gene | Wrong gene | Gene unknown | Missed | False calls |
+|---|---|---|---|---|---|
+| **Molecules named first** | **254 of 269** | **0** | 11 | 4 | 4 |
+| The same, thinned to 30x | 253 | 0 | 8 | 8 | 9 |
+| The same, thinned to 15x | 222 | 0 | 20 | 27 | 17 |
+| Ordinary mapping, no names | 212 | 22 | 0 | 35 | 65 |
+
+- As a mean over people 95.6% were found on the right gene. Resampling people gives an interval of 91% to 100%, which is rough with seven of them. The 269 changes are 114 different ones.
+- **Naming the molecules is what prevents wrong genes.** The ordinary mapping puts 22 changes on the wrong gene and reports 65 that are not there, from the same molecules.
+- No change on the wrong gene in 269 would mean at most 1.4% if the changes were independent. They are not, so the true limit is higher. None of the 224 molecules named in people who lack SMN2 was named SMN2.
+- **30x is nearly enough, 15x is not.**
+- **What was not tested.** The mask covers 78% of the bases of both genes in these seven people. Of their 475 small differences from GRCh38, 203 lie in repeats, mostly runs of one base, and are not counted. Only 20 of the 269 are insertions or deletions.
+
+### What was repaired
+
+1. **The caller assumes two copies.** All 15 changes that were missed or had no gene lie in two people with three or more copies of SMN1. The named molecules show them, on 21% to 46% of the reads there. longcallD looks for two sequences and leaves out what belongs to a third. Changed bases are therefore also counted directly.
+2. **Errors of one strand.** Two false deletions of one base came almost only from molecules read in one direction. The base-caller makes such errors, and the new strand test drops one of the two.
+3. **A fault in the comparison, not in the calls.** The other two "false" calls came from molecules without a name and were SMN2's own sequence, five bases that SMN1 lacks. `compare` now recognises this for insertions too.
+
+With the repair the same molecules give 269 of 269 on the right gene and one false call. **This is not an error rate**, because the repair was made for these people.
+
+## Twelve people the repair has not seen
+
+The repaired steps are frozen with this page and then read once in new people. The [plan](FRONTIER_SMN_LONG_READS_ALONE.md#what-stops-it) names the thresholds and test people of the old pilot for this. Too few of them have new R10.4.1 runs, so I propose the people of the old pilot's graph panel instead. This study uses no panel, their SMN has not been read with long reads, and 12 of them meet the other points of the rule above. All 12 have a complete mask. The test people's reference stays sealed.
+
+Written before their reads are opened:
+
+- **Pass:** at least 60 judged claims, at most 5% of them wrong (wrong gene or false call), at least 80% of the checkable changes on the right gene as a mean over people, and an answer for everyone. These are B06's limits, with the stricter of the two for wrong claims. A judged claim is a change found on the right or the wrong gene, or a false call.
+- A run that does not fit the person's genotypes is left out. A person without a usable run is not replaced.
+- The readings at 30x, at 15x and with ordinary mapping are repeated and only described.
+- If the steps pass, they stay as they are for the candidates. If they fail, no candidate is read, and these 12 become development people.
+
+Their files have 1.6 TB: about 5.6 hours and $2 with 8 processors, or 11 hours with 4 at the same price.
+
 ## Cost
 
 | Setting of step 1 | Minutes per 100 GB | Cost per 100 GB | 33 people, 4.5 TB |
@@ -88,6 +126,6 @@ One person can't show what goes wrong. The rule above allows nine people, and th
 | `map-ont` | 82 | $0.49 | 62 hours, $22 |
 | `lr:hq` | 21 | $0.13 | **16 hours, $6** |
 
-This is one machine with 8 processors in Oregon, where the files are, at about $0.36 an hour ([data](../results/gene_benchmark/smn_long_reads_cost.json)). Both settings kept exactly the same molecules, gave them the same names and led to the same calls, so `lr:hq` is used from now on. The later steps take seconds, and no program needed more than 1.3 GB of memory. Starting the machine adds a few minutes. The eight development people have 1.25 TB together, about 4.4 hours and $1.60.
+This is one machine with 8 processors in Oregon, where the files are, at about $0.36 an hour ([data](../results/gene_benchmark/smn_long_reads_cost.json)). Both settings kept exactly the same molecules, gave them the same names and led to the same calls, so `lr:hq` is used from now on. The later steps take seconds, and no program needed more than 1.3 GB of memory. Starting the machine adds a few minutes. With 4 processors 100 GB took 41 minutes, at half the price per hour, so the cost is the same.
 
 On invented reads `lr:hq` had also kept the same molecules at 1% and 3% errors, and lost 13 of 383 at 5%. Sizes and times of single people stay private, because file sizes are public and would give away who it is.

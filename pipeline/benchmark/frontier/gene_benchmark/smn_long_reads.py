@@ -2,14 +2,14 @@
 """SMN with long reads alone: one person's new HPRC nanopore runs, from the public files to variants per gene.
 
     smn_long_reads.py choose --people people.jsonl --roles pilot_people.tsv --listing files.tsv --index ont.csv \\
-                             --genotyped 2504.idx 698.idx --key custodian.key --out private/
+                             --genotyped 2504.idx 698.idx --key custodian.key --out private/ [--role panel]
     smn_long_reads.py targets --out DIR
     smn_long_reads.py stream URL SIZE ETAG LOG.json                     (the file goes to stdout)
     smn_long_reads.py fit < ALL.sam > RUN.sam
     smn_long_reads.py keep --out DIR RUN.sam ...
     smn_long_reads.py identity --person ID --genotypes calls.tsv --out FILE.json RUN.sam ...
     smn_long_reads.py name --out DIR SMN1.sam SMN2.sam
-    smn_long_reads.py table --targets DIR --out FILE.tsv SMN1.vcf SMN2.vcf unknown.vcf
+    smn_long_reads.py table --targets DIR --out FILE.tsv SMN1.vcf SMN2.vcf unknown.vcf [--named DIR]
     smn_long_reads.py compare --people people.jsonl --windows windows_SMN.jsonl --out private/ledger.jsonl DIR ...
 
 The rules are in docs/frontier/FRONTIER_SMN_LONG_READS.md. Everything but `targets` is about one person: it belongs
@@ -26,6 +26,7 @@ import time
 from bisect import bisect_left
 from collections import Counter, defaultdict
 from concurrent.futures import ThreadPoolExecutor
+from math import comb
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -37,6 +38,8 @@ TOPUP = "HPRC_25X_100KB_TOPUP"
 BUCKET = "https://s3-us-west-2.amazonaws.com/human-pangenomics/"
 SMN = v.LOCI["SMN"]
 SHARED, IDENTITY = 5000, 0.95       # bases of a molecule that must match a gene window, and how well
+SHARE, SUPPORT = 0.15, 5           # least share (one copy in four is 25%) and least number of molecules with a change
+STRAND = 0.05                       # least probability of the split over the two strands
 PART = 64 << 20
 
 
@@ -86,7 +89,10 @@ def do_choose(a):
         first[r["sample_id"]].add(r["sequencing_chemistry"])
     runs = {i: r for i, r in runs.items() if first[i] == {"R941"}}
     anchored = {p["id"] for p in map(json.loads, open(a.people)) if p["locus"] == "SMN"}
-    roles = {line.split("\t")[0].strip() for line in open(a.roles)}
+    role = dict(line.rstrip("\n").split("\t")[:2] for line in open(a.roles))
+    if a.role:                       # people with this role in the old pilot, instead of those without any
+        anchored &= {i for i, r in role.items() if r == a.role}
+    roles = {i for i, r in role.items() if r != a.role}
     able = choose(anchored, roles, runs, set().union(*map(e.read_index, a.genotyped)), e.custodian_key(a.key))
     for n, who in enumerate(able, 1):
         lines = []
@@ -166,6 +172,9 @@ class Alignment:
             yield op, t, q, n
             t += n * (op in "=XMDN")
             q += n * (op in "=XMISH")
+
+    def covers(self, at):
+        return self.start <= at < self.start + sum(n for n, op in self.steps if op in "=XMDN")
 
     def matches(self):
         return sum(n for n, op in self.steps if op == "=")
@@ -333,12 +342,46 @@ def plain(seq, at, ref, alt):
     return at, ref, alt
 
 
+def one_strand(support, cover):
+    """Whether a change sits on one strand's molecules more than chance explains (Fisher's exact test, two-sided).
+
+    The base-caller makes some errors on one strand only. Molecules of the gene itself come from both alike.
+    """
+    n, k = len(cover), len(support)
+    f, a = sum(not x.flag & 16 for x in cover), sum(not x.flag & 16 for x in support)
+    p = [comb(f, i) * comb(n - f, k - i) for i in range(k + 1)]
+    return sum(x for x in p if x <= p[a]) < STRAND * comb(n, k)
+
+
+def counted_bases(seq, molecules, lo, hi):
+    """{(position, ref, alt): (molecules with it, molecules there)}: changed bases by count alone, on [lo, hi).
+
+    The caller allows for two sequences. A gene with three or four copies can have more, and it then leaves some out.
+    """
+    there, seen = defaultdict(list), defaultdict(list)
+    for x in molecules:
+        for op, t, q, n in x.walk():
+            if op in "=X":
+                for i in range(max(0, lo - t), min(n, hi - t)):
+                    there[t + i].append(x)
+                    if op == "X":
+                        seen[t + i, seq[t + i], x.seq[q + i]].append(x)
+    return {k: (len(m), len(there[k[0]])) for k, m in seen.items()
+            if len(m) >= max(SUPPORT, SHARE * len(there[k[0]])) and not one_strand(m, there[k[0]])}
+
+
 def do_table(a):
-    """One row per change inside a gene, with its molecules. Gene "unknown": unnamed molecules, at SMN1's position."""
+    """One row per change inside a gene, with its molecules. Gene "unknown": unnamed molecules, at SMN1's position.
+
+    With --named (what `name` wrote), bases the caller leaves out are added by count, and insertions and deletions of
+    one strand dropped. The caller then has to write the names of the molecules (longcallD --out-var-rnames).
+    """
     rows = []
     for gene, path in (("SMN1", a.smn1), ("SMN2", a.smn2), ("unknown", a.unknown)):
         frame = "SMN1" if gene == "unknown" else gene
         seq, (s, t) = read_fasta(a.targets / f"{frame}.fa")[1], SMN["genes"][frame]
+        molecules = list(alignments([a.named / f"{gene}.sam"])) if a.named else []
+        called, by_name = set(), {x.name: x for x in molecules}
         for line in open(path):
             if line[0] == "#":
                 continue
@@ -349,13 +392,28 @@ def do_table(a):
                 if str(n) not in re.split(r"[/|]", sample["GT"]) or not set(alt) <= set("ACGT"):
                     continue
                 at, ref, new = plain(seq, int(f[1]) - 1, f[3], alt)
+                called.add((at, ref, new))
+                if molecules and len(ref) != len(new) and "," not in f[4]:
+                    support = [by_name[i] for i in sample["ALTREADS"].split(",")]
+                    if one_strand(support, {*support, *(x for x in molecules if x.covers(at))}):
+                        continue
                 if SMN["flank"] <= at and at + len(ref) <= SMN["flank"] + t - s:
                     rows.append([gene, window(frame)[0] + at, ref, new, depths[n], sum(map(int, depths)),
                                  sample["GT"], f[6]])
+        for (at, ref, new), n in counted_bases(seq, molecules, SMN["flank"], SMN["flank"] + t - s).items():
+            if (at, ref, new) not in called:
+                rows.append([gene, window(frame)[0] + at, ref, new, *n, "", "COUNTED"])
     with open(a.out, "w", newline="") as f:
         out = csv.writer(f, delimiter="\t", lineterminator="\n")
         out.writerow(["gene", "position", "ref", "alt", "molecules", "molecules_here", "genotype", "filter"])
         out.writerows(sorted(rows))
+
+
+def other_gene_reads_so(change, x, y):
+    """Whether gene x with the change reads like gene y at the same place, so that the change only names the gene."""
+    lo, hi = max(0, change[0] - 15), change[0] + len(change[1]) + 15
+    at = y.from_frame.get(x.to_frame.get(lo))
+    return at is not None and match.spell(x.seq, [change], lo, hi) in y.seq[max(0, at - 20):at + hi - lo + v.SMALL + 20]
 
 
 def as_predictions(calls, wins):
@@ -375,7 +433,9 @@ def as_predictions(calls, wins):
     image = {}
     for p in out:
         w = wins[p["copy_key"] or "SMN1"]
-        moved = {g: match.transfer(match.trim(w, p["variant"]), w, y) for g, y in wins.items()}
+        change = match.trim(w, p["variant"])
+        moved = {g: match.transfer(change, w, y) for g, y in wins.items()
+                 if y is w or p["copy_key"] or not other_gene_reads_so(change, w, y)}
         image[p["prediction_key"]] = {(g, match.shifts(wins[g].seq, x)[0]) for g, x in moved.items() if x}
     named = set().union(*(image[p["prediction_key"]] for p in out if p["copy_key"]))
     return [p for p in out if p["copy_key"] or len(image[p["prediction_key"]]) == len(wins)
@@ -396,7 +456,7 @@ def compare(person, calls, windows):
 
 
 def do_compare(a):
-    """Counts over all people together. DIR: what one run of the steps left, with person.txt. Rows per person go to --out."""
+    """Counts over all people together. DIR: what one run left, with person.txt. Rows per person go to --out."""
     e.outside_repo(a.out, Path(__file__).resolve().parents[4])
     people = {p["id"]: p for p in map(json.loads, open(a.people)) if p["locus"] == "SMN"}
     windows = [json.loads(line) for line in open(a.windows)]
@@ -425,6 +485,7 @@ def main():
                      "table": ("targets", "out"), "compare": ("people", "windows", "out")}.items():
         for n in names:
             parts[k].add_argument(f"--{n}", type=Path, required=True)
+    parts["choose"].add_argument("--role")
     parts["choose"].add_argument("--genotyped", type=Path, nargs="+", required=True)
     parts["identity"].add_argument("--person", required=True)
     for n, kind in (("url", str), ("size", int), ("etag", str), ("log", Path)):
@@ -433,6 +494,7 @@ def main():
     for k in ("keep", "identity"):
         parts[k].add_argument("sam", nargs="+")
     parts["compare"].add_argument("dir", nargs="+")
+    parts["table"].add_argument("--named", type=Path)
     for k in ("name", "table"):
         for n in ("smn1", "smn2", *(["unknown"] if k == "table" else [])):
             parts[k].add_argument(n, type=Path)
