@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the five summary figures shown in README.md, with source data and legends.
+"""Build the six summary figures shown in README.md, with source data and legends.
 
 Every plotted number is read from the committed result files:
   docs/results/tier1_controls.json                         Fig. 1a-b
@@ -16,6 +16,7 @@ Every plotted number is read from the committed result files:
   docs/results/gene_benchmark/families_*_counts_*.json     Fig. 4d
   docs/results/gene_benchmark/molecule_reach.json          Fig. 5a-c
   docs/results/gene_benchmark/long_read_sets.json          Fig. 5d
+  docs/results/region_screen.json                          Fig. 6
 
 Outputs go to docs/figures/: figure-N.{png,svg}, source-data/figN<panel>.csv and
 README.md (the generated legends). Output is byte-stable across runs.
@@ -684,7 +685,71 @@ def figure5():
             "new": people[0][1], "any": people[-1][1]}
 
 
-def legend_md(f1, f2, f3, f4, f5):
+# ----------------------------------------------------------------- Figure 6
+def figure6():
+    d = load("region_screen.json")
+    cut, regions, controls = 100 * d["rule"]["cutoff"], d["regions"], d["controls"]
+    role = {}  # in each group's random order the first is for development and the next three for the main test
+    for order in d["draw"].values():
+        role.update({order[0]: "development", **{r: "main test" for r in order[1:4]}})
+    write_csv("fig6ac_region_screen.csv", ["region_grch38", "length_bp", "duplicated_bp", "readable_share", "passes", "drawn_for"],
+              [[r["region"], r["length"], r["duplicated"], r["share"], "yes" if r["passes"] else "no", role.get(r["region"], "")]
+               for r in regions])
+    write_csv("fig6b_known_places.csv", ["place", "readable_share", "expected"],
+              [[k, v["share"], "pass" if v["expected_to_pass"] else "fail"] for k, v in controls.items()])
+    npass = sum(r["passes"] for r in regions)
+
+    fig = plt.figure(figsize=(WIDTH, 62 * MM))
+    gs = fig.add_gridspec(1, 3, left=0.06, right=0.985, top=0.88, bottom=0.17, wspace=0.34, width_ratios=[1.1, 0.8, 1.2])
+    ax = fig.add_subplot(gs[0, 0])
+    for x in range(0, 100, 5):
+        n = sum(x <= 100 * r["share"] < x + 5 for r in regions)
+        ax.bar(x + 2.5, n, 4.6, color=C["windows0"] if x >= cut else "#bbbbbb")
+    assert all(0 <= r["share"] < 1 for r in regions)
+    ax.axvline(cut, color=C["limit"], lw=0.6, ls=(0, (3, 2)))
+    ax.text(0.03, 1.0, f"{len(regions) - npass} fail", transform=ax.transAxes, ha="left", va="bottom", fontsize=5.5, color="#555555")
+    ax.text(0.62, 1.0, f"{npass} pass", transform=ax.transAxes, ha="center", va="bottom", fontsize=5.5)
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Readable share of the region (%)")
+    ax.set_ylabel("Duplicated regions")
+    letter(ax, "a", -0.18)
+
+    ax = fig.add_subplot(gs[0, 1])
+    for x, (k, v) in enumerate(controls.items()):
+        ax.bar(x, 100 * v["share"], 0.6, color=C["windows0"] if v["expected_to_pass"] else "#bbbbbb")
+        ax.text(x, 100 * v["share"] + 1.2, f"{100 * v['share']:.0f}", ha="center", va="bottom", fontsize=5.5)
+    ax.axhline(cut, color=C["limit"], lw=0.6, ls=(0, (3, 2)))
+    ax.text(3.45, cut + 1, f"{cut:.0f}% needed", ha="right", va="bottom", fontsize=5, color=C["limit"])
+    ax.set_xticks(range(len(controls)))
+    ax.set_xticklabels([f"{k}\n({'pass' if v['expected_to_pass'] else 'fail'})" for k, v in controls.items()], fontsize=5)
+    ax.set_xlim(-0.5, 3.5)
+    ax.set_ylim(0, 70)
+    ax.set_ylabel("Readable share (%)")
+    letter(ax, "b", -0.24)
+
+    ax = fig.add_subplot(gs[0, 2])
+    for key, lab, kw in ((None, "not drawn", dict(s=5, color="#cccccc", lw=0)),
+                         ("main test", "drawn, main test", dict(s=16, color=C["pathwalk"], edgecolor="white", linewidth=0.4)),
+                         ("development", "drawn, development", dict(s=16, color=C["shift"], edgecolor="white", linewidth=0.4))):
+        pts = [r for r in regions if role.get(r["region"]) == key]
+        ax.scatter([100 * r["share"] for r in pts], [r["length"] / 1e6 for r in pts], label=f"{lab} ({len(pts)})",
+                   zorder=2 if key is None else 3, **kw)
+    ax.axvline(cut, color=C["limit"], lw=0.6, ls=(0, (3, 2)), zorder=1)
+    ax.set_yscale("log")
+    ax.set_yticks([0.1, 0.3, 1, 3])
+    ax.set_yticklabels(["0.1", "0.3", "1", "3"])
+    ax.minorticks_off()
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Readable share of the region (%)")
+    ax.set_ylabel("Length of the region (Mb)")
+    ax.legend(ncol=3, loc="lower right", bbox_to_anchor=(1.02, 1.0), columnspacing=0.7, handletextpad=0.1)
+    letter(ax, "c", -0.17)
+    save(fig, "figure-6")
+    return {"n": len(regions), "pass": npass, "mb": sum(r["duplicated"] for r in regions) / 1e6,
+            "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "drawn": len(role)}
+
+
+def legend_md(f1, f2, f3, f4, f5, f6):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -803,6 +868,23 @@ Data: `docs/results/gene_benchmark/molecule_reach.json`, `long_read_sets.json`. 
 [FRONTIER_GENE_LONG_READS_ARMS.md](../frontier/FRONTIER_GENE_LONG_READS_ARMS.md),
 [FRONTIER_GENE_LONG_READS_DATA.md](../frontier/FRONTIER_GENE_LONG_READS_DATA.md),
 [FRONTIER_GENE_LONG_READS_SCORING.md](../frontier/FRONTIER_GENE_LONG_READS_SCORING.md).
+
+## Figure 6. Which duplicated regions short reads can test
+
+![Figure 6](figure-6.png)
+
+Counted from the GRCh38 reference alone; no person's data was used. The readable share is the part of a region's duplicated
+bases that lies under at least one 31-base word found once in the genome. The rule, with its 20% cutoff, was merged before the
+run. **a**, All {f6["n"]} regions with at least 100 kb of duplicated sequence, in steps of 5%. {f6["pass"]} pass and hold
+{f6["pass_mb"]:.0f} of the {f6["mb"]:.0f} million duplicated bases. **b**, Four places with a known answer, and what the rule had to give
+for each. All four came out as expected. *CYP2D6* had no share in the first run, because its copies are shorter than the list's
+10 kb, and was then measured on the list of all segmental duplications. **c**, Length and share of every region. The
+{f6["drawn"]} coloured regions were drawn at random (seed 42), four from each of three groups of share, from the passing ones that are at most 1.5 Mb long and hold a gene
+that is at least half duplicated, without 22q11.2 and 17q21.31. The y axis is logarithmic. Passing is necessary and not
+sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
+either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
+path-walk would do better there.
+Data: `docs/results/region_screen.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md).
 """
 
 
@@ -811,7 +893,7 @@ def main():
     SRC.mkdir(parents=True, exist_ok=True)
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

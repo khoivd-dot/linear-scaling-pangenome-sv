@@ -101,6 +101,15 @@ def rows():
            f"{reach['graph_build_1']['people']} people, no real read opened)", "[5a-b](#figure-5)",
            "[Long-read arms](docs/frontier/FRONTIER_GENE_LONG_READS_ARMS.md)")
 
+    d = load("region_screen.json")
+    assert d["controls_ok"]
+    yield ("Which duplicated regions can short reads test at all? Rule fixed before the run",
+           "Most, judged by the reference alone",
+           f"{sum(r['passes'] for r in d['regions'])} of {len(d['regions'])} regions have a readable share of at least "
+           f"{100 * d['rule']['cutoff']:.0f}%; all {len(d['controls'])} places with a known answer came out as expected. "
+           "It does not show whether path-walk helps there", "[6](#figure-6)",
+           "[Region screen](docs/frontier/FRONTIER_DUPLICATED_REGIONS.md)")
+
 
 def table():
     out = ["| Question | Answer | Numbers | Figure | Write-up |", "|---|---|---|---|---|"]

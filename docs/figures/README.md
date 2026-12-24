@@ -112,3 +112,20 @@ Data: `docs/results/gene_benchmark/molecule_reach.json`, `long_read_sets.json`. 
 [FRONTIER_GENE_LONG_READS_ARMS.md](../frontier/FRONTIER_GENE_LONG_READS_ARMS.md),
 [FRONTIER_GENE_LONG_READS_DATA.md](../frontier/FRONTIER_GENE_LONG_READS_DATA.md),
 [FRONTIER_GENE_LONG_READS_SCORING.md](../frontier/FRONTIER_GENE_LONG_READS_SCORING.md).
+
+## Figure 6. Which duplicated regions short reads can test
+
+![Figure 6](figure-6.png)
+
+Counted from the GRCh38 reference alone; no person's data was used. The readable share is the part of a region's duplicated
+bases that lies under at least one 31-base word found once in the genome. The rule, with its 20% cutoff, was merged before the
+run. **a**, All 273 regions with at least 100 kb of duplicated sequence, in steps of 5%. 226 pass and hold
+87 of the 113 million duplicated bases. **b**, Four places with a known answer, and what the rule had to give
+for each. All four came out as expected. *CYP2D6* had no share in the first run, because its copies are shorter than the list's
+10 kb, and was then measured on the list of all segmental duplications. **c**, Length and share of every region. The
+12 coloured regions were drawn at random (seed 42), four from each of three groups of share, from the passing ones that are at most 1.5 Mb long and hold a gene
+that is at least half duplicated, without 22q11.2 and 17q21.31. The y axis is logarithmic. Passing is necessary and not
+sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
+either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
+path-walk would do better there.
+Data: `docs/results/region_screen.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md).
