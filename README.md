@@ -97,10 +97,12 @@ The pilot's August charts (single-point speed and accuracy, modelled scaling) ar
 
 ## Recent changes
 
-Covers every pull request merged up to #81 (2026-12-24, 04:28 UTC), without the open #79.
+Covers every pull request merged up to #82 (2026-12-24, 04:30 UTC).
 
 | Date | What changed | Pull requests |
 |---|---|---|
+| 24 Dec | Independent gene-copy totals pass their check at SMN and fail at CYP2D6 | [#79](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/79) |
+| 24 Dec | [Literature and data check](docs/frontier/FRONTIER_LITERATURE.md) for the two next studies | [#82](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/82) |
 | 24 Dec | A guide for [running path-walk on your own graph](docs/methods/PATHWALK_GUIDE.md). The cause of the batch-size bug is found in seqwish's source | [#80](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/80) |
 | 24 Dec | Screen of duplicated regions, from the reference alone: 226 of 273 can be read with short reads, and 12 are drawn for a study | [#78](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/78), [#81](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/81) |
 | 24 Dec | Long reads name the SMN gene without a graph, so the write-ups advise against comparing path-walk with the standard panel there. Independent long reads exist for 33 of 55 SMN candidates, not at most 24 as first counted | [#74](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/74), [#75](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/75), [#76](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/76), [#77](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/77) |
@@ -241,6 +243,7 @@ flowchart LR
 Green: done. Orange: stopped by the finding. Blue: in progress. Grey: not started or not approved.
 
 - **CYP2D6 pilot (Figure 4a).** Every check written beforehand passed. Path-walk (B+) placed one more variant on the correct copy than the standard panel (A+). Four people are too few to call that a gain. A panel made without a graph (C+) first scored higher, because the scorer gave the two graph panels no credit for one stretch that can be written in several equal ways. The scorer was then repaired, and B+ and C+ are equal ([result](docs/frontier/FRONTIER_GENE_PILOT_GATE.md#result-at-cyp2d6)).
+- **Independent copy totals.** A second count of each person's gene copies guards against errors in the assemblies. At SMN it works: 20 of 21 people with low-coverage genomes and 35 of 37 with Omni-C reads come within half a copy. At CYP2D6 both sources fail (20 of 34 and 56 of 72), so the CYP2D6 genes of most candidates cannot be opened for scoring until another source passes ([result](docs/frontier/FRONTIER_GENE_REFERENCE.md#result-usable-at-smn-not-at-cyp2d6)).
 - **SMN (Figure 4b).** SMN1 and SMN2 have exchanged so much sequence that no 31, 51 or 71-base sequence marks either gene. The SMN part stopped before any person's reads were scored ([why](docs/frontier/FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read)).
 - **SMN with long reads (Figure 5).** In a simulation, molecules as long as the best public nanopore reads (N50 100 kb) place 99.98% of the variants on the right gene with no panel. The path-walk panel adds at most 0.02% over the standard one, or 0.8% if a panel may report only the variants it holds. Even the larger share is below the 1-point margin proposed for the study, so the write-up [recommends against that comparison](docs/frontier/FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count). Shorter reads leave more room, but a panel made without a graph does as well there ([count and limits](docs/frontier/FRONTIER_GENE_LONG_READS_ARMS.md)).
 - **Study size (Figures 4c-d and 5d).** Long reads that did not help build the reference exist for 33 of the 55 SMN candidates, or 45 with older and thinner sets ([data sets](docs/frontier/FRONTIER_GENE_LONG_READS_DATA.md)). This replaces a first count of at most 24. The number of people is no longer what stops the SMN comparison.
