@@ -24,7 +24,7 @@ N*ᵢ* includes events the arm missed, did not call, put on the wrong copy or lo
 **Sequence first.** Calls and reference units are applied to a local window between vetted anchors and compared as sequence. A shifted, padded, split or merged description of the same haplotype is therefore equal. This step tests every homologous copy and ignores which copy the method claims.
 
 - Several records match one unit jointly only if they are known to share a haplotype. If they would match but are unphased, the unit is `missed.unphased` and the calls are unverified.
-- One exception, added on 23 December 2026 after the CYP2D6 pilot was read and before any SMN call existed: when all the records an arm has in a cluster together spell exactly what all the reference units there spell, they match (`whole_cluster`). Nothing is picked out, and records known to lie on different haplotypes are still refused. The readout does not phase, so without this an arm lost credit for writing a haplotype in other pieces than the reference does. The trials on 22q11.2 below were run without it and have to be repeated before the registration.
+- One exception, added on 23 December 2026 after the CYP2D6 pilot was read and before any SMN call existed: when all the records an arm has in a cluster together spell exactly what all the reference units there spell, they match (`whole_cluster`). Nothing is picked out, and records known to lie on different haplotypes are still refused. The readout does not phase, so without this an arm lost credit for writing a haplotype in other pieces than the reference does. The first four runs on 22q11.2 below were made without it; the [fifth](#fifth-result-the-changed-matching-rule-on-22q112-2026-12-24) repeats them with it.
 - Two different edits that touch the same bases of one haplotype earn no credit (`missed.conflict`, `conflict_call`).
 - A change moves between copies only where the copies align and have the same reference bases. At a position where SMN1 and SMN2 differ, a change on one is a different change on the other.
 - Joint search stops at 6 changes per side within one cluster. Units beyond that are `missed.search_limit` and counted separately.
@@ -218,6 +218,16 @@ Compared with SMN at its largest size, 59 families, CYP2D6 with CYP2D7 is strong
 For CYP2D6 alone the intervals held the true mean in 92 to 93% of studies at 50 families or more, where 95% is the aim. Its power is therefore slightly flattering: the normal approximation gives 31% at 132 families where the simulation gives 41%. For the other two counts the approximation agrees with the simulation to within 7 points of power at 59, 97 and 132 families. If changes were gained or lost in pairs, it puts the smallest gain at 132 families near 7 points for CYP2D6 alone, 4 for both genes and 5 without partner-gene bases.
 
 The primary measure gives every person equal weight, so people with few changes add much of the noise. For CYP2D6 alone, 8 of the 74 have one to five changes. Weighting people by their number of changes would lower the smallest gain for CYP2D6 alone at 132 families from about 5.2 to 3.8 points by the same approximation. That answers a slightly different question, the gain per change and not per person. It has not been adopted, and changing the primary measure would need Khoa's decision before any final case is scored.
+
+### Fifth result: the changed matching rule on 22q11.2, 2026-12-24
+
+The run repeats the trials on the same ten people with the rule for unphased records added on 23 December (commit 60a2abe). Files: `constants_22q_run5.json` and `families_22q_run5.json`.
+
+**The settings stay the same:** 10 bp, 6 and 10 bp. The final combination now gives 95,790 matches instead of 95,364. Units that failed only for a missing phase fall from 621 to 277, and false calls from 7,453 to 7,383.
+
+**Families.** The smallest sizes that meet both targets are now 30 families instead of 25 for all changes, and 50 instead of 40 for 100 changes per person. The changed rule is not the reason: the simulated gain is still 2.9 points. The values lie at the edge of the targets. At 25 families the interval held the true mean in 92.7% of the studies, against a target of 93%. At 40 families and 100 changes, 89.5% of the studies cleared the margin, against a target of 90%. This run also tried 50 and 59 families, which the second run did not. With 30 changes or fewer, no size up to 60 is enough, as before.
+
+The simulations with the SMN and CYP2D6 counts were not repeated.
 
 ### The pilot's rerun noise is provisional
 
