@@ -95,7 +95,7 @@ python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2
 
 ### Job queue
 
-State on 2026-12-23, 22:10 UTC: jobs 1 to 7, 9 to 11 and 14 to 19 have passed. Job 12, the development pilot, is running since 20:28 UTC and includes job 8. Two earlier starts stopped before any graph was built. Job 21 is running beside it. Jobs 20 and 22 wait for free CPUs. Everything up to 21:20 UTC comes to about $3 by estimate; the bill has not been checked.
+State on 2026-12-24, 00:15 UTC: every job is done except 21 and 26, which are running, and the SMN parts of 12 and 13. Those stopped before any SMN read was scored, because the readout cannot name the gene there (jobs 23 and 25). Khoa has been asked how the SMN question should go on. Everything so far comes to about $6 by estimate; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -114,11 +114,15 @@ State on 2026-12-23, 22:10 UTC: jobs 1 to 7, 9 to 11 and 14 to 19 have passed. J
 | 13 | B07: second part, the four test people on both graph builds, with the readout rules chosen from job 12 | B02's reference and masks exist, the rules are named first, and the calls are checksummed before anyone compares them |
 | 14 | B07: repeat the export check of job 7 on both strands (`--both-strands`), on the saved 22q11.2 exports | It reports, for each arm, how many segments outside the main strand are wrong or were never compared. Done; job 19 explains nearly all of the 1,009 further segments |
 | 15, 16 | B07: count how much of Test 2 lies in stretches that path-walk had not compared, then score the saved calls again without them | The original counts repeat exactly, and both scores are reported. Done: path-walk stays ahead in 11 of 11 people inside duplications ([details](FRONTIER_GENE_ARMS.md#stretches-that-path-walk-did-not-compare-and-test-2)) |
-| 17 | B07: how much of the panel's gene copies each arm leaves open (`locus_pilot.py unknown`) | One share per arm, locus and build. Done for both CYP2D6 builds and the first SMN build |
-| 18, 19 | B07: why the shares and the export check differ between the arms, from assemblies and exports alone | A cause is named for each arm. Done for path-walk; open for deconstruct ([details](FRONTIER_GENE_ARMS.md#what-the-exports-do-with-the-smn-genes)) |
+| 17 | B07: how much of the panel's gene copies each arm leaves open (`locus_pilot.py unknown`) | One share per arm, locus and build. Done for all four builds |
+| 18, 19 | B07: why the shares and the export check differ between the arms, from assemblies and exports alone | A cause is named for each arm. Done; job 20 supplied the cause for deconstruct ([details](FRONTIER_GENE_ARMS.md#what-the-exports-do-with-the-smn-genes)) |
 | 20 | B07: the same from committed code on every build, and whether the 10 kb filter hides missing SMN genes in arm A | The raw deconstruct output is compared with the filtered one, and the side version A-keep is written |
 | 21 | B02: total gene copies from 1000 Genomes low-coverage and HPRC Omni-C reads, development people only | The rule written before the run gives an outcome for each source and locus ([rule](FRONTIER_GENE_REFERENCE.md#the-test-on-development-people)) |
 | 22 | B02: real HG002 reads at both loci for the reviewers' practice cases | 12 cases per locus exist, with the answer key worked out by the written rules |
+| 23 | B07: name the SMN panel copies by the reference's rule and count what then marks each gene (`locus_pilot.sh panels`), with one CYP2D6 readout repeated | The counts exist before any SMN read is scored, and the repeated rows are identical. Done: they are, and in B, C and D nothing marks either gene |
+| 24 | B07: arm A's side version with its large site split into records (`arm_a_deletions.py`) | At most 5% of the real gene copies are lost on both builds. Done: 2 of 71 on each |
+| 25 | B07: the count of job 23 made from the assemblies themselves | It shows whether the genes or the exports are the cause. Done: the genes |
+| 26 | B06: repeat the calibration of job 2 with the matching rule added after the CYP2D6 pilot | The chosen settings stay the same, or the change is recorded before the registration |
 
 #### Results of the first jobs
 
@@ -167,9 +171,17 @@ The pilot stopped twice at the first step, at 19:14 and 19:56 UTC, because not a
 
 The tests that followed showed a fault in path-walk (arms B and D). When the larger part of a haplotype is inverted, path-walk turns the whole haplotype round, does not compare what lies outside the inversion, and writes it as GRCh38. Only its coverage file shows this. The copy readout uses that file and treats such stretches as unknown. Whoever uses the VCF alone is misled. This was seen on invented sequence. The pilot counts how often it happens at SMN. At 22q11.2 (jobs 14 to 16) path-walk left out 3.8% of the sequence, and that does not explain its gain in Test 2. Details: [`FRONTIER_GENE_ARMS.md`](FRONTIER_GENE_ARMS.md).
 
-The first SMN graph took 46 minutes. Its exports show that the two graph methods lose different things at SMN. In the graph, SMN1 and SMN2 share nearly all their nodes. The deconstruct export (arm A) gives two gene copies to all nine haplotypes that have one, and most of its copies contain wrong bases. The path-walk export (arm B) gets the copies it reports almost right, but it leaves out an inverted copy in seven of 40 haplotypes. The two effects work in opposite directions. The SMN test people are therefore not read until job 20 is done and its result is written down. At CYP2D6 neither arm leaves a gene copy open, on either build. No call of the pilot had been read when this was written.
+The first SMN graph took 46 minutes. Its exports show that the two graph methods lose different things at SMN. In the graph, SMN1 and SMN2 share nearly all their nodes. The deconstruct export (arm A) gives two gene copies to all nine haplotypes that have one, and most of its copies contain wrong bases. The path-walk export (arm B) gets the copies it reports almost right, but it leaves out an inverted copy in seven of 40 haplotypes. The two effects work in opposite directions. The SMN test people were therefore not read until job 20 had explained it. At CYP2D6 neither arm leaves a gene copy open, on either build.
 
 The reference for the pilot people is ready. As a check on it, B02 counted the gene copies a second time from short reads. The counts match the assemblies in 37 of 37 people at SMN and 69 of 73 at CYP2D6. The arms read the same short reads, so this is no independent evidence. Counts: [`person_reference.json`](../results/gene_benchmark/person_reference.json).
+
+**Job 13, CYP2D6 in the four test people.** Every check written beforehand passed. A+ made 166 claims that could be judged and B+ 167, and none was wrong. B+ placed one more variant on the correct copy than A+, out of 185 (0.6 points). Four people cannot show a gain, and this difference is below the smallest margin proposed (1 point). C+ first looked 2.2 points better than B+, because the scorer gave no credit for one stretch that can be written in several equal ways. That was repaired for every arm after the result had been seen. Scored again, B+ and C+ are equal, and B+ minus A+ stays the same. The result by the original rules stays the pilot's result; [the gate](FRONTIER_GENE_PILOT_GATE.md#result-at-cyp2d6) shows both.
+
+**Jobs 20 and 24, the missing SMN copies in arm A.** The raw deconstruct output has the deletion in all nine haplotypes that lack a copy. It is part of one large site that holds both genes, and this project's own 10 kb filter removes that site. The side version of A that keeps it loses 2 of 71 real copies on each build, so it passes the 5% check.
+
+**Jobs 23 and 25, SMN.** The readout places a variant on a gene with short pieces of sequence that at least 90% of that gene's copies have and none of the other gene's. For SMN there are none, at 31, 51 or 71 bases, in the 71 assembled copies of the panel. B02 found the same in 183 named copies, partly from the same people ([counts](FRONTIER_GENE_REFERENCE.md#which-short-words-tell-smn1-from-smn2)). Allowing the marker on 5% of the other gene's copies does not help. Naming the copies by the exon 7 base c.840 does give markers, but they reach only about a tenth of each gene. Exchange between the two genes has mixed their sequence too much. So the primary question, SMN variants on the correct gene copy, has no answer with short reads and this readout. No SMN read has been scored, and the SMN reference of the test people is still sealed.
+
+**Job 22, practice for the reviewers.** Both Opus agents gave 24 exact answers out of 24 on real HG002 reads ([`reviewer_practice.json`](../results/gene_benchmark/reviewer_practice.json)). They passed, but cases near the limits were left out, so this does not measure how they do on doubtful evidence.
 
 ## Synthetic integration (B08)
 
@@ -192,17 +204,17 @@ All six pull requests were merged to `main` on 2026-12-23, in the order 24, 21, 
 
 | Item | State | Decided by |
 |---|---|---|
-| Primary question: correctly assigned recovery of paralog-resolved SMN small variants, B+ minus A+, mean of within-donor differences | Proposed | B09 |
+| Primary question: correctly assigned recovery of paralog-resolved SMN small variants, B+ minus A+, mean of within-donor differences | On hold: short reads cannot name the gene | Khoa |
 | Eligible donors, family groups, partitions | Open | B01 |
 | Reference evidence and callable masks | [Rules drafted](FRONTIER_GENE_REFERENCE.md), thresholds open, no label opened | B02 |
 | Matching and scoring rules | [Drafted](FRONTIER_GENE_SCORING.md); calibration has run on 22q11.2 data, adoption is open | B06 |
-| Copy-evidence rule and its threshold | [Selection rule written](FRONTIER_GENE_ARMS.md) before the pilot; the choice is open | B07 and B06, on development data only |
+| Copy-evidence rule and its threshold | CYP2D6: 51-base words and at least 3 molecules, [chosen before the test people were read](FRONTIER_GENE_PILOT_GATE.md). SMN: none possible | B07 and B06, on development data only |
 | Specialist versions, licences and required inputs | In progress | B04, B05 |
 | How the pilot is judged | [Written before its first call](FRONTIER_GENE_PILOT_GATE.md); cutoffs not approved | B09 |
 | Benefit margin, harm limits, minimum families | Open, with a proposed rule for each in the [decision table](FRONTIER_GENE_DECISIONS.csv); blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | [Draft with the open items](FRONTIER_GENE_REGISTRATION.md); nothing is registered or approved | B10 |
 
-Gate G0 (ready to develop) is on hold. The baseline, scope and synthetic checks are done. The pilot budget is agreed. Google Cloud works since 2026-12-23. The usable variants per person have been counted, and the study could show an SMN gain of about 4 to 5 points. Khoa has decided to keep the primary question. What is still missing is the result of the pilot, which started on 2026-12-23 and gives a first look at the gain at SMN.
+Gate G0 (ready to develop) is on hold. The baseline, scope, synthetic checks and pilot budget are done. The pilot has a result at CYP2D6. At SMN it showed that the primary question cannot be answered with short reads as it is written. Khoa decides whether SMN goes on with another question, with long reads, or ends with this finding.
 
 ## Changes to the plan
 
@@ -277,3 +289,6 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B02 | Look for the total copy number of the final people in read sets that neither the assembly nor the arms use | The rules demand it, and lab measurements cover too few of the candidates |
 | 2026-12-23 | B09, B07 | Stop a locus when the two graph arms leave different shares of the gene copies open, until the cause is written down | A gap larger than the gain under study could produce that gain. The limit of 5 points was fixed before the SMN shares were known |
 | 2026-12-23 | B06, B07 | Read path-walk also against a side version of arm A that keeps deletions of whole genes | The project's own 10 kb filter may be why arm A never shows a missing gene. Added after the SMN shares were known, before any call was read |
+| 2026-12-23 | B07, B02 | Name an SMN panel copy by the reference's rule and no longer by its GRCh38 window | The two disagreed on 24 of 64 named copies in arm B, so right calls would have been scored as a wrong copy. Changed before any SMN read was scored |
+| 2026-12-23 | B06 | Accept unphased records when all of an arm's records in a cluster together spell what the reference spells there | One haplotype written in two equal ways got different scores. Changed after the CYP2D6 result was seen, for every arm; both results are reported |
+| 2026-12-24 | B00, B06, B07 | Score no SMN reads and keep the SMN reference sealed until Khoa has chosen how SMN goes on | Neither gene has a marker, so by the rule fixed before the count the readout can place nothing |

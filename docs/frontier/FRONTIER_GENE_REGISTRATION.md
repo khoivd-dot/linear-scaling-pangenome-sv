@@ -4,12 +4,14 @@
 
 | Field | Entry |
 |---|---|
-| Version | 0.2, draft |
+| Version | 0.3, draft, on hold |
 | Locus and question | SMN1/SMN2, one confirmatory question |
 | Approver | Khoa. Not yet approved |
 | Registered with | Nowhere yet. Where to register is Khoa's choice |
 
 ## Question
+
+**On hold since 24 December 2026.** The pilot showed that short reads cannot tell which of the two SMN genes most variants are on ([evidence](FRONTIER_GENE_REFERENCE.md#which-short-words-tell-smn1-from-smn2)). The question below therefore cannot be scored as written. Khoa decides whether it changes, moves to long reads or is dropped.
 
 Among independently verified small variants whose paralog is known, how much does B+ change the share found on the correct paralog compared with A+, on held-out short reads? The estimate is the mean over people of the difference B+ minus A+, with equal weight for each person. A positive value favours path-walk. The formula, the denominators and the treatment of failed runs are in [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md#primary-question).
 
@@ -50,7 +52,7 @@ Two public read sets could supply it: the 1000 Genomes phase 3 low-coverage geno
 | Graph settings | PGGB v0.6.0 as in the 22q11.2 development graph |
 | Cut of each haplotype | By the two outer ends of the interval ([rule](FRONTIER_GENE_ARMS.md#the-ends-of-the-interval)) |
 | Stretches path-walk did not compare | Treated as unknown by the readout, through the coverage file. B's variant file alone would show them as GRCh38 |
-| Readout rule (k and minimum molecules) | Open. Chosen on four development people by [written steps](FRONTIER_GENE_ARMS.md#who-sets-the-thresholds) |
+| Readout rule (k and minimum molecules) | None is possible at SMN. The plan was to choose it on four development people by [written steps](FRONTIER_GENE_ARMS.md#who-sets-the-thresholds) |
 | Number of graph builds | Open. The pilot builds two and shows how much the result depends on the build |
 | Final panel | Open. The pilot's panel is 20 development people |
 | Frozen code, images and references, with hashes | At the freeze |
@@ -87,10 +89,9 @@ A known weakness: all task threads share one project folder, so the separation b
 | Independent total copy number for the final people | B02, B01 | A test of the two candidate read sets on development people |
 | Someone independent to hold the evaluation labels | Khoa | A person or service outside this project |
 | Permission and specimen identity of the candidates | B01, Khoa | Review of the data terms |
-| Readout rule | B07, B06 | First part of the pilot |
-| Outcome of the pilot | B06 | The [gate written before its calls existed](FRONTIER_GENE_PILOT_GATE.md) |
+| The question itself | Khoa | The choice after the SMN marker count |
+| Repeat of the 22q11.2 calibration with the matching rule of 23 December | B06, B00 | Running |
 | Margins, limits and minimum families ([table](FRONTIER_GENE_DECISIONS.csv), all blank) | B06, approved by Khoa | More development families than the pilot has |
-| Practice on real control reads for both reviewers | B02 | Packets from HG002 |
 | Cost ceiling for the final run | Khoa | Cost measured in the pilot |
 
 ## Versions and deviations
@@ -99,3 +100,4 @@ A known weakness: all task threads share one project folder, so the separation b
 |---|---|---|
 | 2026-12-23 | 0.1 | First draft |
 | 2026-12-23 | 0.2 | Links to the pilot gate and the decision table; possible sources for the total copy number |
+| 2026-12-24 | 0.3 | On hold: no marker tells SMN1 from SMN2. Reviewer practice passed |
