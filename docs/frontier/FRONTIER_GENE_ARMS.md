@@ -118,7 +118,7 @@ An exact piece does not show that it stands in the right place, because two copi
 
 ## The development pilot for SMN and CYP2D6
 
-Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). Since then both graphs, all four arms and the k-mer counts are finished at both loci. The thresholds people have been read at CYP2D6. SMN waits for [the names of its panel copies](#which-gene-a-panel-copy-belongs-to). No call has been scored.
+Written on 23 December 2026, before the pilot ran. The script is [`locus_pilot.sh`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.sh), with [`locus_pilot.py`](../../pipeline/benchmark/frontier/gene_benchmark/locus_pilot.py). Since then both graphs, all four arms and the k-mer counts are finished at both loci. At CYP2D6 the thresholds and test people have been read and scored ([result](FRONTIER_GENE_PILOT_GATE.md)). At SMN no read has been opened by the readout, because [nothing inside the genes tells SMN1 from SMN2](#no-k-mer-inside-the-genes-tells-smn1-from-smn2).
 
 | Locus | GRCh38 interval | Contents |
 |---|---|---|
@@ -187,9 +187,11 @@ A side version of A, called A-keep, adds the removed sites at which a haplotype 
 
 *When A-keep counts as a fair comparison* (set by B06 on 23 December 2026, before the job that makes A-keep ran, and after the shares above were known). A raw site can span both genes. The readout then treats both windows as unknown, and A-keep loses a real copy together with the missing one. That would make B look better than it is. So A-keep is used only if at most 5% of the gene copies that the assemblies really hold are left unknown, on both graph builds. For each haplotype, the copies lost are its assembled copies minus the windows given, and never less than zero. A window counts as given when at least half of its bases are known. Above 5%, the large sites have to be split first, and the SMN test people are not read until then.
 
-*Result: A-keep is not a fair comparison yet.* The one site that it adds replaces both gene windows, so each of the 9 haplotypes loses its only copy as well. That is 9 of 71 copies (12.7%) on both builds. B06 set two conditions for splitting the site: only the raw export and GRCh38 may be used, and the split records must give back exactly the sequence of the raw site.
+*First result: not a fair comparison.* The one site that it adds replaces both gene windows, so each of the 9 haplotypes loses its only copy as well. That is 9 of 71 copies (12.7%) on both builds. B06 set two conditions for splitting the site: only the raw export and GRCh38 may be used, and the split records must give back exactly the sequence of the raw site.
 
-*The split* (written on 23 December 2026, not run on the real site yet). `arm_a_deletions.py` aligns the allele of such a haplotype with the site's GRCh38 sequence and writes one record for each difference. It stops if the records do not give back the allele. For these haplotypes the records replace what A says inside the site, because the two describe the same stretch. Everywhere else, and for all other haplotypes, A-keep is arm A. The 5% check is then repeated on both builds.
+*The split* (written on 23 December 2026, before it was run on the real site). `arm_a_deletions.py` aligns the allele of such a haplotype with the site's GRCh38 sequence and writes one record for each difference. It stops if the records do not give back the allele. For these haplotypes the records replace what A says inside the site, because the two describe the same stretch. Everywhere else, and for all other haplotypes, A-keep is arm A.
+
+*Result with the split: A-keep passes.* It loses 2 of the 71 copies (2.8%), on both builds. Both are the only copy of a haplotype and lie on the opposite strand, where the records replace the gene's place and hold the copy as inserted sequence. Its other wrong bases remain: 1,348 in 69 windows on the first build and 1,340 on the second. A-keep leaves 13.8% of the gene sequence open and B 20.0%, a gap of 6.2 points. The 9 absent genes are part of both. The rest is copies on the opposite strand, 2 in A-keep and 6 in B, and the one window of B that is almost wholly unknown.
 
 **C's share.** C compared only sequence that aligns uniquely enough, and 32 windows lie outside that. This is how C works.
 
@@ -251,7 +253,7 @@ One limit was seen on invented sequence and left alone. The number of copies tha
 
 Written on 23 December 2026, with **no SMN read opened by the readout, no accuracy figure seen at either locus, and none of the counts below known**. The rule is the same for every arm.
 
-*The problem.* The readout named a panel copy after the GRCh38 window it lies in. The [reference](FRONTIER_GENE_REFERENCE.md) names an SMN copy by the 10 kb after its 3' end, because many people carry the genes in another order. The check of the exports showed that the two often disagree. In D, whose spelling of the genes has no wrong base, 14 of the 35 copies in the SMN2 window and 7 of the 29 in the SMN1 window belong to the other gene by that sequence. In A it is 14 of 40 and 3 of 40, in C 11 of 26 and 2 of 22. (This count used 31-mers that only one gene has there, not the rule below.) The panel would have mixed both genes under each name, and right calls would have been scored as a wrong copy. At CYP2D6 all 80 copies lie in the window of their own gene, in every arm and on both builds.
+*The problem.* The readout named a panel copy after the GRCh38 window it lies in. The [reference](FRONTIER_GENE_REFERENCE.md) names an SMN copy by the 10 kb after its 3' end, because many people carry the genes in another order. The check of the exports showed that the two often disagree. In D, whose spelling of the genes has no wrong base, 14 of the 35 copies in the SMN2 window and 7 of the 29 in the SMN1 window belong to the other gene by that sequence. In A it is 14 of 40 and 3 of 40, in C 11 of 26 and 2 of 22. (This count took the assembled copy that each window resembles most and named it by the 31-mers that only one gene has there, not by the rule below.) The panel would have mixed both genes under each name, and right calls would have been scored as a wrong copy. At CYP2D6 all 80 copies lie in the window of their own gene, in every arm and on both builds.
 
 *The rule for SMN.* A panel copy is named after the gene whose GRCh38 sequence fits the next 10 kb with at least 10 fewer differences. This is the rule and the code of the reference (`variant_count.differences`).
 
@@ -269,12 +271,42 @@ CYP2D6 stays named by place. The reference uses both ends of a CYP2D6 copy, and 
 
 *What is counted before any SMN read is opened* (`locus_pilot.sh panels`): per arm and build, the copies by window and name, the unnamed ones, what could not be written on the named gene, and the k-mers that mark each gene with and without the veto. The same step repeats the check of every possible answer. It also makes one finished CYP2D6 readout again, which must give the same rows, so that both loci stand on one version of the code. `export_causes.py` compares the names with those of the assemblies by the same rule. That comparison changes no name.
 
+*The names agree with the assemblies in B, C and D* (counted afterwards, the same on both builds). The assembly's own copy, named by the same rule, has the same name for all 64 named copies in B and in D, and for all 48 in C. In A it is 61 of 80, and in A-keep 59 of 69. One window of B and D has no name, and there the assembly has no copy. A's names fail because its export spells the flanks wrongly and shows genes that are not there. The rule gives every one of A's 80 copies the name of its own window. By the assemblies, 16 of its 40 copies in the SMN2 window and 3 of the 40 in the SMN1 window belong to the other gene. The earlier count of 14 and 3 also looked at the assembled copy, by 31-mers. The rule may not do that, since it sees only A's own export.
+
 If the share of unnamed copies differs by more than 5 points between A and B on either build, [the gate](FRONTIER_GENE_PILOT_GATE.md) asks for a written cause before the test people are read.
+
+### No k-mer inside the genes tells SMN1 from SMN2
+
+Counted on 23 and 24 December 2026, before any SMN read was opened. All figures are in [`marker_limits.json`](../results/gene_benchmark/marker_limits.json).
+
+**With the panel copies named by the rule above, no k-mer marks SMN1 or SMN2 in B, C or D**, with 31, 51 or 71 bases, on both builds. The veto of unnamed copies is not the cause: without it there is no marker either. By B06's rule, which was fixed before the counts, this readout cannot place anything at SMN, and that is the result. The 90% and the "none in the other gene" stay as they are.
+
+| Arm | Panel copies used | Named after the other window | Without a name | K-mers that mark SMN1 | K-mers that mark SMN2 (k 31, 51, 71) |
+|---|---|---|---|---|---|
+| A | 80 | 0 | 0 | 0 | 274, 453, 597 |
+| B | 65 | 24 | 1 | 0 | 0, 0, 0 |
+| C | 48 | 16 | 0 | 0 | 0, 0, 0 |
+| D | 65 | 24 | 1 | 0 | 0, 0, 0 |
+
+**The genes are the cause, not the exports or the code.** [`marker_limits.py`](../../pipeline/benchmark/frontier/gene_benchmark/marker_limits.py) makes the same count from the panel's assemblies: 71 copies, 46 named SMN1 and 25 SMN2. No k-mer passes there either, at any of the three lengths.
+
+- *How near it comes.* The best k-mers that no SMN1 copy has are in 22 of the 25 SMN2 copies (88%). The best that no SMN2 copy has are in 16 of the 46 SMN1 copies (35%). K-mers that all SMN1 copies have are also in at least 3 of the 25 SMN2 copies (12%).
+- *Why.* Three copies have the flank of SMN2 and the exon 7 base (c.840) of SMN1. The other 68 agree. With 25 copies of SMN2, these three are enough to break both conditions.
+- *Where.* Suppose up to 20% of the other gene's copies could have a marker. Then only 11.5% of SMN1 and 3.7% of SMN2 would lie within 500 bases of one (k = 31). In the reference's count, no such k-mer lies in the first 22 kb. So a looser rule could place variants only near the end of the gene.
+- *Naming by c.840* instead gives markers for both genes, all in the last tenth. That is no way out: the base would name the copy and then prove the name, and it is not the reference's definition.
+- *The reference's own count* on 183 copies of 65 people finds the same ([`smn_gene_markers.json`](../results/gene_benchmark/smn_gene_markers.json)). The people overlap with this panel, so it is no independent sample.
+- *The control.* In the exports of CYP2D6 the same script finds 1,313 to 1,561 markers for CYP2D6 and 1,560 to 1,676 for CYP2D7, and every base of both genes lies within 500 bases of one.
+
+**Why A has markers for SMN2.** Their numbers are the same as those of the k-mers around c.840 that no SMN1 copy of C has (274, 453 and 597), so they are probably the same k-mers. In the assemblies these are in fewer than 90% of the SMN2 copies. In A they pass, probably because A gives gene copies the wrong names and because an open stretch does not count against a k-mer; 54 of its 80 copies on the first build have one. `marker_limits.py` leaves such copies out. In the 26 that remain on the first build (28 on the second), it finds markers for both genes, up to 392 for SMN1 and 367 for SMN2. All of them lie in the first half of the gene, where the assemblies have none. So they probably come from A's wrong bases, in a small sample. A gain of A+ from any of these markers would not show that A describes the genes better.
+
+**What the CYP2D6 control also showed.** The assemblies hold 83 copies: 40 named CYP2D6 and 43 CYP2D7 by the 3' end alone, which is how this script names them. Three haplotypes have a second copy with the end of CYP2D7. With these three counted as CYP2D7, only 47 to 56 k-mers still mark CYP2D6, all in the last tenth, and only 16 to 17% of the gene lies within 500 bases of one. The likely reason is that the three are hybrids that start as CYP2D6 and end as CYP2D7, which the reference names as a class of their own. GRCh38 has no place for them, so no export shows them as a copy. In a person who carries one, the readout can give its changes to CYP2D6. The reference closes the locus for such a person, so the calls are not scored there, but a use of the readout on new people would need a check for hybrids first.
+
+**Limits.** The 40 haplotypes are 20 people already used in this project. A gene copy that lacks more than 10% of its length is not counted by `marker_limits.py`. The distance of 500 bases stands for one fragment and was not measured on the reads.
 
 One cost was seen on invented sequence. The changes of an unnamed copy can touch every base that tells the genes apart. No k-mer is then left to count gene copies with, so the number of copies stays open.
 
 ## What is still open
 
-- The pilot itself, and with it the choice of the readout's rule, and SMN as a whole.
+- SMN: which question can still be asked there is Khoa's decision. Until then no SMN read is opened.
 - Extra gene copies that GRCh38 does not have, such as a CYP2D6 duplication, have no position of their own in any arm. The readout can count them by depth but cannot name them.
 - All of this is one region, 20 development donors and two builds of one graph.
