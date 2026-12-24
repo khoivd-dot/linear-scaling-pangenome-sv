@@ -1,8 +1,12 @@
 # Gene benchmark: scoring, study size and pilot rules for SMN with long reads (B06, B09)
 
-Status: **draft, written on 24 December 2026 before any long read was opened.** Khoa chose that day to keep the SMN question and move it to long reads, because [short reads cannot tell SMN1 from SMN2](FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read). The cutoffs are Claude's proposals. B07 writes how the arms work, B02 which reads exist. No paid run on long reads starts before Khoa has approved the design and its cost.
+Status: **recommendation of 24 December 2026, before any long read was opened. Khoa decides.** Khoa chose that day to keep the SMN question and move it to long reads, because [short reads cannot tell SMN1 from SMN2](FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read). The cutoffs are Claude's proposals. B07 describes [how the arms would work](FRONTIER_GENE_LONG_READS_ARMS.md), B02 [which reads exist](FRONTIER_GENE_LONG_READS_DATA.md). No paid run on long reads starts before Khoa has approved the design and its cost.
 
-**The answer to the size question first.** Khoa kept SMN because 50 to 59 families could show a gain of 4 to 5 points. **That no longer holds if only people with independent long reads can take part.** B02's first count of ID lists gives at most 24 such people, or fewer if some are in both lists. They could show a gain of about 5 to 6 points at best, and only if long reads can place every change.
+**Recommendation: do not run B+ against A+ at SMN with long reads.** The best public reads are long enough to name the gene by themselves. In B07's count B can then place at most 0.8% of a person's changes that A cannot. That is below the 1-point margin, so no number of people could show a gain. [The numbers](#recommendation-after-b07s-count) are below. The rules that lead to this answer were merged before the count was seen.
+
+**The number of people is not the obstacle.** Khoa kept SMN because 50 to 59 families could show a gain of 4 to 5 points. With long reads that were not used to build the reference, 31 to 36 people are possible. By a normal approximation they could show 4.4 to 5.1 points if long reads can place every change.
+
+*Corrected on 24 December 2026.* The first version said at most 24 people and concluded that the basis no longer holds. B02 then found that HPRC has sequenced most of its people again with newer nanopore reads (R10.4.1), which its Release 2 assemblies do not contain.
 
 ## The question
 
@@ -10,7 +14,7 @@ It stays as it was: among verified small variants whose gene is known, how much 
 
 ## Is B+ against A+ still the right comparison?
 
-Perhaps not. With short reads the panel had to say which gene a read came from. A long molecule that covers a variant and enough of the 10 kb after the gene names the gene by itself. The graph could then still help in two ways: with its list of known changes, and by naming molecules that stop short of that stretch. C+ has a panel too, so what is left for B+ against A+ is only the difference between two exports of one graph.
+*Written before the count.* Perhaps not. With short reads the panel had to say which gene a read came from. A long molecule that covers a variant and enough of the 10 kb after the gene names the gene by itself. The graph could then still help in two ways: with its list of known changes, and by naming molecules that stop short of that stretch. C+ has a panel too, so what is left for B+ against A+ is only the difference between two exports of one graph.
 
 Two things follow, whatever B07 finds:
 
@@ -29,6 +33,37 @@ Two things follow, whatever B07 finds:
 - The check for room below takes the larger gain of the two, so that stopping is safe.
 - If only the second version leaves room, B's advantage comes from the restriction itself. B+ against A+ is then not the main comparison.
 
+## Recommendation after B07's count
+
+B07 cut the assembled SMN copies of 20 development people into invented molecules and counted what each arm can place ([method and limits](FRONTIER_GENE_LONG_READS_ARMS.md#how-the-count-was-made-and-its-limits), [totals](../results/gene_benchmark/molecule_reach.json)). I recomputed the figures below from the totals. Each one is the most favourable for B over both graph builds, both error rates and the three margins for a panel's name.
+
+The case that decides is N50 100 kb. The R10.4.1 reads have about the same lengths and twice the depth. The case for 60 kb gives the same answer, so it does not depend on the exact lengths.
+
+| Reads | B places, A does not | The same, if an arm may report only changes in its panel | B minus A, net | B places, no panel does not | Smallest gain that can be shown |
+|---|---|---|---|---|---|
+| N50 100 kb | 0.02% | 0.78% | 0.0 | 0.02% | 2.7 to 2.9 points with 33 people, 2.1 to 2.3 with 59 |
+| N50 60 kb | 0.16% | 0.84% | 0.1 | 1.0% | the same |
+| N50 30 kb | 3.1% | 3.3% | 2.0 | 15% | 2.3 to 3.0 points with 59 people |
+| N50 15 kb | 17.9% | 17.3% | 11.2 | 62% | not worked out |
+
+The last column is more generous to B than the [size table](#what-a-study-could-show). It uses the share on which A and B disagree in this count instead of the 12% from 22q11.2.
+
+**The third row of the table above applies: no arm differs enough from the others.**
+
+- **With the best reads there is no room.** The largest possible gain is below the margin of 1 point. The check "room for a gain" fails, so the pilot does not start.
+- **A panel adds nothing there either.** The arm without one places 99.98% of the changes. "What does a panel add" is therefore no better question for these reads.
+- **Shorter reads do not rescue the comparison.** At N50 30 kb the net gain is at most 2.0 points, less than even 59 people could show, and only 8 candidates have reads of that kind from the 1000 Genomes ONT consortium. At N50 15 kb the result depends on a setting: B is between 11 points ahead and 8 behind. Against A without the 10 kb limit B is at most 2.4 points ahead, and direct alignment (C) is ahead of B at every setting. The gate would probably put such a result on hold.
+
+**One difference between A and B remains, in wrong names.** At N50 100 kb and a margin of 3 differences, three or more molecules carry a wrong name at 14% to 15% of the changes with A's panel, at 4% to 6% without the 10 kb limit, and at 2% to 3% with B's or C's. Without a panel this never happened. A panel can thus only do harm with these reads, and the remedy is to leave it out. I noticed this after the count, so it is an observation and not a new main question.
+
+**What I propose to Khoa:**
+
+1. End the comparison of path-walk with vg at SMN, and report why: short reads cannot tell the genes apart, and long reads do not need the graph to do it.
+2. Do not pay for a descriptive long-read study of SMN as part of this benchmark. It would have one arm and say nothing about path-walk. It is worth doing only if Khoa wants to know for its own sake how well public long reads call variants in SMN1 and SMN2.
+3. Keep the reference of the SMN test people sealed. The rules below stay in the file in case better reasons for a pilot turn up.
+
+This count shows what a read can place. It does not show how well a program calls variants in it. That would not change the answer, because all arms would use the same molecules and the same caller, and nearly all molecules would have the same names.
+
 ## What changes in the scoring
 
 | Topic | Short reads | Long reads |
@@ -41,38 +76,45 @@ Two things follow, whatever B07 finds:
 | Typical errors | few, mostly wrong bases | more, mostly insertions and deletions in runs of one base |
 | Number of copies with the change | from depth | from molecules, or from separate copies where they can be told apart. It stays a secondary result |
 
-**Two changes to `match.py` are needed before a call is scored.** Both concern a method that reports phase in several blocks, which no arm did so far.
+**Two changes to `match.py` would be needed before a call is scored.** They are not made, because no such call is planned now. Both concern a method that reports phase in several blocks, which no arm did so far.
 
 - Two records in different blocks are now treated as lying on different haplotypes, so they can never be matched together. The truth is that nobody knows. They have to be treated like records without phase.
 - The same change reported in two blocks is now counted as two copies. The number of copies has to be left open instead.
 
 **Single bases and small insertions or deletions** are always shown separately. Both count in the main result. If no readout rule passes the error limit with both, but one passes with single bases alone, the main result is limited to single bases. That is decided on the thresholds people only, before a test person is read, and is written in the result. Of the 121 changes in the thresholds people's reference, 110 are single bases.
 
-**The reads must not have built the reference.** The assemblies come from HPRC's own long reads. An arm that reads those same molecules is tested on the data behind the answer, and an error in them would count as a correct call. HPRC reads may therefore be used to test the software and to measure cost. They may not choose a threshold, pass a check or support a result.
+**The reads must not have built the reference.** An arm that reads the molecules an assembly was made from is tested on the data behind the answer, and an error in them would count as a correct call. Reads that went into the HPRC Release 2 assemblies may therefore be used to test the software and to measure cost. They may not choose a threshold, pass a check or support a result. HPRC's newer R10.4.1 reads are other molecules of the same people and can be used, if B02 confirms it for each person.
+
+**Corrected reads need care.** Read correction compares a read with similar reads. At SMN these can come from the other gene, so correction could change the bases that name the gene. The arms use uncorrected reads, unless B07 has first measured that correction does no harm there.
 
 ## What a study could show
 
 The table gives the smallest gain that a study shows with 90% power, in points of all changes a person has. It uses the number of changes in 38 development people, a margin of 1 point, and the share of changes on which the arms disagree at 22q11.2 (12%).
 
-| People | All changes | Without changes that only match the other gene |
-|---|---|---|
-| 13 | 6.6 | 7.2 |
-| 16 | 6.1 | 6.7 |
-| 20 | 5.6 | 6.1 |
-| 24 | 5.2 | 5.6 |
-| 59 | 3.7 | 4.0 |
+| People | Who they are | All changes | Without changes that only match the other gene |
+|---|---|---|---|
+| 31 | R10.4.1 reads, both haplotypes anchored at 100 kb | 4.7 | 5.1 |
+| 33 | the same at 20 kb | 4.6 | 5.0 |
+| 36 | the same at 5 kb | 4.4 | 4.8 |
+| 39 | with the 1000 Genomes ONT consortium, 20 kb | 4.3 | 4.7 |
+| 42 | the same at 5 kb | 4.2 | 4.5 |
+| 45 | with the Vienna set as well, 20 kb | 4.1 | 4.4 |
+| 49 | the same at 5 kb | 3.9 | 4.3 |
+| 59 | every SMN candidate at 5 kb, for comparison | 3.7 | 4.0 |
 
-A gain of 5 points needs 27 or 33 people, a gain of 4 points 47 or 59. This is a normal approximation. At 59 people it agrees with the [simulation](FRONTIER_GENE_SCORING.md#third-result-smn-counts-2026-12-23), which gave 4 and 5 in whole points. For fewer than about 30 people it is somewhat optimistic. The simulation has to be run for the real number of people before anything is registered.
+**The main case is the R10.4.1 group alone, 31 to 36 people.** The other sets have very different depth and read length. Mixing them needs a rule of its own, and it lowers the number by half a point at most.
+
+A gain of 5 points needs 27 or 33 people, a gain of 4 points 47 or 59. This is a normal approximation. At 59 people it agrees with the [simulation](FRONTIER_GENE_SCORING.md#third-result-smn-counts-2026-12-23), which gave 4 and 5 in whole points. For 31 to 36 people a small-sample correction adds 0.1 points. All these people still have to be confirmed as eligible, and nobody is so far. The simulation has to be run for the real number of people before anything is registered.
 
 Three things can move these numbers:
 
-- **Not every change can be placed.** If reads can place half of them, all of the gain has to come from that half. With 24 people the arms would then have to differ by about 8 points among the changes that can be placed.
+- **Not every change can be placed.** If reads can place half of them, all of the gain has to come from that half. With 33 people the arms would then have to differ by 7.0 to 7.6 points among the changes that can be placed.
 - **The arms may disagree less than at 22q11.2.** Fewer people are then needed for the same gain, but the gain gets smaller too, because it can never exceed the share on which they disagree. At CYP2D6 with short reads B+ and A+ differed on one variant in 185. A true difference that small cannot be shown with any number of people available here, whatever the reads.
-- **More people.** Independent reads for HPRC people, or other people with an assembly and a second read set, would help more than any change to the method.
-
-If the largest possible gain from B07's count is below the smallest gain for the people B02 finds, the comparison can be described but not claimed. I would then advise against paying for it as a test of path-walk.
+- **Fewer people than possible.** Everyone who drops out during the checks raises the smallest gain.
 
 ## Rules for a new development pilot
+
+*Not used if Khoa follows the recommendation.* Written before the count.
 
 ### Who takes part
 
@@ -112,7 +154,5 @@ Four people cannot show a gain. "Go on" means that the comparison works, and it 
 
 ## Still open
 
-- The number of people with independent reads, and the length and depth of these reads (B02).
-- What single molecules can place, how often short ones get the wrong name, and where the arms differ (B07).
-- One run of the family simulation with the real number of people and the disagreement that B07 finds.
-- Whether the assembly remains a fair reference (B02), and Khoa's choice of the main comparison.
+- Khoa's choice: end the comparison at SMN, or ask for a descriptive study.
+- Only if a study with these reads is wanted: which people are eligible (B02), one run of the family simulation with their real number, and the page with HPRC's terms of use, which someone has to read first.
