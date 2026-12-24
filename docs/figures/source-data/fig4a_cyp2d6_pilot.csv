@@ -1,0 +1,7 @@
+arm,scoring,people,correct,contradicted,judged,mean_recovery
+A+,rules_written_beforehand,4,165,0,166,0.887219733421824
+B+,rules_written_beforehand,4,166,0,167,0.8933172943974338
+C+,rules_written_beforehand,4,170,4,175,0.9150724517449256
+A+,matching_changed_after_the_result,4,173,0,174,0.9307300481168077
+B+,matching_changed_after_the_result,4,174,0,175,0.9368276090924175
+C+,matching_changed_after_the_result,4,174,0,175,0.9368276090924175

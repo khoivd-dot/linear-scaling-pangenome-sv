@@ -1,0 +1,5 @@
+predictor,auc,ci95_low,ci95_high
+excess-copy map (primary),0.7104,0.5106,0.8229
+SD annotation alone,0.7409,0.5407,0.8501
+path revisits in the graph,0.6941,0.5559,0.7853
+"excess-copy map, path-walk errors",0.5469,0.4324,0.6108

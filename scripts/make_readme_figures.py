@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the two summary figures shown in README.md, with source data and legends.
+"""Build the four summary figures shown in README.md, with source data and legends.
 
 Every plotted number is read from the committed result files:
   docs/results/tier1_controls.json                         Fig. 1a-b
@@ -7,6 +7,13 @@ Every plotted number is read from the committed result files:
   docs/results/tier4_runs/tier4_cuts_n6_*_rep{1,2}.json    Fig. 2a
   docs/results/tier4_runs/tier4_hard_n6_*_repe1.json       Fig. 2b
   docs/results/frontier_runs/frontier_realistic_rept2.json Fig. 2c-d
+  docs/results/frontier_runs/frontier_e3_p95k79_rep1.json  Fig. 3a
+  docs/results/frontier_runs/frontier_e4_rep1.json         Fig. 3b
+  docs/results/frontier_runs/frontier_e6.json              Fig. 3c-d
+  docs/results/gene_benchmark/pilot_gate_cyp2d6.json       Fig. 4a
+  docs/results/gene_benchmark/marker_limits.json           Fig. 4b
+  docs/results/gene_benchmark/{smn,cyp2d6}_variant_count.json Fig. 4c
+  docs/results/gene_benchmark/families_*_counts_*.json     Fig. 4d
 
 Outputs go to docs/figures/: figure-N.{png,svg}, source-data/figN<panel>.csv and
 README.md (the generated legends). Output is byte-stable across runs.
@@ -39,7 +46,8 @@ C = {
     "hotspots300": "#D55E00", "hotspots50": "#CC79A7", "hotspots1m": "#D55E00",
     "windows1m": "#009E73", "shift": "#E69F00", "random": "#999999",
     "sdsplit": "#CC79A7", "ctrl": "#E69F00", "pathwalk": "#009E73",
-    "refill": "#56B4E9", "limit": "#B22222",
+    "refill": "#56B4E9", "limit": "#B22222", "monox": "#E69F00", "direct": "#999999",
+    "smn": "#0072B2", "cyp2d6": "#D55E00",
 }
 
 ARM_MB = 31.0  # chr21:15-46 Mb, the Tier 4 arm (docs/tiers/TIER4.md)
@@ -356,7 +364,220 @@ def figure2():
                 (ln, p, g, r) for ln, p, g, r, f1, _, _ in rows_a if f1 == ""]}
 
 
-def legend_md(f1, f2):
+# ----------------------------------------------------------------- Figure 3
+def forest(ax, labels, mids, los, his, color):
+    """Point and interval per row, first row on top."""
+    ys = list(range(len(labels)))[::-1]
+    ax.hlines(ys, los, his, color=color, lw=0.9, zorder=2)
+    ax.scatter(mids, ys, s=14, color=color, zorder=3)
+    ax.set_yticks(ys)
+    ax.set_yticklabels(labels)
+    ax.set_ylim(-0.6, len(labels) - 0.4)
+
+
+def figure3():
+    e3 = load("frontier_runs/frontier_e3_p95k79_rep1.json")
+    arms = [("r17.F", "positional filter, 17q21.31"), ("r17.R", "reciprocal-best, 17q21.31"),
+            ("r22.F", "positional filter, 22q11.2"), ("r22.R", "reciprocal-best, 22q11.2")]
+    gains = [e3["arms"][a]["pathwalk_refill.f1_sd"] for a, _ in arms]
+    write_csv("fig3a_e3_filter_gain.csv", ["arm", "haplotypes", "median_in_sd_f1_gain", "ci95_low", "ci95_high"],
+              [[a, g["n"], g["median"], *g["ci95_median"]] for (a, _), g in zip(arms, gains)])
+
+    e4 = load("frontier_runs/frontier_e4_rep1.json")
+    sec = e4["secondary"]
+    preds = [("excess-copy map (primary)", e4["primary"]), ("SD annotation alone", sec["baseline_segdup_fraction"]),
+             ("path revisits in the graph", sec["baseline_graph_revisits"]),
+             ("excess-copy map,\npath-walk errors", sec["pathwalk_label"])]
+    write_csv("fig3b_e4_auc.csv", ["predictor", "auc", "ci95_low", "ci95_high"],
+              [[lab.replace("\n", " "), v["auc"], *v["ci95_block500k"]] for lab, v in preds])
+
+    e6 = load("frontier_runs/frontier_e6.json")
+    g6 = e6["graphs"]
+    metrics = [("cpu_s", "CPU time"), ("max_wall_s", "longest job"), ("max_peak_rss_mb", "peak memory")]
+    lays = [("monox", "monolithic, -x auto"), ("windows0", "windows0 (3 chunks)")]
+    ratio = {(m, lay, r): g6[r][lay][m] / g6[r]["mono"][m] for m, _ in metrics for lay, _ in lays for r in ("rep1", "rep2")}
+    write_csv("fig3c_e6_cost.csv", ["metric", "layout", "replicate", "value", "monolithic_value", "ratio"],
+              [[m, lay, r, g6[r][lay][m], g6[r]["mono"][m], round(ratio[m, lay, r], 4)]
+               for m, _ in metrics for lay, _ in lays for r in ("rep1", "rep2")])
+    ed = e6["edit_distance"]
+    pairs = [("windows0 twice", ["windows0_rep1_vs_rep2"], "windows0"), ("monolithic twice", ["mono_rep1_vs_rep2"], "mono"),
+             ("-x auto twice", ["monox_rep1_vs_rep2"], "monox"),
+             ("monolithic vs -x auto", ["mono_vs_monox_rep1", "mono_vs_monox_rep2"], None),
+             ("-x auto vs windows0", ["monox_vs_windows0_rep1", "monox_vs_windows0_rep2"], None),
+             ("monolithic vs windows0", ["mono_vs_windows0_rep1", "mono_vs_windows0_rep2"], None)]
+    write_csv("fig3d_e6_edit_distance.csv", ["comparison", "run", "splits_and_merges_per_mb"],
+              [[lab, k, ed[k]["D_per_mb"]] for lab, ks, _ in pairs for k in ks])
+
+    fig = plt.figure(figsize=(WIDTH, 108 * MM))
+    gs = fig.add_gridspec(2, 2, left=0.165, right=0.985, top=0.94, bottom=0.10, hspace=0.55, wspace=0.52)
+    ax = fig.add_subplot(gs[0, 0])
+    forest(ax, [lab for _, lab in arms], [g["median"] for g in gains], [g["ci95_median"][0] for g in gains],
+           [g["ci95_median"][1] for g in gains], C["pathwalk"])
+    ax.axvline(0, color="#999999", lw=0.5, zorder=1)
+    ax.axvline(0.05, color=C["limit"], lw=0.6, ls=(0, (3, 2)), zorder=1)
+    ax.text(0.049, 0.0, "gain the rule\nasked for", ha="right", va="center", fontsize=5, color=C["limit"])
+    ax.set_xlim(-0.01, 0.056)
+    ax.set_xlabel("Median in-SD F1 gain over the unfiltered graph")
+    letter(ax, "a", -0.42)
+
+    ax = fig.add_subplot(gs[0, 1])
+    forest(ax, [lab for lab, _ in preds], [v["auc"] for _, v in preds], [v["ci95_block500k"][0] for _, v in preds],
+           [v["ci95_block500k"][1] for _, v in preds], C["windows0"])
+    ax.axvline(0.5, color="#999999", lw=0.5, zorder=1)
+    ax.axvline(0.7, color=C["limit"], lw=0.6, ls=(0, (3, 2)), zorder=1)
+    ax.text(0.5, 1.0, "chance", transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=5, color="#555555")
+    ax.text(0.7, 1.0, "bar", transform=ax.get_xaxis_transform(), ha="center", va="bottom", fontsize=5, color=C["limit"])
+    ax.set_xlim(0.4, 0.9)
+    ax.set_xlabel("AUC for the windows with most call errors")
+    letter(ax, "b", -0.42)
+
+    ax = fig.add_subplot(gs[1, 0])
+    bw = 0.34
+    for mi, (m, _) in enumerate(metrics):
+        for k, (lay, lab) in enumerate(lays):
+            x = mi + (k - 0.5) * bw
+            ax.bar(x, ratio[m, lay, "rep1"], bw * 0.92, color=C[lay], label=lab if mi == 0 else None)
+            ax.scatter(x, ratio[m, lay, "rep2"], s=8, facecolor="white", edgecolor="#222222", linewidth=0.5, zorder=4)
+    ax.axhline(1, color=C["mono"], lw=0.6, ls=(0, (3, 2)), zorder=1)
+    ax.text(-0.5, 1.015, "monolithic", ha="left", va="bottom", fontsize=5, color="#555555")
+    ax.set_xticks(range(len(metrics)))
+    ax.set_xticklabels([lab for _, lab in metrics])
+    ax.set_xlim(-0.55, len(metrics) - 0.45)
+    ax.set_ylim(0, 1.12)
+    ax.set_ylabel("Ratio to the monolithic build")
+    h, lab = ax.get_legend_handles_labels()
+    h.append(Line2D([], [], marker="o", ls="", ms=3, mfc="white", mec="#222222", mew=0.5))
+    ax.legend(h, lab + ["replicate 2"], ncol=3, loc="lower left", bbox_to_anchor=(-0.1, 1.0), columnspacing=0.8,
+              handletextpad=0.4)
+    letter(ax, "c", -0.42)
+
+    ax = fig.add_subplot(gs[1, 1])
+    for i, (_, ks, col) in enumerate(pairs):
+        y = len(pairs) - 1 - i
+        ax.scatter([ed[k]["D_per_mb"] for k in ks], [y] * len(ks), s=16, color=C[col] if col else "#888888",
+                   edgecolor="white", linewidth=0.4, zorder=3)
+    ax.axhline(2.5, color="#cccccc", lw=0.5)
+    ax.text(7000, 2.6, "same settings, built twice", ha="right", va="bottom", fontsize=5, color="#555555")
+    ax.text(100, 2.4, "different layouts", ha="left", va="top", fontsize=5, color="#555555")
+    ax.set_yticks(range(len(pairs)))
+    ax.set_yticklabels([lab for lab, _, _ in pairs][::-1])
+    ax.set_ylim(-0.6, len(pairs) - 0.4)
+    ax.set_xlim(0, 7200)
+    ax.set_xticks([0, 2000, 4000, 6000])
+    ax.set_xticklabels(["0", "2,000", "4,000", "6,000"])
+    ax.set_xlabel("Node splits and merges per Mb of path")
+    letter(ax, "d", -0.42)
+    save(fig, "figure-3")
+    return {"e3": gains, "e4": preds, "ratio": ratio, "ed": ed}
+
+
+# ----------------------------------------------------------------- Figure 4
+def figure4():
+    gb = "gene_benchmark/"
+    gate = load(gb + "pilot_gate_cyp2d6.json")
+    before = gate["rules"]["k51m3"]["arms"]
+    after = gate["after_the_scorer_was_changed"]["rules"]["k51m3"]["arms"]
+    assert before[0] == before[1] and after[0] == after[1]  # both graph builds gave the same calls
+    names = [("A+", "standard panel", C["mono"]), ("B+", "path-walk panel", C["pathwalk"]), ("C+", "no graph", C["direct"])]
+    write_csv("fig4a_cyp2d6_pilot.csv", ["arm", "scoring", "people", "correct", "contradicted", "judged", "mean_recovery"],
+              [[a, s, d[0][a]["people"], d[0][a]["claims"]["correct"], d[0][a]["claims"].get("contradicted", 0),
+                d[0][a]["judged"], d[0][a]["recovery"]]
+               for s, d in (("rules_written_beforehand", before), ("matching_changed_after_the_result", after)) for a, _, _ in names])
+
+    ml = load(gb + "marker_limits.json")
+    near, copies = {}, {}
+    for locus, genes in (("SMN build 1", ("SMN1", "SMN2")), ("CYP2D6 both builds (identical)", ("CYP2D6", "CYP2D7"))):
+        rule = ml[locus]["sources"]["assemblies"]["named_by_the_rule"]
+        for g in genes:
+            copies[g] = rule["k51"]["copies"][g]
+            for k in ("k31", "k51", "k71"):
+                near[g, k] = max(b[0] for b in rule[k][g]["best"] if b[1] == 0)
+    write_csv("fig4b_gene_markers.csv", ["gene", "copies", "k", "largest_share_of_copies_with_a_kmer_absent_from_the_other_gene"],
+              [[g, copies[g], k[1:], v] for (g, k), v in near.items()])
+
+    counts = [("SMN1 + SMN2", "smn", "smn_variant_count.json", "both"), ("CYP2D6", "cyp2d6", "cyp2d6_variant_count.json", "CYP2D6"),
+              ("CYP2D6 + CYP2D7", "cyp2d6", "cyp2d6_variant_count.json", "both")]
+    var = [(lab, col, load(gb + f)["usable_distinct_variants_per_person"][key]) for lab, col, f, key in counts]
+    write_csv("fig4c_variants_per_person.csv", ["genes", "people", "min", "q1", "median", "q3", "max"],
+              [[lab, v["people"], v["min"], v["q1"], v["median"], v["q3"], v["max"]] for lab, _, v in var])
+
+    fams = [("SMN1 + SMN2", "families_smn_counts_both.json", C["smn"], "-"),
+            ("CYP2D6 + CYP2D7", "families_cyp2d6_counts_both.json", C["cyp2d6"], "-"),
+            ("CYP2D6 alone", "families_cyp2d6_counts_cyp2d6_only.json", C["cyp2d6"], (0, (3, 2)))]
+    sims = [(lab, load(gb + f), col, ls) for lab, f, col, ls in fams]
+    write_csv("fig4d_simulated_power.csv", ["genes", "families", "power"],
+              [[lab, c["families"], c["power"]] for lab, d, _, _ in sims for c in d["cells"]])
+
+    fig = plt.figure(figsize=(WIDTH, 112 * MM))
+    gs = fig.add_gridspec(2, 2, left=0.115, right=0.985, top=0.93, bottom=0.10, hspace=0.55, wspace=0.36)
+    ax = fig.add_subplot(gs[0, 0])
+    for x, (a, _, col) in enumerate(names):
+        b, c = 100 * before[0][a]["recovery"], 100 * after[0][a]["recovery"]
+        ax.plot([x - 0.12, x + 0.12], [b, c], color=col, lw=0.7, zorder=2)
+        ax.scatter([x - 0.12], [b], s=20, color=col, zorder=3)
+        ax.scatter([x + 0.12], [c], s=20, facecolor="white", edgecolor=col, linewidth=0.9, zorder=3)
+        ax.text(x - 0.18, b, f"{b:.1f}", ha="right", va="center", fontsize=5)
+        ax.text(x + 0.18, c, f"{c:.1f}", ha="left", va="center", fontsize=5)
+    ax.set_xticks(range(3))
+    ax.set_xticklabels([f"{a}\n{lab}" for a, lab, _ in names])
+    ax.set_xlim(-0.55, 2.55)
+    ax.set_ylim(80, 100)
+    ax.set_yticks([80, 85, 90, 95, 100])
+    ax.set_ylabel("Variants found on the correct copy\n(%, mean of 4 people)")
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=3.5, color="#555555"),
+                       Line2D([], [], marker="o", ls="", ms=3.5, mfc="white", mec="#555555", mew=0.8)],
+              labels=["rules written beforehand", "matching changed after the result"], loc="lower left")
+    letter(ax, "a", -0.24)
+
+    ax = fig.add_subplot(gs[0, 1])
+    genes = ["SMN1", "SMN2", "CYP2D6", "CYP2D7"]
+    for x, g in enumerate(genes):
+        v = 100 * near[g, "k51"]
+        ax.bar(x, v, 0.6, color=C["smn"] if g.startswith("SMN") else C["cyp2d6"])
+        near_line = 80 < v < 90  # the label would sit on the 90% line
+        ax.text(x, v - 2 if near_line else v + 1.5, f"{v:.0f}", ha="center", va="top" if near_line else "bottom",
+                fontsize=5.5, color="white" if near_line else "black")
+    ax.axhline(90, color=C["limit"], lw=0.6, ls=(0, (3, 2)), zorder=3)
+    ax.text(-0.45, 91.5, "90% needed", ha="left", va="bottom", fontsize=5, color=C["limit"])
+    ax.set_xticks(range(4))
+    ax.set_xticklabels([f"{g}\n({copies[g]} copies)" for g in genes])
+    ax.set_xlim(-0.5, 3.5)
+    ax.set_ylim(0, 112)
+    ax.set_yticks([0, 25, 50, 75, 100])
+    ax.set_ylabel("Copies that carry the best\ngene-specific sequence (%)")
+    letter(ax, "b", -0.24)
+
+    ax = fig.add_subplot(gs[1, 0])
+    for i, (lab, col, v) in enumerate(var):
+        y = len(var) - 1 - i
+        ax.plot([v["min"], v["max"]], [y, y], color=C[col], lw=0.8, zorder=2)
+        ax.barh(y, v["q3"] - v["q1"], 0.36, left=v["q1"], color=C[col], zorder=3)
+        ax.plot([v["median"]] * 2, [y - 0.18, y + 0.18], color="white", lw=1.2, zorder=4)
+        ax.text(v["median"], y + 0.24, f"{v['median']:g}", ha="center", va="bottom", fontsize=5.5)
+    ax.set_yticks(range(len(var)))
+    ax.set_yticklabels([f"{lab}\n({v['people']} people)" for lab, _, v in var][::-1])
+    ax.set_ylim(-0.5, len(var) - 0.4)
+    ax.set_xlim(-1, 72)
+    ax.set_xlabel("Usable variants per person")
+    letter(ax, "c", -0.24)
+
+    ax = fig.add_subplot(gs[1, 1])
+    for lab, d, col, ls in sims:
+        ax.plot([c["families"] for c in d["cells"]], [100 * c["power"] for c in d["cells"]], color=col, ls=ls,
+                marker="o", ms=2.2, lw=0.9, label=lab)
+    ax.axhline(90, color=C["limit"], lw=0.6, ls=(0, (3, 2)))
+    ax.text(2, 91.5, "90% target", ha="left", va="bottom", fontsize=5, color=C["limit"])
+    ax.set_xlim(0, 136)
+    ax.set_ylim(0, 102)
+    ax.set_xlabel("Families in the study")
+    ax.set_ylabel("Simulated studies that\nshow the gain (%)")
+    ax.legend(loc="lower right", bbox_to_anchor=(1.0, 0.0), handlelength=2.2)
+    letter(ax, "d", -0.24)
+    save(fig, "figure-4")
+    return {"before": before[0], "after": after[0], "near": near, "copies": copies, "var": var, "sims": sims}
+
+
+def legend_md(f1, f2, f3, f4):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -410,6 +631,49 @@ is each person's assembly-based diploid calls (winnowmap alignments of the HPRC 
 Data: `docs/results/tier4_runs/tier4_cuts_n6_*_rep{{1,2}}.json`, `docs/results/tier4_runs/tier4_hard_n6_*_repe1.json`,
 `docs/results/frontier_runs/frontier_realistic_rept2.json`. Write-ups: [TIER5.md](../tiers/TIER5.md),
 [FRONTIER_E1.md](../frontier/FRONTIER_E1.md), [FRONTIER_REALISTIC2.md](../frontier/FRONTIER_REALISTIC2.md).
+
+## Figure 3. Follow-up experiments on graph building
+
+![Figure 3](figure-3.png)
+
+**a**, E3, pre-registered. Paired change in path-walk in-SD F1 when the wfmash alignments are filtered before the graph is
+built, `-p 95 -k 79`, {f3["e3"][0]["n"]} haplotypes. Points are medians, lines 95% intervals of the median. At 17q21.31, the
+target, the positional filter gave {f3["e3"][0]["median"]:+.4f}; the rule asked for +0.05, so the claim was dropped.
+**b**, E4, pre-registered. How well each score picks out the quarter of 10 kb windows where graph calls disagree most with
+the truth (AUC, both loci, `-p 98 -k 311`; lines are 95% intervals from resampling 500 kb blocks). The excess-copy map reaches
+{f3["e4"][0][1]["auc"]:.3f} against a bar of 0.70, and the SD annotation alone {f3["e4"][1][1]["auc"]:.3f}. The first three rows
+are about `vg deconstruct` errors, the last about path-walk errors. **c**, E6, descriptive. Cost of 100-haplotype builds at
+17q21.31 (`-p 98 -k 311`), divided by the monolithic build of the same replicate. Bars are replicate 1, open circles
+replicate 2. Peak memory of the largest chunk is {f3["ratio"]["max_peak_rss_mb", "windows0", "rep1"]:.2f} of the monolithic
+build. **d**, Distance between graphs of the same 100 haplotypes, as node splits and merges along the haplotype paths. Two
+monolithic builds of one input differ by {f3["ed"]["mono_rep1_vs_rep2"]["D_per_mb"]:,.0f} per Mb. This counts node boundaries
+and says nothing about accuracy. Lower rows have one point per replicate.
+Data: `docs/results/frontier_runs/frontier_e3_p95k79_rep1.json`, `frontier_e4_rep1.json`, `frontier_e6.json`. Write-ups:
+[FRONTIER_E3.md](../frontier/FRONTIER_E3.md), [FRONTIER_E4.md](../frontier/FRONTIER_E4.md),
+[FRONTIER_E6.md](../frontier/FRONTIER_E6.md).
+
+## Figure 4. Gene benchmark in development: SMN1/SMN2 and CYP2D6
+
+![Figure 4](figure-4.png)
+
+Nothing here is an accuracy result, and no final case has been opened. **a**, CYP2D6 pilot, {f4["before"]["A+"]["people"]} test
+people, small variants in CYP2D6 and CYP2D7. All three panels use the same readout of short reads. By the rules written
+beforehand (filled) A+ had {f4["before"]["A+"]["claims"]["correct"]} variants on the correct copy, B+
+{f4["before"]["B+"]["claims"]["correct"]} and C+ {f4["before"]["C+"]["claims"]["correct"]}, C+ with
+{f4["before"]["C+"]["claims"]["contradicted"]} wrong. The matching rule was changed for all panels after this result had been
+seen; scored again (open), B+ and C+ are equal. The filled points stay the pilot's result. Four people cannot show a gain,
+and the reference comes from the same kind of assembly as the panels. The y axis starts at 80%. **b**, Can a short piece of
+sequence name the gene? For each gene, the largest share of its assembled copies that carry one 51-base sequence found in no
+copy of the partner gene. The readout needs 90%. SMN1 and SMN2 miss it (31 and 71 bases give the same shares), so the SMN
+question cannot be scored with short reads. The copies come from the 20 development people in the panel. **c**, Usable variants per person in people
+the project had already used. Boxes span the quartiles, white lines the median, thin lines the full range.
+**d**, Simulated power against the number of families, for a true gain of {100 * f4["sims"][0][1]["true_mean"]:.1f} points and a margin of
+{100 * f4["sims"][0][1]["margin"]:.0f} point. The variant counts are those in **c**; the gain and the way the panels disagree come from
+22q11.2, so the curves are optimistic. At most 59 candidate people qualify for SMN and 132 for CYP2D6, before relatives are grouped.
+Data: `docs/results/gene_benchmark/pilot_gate_cyp2d6.json`, `marker_limits.json`, `smn_variant_count.json`,
+`cyp2d6_variant_count.json`, `families_smn_counts_both.json`, `families_cyp2d6_counts_{{both,cyp2d6_only}}.json`. Write-ups:
+[FRONTIER_GENE_PILOT_GATE.md](../frontier/FRONTIER_GENE_PILOT_GATE.md), [FRONTIER_GENE_ARMS.md](../frontier/FRONTIER_GENE_ARMS.md),
+[FRONTIER_GENE_REFERENCE.md](../frontier/FRONTIER_GENE_REFERENCE.md), [FRONTIER_GENE_SCORING.md](../frontier/FRONTIER_GENE_SCORING.md).
 """
 
 
@@ -418,7 +682,7 @@ def main():
     SRC.mkdir(parents=True, exist_ok=True)
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

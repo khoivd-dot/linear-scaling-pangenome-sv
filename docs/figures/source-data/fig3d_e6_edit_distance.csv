@@ -1,0 +1,10 @@
+comparison,run,splits_and_merges_per_mb
+windows0 twice,windows0_rep1_vs_rep2,299.897
+monolithic twice,mono_rep1_vs_rep2,880.216
+-x auto twice,monox_rep1_vs_rep2,913.445
+monolithic vs -x auto,mono_vs_monox_rep1,2265.147
+monolithic vs -x auto,mono_vs_monox_rep2,2204.58
+-x auto vs windows0,monox_vs_windows0_rep1,6090.008
+-x auto vs windows0,monox_vs_windows0_rep2,6069.103
+monolithic vs windows0,mono_vs_windows0_rep1,6367.606
+monolithic vs windows0,mono_vs_windows0_rep2,6412.441
