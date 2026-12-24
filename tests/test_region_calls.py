@@ -46,6 +46,15 @@ def test_a_bubble_the_alignment_does_not_cover_keeps_its_own_allele():
     assert got == {(5, R[5], "A"), (30, R[30], "TT")} and n["edits_in_own_spelling"] == 1
 
 
+def test_one_change_the_alignment_places_elsewhere_does_not_spoil_the_others():
+    """A base more in a run of T that the alignment ends in: it lies behind the alignment's end there, and inside for the genotype."""
+    S = R + "TTTTTTTT" + R
+    edits = [(4, 12, "TACTTCGG"), (45, 45, "T")]              # one allele that holds two changed bases, and the insertion
+    seq, n = rc.apply(S, edits), Counter()
+    got = rc.spell(S, edits, n, whole(S, seq, [(0, 47)], 0, 47))
+    assert got == {(5, "G", "A"), (7, "A", "T"), (44, "T", "TT")} and n["edits_in_own_spelling"] == 1
+
+
 def test_variants_that_do_not_give_back_the_sequence_are_not_used():
     n = Counter()
     got = rc.spell(R, [(5, 6, "A")], n, whole(R, R, [(0, len(R))]))   # an alignment that saw no difference

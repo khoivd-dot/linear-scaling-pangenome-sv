@@ -18,7 +18,8 @@ panels/ARM.vcf (heldout.py bubbles), geno/PERSON_ARM.vcf, and truth/r_PERSON_HAP
 A genotype does not say which alleles lie on one chromosome, so the first allele of every bubble goes on the first sequence.
 vcfeval ignores the phase as well. Each sequence is aligned to the window with minimap2's asm5 settings, as the truth's
 contigs were with Winnowmap, and tier3/truth_calls.py reads the variants off both. The variants have to give back the
-sequence. Where no alignment covers a bubble in one piece, the bubble's own allele is used, and that is counted.
+sequence, checked in the smallest groups that can be told apart. Where a group does not, or no alignment covers a bubble in
+one piece, the bubble's own allele is used, and that is counted.
 """
 import argparse
 import glob
@@ -82,6 +83,32 @@ def read_off(R, alns, least=50_000, mapq=5):
     return [(s, e, set(truth_calls.calls(a, R, s, e))) for s, e, a in spans]
 
 
+def agreed(R, mine, found, reach=5_000):
+    """[(records, edits)]: the smallest groups in which what is read off says what the genotypes say. At the end of an alignment one
+    change can lie on different sides of it in the two spellings. Only its group then keeps the genotypes' spelling."""
+    every = sorted([(*x, None) for x in mine] + [(*trim(*r), r) for r in found], key=lambda x: x[:2])
+    groups, end = [], None
+    for x in every:
+        if end is None or x[0] > end:   # at least one base that neither spelling touches
+            groups.append([])
+        groups[-1].append(x)
+        end = max(x[1], end or 0)
+    out, i = [], 0
+    while i < len(groups):
+        first, both, j = groups[i][0][0], [], i
+        while j < len(groups) and groups[j][0][0] <= first + reach:
+            both, j = both + groups[j], j + 1
+            last = max(x[1] for x in both)
+            a, b = (apply(R[first:last], [(s - first, e - first, x) for s, e, x, r in both if (r is None) == k]) for k in (True, False))
+            if a is not None and a == b:
+                out.append(({r for *_, r in both if r}, {(s, e, x) for s, e, x, r in both if r is None}))
+                i = j
+                break
+        else:
+            i += 1
+    return out
+
+
 def spell(R, edits, n, aligner=align):
     """{(position, REF, ALT)} on R of the sequence that the edits make; n counts the edits that kept their own spelling."""
     edits = [x for x in (trim(s, R[s:e], b) for s, e, b in edits) if x[0] < x[1] or x[2]]
@@ -94,13 +121,15 @@ def spell(R, edits, n, aligner=align):
         mine = {x for x in edits if s < x[0] and x[1] < e}
         cut = [x for x in edits if x not in mine and x[0] <= e and s <= x[1]]
         found = {r for r in found if not any(r[0] <= b and a <= r[0] + len(r[1]) for a, b, _ in cut)}
-        # what is read off has to say what the genotypes say
-        if apply(R[s:e], [(a - s, b - s, x) for a, b, x in mine]) == apply(R[s:e], [trim(p - s, r, x) for p, r, x in found]):
-            out |= found
-            left -= mine
+        for a, b in agreed(R, mine, found):
+            out |= a
+            left -= b
     n["edits"] += len(edits)
     n["edits_in_own_spelling"] += len(left)
-    return out | {record(R, *x) for x in left}
+    out |= {record(R, *x) for x in left}
+    if apply(R, [trim(*r) for r in out]) != seq:
+        raise SystemExit("FATAL: the new spelling does not give the genotypes' sequence")
+    return out
 
 
 def chosen(path, start, n):
