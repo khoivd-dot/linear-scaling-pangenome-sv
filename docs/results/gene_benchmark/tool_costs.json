@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-24",
+ "what": "What other short-read tools cost for one person, measured on one person of Test 2 (NA12878, 30x, public CRAM). Not a result about how good they are.",
+ "machine": "c2d-standard-4 (4 processors, 16 GB)",
+ "dollars_per_hour": 0.2,
+ "ctyper": {
+  "version": "1.2.0",
+  "commit": "8d25d94ea4d20fd7835c6a2047b5265a371d1043",
+  "database": "zenodo 16340156, as published by the authors",
+  "database_holds_this_person": true,
+  "threads": 4,
+  "download_minutes": 3.7,
+  "minutes": 27.4,
+  "processor_hours": 0.86,
+  "annotation_minutes": 1.2,
+  "most_memory_gb": 9.1,
+  "dollars_per_person": 0.11,
+  "dollars_for_50_people": 5.4
+ }
+}
