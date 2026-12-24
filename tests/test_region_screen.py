@@ -76,3 +76,13 @@ def test_draw_keeps_its_order_and_leaves_out_long_used_and_geneless_regions():
                              r("chr22:21400001-21600000", 0.7), r("chr3:1-200000", 0.6)])
     assert sorted(out["20 to 40%"]) == [x["region"] for x in regions] and out["20 to 40%"] == rs.draw(regions[::-1])["20 to 40%"]
     assert out["40 to 60%"] == [] and out["60% or more"] == ["chr3:1-200000"]
+
+
+def test_disease_draw_needs_a_readable_gene_that_causes_a_disease(tmp_path):
+    table = tmp_path / "genes.tsv"
+    table.write_text("#GeneID\tAssociatedGenes\tRelatedGenes\tDiseaseName\n1\tA\t\tDeafness\n2\tB\t\tMalaria, susceptibility to\n3\t\tC\tDeafness\n4\tD\t\tAnemia\n")
+    wanted = rs.disease_genes(table)
+    assert wanted == {"A", "D"}
+    regions = [{"region": f"chr1:{i}000001-{i}200000", "share": 0.3, "length": 200_000, "genes": [g]}
+               for i, g in enumerate([["A", 0.5], ["B", 0.5], ["C", 0.5], ["D", 0.1]], 1)]
+    assert rs.draw(regions, wanted)["20 to 40%"] == ["chr1:1000001-1200000"]
