@@ -1,6 +1,6 @@
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-763%20passed%2C%2012%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-764%20passed%2C%2012%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -104,10 +104,12 @@ The pilot's August charts (single-point speed and accuracy, modelled scaling) ar
 
 ## Recent changes
 
-Covers every pull request merged up to #109 (2026-12-24, 09:56 UTC).
+Covers every pull request merged up to #112 (2026-12-24, 10:31 UTC).
 
 | Date | What changed | Pull requests |
 |---|---|---|
+| 24 Dec | SMN with long reads: the steps ran on one development person. Reading all 33 candidates would take about 16 hours and $6 on one machine. Eight more development people come next | [#103](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/103), [#111](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/111) |
+| 24 Dec | ctyper, one of the other tools to compare on duplicated regions, costs about $0.11 per person. How good it is has not been tested | [#112](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/112) |
 | 24 Dec | The study of duplicated regions now asks first if path-walk is no worse than HPRC's route, and only then if it beats the standard export. Changed before any read was opened | [#104](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/104), [#105](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/105) |
 | 24 Dec | Rules and programs for genotyping ten development people with the five panels, for large changes, for a table by gene, for PanGenie's quality limits and for the cost forecast. No result yet | [#104](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/104), [#106](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/106), [#107](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/107), [#108](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/108), [#109](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/109) |
 | 24 Dec | HPRC's rules for its data are read. New test people are described by population, without continental groups | [#100](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/100), [#102](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/102) |
@@ -241,7 +243,7 @@ flowchart LR
     G --> C["CYP2D6 pilot<br/>4 test people, scored"]
     G --> M["SMN: no short sequence<br/>names the gene"]
     M --> L["Path-walk at SMN with long reads:<br/>closed, the reads name the gene"]
-    L --> A["SMN with long reads alone:<br/>rules drafted, cost test started"]
+    L --> A["SMN with long reads alone:<br/>cost measured, 8 more<br/>development people next"]
     L --> K["Duplicated regions, short reads:<br/>first panels built, genotyping rules set"]
     C --> D["CYP2D6 final cases: need an<br/>independent copy count"]
     A --> R["Designs with their cost:<br/>not approved"]
@@ -265,7 +267,7 @@ Green: done. Orange: stopped by the finding. Blue: in progress. Grey: not starte
 - **Study size (Figures 4c-d and 5d).** Long reads that did not help build the reference exist for 33 of the 55 SMN candidates, or 45 with older and thinner sets ([data sets](docs/frontier/FRONTIER_GENE_LONG_READS_DATA.md)). This replaces a first count of at most 24. The number of people is no longer what stops the SMN comparison.
 - **Next: duplicated regions with short reads (Figures 6 and 7).** Which method genotypes duplicated regions best from ordinary 30x reads, and is a path-walk panel as good as the one from HPRC's Minigraph-Cactus route? A [screen of the reference genome](docs/frontier/FRONTIER_DUPLICATED_REGIONS.md) found that 226 of 273 regions have enough 31-base words that tell the copies apart. The plan is 30 regions drawn at random and, reported apart, 6 with a disease gene. Nine random regions [would be too few](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#how-large-the-study-has-to-be). Four steps are tested, and testing ends at the first one that is not shown: path-walk is no worse than HPRC's route (at most 1 point of F1 behind), better than the standard export, better than that export without its 10 kb limit, and better than HPRC's route. The first step used to be the standard export. It [was changed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#why-the-main-comparison-changed) after the first panels were built and before any read was opened. The written expectation is a difference of less than 1 point from HPRC's route, in either direction. With 30 regions the chance of showing "no worse" is 99% if the two are equal and regions differ by 1 point, and 70% if they differ by 2 (Figure 6e). About 50 test people are planned, out of [137 new people](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PEOPLE.md) of HPRC Release 3 with no known relative in the panel's release. How many of their assemblies are good enough is not known yet. The [check on the panel people's assemblies](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-of-step-1) left enough regions, but it replaced 12 of the 23 looked at in the group with the lowest readable share. The study will therefore not speak for the most rearranged regions. One of the check's two places with a known answer, 22q11.2, was not measured because its window was badly chosen; the other, SMN, came out as expected.
 - **First panels of the duplicated regions (Figure 7).** The five panels of the three development regions are built. [HPRC's route is the panel to beat](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions): it keeps 98.8 to 100% of what differs from GRCh38 in the assemblies, path-walk with its defaults 97.5 to 99.2%, and the standard export 92.6 to 97.8%. A win over the standard export alone would therefore prove little. Path-walk with `--exact` keeps 100%. Which version goes on is decided on [ten development people](docs/frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md) by a rule written before their reads of these regions were opened: `--exact`, unless the defaults genotype clearly better. No genotype result exists yet. Building the panels of the other 34 regions should cost about $3 to $5, an estimate.
-- **Next: SMN with long reads alone.** This describes how many verified variants public nanopore reads find on the right gene, without a graph. The [rules](docs/frontier/FRONTIER_SMN_LONG_READS_ALONE.md) are a draft, and a [cost test](docs/frontier/FRONTIER_SMN_LONG_READS.md) on one development person has started. Neither study's main run is approved.
+- **Next: SMN with long reads alone.** This describes how many verified variants public nanopore reads find on the right gene, without a graph. The [rules](docs/frontier/FRONTIER_SMN_LONG_READS_ALONE.md) are a draft. The [steps](docs/frontier/FRONTIER_SMN_LONG_READS.md#the-first-person) ran on one development person, which shows that they work and gives no error rate. Reading all 33 candidates (4.5 TB) would take about 16 hours and $6 on one machine with 8 processors ([cost data](docs/results/gene_benchmark/smn_long_reads_cost.json)). Eight more development people come next, and no candidate's reads have been opened. Neither study's main run is approved.
 
 ## Quick start
 
@@ -277,7 +279,7 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run the 775 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
+make test            # Run the 776 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -373,7 +375,7 @@ flowchart LR
 | E3 | [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) | `pipeline/benchmark/frontier/select_e3.py`, `e3_offdiag.py`, `e3_paf.sh`, `e3_paf_filter.py`, `e3_labels.py`, `e3_mcproj.py`, `e3_analyse.py`, `e3c_compare.py`, `tier4/haps_e3.tsv`, `tier4/haps_e3_labels.tsv`; stages `frontier-e3-gonogo`, `tier4-e3`, `tier4-e3c` | `docs/results/frontier_runs/frontier_e3_gonogo_rep1.json`, `frontier_e3_p95k79_rep1.json`, `frontier_e3_p98k311_rep1.json`, `frontier_e3_p95k79_repspot1.json`, `frontier_e3_plant_rep1.json`, `frontier_e3c_pathwalk_*.json`; `docs/results/tier4_runs/tier4_e3_n40_*.json` |
 | E4, E2b, E2c | [FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md) (pre-registered, frozen 2026-12-13) | `pipeline/benchmark/frontier/e4.py`, `e4_analyse.py`, `e2b.py`, `e2c.sh`; stages `keep-artifacts`, `frontier-e4` | `docs/results/frontier_runs/frontier_e4_rep1.json` (result), `frontier_e4_dryrun.json` (pre-freeze dry run) |
 | E6 | [FRONTIER_E6.md](docs/frontier/FRONTIER_E6.md) (analysis plan fixed before the runs, run 2026-12-13) | `pipeline/benchmark/frontier/select_e6.py`, `e6.py`, `tier4/haps_e6.tsv`; stages `tier4-e6`, `frontier-e6-compare` | `docs/results/frontier_runs/frontier_e6.json` (result), `docs/results/tier4_runs/tier4_e6_n100_p98k311_rep1.json`, `_rep2.json` |
-| Gene benchmark (SMN1/SMN2, CYP2D6) | [FRONTIER_GENE_BENCHMARK.md](docs/frontier/FRONTIER_GENE_BENCHMARK.md) (protocol 0.1, in development, no accuracy results; the pilot ran at CYP2D6, short reads cannot tell SMN1 from SMN2, and long reads can without a graph) | [pipeline/benchmark/frontier/gene_benchmark/](pipeline/benchmark/frontier/gene_benchmark/); runs on Kaggle or Google Cloud | [docs/results/gene_benchmark/](docs/results/gene_benchmark/) (baseline replay, counts, calibration, export checks, pilot gate, long-read counts; no accuracy result) |
+| Gene benchmark (SMN1/SMN2, CYP2D6) | [FRONTIER_GENE_BENCHMARK.md](docs/frontier/FRONTIER_GENE_BENCHMARK.md) (protocol 0.1, in development, no accuracy results; the pilot ran at CYP2D6, short reads cannot tell SMN1 from SMN2, and long reads can without a graph) | [pipeline/benchmark/frontier/gene_benchmark/](pipeline/benchmark/frontier/gene_benchmark/); runs on Kaggle or Google Cloud | [docs/results/gene_benchmark/](docs/results/gene_benchmark/) (baseline replay, counts, calibration, export checks, pilot gate, long-read counts, costs; no accuracy result) |
 | README figures and table | [docs/figures/README.md](docs/figures/README.md) | `scripts/make_readme_figures.py`, `scripts/readme_glance.py` | [docs/figures/source-data/](docs/figures/source-data/) |
 | Paper figures | [docs/paper/manuscript.md](docs/paper/manuscript.md) | `scripts/make_paper_figures.py` | [docs/paper/figures/](docs/paper/figures/) |
 
@@ -541,18 +543,18 @@ flowchart LR
 | `docs/README.md` | Index of every write-up, with its question and result files |
 | `docs/tiers/` | Pilot and Tier 1-5 write-ups (`RECOMBINATION_CHUNKS.md`, `TIER1_CONTROLS.md`, `TIER2.md` … `TIER5.md`) |
 | `docs/frontier/` | Frontier write-ups, pre-registrations and advisor reviews (`FRONTIER_*.md`) |
-| `docs/results/` | Result data: `tier1_controls.json`, `tier2.json`, `tier3.json`, `tier3_path_revisits_*.tsv`, `recombination_chunks_comparison.json`, `tier4_runs/` and `frontier_runs/` (one JSON per GitHub run, committed by the workflow), `tier5/` (paralog pairs), `gene_benchmark/` (baseline replay, archive digests, eligibility and variant counts, scoring calibration, export checks, the CYP2D6 pilot gate, and the long-read counts for SMN), `region_screen.json`, `region_people.json`, `region_panels_development.json` and `region_study_size.json` (duplicated regions that short reads can test, which of them assemblies cross, how faithful and costly the first panels are, and how many regions a study needs) |
+| `docs/results/` | Result data: `tier1_controls.json`, `tier2.json`, `tier3.json`, `tier3_path_revisits_*.tsv`, `recombination_chunks_comparison.json`, `tier4_runs/` and `frontier_runs/` (one JSON per GitHub run, committed by the workflow), `tier5/` (paralog pairs), `gene_benchmark/` (baseline replay, archive digests, eligibility and variant counts, scoring calibration, export checks, the CYP2D6 pilot gate, the long-read counts for SMN, and the measured cost of reading SMN and of ctyper), `region_screen.json`, `region_people.json`, `region_panels_development.json` and `region_study_size.json` (duplicated regions that short reads can test, which of them assemblies cross, how faithful and costly the first panels are, and how many regions a study needs) |
 | `docs/figures/` | README figures, legends and source data (generated) |
 | `docs/paper/` | Manuscript source and generated draft, evidence ledger scripts, verified references, figures |
 | `docs/methods/` | Methods, architecture, static-results architecture, demo walkthrough, guide to running path-walk on your own graph, DNAnexus operations |
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 775 pytest tests |
+| `tests/` | 776 pytest tests |
 
 ## Current state
 
-`python3 -m pytest -q` reports 763 passed, 12 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, one needs both, two need igzip and one needs rtg). Without pysam and mappy, 632 pass and 43 skip.
+`python3 -m pytest -q` reports 764 passed, 12 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, one needs both, two need igzip and one needs rtg). Without pysam and mappy, 633 pass and 43 skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
