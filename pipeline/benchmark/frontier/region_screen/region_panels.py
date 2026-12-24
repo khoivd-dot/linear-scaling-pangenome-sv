@@ -9,6 +9,7 @@
     region_panels.py longsites GRAPH.gfa OUT.vcf CHROM START     the standard export with HPRC's limit for a site, 100 kb of
         GRCh38, in place of 10 kb of any allele (needs docker)
     region_panels.py summary RES_DIR OUT.json        totals of every step; names nobody
+    region_panels.py collect OUT.json RES_DIR...     the summaries of several regions, by the name of their folder
 """
 import argparse
 import bisect
@@ -150,7 +151,7 @@ def sites(source, vcf, gfa, out):
     return n
 
 
-def summary(res_dir, out):
+def summary(res_dir):
     read = lambda p: json.load(open(p))
     d = {"schema_version": "1", "steps": {}, "panels": {}}
     with open(os.path.join(res_dir, "steps.tsv")) as fh:
@@ -164,19 +165,22 @@ def summary(res_dir, out):
         x = read(os.path.join(res_dir, name + ".json"))
         for arm, got in x["arms"].items():
             panel = "standard_keep" if name.endswith("keep") else letters[arm]
-            d["panels"].setdefault(panel, {})["against_the_assemblies"] = got
+            mine = d["panels"].setdefault(panel, {})
+            mine["against_the_assemblies"] = got
+            # of the pieces in which an assembly differs from GRCh38, those that the panel spells as the assembly does
+            mine["changed_pieces"] = {"all": x["totals"]["segments_source_differs"], "recovered": got["segments"].get("matches_source", 0)}
         d.setdefault("segments", {k: v for k, v in x.items() if k != "arms"})
-    with open(out, "w") as fh:
-        json.dump(d, fh, indent=1)
+    return d
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for cmd, names in (("seqfile", "source out_dir"), ("sites", "source vcf gfa out"), ("longsites", "gfa out chrom start"), ("summary", "res_dir out")):
+    for cmd, names in (("seqfile", "source out_dir"), ("sites", "source vcf gfa out"), ("longsites", "gfa out chrom start"), ("summary", "res_dir out"), ("collect", "out")):
         p = sub.add_parser(cmd)
         for n in names.split():
             p.add_argument(n)
+    p.add_argument("res_dirs", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "seqfile":
         seqfile(a.source, a.out_dir)
@@ -186,7 +190,9 @@ def main(argv=None):
         import score_vs_truth
         score_vs_truth.graph_vcf(a.gfa, a.out, a.chrom, int(a.start), None, LONG_SITES)
     else:
-        summary(a.res_dir, a.out)
+        got = summary(a.res_dir) if a.cmd == "summary" else {os.path.basename(os.path.normpath(d)): summary(d) for d in a.res_dirs}
+        with open(a.out, "w") as fh:
+            json.dump(got, fh, indent=1)
 
 
 if __name__ == "__main__":

@@ -1,0 +1,966 @@
+{
+ "chr15_43558938-43749512": {
+  "schema_version": "1",
+  "steps": {
+   "graph_pggb": {
+    "seconds": 251,
+    "cpu_seconds": 834,
+    "peak_memory_mb": 654
+   },
+   "graph_mc": {
+    "seconds": 149,
+    "cpu_seconds": 218,
+    "peak_memory_mb": 395
+   },
+   "export_standard": {
+    "seconds": 4,
+    "cpu_seconds": 11,
+    "peak_memory_mb": 206
+   },
+   "export_standard_keep": {
+    "seconds": 4,
+    "cpu_seconds": 10,
+    "peak_memory_mb": 166
+   },
+   "export_pathwalk": {
+    "seconds": 4,
+    "cpu_seconds": 5,
+    "peak_memory_mb": 58
+   },
+   "export_pathwalk_exact": {
+    "seconds": 5,
+    "cpu_seconds": 4,
+    "peak_memory_mb": 68
+   },
+   "export_mc": {
+    "seconds": 0,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 1
+   },
+   "reference": {
+    "seconds": 0,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 1
+   },
+   "panel_standard": {
+    "seconds": 1,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 1
+   },
+   "panel_standard_keep": {
+    "seconds": 0,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 0
+   },
+   "panel_pathwalk": {
+    "seconds": 0,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 0
+   },
+   "panel_pathwalk_exact": {
+    "seconds": 1,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 0
+   },
+   "panel_mc": {
+    "seconds": 0,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 0
+   },
+   "check": {
+    "seconds": 6,
+    "cpu_seconds": 10,
+    "peak_memory_mb": 102
+   }
+  },
+  "panels": {
+   "mc": {
+    "converter": {
+     "records": 1886,
+     "clusters": 982,
+     "bubbles": 982,
+     "alleles": 1467,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 217042,
+      "unresolved": 490
+     },
+     "segments": {
+      "matches_reference": 211186,
+      "matches_source": 5856,
+      "genotype_missing": 490
+     },
+     "reference_bp": {
+      "matches_reference": 7856000,
+      "matches_source": 3190375,
+      "genotype_missing": 174625
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 5929,
+     "recovered": 5856
+    }
+   },
+   "pathwalk": {
+    "converter": {
+     "records": 1923,
+     "clusters": 983,
+     "bubbles": 983,
+     "alleles": 1465,
+     "conflicts_skipped": 178,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 217382,
+      "misrepresented": 150
+     },
+     "segments": {
+      "matches_reference": 211603,
+      "matches_source": 5779,
+      "lost_in_conversion": 59,
+      "altered_with_skipped_calls": 68,
+      "altered": 23
+     },
+     "reference_bp": {
+      "matches_reference": 7877175,
+      "matches_source": 2134125,
+      "lost_in_conversion": 194075,
+      "altered_with_skipped_calls": 885925,
+      "altered": 129700
+     },
+     "calls_skipped": {
+      "lost_in_conversion": 60,
+      "altered_with_skipped_calls": 118
+     },
+     "disputed_segments": {
+      "misrepresented": 127
+     },
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 5929,
+     "recovered": 5779
+    }
+   },
+   "pathwalk_exact": {
+    "converter": {
+     "records": 1886,
+     "clusters": 982,
+     "bubbles": 982,
+     "alleles": 1474,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 217532
+     },
+     "segments": {
+      "matches_reference": 211603,
+      "matches_source": 5929
+     },
+     "reference_bp": {
+      "matches_reference": 7877175,
+      "matches_source": 3343825
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 5929,
+     "recovered": 5929
+    }
+   },
+   "standard": {
+    "converter": {
+     "records": 1646,
+     "clusters": 940,
+     "bubbles": 903,
+     "alleles": 1143,
+     "dropped_missing": 37,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 216678,
+      "unresolved": 799,
+      "misrepresented": 55
+     },
+     "segments": {
+      "matches_reference": 211189,
+      "matches_source": 5489,
+      "genotype_missing": 799,
+      "altered": 9,
+      "variant_omitted": 10,
+      "false_variant": 36
+     },
+     "reference_bp": {
+      "matches_reference": 7821925,
+      "matches_source": 1664725,
+      "genotype_missing": 1580000,
+      "altered": 88325,
+      "variant_omitted": 30600,
+      "false_variant": 35425
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 5929,
+     "recovered": 5489
+    }
+   },
+   "standard_keep": {
+    "converter": {
+     "records": 1646,
+     "clusters": 940,
+     "bubbles": 903,
+     "alleles": 1143,
+     "dropped_missing": 37,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 216730,
+      "unresolved": 811,
+      "misrepresented": 81
+     },
+     "segments": {
+      "matches_reference": 211237,
+      "matches_source": 5493,
+      "genotype_missing": 811,
+      "variant_omitted": 32,
+      "altered": 11,
+      "false_variant": 38
+     },
+     "reference_bp": {
+      "matches_reference": 7828125,
+      "matches_source": 1666525,
+      "genotype_missing": 1551200,
+      "variant_omitted": 31600,
+      "altered": 106375,
+      "false_variant": 37175
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 5942,
+     "recovered": 5493
+    }
+   }
+  },
+  "segments": {
+   "schema_version": "1",
+   "evidence": "source_assembly",
+   "settings": {
+    "anchor": 31,
+    "step": 25,
+    "both_strands": true
+   },
+   "totals": {
+    "haplotypes": 40,
+    "contigs_not_compared": 0,
+    "reference_bp": 11223000,
+    "anchors_inside_calls": 788,
+    "reference_bp_compared": 11221000,
+    "source_bp_compared": 11341289,
+    "segments": 217532,
+    "segments_source_differs": 5929
+   },
+   "paired_status_where_source_or_export_differs": {
+    "A|B": {
+     "verified|verified": 5437,
+     "unresolved|verified": 704,
+     "unresolved|misrepresented": 95,
+     "verified|misrepresented": 52,
+     "misrepresented|misrepresented": 3,
+     "misrepresented|verified": 52
+    },
+    "A|D": {
+     "verified|verified": 5489,
+     "unresolved|verified": 799,
+     "misrepresented|verified": 55
+    },
+    "A|C": {
+     "verified|verified": 5422,
+     "unresolved|verified": 788,
+     "misrepresented|verified": 55,
+     "verified|unresolved": 479,
+     "unresolved|unresolved": 11
+    },
+    "B|D": {
+     "verified|verified": 5779,
+     "misrepresented|verified": 150
+    },
+    "B|C": {
+     "verified|verified": 5709,
+     "misrepresented|verified": 147,
+     "verified|unresolved": 487,
+     "misrepresented|unresolved": 3
+    },
+    "D|C": {
+     "verified|verified": 5856,
+     "verified|unresolved": 490
+    }
+   }
+  }
+ },
+ "chr16_20411068-20607534": {
+  "schema_version": "1",
+  "steps": {
+   "graph_pggb": {
+    "seconds": 261,
+    "cpu_seconds": 887,
+    "peak_memory_mb": 614
+   },
+   "graph_mc": {
+    "seconds": 153,
+    "cpu_seconds": 222,
+    "peak_memory_mb": 368
+   },
+   "export_standard": {
+    "seconds": 2,
+    "cpu_seconds": 6,
+    "peak_memory_mb": 143
+   },
+   "export_standard_keep": {
+    "seconds": 42,
+    "cpu_seconds": 46,
+    "peak_memory_mb": 1445
+   },
+   "export_pathwalk": {
+    "seconds": 3,
+    "cpu_seconds": 3,
+    "peak_memory_mb": 65
+   },
+   "export_pathwalk_exact": {
+    "seconds": 3,
+    "cpu_seconds": 3,
+    "peak_memory_mb": 69
+   },
+   "export_mc": {
+    "seconds": 0,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 0
+   },
+   "reference": {
+    "seconds": 0,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 1
+   },
+   "panel_standard": {
+    "seconds": 1,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 0
+   },
+   "panel_standard_keep": {
+    "seconds": 0,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 60
+   },
+   "panel_pathwalk": {
+    "seconds": 1,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 0
+   },
+   "panel_pathwalk_exact": {
+    "seconds": 0,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 0
+   },
+   "panel_mc": {
+    "seconds": 1,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 1
+   },
+   "check": {
+    "seconds": 7,
+    "cpu_seconds": 12,
+    "peak_memory_mb": 109
+   }
+  },
+  "panels": {
+   "mc": {
+    "converter": {
+     "records": 2698,
+     "clusters": 1517,
+     "bubbles": 1517,
+     "alleles": 2316,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 271472,
+      "misrepresented": 7
+     },
+     "segments": {
+      "matches_reference": 259621,
+      "matches_source": 11851,
+      "false_variant": 7
+     },
+     "reference_bp": {
+      "matches_reference": 8391850,
+      "matches_source": 2757350,
+      "false_variant": 175
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {
+      "false_variant": 7
+     }
+    },
+    "changed_pieces": {
+     "all": 11851,
+     "recovered": 11851
+    }
+   },
+   "pathwalk": {
+    "converter": {
+     "records": 2754,
+     "clusters": 1625,
+     "bubbles": 1625,
+     "alleles": 2419,
+     "conflicts_skipped": 269,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 271265,
+      "misrepresented": 214
+     },
+     "segments": {
+      "matches_reference": 259628,
+      "matches_source": 11637,
+      "altered_with_skipped_calls": 98,
+      "altered": 44,
+      "lost_in_conversion": 72
+     },
+     "reference_bp": {
+      "matches_reference": 8392025,
+      "matches_source": 2708925,
+      "altered_with_skipped_calls": 11275,
+      "altered": 16450,
+      "lost_in_conversion": 20700
+     },
+     "calls_skipped": {
+      "altered_with_skipped_calls": 158,
+      "lost_in_conversion": 101
+     },
+     "disputed_segments": {
+      "misrepresented": 170
+     },
+     "other_strand_or_contig": {
+      "matches_reference": 7
+     }
+    },
+    "changed_pieces": {
+     "all": 11851,
+     "recovered": 11637
+    }
+   },
+   "pathwalk_exact": {
+    "converter": {
+     "records": 2736,
+     "clusters": 1627,
+     "bubbles": 1627,
+     "alleles": 2443,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 271479
+     },
+     "segments": {
+      "matches_reference": 259628,
+      "matches_source": 11851
+     },
+     "reference_bp": {
+      "matches_reference": 8392025,
+      "matches_source": 2757350
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {
+      "matches_reference": 7
+     }
+    },
+    "changed_pieces": {
+     "all": 11851,
+     "recovered": 11851
+    }
+   },
+   "standard": {
+    "converter": {
+     "records": 2739,
+     "clusters": 1627,
+     "bubbles": 1613,
+     "alleles": 2234,
+     "dropped_missing": 14,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 271099,
+      "unresolved": 379,
+      "misrepresented": 1
+     },
+     "segments": {
+      "matches_reference": 259590,
+      "matches_source": 11509,
+      "genotype_missing": 379,
+      "altered": 1
+     },
+     "reference_bp": {
+      "matches_reference": 8389250,
+      "matches_source": 2538475,
+      "genotype_missing": 210975,
+      "altered": 10675
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {
+      "matches_reference": 7
+     }
+    },
+    "changed_pieces": {
+     "all": 11851,
+     "recovered": 11509
+    }
+   },
+   "standard_keep": {
+    "converter": {
+     "records": 5404,
+     "clusters": 1303,
+     "bubbles": 1291,
+     "alleles": 1828,
+     "dropped_missing": 12,
+     "conflicts_skipped": 1,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 270168,
+      "unresolved": 356,
+      "misrepresented": 8,
+      "equivalent": 1
+     },
+     "segments": {
+      "matches_reference": 258727,
+      "matches_source": 11441,
+      "genotype_missing": 356,
+      "altered": 2,
+      "variant_omitted": 5,
+      "skipped_call_redundant": 1,
+      "false_variant": 1
+     },
+     "reference_bp": {
+      "matches_reference": 8351925,
+      "matches_source": 2678300,
+      "genotype_missing": 67950,
+      "altered": 100,
+      "variant_omitted": 200,
+      "skipped_call_redundant": 75,
+      "false_variant": 25
+     },
+     "calls_skipped": {
+      "skipped_call_redundant": 1
+     },
+     "disputed_segments": {
+      "equivalent": 1
+     },
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 11768,
+     "recovered": 11441
+    }
+   }
+  },
+  "segments": {
+   "schema_version": "1",
+   "evidence": "source_assembly",
+   "settings": {
+    "anchor": 31,
+    "step": 25,
+    "both_strands": true
+   },
+   "totals": {
+    "haplotypes": 40,
+    "contigs_not_compared": 0,
+    "reference_bp": 11458680,
+    "anchors_inside_calls": 6585,
+    "reference_bp_compared": 11149375,
+    "source_bp_compared": 11147878,
+    "segments": 271479,
+    "segments_source_differs": 11851,
+    "other_strand_or_contig_pieces": 7,
+    "other_strand_or_contig_bp": 175
+   },
+   "paired_status_where_source_or_export_differs": {
+    "A|B": {
+     "verified|verified": 11382,
+     "unresolved|verified": 292,
+     "verified|misrepresented": 127,
+     "unresolved|misrepresented": 87,
+     "misrepresented|verified": 1
+    },
+    "A|D": {
+     "verified|verified": 11509,
+     "unresolved|verified": 379,
+     "misrepresented|verified": 1
+    },
+    "A|C": {
+     "verified|verified": 11509,
+     "unresolved|verified": 379,
+     "verified|misrepresented": 7,
+     "misrepresented|verified": 1
+    },
+    "B|D": {
+     "verified|verified": 11637,
+     "misrepresented|verified": 214
+    },
+    "B|C": {
+     "verified|verified": 11637,
+     "misrepresented|verified": 214,
+     "verified|misrepresented": 7
+    },
+    "D|C": {
+     "verified|verified": 11851,
+     "verified|misrepresented": 7
+    }
+   }
+  }
+ },
+ "chr22_23306926-23644932": {
+  "schema_version": "1",
+  "steps": {
+   "graph_pggb": {
+    "seconds": 468,
+    "cpu_seconds": 1653,
+    "peak_memory_mb": 1072
+   },
+   "graph_mc": {
+    "seconds": 158,
+    "cpu_seconds": 251,
+    "peak_memory_mb": 413
+   },
+   "export_standard": {
+    "seconds": 4,
+    "cpu_seconds": 7,
+    "peak_memory_mb": 200
+   },
+   "export_standard_keep": {
+    "seconds": 358,
+    "cpu_seconds": 365,
+    "peak_memory_mb": 2544
+   },
+   "export_pathwalk": {
+    "seconds": 5,
+    "cpu_seconds": 6,
+    "peak_memory_mb": 107
+   },
+   "export_pathwalk_exact": {
+    "seconds": 6,
+    "cpu_seconds": 5,
+    "peak_memory_mb": 100
+   },
+   "export_mc": {
+    "seconds": 0,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 0
+   },
+   "reference": {
+    "seconds": 0,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 0
+   },
+   "panel_standard": {
+    "seconds": 1,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 86
+   },
+   "panel_standard_keep": {
+    "seconds": 1,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 76
+   },
+   "panel_pathwalk": {
+    "seconds": 1,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 82
+   },
+   "panel_pathwalk_exact": {
+    "seconds": 0,
+    "cpu_seconds": 0,
+    "peak_memory_mb": 87
+   },
+   "panel_mc": {
+    "seconds": 1,
+    "cpu_seconds": 1,
+    "peak_memory_mb": 84
+   },
+   "check": {
+    "seconds": 20,
+    "cpu_seconds": 29,
+    "peak_memory_mb": 169
+   }
+  },
+  "panels": {
+   "mc": {
+    "converter": {
+     "records": 4892,
+     "clusters": 2912,
+     "bubbles": 2912,
+     "alleles": 4397,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 740575,
+      "misrepresented": 7
+     },
+     "segments": {
+      "matches_reference": 711947,
+      "matches_source": 28628,
+      "altered": 2,
+      "false_variant": 5
+     },
+     "reference_bp": {
+      "matches_reference": 18270825,
+      "matches_source": 1928000,
+      "altered": 5825,
+      "false_variant": 300
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 28630,
+     "recovered": 28628
+    }
+   },
+   "pathwalk": {
+    "converter": {
+     "records": 5026,
+     "clusters": 2901,
+     "bubbles": 2901,
+     "alleles": 4367,
+     "conflicts_skipped": 216,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 740344,
+      "misrepresented": 238
+     },
+     "segments": {
+      "matches_reference": 711952,
+      "matches_source": 28392,
+      "lost_in_conversion": 111,
+      "altered_with_skipped_calls": 89,
+      "altered": 38
+     },
+     "reference_bp": {
+      "matches_reference": 18271125,
+      "matches_source": 1903925,
+      "lost_in_conversion": 18350,
+      "altered_with_skipped_calls": 8800,
+      "altered": 2750
+     },
+     "calls_skipped": {
+      "lost_in_conversion": 117,
+      "altered_with_skipped_calls": 99
+     },
+     "disputed_segments": {
+      "misrepresented": 200
+     },
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 28630,
+     "recovered": 28392
+    }
+   },
+   "pathwalk_exact": {
+    "converter": {
+     "records": 4958,
+     "clusters": 2902,
+     "bubbles": 2902,
+     "alleles": 4377,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 740582
+     },
+     "segments": {
+      "matches_reference": 711952,
+      "matches_source": 28630
+     },
+     "reference_bp": {
+      "matches_reference": 18271125,
+      "matches_source": 1933825
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 28630,
+     "recovered": 28630
+    }
+   },
+   "standard": {
+    "converter": {
+     "records": 5168,
+     "clusters": 2916,
+     "bubbles": 2892,
+     "alleles": 4197,
+     "dropped_missing": 24,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 739460,
+      "unresolved": 1021,
+      "misrepresented": 101
+     },
+     "segments": {
+      "matches_reference": 711461,
+      "matches_source": 27999,
+      "genotype_missing": 1021,
+      "variant_omitted": 32,
+      "false_variant": 53,
+      "altered": 16
+     },
+     "reference_bp": {
+      "matches_reference": 18244175,
+      "matches_source": 1783675,
+      "genotype_missing": 140875,
+      "variant_omitted": 5100,
+      "false_variant": 13825,
+      "altered": 17300
+     },
+     "calls_skipped": {},
+     "disputed_segments": {},
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 28630,
+     "recovered": 27999
+    }
+   },
+   "standard_keep": {
+    "converter": {
+     "records": 8694,
+     "clusters": 2907,
+     "bubbles": 2888,
+     "alleles": 4221,
+     "dropped_missing": 19,
+     "conflicts_skipped": 3,
+     "haplotypes": 40
+    },
+    "against_the_assemblies": {
+     "status": {
+      "verified": 739962,
+      "unresolved": 762,
+      "misrepresented": 9,
+      "equivalent": 3
+     },
+     "segments": {
+      "matches_reference": 711805,
+      "matches_source": 28157,
+      "genotype_missing": 762,
+      "altered": 5,
+      "variant_omitted": 3,
+      "false_variant": 1,
+      "skipped_call_redundant": 3
+     },
+     "reference_bp": {
+      "matches_reference": 18271900,
+      "matches_source": 1836625,
+      "genotype_missing": 95575,
+      "altered": 250,
+      "variant_omitted": 100,
+      "false_variant": 25,
+      "skipped_call_redundant": 475
+     },
+     "calls_skipped": {
+      "skipped_call_redundant": 3
+     },
+     "disputed_segments": {
+      "equivalent": 3
+     },
+     "other_strand_or_contig": {}
+    },
+    "changed_pieces": {
+     "all": 28687,
+     "recovered": 28157
+    }
+   }
+  },
+  "segments": {
+   "schema_version": "1",
+   "evidence": "source_assembly",
+   "settings": {
+    "anchor": 31,
+    "step": 25,
+    "both_strands": true
+   },
+   "totals": {
+    "haplotypes": 40,
+    "contigs_not_compared": 0,
+    "reference_bp": 20206520,
+    "anchors_inside_calls": 2326,
+    "reference_bp_compared": 20204950,
+    "source_bp_compared": 20773464,
+    "segments": 740582,
+    "segments_source_differs": 28630
+   },
+   "paired_status_where_source_or_export_differs": {
+    "A|B": {
+     "verified|verified": 27856,
+     "unresolved|verified": 926,
+     "verified|misrepresented": 143,
+     "unresolved|misrepresented": 95,
+     "misrepresented|verified": 101
+    },
+    "A|D": {
+     "verified|verified": 27999,
+     "unresolved|verified": 1021,
+     "misrepresented|verified": 101
+    },
+    "A|C": {
+     "verified|verified": 27999,
+     "unresolved|verified": 1020,
+     "misrepresented|verified": 95,
+     "misrepresented|misrepresented": 6,
+     "unresolved|misrepresented": 1
+    },
+    "B|D": {
+     "verified|verified": 28392,
+     "misrepresented|verified": 238
+    },
+    "B|C": {
+     "verified|verified": 28390,
+     "misrepresented|verified": 238,
+     "verified|misrepresented": 7
+    },
+    "D|C": {
+     "verified|verified": 28628,
+     "verified|misrepresented": 7
+    }
+   }
+  }
+ }
+}
