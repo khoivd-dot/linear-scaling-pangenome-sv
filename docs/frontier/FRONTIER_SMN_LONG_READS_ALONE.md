@@ -1,0 +1,77 @@
+# SMN with long reads alone: scoring and rules (B06)
+
+Status: **draft of 24 December 2026, written before any long read was opened. Khoa chose this study that day (01:12 UTC).** The cutoffs are Claude's proposals. Khoa approves the design with its measured cost before the main run. The comparison of path-walk with vg at SMN is [closed](FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count), and nothing here tests a graph.
+
+## The question
+
+**Of the small changes that people really carry in SMN1 and SMN2, how many do public long reads find on the right gene, how many on the wrong one, how many are missed, and for how many can the reads not tell?**
+
+The study describes one method. It tests no hypothesis and has no winner. Long reads are already used on SMN in patients ([papers](FRONTIER_LITERATURE.md#findings-that-affect-the-design), point 7). What this could add is a check of each change against complete assemblies, in people without the disease. Whether someone has done that already has to be searched for properly before anything is published.
+
+## People and reads
+
+- **About 33 people**: the SMN candidates with HPRC's new R10.4.1 reads, if B02 confirms them. These reads did not help build the Release 2 assemblies that serve as the reference ([data](FRONTIER_GENE_LONG_READS_DATA.md)).
+- **Uncorrected reads only.** Correction could change the bases that tell the genes apart.
+- **The method** is [step 1, 2, 4 and 5 of B07's description](FRONTIER_GENE_LONG_READS_ARMS.md#how-each-arm-would-work), without a panel. A molecule gets its gene from the 10 kb after the gene.
+- **Development people come first**: one to measure cost, then the [thresholds people and the test people](FRONTIER_GENE_LONG_READS_SCORING.md#who-takes-part) of the old pilot, by the same rules. They are not among the 33.
+
+I propose one more line on the same reads, because it costs almost nothing: the same caller after ordinary mapping, without the naming step. It shows what a laboratory gets that does nothing special at SMN. It is described beside the method and not tested against it.
+
+## What is counted
+
+The matching and the reference are those of the [gene benchmark](FRONTIER_GENE_SCORING.md#matching). One unit is one change on one gene.
+
+| Result | Meaning | Classes in `match.py` |
+|---|---|---|
+| Found, right gene | reported on the gene that carries it | `correct_copy` |
+| Wrong gene | reported on the other gene, or on both when one has it | `wrong_copy`, `over_placed` |
+| Missed | the method gives an answer here without the change | `missed.absent`, `missed.no_record`, `missed.unphased`, `missed.conflict`, `missed.search_limit` |
+| Cannot tell | reported without a gene, or no answer at this place | `unassigned`, `placement_unverified`, `missed.no_call`, `missed.unsupported`, `missed.failed` |
+
+The four add up to all changes in the reference whose gene is known. **The main number is the share found on the right gene, as a mean over people.** Beside it stand:
+
+- the other three shares, in the same way;
+- **false findings**: changes reported on a gene that is shown not to have them, per person and per 10 kb that could be judged;
+- how many people have every change right and no false finding;
+- the number of SMN1 and SMN2 copies, against the assembly and the [independent count](FRONTIER_GENE_REFERENCE.md#an-independent-copy-total), and the number of copies that carry a change;
+- single bases apart from insertions and deletions, and these apart inside and outside runs of one base;
+- the same result with the reads thinned to 30x and 15x. This tells a laboratory how much sequencing it needs.
+
+**What "right gene" does not prove.** The method and the reference name a gene by the same 10 kb. A low share on the wrong gene therefore shows that molecules reach that stretch and are read correctly. It does not show that the rule is right for every person. The independent copy count is the only outside check of it here.
+
+## How precise 33 people are
+
+The interval resamples people. Its half-width depends on how much people differ:
+
+| Spread between people (SD, points) | 20 people | 25 people | 33 people |
+|---|---|---|---|
+| 3 | 1.4 | 1.2 | 1.1 |
+| 5 | 2.3 | 2.1 | 1.8 |
+| 10 | 4.7 | 4.1 | 3.5 |
+
+If a kind of error is seen in none of 33 people, up to 11% of people could still have it (exact 95% interval; 14% with 25 people and 17% with 20). So the study can say that an error is not common, and never that it does not happen. This sentence belongs in every summary.
+
+With a median of [36.5 usable changes](../results/gene_benchmark/smn_variant_count.json) per person, 33 people carry roughly 1,200. They are not 1,200 independent tests, because many people share the same changes. The number of different changes is therefore given as well.
+
+## What stops it
+
+| When | Check | If it fails |
+|---|---|---|
+| Before a read is opened | B02's list of allowed runs for each person, with its checksum | that person is left out |
+| Before a read is opened | someone has read HPRC's terms for these reads, whose paper is not out | nothing is published. Khoa decides whether to compute |
+| One development person | cost of reading about 137 GB, times the number of people | above the ceiling: Khoa decides |
+| Each run | it matches the person's known genotypes away from SMN and CYP2D6 | the run is left out |
+| Thresholds people | the [rule for settings](FRONTIER_GENE_LONG_READS_SCORING.md#the-readout-rule): at least 60 judged claims, at most 5% wrong | back to development. The main people are not read |
+| Test people | at most 10% of judged claims wrong, at least 80% of the changes found on the right gene, an answer for everyone | back to development. The main people are not read |
+| Before the main run | at least 20 confirmed people | the result is called a pilot |
+| Main run | none on results. A failed run is repeated once, then counts as "cannot tell" | |
+
+The 80% is new. The old gate asked for 50%, because short reads were expected to place only a part. In B07's count reads of this length place 99.98% of the changes, so a method that finds fewer than 80% has a fault that should be repaired first.
+
+The main people are read once with fixed settings. The result is reported whatever it is, and the settings are not changed afterwards.
+
+## What it will not say
+
+- It gives no advice for a patient, and it does not test the detection of spinal muscular atrophy. The people are not patients, and few of them, if any, lack SMN1.
+- It says nothing about HiFi reads, older nanopore reads or other callers.
+- Reads and reference come from the same cell line, and both contain nanopore data ([limits](FRONTIER_GENE_LONG_READS_DATA.md#is-the-assembly-still-a-fair-reference)). Insertions and deletions in runs of one base count only where HiFi reads support them.

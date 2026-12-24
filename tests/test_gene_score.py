@@ -206,6 +206,29 @@ def test_repeated_records_count_once_and_two_haplotypes_are_dose():
     assert next(x for x in ledger if x["arm"] == "B+")["dosage_supported"] is False
 
 
+def test_two_phase_sets_do_not_say_whether_records_share_a_haplotype():
+    """Haplotype 1 of one phase set may be either haplotype of the next, as in calls from long reads."""
+    a, b = var("SMN1", 301, "C", "G"), var("SMN1", 302, "A", "T")
+    mnv = truth("t", "SMN1", var("SMN1", 300, "TCAG", "TGTG"))
+    ca, cb = call("a", "SMN1", a, **on("1")), dict(call("b", "SMN1", b, **on("1")), phase_set="p2")
+    assert classes([mnv], [ca, cb]) == {"t": "correct_copy"}        # all of them together spell it
+    more = [ca, cb, dict(call("c", "SMN1", var("SMN1", 305), **on("1")), phase_set="p3")]
+    assert classes([mnv], more) == {"t": "missed.unphased", "a": "unverified_call", "c": "false_call"}
+    # one change in two phase sets is one or two copies
+    t = truth("t", "SMN1", a, dose=2)
+    for other, dose in (("p1", True), ("p2", None)):
+        two = [dict(ca, dose=1), dict(call("b", "SMN1", a, **on("2")), dose=1, phase_set=other)]
+        _, ledger = run(bundle([t], two))
+        row = next(x for x in ledger if x["arm"] == "B+")
+        assert (row["class"], row["dosage_supported"]) == ("correct_copy", dose)
+    haps = lambda *x: {"haps": set(x)}  # noqa: E731
+    assert match.together([haps(("p", "1")), haps(("p", "2"))]) is False
+    assert match.together([haps(("p", "1")), haps(("p", "2")), haps(("q", "1"))]) is False
+    assert match.together([haps(("p", "1")), haps(("q", "2"))]) is None
+    assert match.together([haps(("p", "1"), ("q", "1")), haps(("p", "2"))]) is None
+    assert match.together([haps(("p", "1")), haps(("p", "1"), ("q", "2"))]) is True
+
+
 def test_contradicting_edits_on_one_haplotype_get_no_credit():
     t = truth("t", "SMN1", var("SMN1", 200))
     other = call("b", "SMN1", var("SMN1", 199, SEQ1[199:202], SEQ1[199]), **on("1"))
