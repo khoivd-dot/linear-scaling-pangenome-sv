@@ -11,7 +11,7 @@
 
 ## Question
 
-**On hold since 24 December 2026.** The pilot showed that short reads cannot tell which of the two SMN genes most variants are on ([evidence](FRONTIER_GENE_REFERENCE.md#which-short-words-tell-smn1-from-smn2)). The question below therefore cannot be scored as written. Khoa decides whether it changes, moves to long reads or is dropped.
+**On hold since 24 December 2026.** The pilot showed that short reads cannot tell which of the two SMN genes most variants are on ([evidence](FRONTIER_GENE_REFERENCE.md#which-short-words-tell-smn1-from-smn2)). The question below therefore cannot be scored as written. Khoa chose on 24 December to keep it and move to long reads, so the entries below that rest on short reads will be replaced.
 
 Among independently verified small variants whose paralog is known, how much does B+ change the share found on the correct paralog compared with A+, on held-out short reads? The estimate is the mean over people of the difference B+ minus A+, with equal weight for each person. A positive value favours path-walk. The formula, the denominators and the treatment of failed runs are in [FRONTIER_GENE_SCORING.md](FRONTIER_GENE_SCORING.md#primary-question).
 
@@ -89,7 +89,7 @@ A known weakness: all task threads share one project folder, so the separation b
 | Independent total copy number for the final people | B02, B01 | A test of the two candidate read sets on development people |
 | Someone independent to hold the evaluation labels | Khoa | A person or service outside this project |
 | Permission and specimen identity of the candidates | B01, Khoa | Review of the data terms |
-| The question itself | Khoa | The choice after the SMN marker count |
+| A long-read design with its cost | B02, B06, B07, B00, approved by Khoa | Independent long reads for enough people |
 | Margins, limits and minimum families ([table](FRONTIER_GENE_DECISIONS.csv), all blank) | B06, approved by Khoa | More development families than the pilot has |
 | Cost ceiling for the final run | Khoa | Cost measured in the pilot |
 
