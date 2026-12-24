@@ -30,10 +30,36 @@ def test_a_locus_is_cut_at_words_that_most_haplotypes_have_once():
             "P2.2": R + R[26_000:45_000],                                   # the locus is there twice
             "P3.1": R[:31_000] + "N" * 10 + R[31_010:]}
     haps["P3.2"] = R[:31_000] + "".join(rnd.choice("ACGT") for _ in range(20_000)) + R[31_000:]
-    ((s, e, got, lost),) = rl.cut(R, haps, spots)
+    ((_, s, e, got, lost),) = rl.cut(R, haps, spots)
     assert (s, e) == (27_010, 43_000)
     assert got == {"P1.1": R[s:e], "P1.2": R[s:e]}
     assert lost == {"an end is missing or there twice": 2, "unknown bases": 1, "under half or over twice as long as GRCh38": 1}
+
+
+def test_a_locus_that_loses_haplotypes_is_joined_with_its_neighbour(monkeypatch):
+    spots = rl.zones(GENES, len(R))
+    haps = {"P1.1": R, "P1.2": R[:24_000] + R[30_000:], "P2.1": R[:24_000] + R[30_000:], "P2.2": R}   # half have nothing between B and C
+    ((names, s, e, got, lost),) = rl.cut(R, haps, spots)
+    assert (names, s, e, lost) == (["A", "B", "C"], 5_000, 43_000, {})
+    assert got == {n: h[5_000:len(h) - 17_000] for n, h in haps.items()}
+    assert [x[0] for x in rl.cut(R, {"P1.1": R}, spots)] == [["A", "B"], ["C"]]
+    monkeypatch.setattr(rl, "LONGEST", 37_000)   # too long together: they stay apart and say what they lost
+    assert [(x[0], len(x[3])) for x in rl.cut(R, haps, spots)] == [(["A", "B"], 2), (["C"], 2)]
+
+
+def test_a_gene_without_a_locus_is_left_out_and_named(tmp_path):
+    (tmp_path / "p").mkdir()
+    (tmp_path / "s.json").write_text(json.dumps({"regions": [{"region": f"chr{c}:1-2", "genes": [[g, 1] for g in genes]}
+                                                             for c, genes in ((1, ["A", "LONG"]), (2, ["GONE"]))]}))
+    for c, hap in ((1, R), (2, R[40_000:])):
+        (tmp_path / f"p/chr{c}_1-2.fa").write_text(f">GRCh38#0#chr{c}:100-{100 + len(R)}\n{R}\n>P1#1#x\n{hap}\n")
+    with gzip.open(tmp_path / "g.gtf.gz", "wt") as fh:
+        for c, g, a, b in ((1, "A", 15_000, 21_000), (1, "LONG", 50_000, 70_000), (2, "GONE", 15_000, 21_000)):
+            fh.write(f'{c}\tx\tgene\t{a + 101}\t{b + 100}\t.\t+\t.\tgene_name "{g}"; gene_biotype "protein_coding";\n')
+    rl.loci(*(str(tmp_path / x) for x in ("p", "g.gtf.gz", "s.json", "o")), ["chr1:1-2", "chr2:1-2"])
+    assert list(json.loads((tmp_path / "o/loci.json").read_text())) == ["A"]
+    assert json.loads((tmp_path / "o/left_out.json").read_text()) == {"chr1:1-2": {"LONG": "reaches beyond the window"},
+                                                                     "chr2:1-2": {"GONE": "no panel haplotype could be cut out"}}
 
 
 def test_a_place_counts_as_a_copy_from_1_kb_and_90_percent(tmp_path):
