@@ -61,7 +61,8 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_GENE_PILOT_GATE.md](frontier/FRONTIER_GENE_PILOT_GATE.md) | Gene benchmark: how the pilot is judged, written before its first call, and its result at CYP2D6. Cutoffs not approved | `frontier/FRONTIER_GENE_DECISIONS.csv`, `gene_benchmark/readout_rule_cyp2d6.json`, `pilot_gate_cyp2d6.json` |
 | [FRONTIER_GENE_LONG_READS_DATA.md](frontier/FRONTIER_GENE_LONG_READS_DATA.md) | Gene benchmark: which public long reads did not help build the reference assemblies, for how many people, and what that means for the reference (draft) | `gene_benchmark/long_read_sets.json` |
 | [FRONTIER_GENE_LONG_READS_ARMS.md](frontier/FRONTIER_GENE_LONG_READS_ARMS.md) | Gene benchmark: how many SMN variants a long molecule can place on its gene, and what a graph still adds: almost nothing with the longest reads (design, no read opened) | `gene_benchmark/molecule_reach.json` |
-| [FRONTIER_GENE_LONG_READS_SCORING.md](frontier/FRONTIER_GENE_LONG_READS_SCORING.md) | Gene benchmark: scoring, study size and pilot rules for SMN with long reads (draft, written before any long read was opened) | none |
+| [FRONTIER_GENE_LONG_READS_SCORING.md](frontier/FRONTIER_GENE_LONG_READS_SCORING.md) | Gene benchmark: scoring, study size and pilot rules for SMN with long reads (rules written before any long read was opened; recommends against the path-walk comparison) | none |
+| [FRONTIER_DUPLICATED_REGIONS.md](frontier/FRONTIER_DUPLICATED_REGIONS.md) | Which duplicated regions of the genome short reads can test at all, from the reference alone, and a sketch of the study that could follow (draft; waits for Khoa's choice) | none yet |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
 ## Figures and paper

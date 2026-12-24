@@ -124,6 +124,7 @@ State on 2026-12-24, 00:30 UTC: every job is done except 21, which is running, a
 | 25 | B07: the count of job 23 made from the assemblies themselves | It shows whether the genes or the exports are the cause. Done: the genes |
 | 26 | B06: repeat the calibration of job 2 with the matching rule added after the CYP2D6 pilot | The chosen settings stay the same, or the change is recorded before the registration. Done: they stay the same ([details](FRONTIER_GENE_SCORING.md#fifth-result-the-changed-matching-rule-on-22q112-2026-12-24)) |
 | 27 | B07: which share of SMN variants a long molecule can place on its gene, and what each arm's panel adds, on molecules cut from assemblies (`molecule_reach.py`) | The shares exist for 10 to 100 kb before any long read is opened. Done: 99.98% at the length of the best public set, without a panel; B places at most 0.02% that A does not ([details](FRONTIER_GENE_LONG_READS_ARMS.md)) |
+| 28 | B00: share of each duplicated region that short words can read, from the reference alone (`region_screen/`) | 22q11.2 and *CYP2D6* pass, *SMN1* and *SMN2* fail; otherwise no region is chosen with this rule ([rule](FRONTIER_DUPLICATED_REGIONS.md)) |
 
 #### Results of the first jobs
 
@@ -297,3 +298,4 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-24 | B00, B02 | Use only long reads that did not help build the reference assemblies for any threshold or result | Otherwise an error in the assembly would count as a correct call. The first count found such reads for at most 24 SMN candidates; with HPRC's newer nanopore runs it is 33 of 55 ([data](FRONTIER_GENE_LONG_READS_DATA.md)) |
 | 2026-12-24 | B06 | Pass five checks on paper before a long read is opened, among them how large a gain is possible at all | At SMN the short-read pilot was stopped by a property of the genes that could have been counted first |
 | 2026-12-24 | B06, B07 | Do not compare B+ with A+ at SMN on long reads without a new decision by Khoa | A long molecule names its gene without a graph, so the two arms would differ by far less than any possible study could show |
+| 2026-12-24 | B00 | Count which duplicated regions short reads can read at all before proposing a study there | At SMN this was found only after the graphs were built. The count needs no person's data and a few cents |
