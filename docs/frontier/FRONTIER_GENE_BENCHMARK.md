@@ -82,20 +82,20 @@ Google Cloud has worked since 2026-12-23, 13:55 UTC, with a limit of 12 CPUs at 
 | Compute, with every job run twice to allow for retries | 143 vCPU hours |
 | Kaggle | about 36 session hours, free |
 | Google Cloud | about $21: $9.37 of compute at $0.0655 per vCPU hour, plus $12 for a 500 GB disk for one week |
-| Ceiling for the pilot, set by Khoa on 2026-12-23 | $50, with 20% held back |
+| Ceiling, raised by Khoa from $50 to $200 on 2026-12-24 | $200 in total, including what is spent, with 20% held back |
 
 The two graph builds also supply the rerun noise that B06 needs for its margins. A second sample of reads would cost extra.
 
-The unit costs come from another locus, so the first development donor has to be measured before the rest are launched. Arm C, the new readout and the specialist callers have not been measured and are not in the estimate. The compute price is the n2-highmem-16 on-demand rate in us-central1 ($1.048 an hour for 16 vCPUs) from third-party price lists, and the disk price also needs checking against the calculator. Anything beyond the pilot needs a new ceiling.
+The unit costs come from another locus, so the first development donor has to be measured before the rest are launched. Arm C, the new readout and the specialist callers have not been measured and are not in the estimate. The compute price is the n2-highmem-16 on-demand rate in us-central1 ($1.048 an hour for 16 vCPUs) from third-party price lists, and the disk price also needs checking against the calculator. The main long-read run needs Khoa's approval of its design and estimate first.
 
 ```bash
 python3 pipeline/benchmark/frontier/gene_benchmark/budget.py --donors 4 --loci 2 --graph-replicates 2 \
-    --usd-per-vcpu-hour 0.0655 --fixed-usd 12 --ceiling-usd 50
+    --usd-per-vcpu-hour 0.0655 --fixed-usd 12 --ceiling-usd 200
 ```
 
 ### Job queue
 
-State on 2026-12-24, 00:30 UTC: every job is done except 21, which is running, and the SMN parts of 12 and 13. Those stopped before any SMN read was scored, because the readout cannot name the gene there (jobs 23 and 25). Khoa has been asked how the SMN question should go on. Everything so far comes to about $6 by estimate; the bill has not been checked.
+State on 2026-12-24, 00:30 UTC: every job is done except 21, which is running, and the SMN parts of 12 and 13. Those stopped before any SMN read was scored, because the readout cannot name the gene there (jobs 23 and 25). Khoa has since chosen to keep the SMN question and move to long reads. Everything so far comes to about $6 by estimate; the bill has not been checked.
 
 | Order | Job | Pass when |
 |---|---|---|
@@ -214,7 +214,7 @@ All six pull requests were merged to `main` on 2026-12-23, in the order 24, 21, 
 | Benefit margin, harm limits, minimum families | Open, with a proposed rule for each in the [decision table](FRONTIER_GENE_DECISIONS.csv); blank margins keep a claim exploratory | B09 |
 | Registration, access check and approved budget | [Draft with the open items](FRONTIER_GENE_REGISTRATION.md); nothing is registered or approved | B10 |
 
-Gate G0 (ready to develop) is on hold. The baseline, scope, synthetic checks and pilot budget are done. The pilot has a result at CYP2D6. At SMN it showed that the primary question cannot be answered with short reads as it is written. Khoa decides whether SMN goes on with another question, with long reads, or ends with this finding.
+Gate G0 (ready to develop) is on hold. The baseline, scope, synthetic checks and pilot budget are done. The pilot has a result at CYP2D6. At SMN it showed that the primary question cannot be answered with short reads as it is written. On 2026-12-24 Khoa chose to keep the question and use long reads. A design and a cost estimate come first.
 
 ## Changes to the plan
 
@@ -292,3 +292,6 @@ On 2026-12-23 Khoa asked for improvements to be added to the plan directly. Each
 | 2026-12-23 | B07, B02 | Name an SMN panel copy by the reference's rule and no longer by its GRCh38 window | The two disagreed on 24 of 64 named copies in arm B, so right calls would have been scored as a wrong copy. Changed before any SMN read was scored |
 | 2026-12-23 | B06 | Accept unphased records when all of an arm's records in a cluster together spell what the reference spells there | One haplotype written in two equal ways got different scores. Changed after the CYP2D6 result was seen, for every arm; both results are reported |
 | 2026-12-24 | B00, B06, B07 | Score no SMN reads and keep the SMN reference sealed until Khoa has chosen how SMN goes on | Neither gene has a marker, so by the rule fixed before the count the readout can place nothing |
+| 2026-12-24 | Khoa | Keep the SMN question and answer it with long reads | Khoa's decision of 00:46 UTC, after the marker counts. Short reads cannot name the gene |
+| 2026-12-24 | B00, B02 | Use only long reads that did not help build the reference assemblies for any threshold or result | Otherwise an error in the assembly would count as a correct call. By ID lists alone, such reads exist for at most 24 of the SMN candidates |
+| 2026-12-24 | B06 | Pass five checks on paper before a long read is opened, among them how large a gain is possible at all | At SMN the short-read pilot was stopped by a property of the genes that could have been counted first |
