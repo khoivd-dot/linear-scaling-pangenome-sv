@@ -1,6 +1,6 @@
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-723%20passed%2C%2011%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-725%20passed%2C%2011%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -97,10 +97,11 @@ The pilot's August charts (single-point speed and accuracy, modelled scaling) ar
 
 ## Recent changes
 
-Covers every pull request merged up to #91 (2026-12-24, 04:56 UTC).
+Covers every pull request merged up to #94 (2026-12-24, 05:03 UTC).
 
 | Date | What changed | Pull requests |
 |---|---|---|
+| 24 Dec | 137 new people from 134 families can be test people for the study of duplicated regions, counted from ID lists | [#92](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/92), [#94](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/94) |
 | 24 Dec | Rules and code for the study of duplicated regions: 30 random regions instead of 9, a set of 6 with disease genes, four panels and other tools to compare. No graph or read of these regions yet | [#84](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/84), [#86](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/86), [#87](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/87), [#88](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/88), [#89](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/89), [#91](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/91) |
 | 24 Dec | Path-walk is not tested at SMN, by Khoa's decision. A study of long reads alone has draft rules and a cost test on one development person | [#86](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/86), [#87](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/87), [#90](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/90) |
 | 24 Dec | Independent gene-copy totals pass their check at SMN and fail at CYP2D6 | [#79](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/79) |
@@ -250,7 +251,7 @@ Green: done. Orange: stopped by the finding. Blue: in progress. Grey: not starte
 - **SMN (Figure 4b).** SMN1 and SMN2 have exchanged so much sequence that no 31, 51 or 71-base sequence marks either gene. The SMN part stopped before any person's reads were scored ([why](docs/frontier/FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read)).
 - **SMN with long reads (Figure 5).** In a simulation, molecules as long as the best public nanopore reads (N50 100 kb) place 99.98% of the variants on the right gene with no panel. The path-walk panel adds at most 0.02% over the standard one, or 0.8% if a panel may report only the variants it holds. Even the larger share is below the 1-point margin proposed for the study, so that comparison [is closed](docs/frontier/FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count). Shorter reads leave more room, but a panel made without a graph does as well there ([count and limits](docs/frontier/FRONTIER_GENE_LONG_READS_ARMS.md)).
 - **Study size (Figures 4c-d and 5d).** Long reads that did not help build the reference exist for 33 of the 55 SMN candidates, or 45 with older and thinner sets ([data sets](docs/frontier/FRONTIER_GENE_LONG_READS_DATA.md)). This replaces a first count of at most 24. The number of people is no longer what stops the SMN comparison.
-- **Next: duplicated regions with short reads (Figure 6).** Which method genotypes duplicated regions best from ordinary 30x reads, and does a path-walk panel beat the standard export? A [screen of the reference genome](docs/frontier/FRONTIER_DUPLICATED_REGIONS.md) found that 226 of 273 regions have enough 31-base words that tell the copies apart. The plan is 30 regions drawn at random and, reported apart, 6 with a disease gene. Nine random regions [would be too few](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#how-large-the-study-has-to-be). Path-walk is tested against the standard export, the same export without its 10 kb limit, and HPRC's Minigraph-Cactus route, in that order. The [check on the panel people's assemblies](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md) has started and has no result yet.
+- **Next: duplicated regions with short reads (Figure 6).** Which method genotypes duplicated regions best from ordinary 30x reads, and does a path-walk panel beat the standard export? A [screen of the reference genome](docs/frontier/FRONTIER_DUPLICATED_REGIONS.md) found that 226 of 273 regions have enough 31-base words that tell the copies apart. The plan is 30 regions drawn at random and, reported apart, 6 with a disease gene. Nine random regions [would be too few](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#how-large-the-study-has-to-be). Path-walk is tested against the standard export, the same export without its 10 kb limit, and HPRC's Minigraph-Cactus route, in that order. About 50 test people are planned, out of [137 new people](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PEOPLE.md) of HPRC Release 3 with no known relative in the panel's release. How many of their assemblies are good enough is not known yet. The [check on the panel people's assemblies](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md) has started and has no result yet.
 - **Next: SMN with long reads alone.** This describes how many verified variants public nanopore reads find on the right gene, without a graph. The [rules](docs/frontier/FRONTIER_SMN_LONG_READS_ALONE.md) are a draft, and a [cost test](docs/frontier/FRONTIER_SMN_LONG_READS.md) on one development person has started. Neither study's main run is approved.
 
 ## Quick start
@@ -263,7 +264,7 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run the 734 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
+make test            # Run the 736 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -515,7 +516,7 @@ flowchart LR
 | `pipeline/benchmark/` | Stats, path comparison and reports; `compare_chunking.py` (topology, paths, variants), `seam_metrics.py` (extra sequence and errors by distance to a cut) |
 | `pipeline/benchmark/tier2/` … `tier5/` | Per-tier kits: scaling and hard regions (tier2); truth set, scoring, SD groups, 10 Mb and replicates (tier3); chr21 arm and HG002/GIAB kit with manifests, projection, fan-out build and scoring (tier4); paralog-split cuts (tier5) |
 | `pipeline/benchmark/frontier/` | Path-walk caller, planted variants, held-out and realistic PanGenie tests, E3 filters and analysis, E4 map and analysis, E2b locus consistency, E2c partition script |
-| `pipeline/benchmark/frontier/gene_benchmark/` | SMN1/SMN2 and CYP2D6 benchmark: shared names and row contracts (`schema.py`), cost ceiling (`budget.py`), eligibility and reference rules (`eligibility.py`, `anchors.py`, `reference.py`), arms, copy readout and pilot (`arms.py`, `copy_evidence.py`, `locus_pilot.sh`), the long-read count at SMN (`molecule_reach.py`) and SMN from long reads alone (`smn_long_reads.py`), specialist callers (`smn.py`, `cyp2d6.py`), scoring (`bundle.py`, `match.py`, `score.py`, `check_results.py`, `calibrate.py`) |
+| `pipeline/benchmark/frontier/gene_benchmark/` | SMN1/SMN2 and CYP2D6 benchmark: shared names and row contracts (`schema.py`), cost ceiling (`budget.py`), eligibility and reference rules (`eligibility.py`, `anchors.py`, `reference.py`, `release3_people.py`), arms, copy readout and pilot (`arms.py`, `copy_evidence.py`, `locus_pilot.sh`), the long-read count at SMN (`molecule_reach.py`) and SMN from long reads alone (`smn_long_reads.py`), specialist callers (`smn.py`, `cyp2d6.py`), scoring (`bundle.py`, `match.py`, `score.py`, `check_results.py`, `calibrate.py`) |
 | `pipeline/benchmark/frontier/region_screen/`, `region_score.py` | Study of duplicated regions with short reads: the reference-only screen (`region_screen.py`, `unique_words.c`), the check on the panel people's assemblies (`region_people.py`), the four panels (`region_panels.sh`, `region_panels.py`), scoring and study size (`region_score.py`) |
 | `pipeline/export/` | `build_web_dataset.py` (GFA → bounded web JSON) and web-data helpers |
 | `pipeline/haploblocks/prepare_block.py` | haploblocks.org block → PanSN FASTA, optional dedupe |
@@ -534,11 +535,11 @@ flowchart LR
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 734 pytest tests |
+| `tests/` | 736 pytest tests |
 
 ## Current state
 
-`python3 -m pytest -q` reports 723 passed, 11 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, one needs both and two need igzip). Without pysam and mappy, 595 pass and 40 skip.
+`python3 -m pytest -q` reports 725 passed, 11 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, one needs both and two need igzip). Without pysam and mappy, 597 pass and 40 skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
