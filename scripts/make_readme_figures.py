@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the six summary figures shown in README.md, with source data and legends.
+"""Build the seven summary figures shown in README.md, with source data and legends.
 
 Every plotted number is read from the committed result files:
   docs/results/tier1_controls.json                         Fig. 1a-b
@@ -19,6 +19,7 @@ Every plotted number is read from the committed result files:
   docs/results/region_screen.json                          Fig. 6a-c
   docs/results/region_people.json                          Fig. 6c
   docs/results/region_study_size.json                      Fig. 6d
+  docs/results/region_panels_development.json              Fig. 7a-c
 
 Outputs go to docs/figures/: figure-N.{png,svg}, source-data/figN<panel>.csv and
 README.md (the generated legends). Output is byte-stable across runs.
@@ -53,6 +54,7 @@ C = {
     "sdsplit": "#CC79A7", "ctrl": "#E69F00", "pathwalk": "#009E73",
     "refill": "#56B4E9", "limit": "#B22222", "monox": "#E69F00", "direct": "#999999",
     "smn": "#0072B2", "cyp2d6": "#D55E00", "nopanel": "#0072B2",
+    "mc": "#56B4E9",
 }
 
 ARM_MB = 31.0  # chr21:15-46 Mb, the Tier 4 arm (docs/tiers/TIER4.md)
@@ -781,7 +783,89 @@ def figure6():
             "both": sum(role.get(r) == "random" for r in disease), "power": power, "sd_people": spread_people, "people": people}
 
 
-def legend_md(f1, f2, f3, f4, f5, f6):
+def figure7():
+    d = load("region_panels_development.json")
+    names = {"standard": ("Standard\nexport", C["mono"]), "standard_keep": ("Without its\n10 kb limit", C["monox"]),
+             "pathwalk": ("Path-walk,\ndefaults", C["pathwalk"]), "mc": ("HPRC's\nroute", C["mc"]),
+             "pathwalk_exact": ("Path-walk,\n--exact", C["pathwalk"])}
+    chrom = [r.split("_")[0] for r in d]  # one region per chromosome
+    kept, rows, wrong_rows = {}, [], []
+    for r, v in d.items():
+        assert set(v["panels"]) == set(names)
+        for p in names:
+            x = v["panels"][p]
+            assert x["converter"]["haplotypes"] == 40
+            n, ok = x["changed_pieces"]["all"], x["changed_pieces"]["recovered"]
+            kept[p, r] = 100 * ok / n
+            rows.append([r, p, n, ok, round(kept[p, r], 3)])
+            st = x["against_the_assemblies"]["status"]
+            assert set(st) <= {"verified", "equivalent", "unresolved", "misrepresented"}
+            wrong_rows.append([r, p, sum(st.values()), st.get("unresolved", 0), st.get("misrepresented", 0)])
+    write_csv("fig7a_changed_pieces.csv", ["region_grch38", "panel", "changed_pieces", "spelled_exactly", "percent"], rows)
+    write_csv("fig7b_missing_and_wrong.csv", ["region_grch38", "panel", "pieces_compared", "no_genotype", "different_sequence"], wrong_rows)
+
+    fig = plt.figure(figsize=(WIDTH, 98 * MM))
+    gs = fig.add_gridspec(2, 2, left=0.065, right=0.985, top=0.94, bottom=0.10, hspace=0.62, wspace=0.2, height_ratios=[1.75, 1])
+
+    def grouped(ax):
+        at = {(p, r): 4 * i + j for i, p in enumerate(names) for j, r in enumerate(d)}
+        ax.set_xticks(list(at.values()))
+        ax.set_xticklabels([c[3:] for c in chrom] * len(names), fontsize=5)
+        ax.tick_params(axis="x", length=0, pad=1.5)
+        for i, (lab, _) in enumerate(names.values()):
+            ax.text(4 * i + 1, -0.10, lab, transform=ax.get_xaxis_transform(), ha="center", va="top", fontsize=5.5)
+        ax.text(-0.9, -0.018, "chr", transform=ax.get_xaxis_transform(), ha="right", va="top", fontsize=5)
+        ax.set_xlim(-0.8, 4 * len(names) - 1.2)
+        return at
+
+    ax = fig.add_subplot(gs[0, 0])
+    for (p, r), x in grouped(ax).items():
+        lost = 100 - kept[p, r]
+        ax.bar(x, lost, 0.82, color=names[p][1])
+        ax.text(x, lost + 0.1, "0" if lost == 0 else "<0.1" if lost < 0.05 else f"{lost:.1f}", ha="center", va="bottom", fontsize=5)
+    ax.set_ylim(0, 8.5)
+    ax.set_ylabel("Changed pieces that the panel\ndoes not spell exactly (%)")
+    letter(ax, "a", -0.10)
+
+    ax = fig.add_subplot(gs[0, 1])
+    at = grouped(ax)
+    for r, p, n, missing, wrong in wrong_rows:
+        ax.bar(at[p, r], 1e4 * wrong / n, 0.82, color=C["limit"])
+        ax.bar(at[p, r], 1e4 * missing / n, 0.82, bottom=1e4 * wrong / n, color="#bbbbbb")
+    ax.legend(handles=[Patch(color="#bbbbbb", label="no genotype"), Patch(color=C["limit"], label="another sequence than the assembly")], loc="upper right")
+    ax.set_ylabel("Pieces per 10,000 compared")
+    letter(ax, "b", -0.10)
+
+    parts = {"PGGB graph": (["graph_pggb"], C["mono"]), "Minigraph-Cactus graph and VCF": (["graph_mc"], C["mc"]),
+             "Export without the 10 kb limit, mostly vcfwave": (["export_standard_keep"], C["monox"]), "Everything else": (None, "#bbbbbb")}
+    listed = {s for steps, _ in parts.values() for s in steps or []}
+    ax = fig.add_subplot(gs[1, :])
+    minutes, rows = {}, []
+    for y, (r, v) in enumerate(d.items()):
+        left = 0
+        for lab, (steps, col) in parts.items():
+            sec = sum(t["seconds"] for s, t in v["steps"].items() if (s in steps if steps else s not in listed))
+            ax.barh(y, sec / 60, 0.62, left=left, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
+            left += sec / 60
+            rows.append([r, lab, sec])
+        minutes[r] = left
+        ax.text(left + 0.15, y, f"{left:.0f} min", va="center", fontsize=5.5)
+    write_csv("fig7c_build_time.csv", ["region_grch38", "step", "seconds"], rows)
+    ax.set_yticks(range(len(d)))
+    ax.set_yticklabels(chrom)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 19)
+    ax.set_xticks(range(0, 19, 3))
+    ax.set_xlabel("Time to build all five panels of a region, 4 processors (min)")
+    ax.legend(ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
+    letter(ax, "c", -0.046)
+    save(fig, "figure-7")
+    span = {p: [min(kept[p, r] for r in d), max(kept[p, r] for r in d)] for p in names}
+    return {"span": span, "regions": list(d), "n": [d[r]["panels"]["mc"]["changed_pieces"]["all"] for r in d], "minutes": minutes,
+            "mc": [d[r]["panels"]["mc"]["changed_pieces"] for r in d], "gap": max(abs(kept["standard_keep", r] - kept["standard", r]) for r in d)}
+
+
+def legend_md(f1, f2, f3, f4, f5, f6, f7):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -928,6 +1012,24 @@ Data: `docs/results/region_screen.json`, `region_people.json`, `region_study_siz
 [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md),
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
+
+## Figure 7. How faithful the first panels of the duplicated regions are
+
+![Figure 7](figure-7.png)
+
+Panels of the three development regions ({", ".join(r.replace("_", ":") for r in f7["regions"])}, GRCh38), built from 40 haplotypes of 20 people. No read
+has been opened, so nothing here says how well PanGenie genotypes with a panel. Each haplotype was cut into pieces of about 25
+bases and compared with what the panel says about it. "HPRC's route" is a Minigraph-Cactus graph of the same people with its own VCF. It is not HPRC's
+own panel, which holds other people. The other four come from one PGGB graph per region. **a**, Of the pieces in which the assembly
+differs from GRCh38 ({", ".join(f"{n:,}" for n in f7["n"])}; slightly different numbers without the 10 kb limit), the share that the panel does not spell exactly as the
+assembly does. HPRC's route keeps {f7["span"]["mc"][0]:.1f} to {f7["span"]["mc"][1]:.0f}%, path-walk with its defaults {f7["span"]["pathwalk"][0]:.1f} to {f7["span"]["pathwalk"][1]:.1f}% and the standard export
+{f7["span"]["standard"][0]:.1f} to {f7["span"]["standard"][1]:.1f}%. On chr22 HPRC's route misses {f7["mc"][2]["all"] - f7["mc"][2]["recovered"]} pieces. Without the 10 kb limit the standard export changes by at most {f7["gap"]:.1f} points. **b**, All compared
+pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
+another sequence at some pieces, from two known faults in its records that `--exact` repairs. `--exact` is exploratory and
+proposed for the main test, not decided. **c**, Time for each region on a machine with 4 processors and 32 GB, the
+checks included.
+Data: `docs/results/region_panels_development.json`. Write-up:
+[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
 """
 
 
@@ -936,7 +1038,7 @@ def main():
     SRC.mkdir(parents=True, exist_ok=True)
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

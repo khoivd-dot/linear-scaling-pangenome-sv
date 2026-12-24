@@ -110,6 +110,18 @@ def rows():
            "It does not show whether path-walk helps there", "[6](#figure-6)",
            "[Region screen](docs/frontier/FRONTIER_DUPLICATED_REGIONS.md)")
 
+    kept = {}
+    for region in load("region_panels_development.json").values():
+        for name, panel in region["panels"].items():
+            kept.setdefault(name, []).append(100 * panel["changed_pieces"]["recovered"] / panel["changed_pieces"]["all"])
+    assert all(e == 100 >= m > p > s for e, m, p, s in zip(*(kept[k] for k in ("pathwalk_exact", "mc", "pathwalk", "standard"))))
+    span = {k: f"{min(v):.1f} to {max(v):.1f}%" for k, v in kept.items()}
+    yield ("Which panel keeps most of what the assemblies carry in duplicated regions? Three development regions",
+           "HPRC's route beats path-walk with its defaults; path-walk with `--exact` loses nothing",
+           f"Changed pieces spelled exactly: {span['mc']} (HPRC's route), {span['pathwalk']} (path-walk), {span['standard']} "
+           "(standard export). No read opened, so this does not show which one genotypes best", "[7a](#figure-7)",
+           "[Region panels](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions)")
+
 
 def table():
     out = ["| Question | Answer | Numbers | Figure | Write-up |", "|---|---|---|---|---|"]
