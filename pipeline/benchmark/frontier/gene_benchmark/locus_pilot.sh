@@ -164,7 +164,7 @@ kmers() {   # what the readouts of either build look for, then where else in the
     (( ${#pids[@]} % JOBS )) || { wait_all "${pids[@]}"; pids=(); }
   done; done
   wait_all "${pids[@]}"
-  "$PY" "$G/locus_pilot.py" count "$REF" "$W/$l/found" "$W/$l"/wanted/*.txt --keep "$W"/*/keep.bed
+  "$PY" "$G/locus_pilot.py" count "$REF" "$W/$l/found" "$W/$l"/wanted/*.txt --keep "$W/$l/keep.bed"
   cp "$W/$l/found/count.json" "$OUT/kmers_$l.json"
 }
 run_readouts() {   # run_readouts LOCUS ROLE "BUILDS" RULE.json...

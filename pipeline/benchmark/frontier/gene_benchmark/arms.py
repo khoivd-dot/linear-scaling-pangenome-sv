@@ -56,7 +56,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "tier3"), os.path.join(HERE, "..", "..", "..", "..")]
-from gene_benchmark import copy_evidence, schema  # noqa: E402
+from gene_benchmark import copy_evidence, reference, schema  # noqa: E402
 from heldout import compose, disjoint, trim  # noqa: E402
 from pathwalk_call import join_edits, revcomp  # noqa: E402
 
@@ -260,7 +260,8 @@ def sha256(path):
 
 def direct_calls(R, contigs, min_cov=MIN_COV_LEN, min_call=MIN_CALL_LEN, min_mapq=MIN_MAPQ):
     """Arm C for one haplotype: (records, compared spans) from aligning its contigs to R. A stretch counts as
-    compared where exactly one alignment covers it, as in the truth calls. Touching edits are one record."""
+    compared where exactly one alignment covers it, as in the truth calls. Touching edits are one record. The place
+    of an edit that is not reported, because it crosses the end of a stretch or holds an N, is not compared."""
     import mappy
     al = mappy.Aligner(seq=R, preset="asm5", extra_flags=0x4000000)   # MM_F_EQX
     hits = [(h, H) for _, H in sorted(contigs.items()) for h in al.map(H) if h.is_primary and h.q_en - h.q_st >= min_cov]
@@ -273,7 +274,7 @@ def direct_calls(R, contigs, min_cov=MIN_COV_LEN, min_call=MIN_CALL_LEN, min_map
                 spans[-1][1] = b
             else:
                 spans.append([a, b, on[0]])
-    recs = []
+    recs, lost = [], []
     for i, (h, H) in enumerate(hits):
         mine = [(a, b) for a, b, j in spans if j == i]
         if not mine:
@@ -288,9 +289,13 @@ def direct_calls(R, contigs, min_cov=MIN_COV_LEN, min_call=MIN_CALL_LEN, min_map
             elif op == 2:
                 edits.append((r, R[r:r + n], ""))
             r += n * (op in (2, 7, 8)); at += n * (op in (1, 7, 8))
-        recs += [x for x in join_edits(R, edits) if any(a <= x[0] and x[0] + len(x[1]) <= b for a, b in mine)
-                 and not set(x[1] + x[2]) - set("ACGT")]
-    return sorted(set(recs)), [(a, b) for a, b, _ in spans]
+        for p, old, new in join_edits(R, edits):
+            e = p + len(old)
+            if any(a <= p and e <= b for a, b in mine) and not set(old + new) - set("ACGT"):
+                recs.append((p, old, new))
+            else:   # an insertion has no base of its own: the ones beside it
+                lost += [(max(a, p - (p == e)), min(b, e + (p == e))) for a, b in mine]
+    return sorted(set(recs)), [tuple(x) for x in reference.subtract([x[:2] for x in spans], [x for x in lost if x[0] < x[1]])]
 
 
 def write_export(path, chrom, start, calls, covered):

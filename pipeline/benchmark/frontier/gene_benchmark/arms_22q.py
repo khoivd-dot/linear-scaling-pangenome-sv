@@ -24,6 +24,7 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.join(HERE, ".."), os.path.join(HERE, "..", "..", "tier4")]
 from gene_benchmark import arms  # noqa: E402
+from gene_benchmark.score import merged  # noqa: E402
 from heldout import sd_zone, trim  # noqa: E402
 
 LOG_LINE = re.compile(r"(([^#\s]+)#([12])#([^:\s]+)):(\d+)-(\d+): \d+ calls, anchored \d+/(\d+) bp")
@@ -111,8 +112,8 @@ def shares(old, new, zone):
 def rebuild(source, saved, new, segdups):
     from score_vs_truth import load_bed
     chrom, start, R, haps = arms.split_source(arms.read_fasta(source))
-    sd = load_bed(segdups, chrom)
-    sd = tuple(zip(*[(a, b) for a, b in zip(*sd) if a < start + len(R) and start < b])) or ((), ())
+    sd = merged((chrom, a, b) for a, b in zip(*load_bed(segdups, chrom)) if a < start + len(R) and start < b)
+    sd = tuple(zip(*[x[1:] for x in sd])) or ((), ())
     seen = {}
 
     def zone(s, e):

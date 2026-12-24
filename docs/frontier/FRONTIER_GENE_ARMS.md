@@ -305,6 +305,18 @@ Counted on 23 and 24 December 2026, before any SMN read was opened. All figures 
 
 One cost was seen on invented sequence. The changes of an unnamed copy can touch every base that tells the genes apart. No k-mer is then left to count gene copies with, so the number of copies stays open.
 
+## Five faults found on 24 December 2026
+
+A check of the whole code base found five faults in the programs behind this page. All are fixed, each with a test that fails on the old code. None shows a changed accuracy figure. The saved results were made with the old code and stay as they are.
+
+| Fault | What it can have changed |
+|---|---|
+| Arm C left out an edit that crosses the end of a compared stretch or holds an N, and still called the place compared. It then read as GRCh38. Now the place is unknown. | At most 115 of C's segments on 22q11.2 (71 kb of 112 Mb), the ones where C omits a change or reads as reference by default. Those have other causes too. |
+| A copy written on the other SMN gene got bases twice when a stretch was unknown right beside a difference between the genes. | At most one panel copy per arm. No SMN read was ever opened by this program. |
+| A k-mer of a gene that also lies in a control window, or in the other locus, still marked the gene, against step 4 of the pilot. | At CYP2D6 none of the genes' own k-mers lies in a control window of either locus, counted from the saved lists. K-mers that only a panel copy has, and those shared with the 2.1 Mb SMN block, were not checked. |
+| A wrong segment made of exact pieces could be reported as not made of them, when the first piece also fitted the start of a short last piece. | The class `not_in_the_haplotype` may be slightly too large for A and B. No count of wrong segments changes. |
+| A change inside two overlapping duplications counted as lying on an edge. | Only the split between interior and edge in the comparison of the two builds. |
+
 ## What is still open
 
 - SMN: which question can still be asked there is Khoa's decision. Until then no SMN read is opened.
