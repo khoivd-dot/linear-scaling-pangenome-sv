@@ -1,0 +1,82 @@
+{
+ "date": "2026-12-24",
+ "what": "SMN from HPRC's new R10.4.1 nanopore reads, eight development people read after the first. Totals over people only. One of the eight has no complete reference mask and is not counted.",
+ "commit_of_the_run": "a9fbc734f94c3ecdfa67a6da80ab0f6dc9e84221",
+ "people_read": 8,
+ "people_counted": 7,
+ "changes_that_can_be_checked": 269,
+ "different_changes": 114,
+ "small_differences_in_the_assemblies": 475,
+ "of_these_in_repeats_and_not_counted": 203,
+ "share_of_the_bases_of_both_genes_inside_the_mask": {
+  "seven_people": 0.777,
+  "eight_people": 0.68
+ },
+ "by_the_rules_written_before": {
+  "named": {
+   "right_gene": 254,
+   "wrong_gene": 0,
+   "gene_unknown": 11,
+   "missed": 4,
+   "false_calls": 4,
+   "mean_over_people": 0.956,
+   "interval_people_resampled": [
+    0.91,
+    1.0
+   ]
+  },
+  "named_thinned_to_30x": {
+   "right_gene": 253,
+   "wrong_gene": 0,
+   "gene_unknown": 8,
+   "missed": 8,
+   "false_calls": 9,
+   "mean_over_people": 0.953,
+   "interval_people_resampled": [
+    0.901,
+    1.0
+   ]
+  },
+  "named_thinned_to_15x": {
+   "right_gene": 222,
+   "wrong_gene": 0,
+   "gene_unknown": 20,
+   "missed": 27,
+   "false_calls": 17,
+   "mean_over_people": 0.826,
+   "interval_people_resampled": [
+    0.677,
+    0.953
+   ]
+  },
+  "ordinary_mapping_without_names": {
+   "right_gene": 212,
+   "wrong_gene": 22,
+   "gene_unknown": 0,
+   "missed": 35,
+   "false_calls": 65,
+   "mean_over_people": 0.811,
+   "interval_people_resampled": [
+    0.678,
+    0.923
+   ]
+  }
+ },
+ "insertions_and_deletions_among_the_checked": 20,
+ "molecules_named_for_a_gene_the_person_lacks": {
+  "wrong": 0,
+  "named": 224
+ },
+ "after_the_repair_on_the_same_people_not_an_error_rate": {
+  "right_gene": 269,
+  "wrong_gene": 0,
+  "gene_unknown": 0,
+  "missed": 0,
+  "false_calls": 1
+ },
+ "cost": {
+  "machine": "c2d-standard-4 in us-west1",
+  "minutes_per_100_gb": 40.8,
+  "dollars_per_hour": 0.18
+ }
+}

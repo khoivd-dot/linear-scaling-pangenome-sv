@@ -5,6 +5,7 @@ import json
 import os
 import random
 import sys
+from itertools import groupby
 
 import pytest
 
@@ -96,18 +97,35 @@ def test_a_change_gets_the_form_of_the_reference():
     assert s.plain("GGTAAAAC", 1, "GTA", "GCA") == (2, "T", "C")
 
 
-def test_table_keeps_called_changes_inside_the_gene(small, tmp_path):
-    (tmp_path / "SMN1.fa").write_text(">SMN1\n" + "ACGT" * 75 + "\n")
-    (tmp_path / "SMN2.fa").write_text(">SMN2\n" + "ACGT" * 75 + "\n")
-    row = "x\t{}\t.\t{}\t{}\t60\tPASS\t.\tGT:DP:AD\t{}:9:{}\n"
-    (tmp_path / "1").write_text("##h\n" + row.format(101, "A", "G", "0|1", "5,4")
-                                + row.format(50, "C", "T", "1|1", "0,9") + row.format(105, "A", "C,T", "0|2", "5,1,3"))
-    (tmp_path / "2").write_text(row.format(101, "A", "G", "0|0", "9,0"))
-    (tmp_path / "3").write_text(row.format(102, "C", "CA", "0/1", "6,3"))
-    s.do_table(argparse.Namespace(targets=tmp_path, smn1=tmp_path / "1", smn2=tmp_path / "2", unknown=tmp_path / "3",
-                                  out=tmp_path / "t"))
+def test_table_adds_what_the_caller_leaves_out_and_drops_errors_of_one_strand(small, tmp_path):
+    gene, cut = "ACGT" * 75, 160
+    for g in ("SMN1", "SMN2"):
+        (tmp_path / f"{g}.fa").write_text(f">{g}\n{gene}\n")
+        (tmp_path / f"{g}.sam").write_text("")
+    # 40 molecules, 20 of each strand. T at 120 on every fourth; G at 140 on 8 of one strand only.
+    lines = []
+    for n in range(40):
+        seq, flag = list(gene), 16 * (n % 2)
+        for at, base, with_it in ((120, "T", n % 8 in (0, 1)), (140, "G", flag and n < 16)):
+            seq[at] = base if with_it else seq[at]
+        cigar = "".join(f"{len(list(g))}{op}" for op, g in groupby("=X"[a != b] for a, b in zip(gene, seq)))
+        lines.append("\t".join([f"m{n}", str(flag), "SMN1", "1", "60", cigar, "*", "0", "0", "".join(seq), "*"]) + "\n")
+    (tmp_path / "SMN1.sam").write_text("".join(lines))
+    (tmp_path / "unknown.sam").write_text("")
+    row = "x\t{}\t.\t{}\t{}\t60\tPASS\t.\tGT:DP:AD:ALTREADS\t{}:9:{}:{}\n"
+    one, both = ",".join(f"m{n}" for n in range(1, 21, 2)), ",".join(f"m{n}" for n in range(10))
+    (tmp_path / "1").write_text("##h\n" + row.format(101, "A", "G", "0|1", "5,4", one)
+                                + row.format(50, "C", "T", "1|1", "0,9", one)
+                                + row.format(105, "A", "C,T", "0|2", "5,1,3", one)
+                                + row.format(cut, "TA", "T", "0|1", "30,10", one)
+                                + row.format(cut + 20, "TA", "T", "0|1", "30,10", both))
+    (tmp_path / "2").write_text(row.format(101, "A", "G", "0|0", "9,0", one))
+    (tmp_path / "3").write_text("")
+    s.do_table(argparse.Namespace(targets=tmp_path, named=tmp_path, smn1=tmp_path / "1", smn2=tmp_path / "2",
+                                  unknown=tmp_path / "3", out=tmp_path / "t"))
     assert (tmp_path / "t").read_text().split("\n")[1:-1] == [
-        "SMN1\t1000\tA\tG\t4\t9\t0|1\tPASS", "SMN1\t1004\tA\tT\t3\t9\t0|2\tPASS", "unknown\t1002\t\tA\t3\t9\t0/1\tPASS"]
+        "SMN1\t1000\tA\tG\t4\t9\t0|1\tPASS", "SMN1\t1004\tA\tT\t3\t9\t0|2\tPASS",
+        "SMN1\t1020\tA\tT\t10\t40\t\tCOUNTED", "SMN1\t1080\tA\t\t10\t40\t0|1\tPASS"]
 
 
 def test_the_right_person_is_closest():
@@ -155,3 +173,28 @@ def test_calls_are_compared_with_the_assembly_and_unnamed_ones_only_where_they_a
     got = sorted((r["class"], r["kind"]) for r in s.compare(person, calls, windows))
     assert got == [("correct_copy", "one base"), ("false_call", "one base"), ("unassigned", "one base"),
                    ("wrong_copy", "indel")]
+
+
+def test_an_insertion_that_only_turns_one_gene_into_the_other_says_nothing():
+    one = "TTGACCATGCAAGTCTGAGGCAAGCATTACAGGCATGAGC"
+    two = one[:20] + "GCAAG" + one[20:]                    # a second GCAAG in SMN2, so the place is not unique
+    wins = {g: s.match.Window({"window_key": "SMN", "copy_key": g, "contig": "chr5", "start": 0, "strand": "+",
+                               "sequence": seq, "blocks": blocks})
+            for g, seq, blocks in (("SMN1", one, [[0, 0, 40]]), ("SMN2", two, [[0, 0, 20], [25, 20, 20]]))}
+    call = {"gene": "unknown", "position": "20", "ref": "", "alt": "GCAAG"}
+    assert s.as_predictions([call], wins) == [] and len(s.as_predictions([{**call, "alt": "GCTAG"}], wins)) == 1
+    assert len(s.as_predictions([{**call, "gene": "SMN1"}], wins)) == 1
+    assert len(s.as_predictions([{**call, "position": "35", "ref": "T", "alt": "A"}], wins)) == 1
+
+
+def test_the_check_needs_enough_people_and_few_wrong_claims():
+    two, three = [["1", "SMN1"], ["2", "SMN1"]], [["1", "SMN1"], ["1", "SMN1"], ["2", "SMN1"]]
+    good = ["correct_copy"] * 19 + ["missed.no_record", "out_of_scope"]
+    got = s.gate([(good, three)] * 5 + [(good, two)] * 3)
+    assert (got["result"], got["judged_claims"], got["wrong"], got["found"]) == ("pass", 152, 0, 0.95)
+    assert got["people_with_three_copies_of_a_gene"] == 5
+    assert s.gate([(good, three)] * 4 + [(good, two)] * 4)["people_with_three_copies_of_a_gene"] == "too few to say"
+    assert s.gate([(good, two)] * 7)["result"] == "open"                                       # too few people
+    assert s.gate([(good[-9:], two)] * 8)["result"] == "open"                                  # 56 judged claims
+    assert s.gate([(good + ["false_call"] * 2, two)] * 8)["result"] == "fail"                  # 2 of 21 wrong
+    assert s.gate([(good + ["missed.no_record"] * 5, two)] * 8)["result"] == "fail"            # 19 of 25 found
