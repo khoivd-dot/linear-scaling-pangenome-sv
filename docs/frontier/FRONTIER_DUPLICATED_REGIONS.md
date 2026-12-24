@@ -28,14 +28,14 @@ Code: [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/).
 | Part | Plan |
 |---|---|
 | Regions | 3 for development, 30 drawn at random (raised from 9, which [are too few](FRONTIER_DUPLICATED_REGIONS_SCORING.md#how-large-the-study-has-to-be)) and 6 drawn among those with a disease gene ([lists](#the-draw)). 22q11.2 again as a repeat with new people |
-| People | About 50 of the up to 145 people of HPRC Release 3 who are not in Release 2, with two assembled haplotypes and 1000 Genomes 30x reads. The number that is usable is not known yet |
+| People | About 50 of the [137 people](FRONTIER_DUPLICATED_REGIONS_PEOPLE.md) of HPRC Release 3 who have two assembled haplotypes and 1000 Genomes 30x reads, and no known relative in Release 2 or among people used before. How many of their assemblies are good enough is not known yet |
 | Panel | Release 2 people only. Release 3 assemblies stay out of every panel and unopened at the target regions until the rules are fixed |
 | Panel arms, all read by PanGenie | Standard export; the same without the 10 kb limit; path-walk; HPRC's published route (Minigraph-Cactus, no vcfwave) with the same people |
 | Other tools | ctyper, Locityper, Parascopy and SDrecall, as far as their licence allows, their databases do not hold the test people, and they run within the budget. Each one that is left out is named with the reason |
 | Report | F1 per region, and for each gene: right copy, wrong copy, missed, cannot tell |
 | Size | With Test 2's spread between people (SD 3.7 points), 50 people can show a gain of 1.7 points in one region, or 2.8 by a cautious reading of that spread. The spread between regions is unknown, and it will limit the study more than the number of people. That is why the money goes into more regions and tools before more people |
 
-**Cost, a first guess.** Reading a person's 30x file took 8 shards of 4 to 18 minutes on 4 processors in Test 2, so 2 to 10 processor hours per person for all regions together. That is about $0.10 to $0.50 per person at $0.05 per processor hour, or $5 to $25 for 50 people. A graph of 2.9 Mb took 6.1 processor hours, and these regions are mostly a tenth of that. The other tools have not been measured. The estimate is made after the development people have run.
+**Cost, a first guess.** Reading a person's 30x file took 8 shards of 4 to 18 minutes on 4 processors in Test 2, so 2 to 10 processor hours per person for all regions together. That is about $0.10 to $0.50 per person at $0.05 per processor hour, or $5 to $25 for 50 people. A graph of 2.9 Mb took 6.1 processor hours, and these regions are mostly a tenth of that. The other tools have not been measured. ctyper's authors give about one to one and a half processor hours per person. Parascopy needs parameters fitted on many people outside the test, which adds reading. The estimate is made after the development people have run.
 
 **To settle on development people first:**
 
