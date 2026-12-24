@@ -185,3 +185,16 @@ def test_an_insertion_that_only_turns_one_gene_into_the_other_says_nothing():
     assert s.as_predictions([call], wins) == [] and len(s.as_predictions([{**call, "alt": "GCTAG"}], wins)) == 1
     assert len(s.as_predictions([{**call, "gene": "SMN1"}], wins)) == 1
     assert len(s.as_predictions([{**call, "position": "35", "ref": "T", "alt": "A"}], wins)) == 1
+
+
+def test_the_check_needs_enough_people_and_few_wrong_claims():
+    two, three = [["1", "SMN1"], ["2", "SMN1"]], [["1", "SMN1"], ["1", "SMN1"], ["2", "SMN1"]]
+    good = ["correct_copy"] * 19 + ["missed.no_record", "out_of_scope"]
+    got = s.gate([(good, three)] * 5 + [(good, two)] * 3)
+    assert (got["result"], got["judged_claims"], got["wrong"], got["found"]) == ("pass", 152, 0, 0.95)
+    assert got["people_with_three_copies_of_a_gene"] == 5
+    assert s.gate([(good, three)] * 4 + [(good, two)] * 4)["people_with_three_copies_of_a_gene"] == "too few to say"
+    assert s.gate([(good, two)] * 7)["result"] == "open"                                       # too few people
+    assert s.gate([(good[-9:], two)] * 8)["result"] == "open"                                  # 56 judged claims
+    assert s.gate([(good + ["false_call"] * 2, two)] * 8)["result"] == "fail"                  # 2 of 21 wrong
+    assert s.gate([(good + ["missed.no_record"] * 5, two)] * 8)["result"] == "fail"            # 19 of 25 found

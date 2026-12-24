@@ -19,6 +19,7 @@ import argparse
 import csv
 import hashlib
 import json
+import random
 import re
 import subprocess
 import sys
@@ -39,6 +40,7 @@ BUCKET = "https://s3-us-west-2.amazonaws.com/human-pangenomics/"
 SMN = v.LOCI["SMN"]
 SHARED, IDENTITY = 5000, 0.95       # bases of a molecule that must match a gene window, and how well
 SHARE, SUPPORT = 0.15, 5           # least share (one copy in four is 25%) and least number of molecules with a change
+PEOPLE, JUDGED, WRONG, FOUND = 8, 60, 0.05, 0.8  # the check: least people, least judged claims, most wrong, least found
 STRAND = 0.05                       # least probability of the split over the two strands
 PART = 64 << 20
 
@@ -455,16 +457,47 @@ def compare(person, calls, windows):
     return out
 
 
+def gate(people):
+    """The check of FRONTIER_SMN_LONG_READS.md. people: for each person the classes of `compare` and their copies."""
+    right, wrong, checkable, crowded = [], [], [], 0
+    for classes, copies in people:
+        n = Counter(classes)
+        right.append(n["correct_copy"])
+        wrong.append(n["wrong_copy"] + n["over_placed"] + n["false_call"])
+        checkable.append(sum(k for c, k in n.items() if c.startswith("missed") or c in (
+            "correct_copy", "wrong_copy", "over_placed", "unassigned", "placement_unverified")))
+        crowded += max(Counter(c[1] for c in copies).values()) > 2
+
+    def shares(who):
+        judged, found = sum(right[i] + wrong[i] for i in who), [right[i] / checkable[i] for i in who if checkable[i]]
+        return sum(wrong[i] for i in who) / max(judged, 1), sum(found) / max(len(found), 1)
+
+    n, rng = len(right), random.Random(1)
+    drawn = zip(*(shares(rng.choices(range(n), k=n)) for _ in range(10000)))
+    limits = [[round(x, 4) for x in (sorted(d)[250], sorted(d)[9749])] for d in map(list, drawn)]
+    bad, found = shares(range(n))
+    judged = sum(right) + sum(wrong)
+    result = "pass" if bad <= WRONG and found >= FOUND else "fail"
+    return {"result": "open" if n < PEOPLE or judged < JUDGED else result, "people": n,
+            "judged_claims": judged, "wrong": round(bad, 4), "wrong_interval": limits[0],
+            "found": round(found, 4), "found_interval": limits[1],
+            "people_with_three_copies_of_a_gene": crowded if crowded > 4 else "too few to say"}
+
+
 def do_compare(a):
     """Counts over all people together. DIR: what one run left, with person.txt. Rows per person go to --out."""
     e.outside_repo(a.out, Path(__file__).resolve().parents[4])
     people = {p["id"]: p for p in map(json.loads, open(a.people)) if p["locus"] == "SMN"}
     windows = [json.loads(line) for line in open(a.windows)]
     kinds, seen, absent = {"one base": Counter(), "indel": Counter()}, Counter(), Counter()
+    judged = []
     with open(a.out, "w") as f:
         for d in map(Path, a.dir):
             person = people[(d / "person.txt").read_text().strip()]
-            for r in compare(person, csv.DictReader(open(d / "calls.tsv"), delimiter="\t"), windows):
+            rows = compare(person, csv.DictReader(open(d / "calls.tsv"), delimiter="\t"), windows)
+            if person["mask_reason"] == "complete":
+                judged.append(([r["class"] for r in rows], person["copies"]))
+            for r in rows:
                 kinds[r["kind"]][r["class"]] += 1
                 f.write(json.dumps({"dir": d.name, **r}) + "\n")
             named = json.loads((d / "name.json").read_text())["parts_named"]
@@ -472,7 +505,8 @@ def do_compare(a):
             if person["mask_reason"] == "complete":       # every copy of a gene is known
                 absent.update({g: named.get(g, 0) for g in set(SMN["genes"]) - {c[1] for c in person["copies"]}})
     print(json.dumps({"people": len(a.dir), "changes": kinds, "molecules_named": seen,
-                      "molecules_named_for_a_gene_the_person_lacks": sum(absent.values())}, indent=1))
+                      "molecules_named_for_a_gene_the_person_lacks": sum(absent.values()),
+                      "check": gate(judged)}, indent=1))
 
 
 def main():

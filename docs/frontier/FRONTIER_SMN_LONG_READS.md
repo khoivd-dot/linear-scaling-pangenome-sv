@@ -113,9 +113,12 @@ The repaired steps are frozen with this page and then read once in new people. T
 Written before their reads are opened:
 
 - **Pass:** at least 60 judged claims, at most 5% of them wrong (wrong gene or false call), at least 80% of the checkable changes on the right gene as a mean over people, and an answer for everyone. These are B06's limits, with the stricter of the two for wrong claims. A judged claim is a change found on the right or the wrong gene, or a false call.
+- **Open, not passed:** fewer than 8 of the 12 have a usable run, or there are fewer than 60 judged claims. Otherwise two or three people with many changes could decide the result.
+- The shares are given with 95% intervals that resample people. The limits apply to the shares themselves.
+- The repair is about people with three or more copies of one gene. The result says how many of the 12 have them if it is five or more, and otherwise only "too few to say".
 - A run that does not fit the person's genotypes is left out. A person without a usable run is not replaced.
 - The readings at 30x, at 15x and with ordinary mapping are repeated and only described.
-- If the steps pass, they stay as they are for the candidates. If they fail, no candidate is read, and these 12 become development people.
+- If the steps pass, they stay as they are for the candidates. If they fail, or the result is open, no candidate is read, and these 12 become development people. `smn_long_reads.py compare` works out the result.
 
 Their files have 1.6 TB: about 5.6 hours and $2 with 8 processors, or 11 hours with 4 at the same price.
 
