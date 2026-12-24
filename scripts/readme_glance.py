@@ -101,6 +101,16 @@ def rows():
            f"{reach['graph_build_1']['people']} people, no real read opened)", "[5a-b](#figure-5)",
            "[Long-read arms](docs/frontier/FRONTIER_GENE_LONG_READS_ARMS.md)")
 
+    d = load("gene_benchmark/smn_long_reads_development.json")
+    named, plain = (d["by_the_rules_written_before"][k] for k in ("named", "ordinary_mapping_without_names"))
+    n = d["changes_that_can_be_checked"]
+    assert named["wrong_gene"] == 0 < plain["wrong_gene"] and named["right_gene"] > 0.9 * n  # the answer below
+    yield ("Do real long reads put SMN variants on the right gene? Development people, no graph", "Mostly, and none on the wrong gene so far",
+           f"{named['right_gene']} of {n} checkable changes on the right gene and {named['wrong_gene']} on the wrong one in {d['people_counted']} people; "
+           f"ordinary mapping of the same reads: {plain['right_gene']} and {plain['wrong_gene']}. Changes in repeats are not counted, and the "
+           "steps were repaired since and still have to pass on new people", "[8](#figure-8)",
+           "[SMN long reads](docs/frontier/FRONTIER_SMN_LONG_READS.md#what-came-out)")
+
     d = load("region_screen.json")
     assert d["controls_ok"]
     yield ("Which duplicated regions can short reads test at all? Rule fixed before the run",
