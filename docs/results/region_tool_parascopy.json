@@ -1,0 +1,196 @@
+{
+ "schema_version": "1",
+ "date": "2026-12-24",
+ "tool": "Parascopy 1.19.2",
+ "commit": "3b966c727c79f08baa06735a1b0d85444426f784",
+ "freebayes": "the modified freebayes of the bioconda package parascopy 1.19.0",
+ "what": "What Parascopy costs on ten development people and the three development regions, and how much its own fit on ten people answers. Not a result about how good it is.",
+ "machine": "c2d-standard-8 (8 processors, 32 GB)",
+ "people": 10,
+ "job_seconds": 13316,
+ "homology_table": "GRCh38_v1.7, doi 10.5281/zenodo.15019940",
+ "background_windows": 89959,
+ "settings": {
+  "--min-samples": 10,
+  "why": "the default is 50; with fewer people Parascopy gives no copy number per gene copy",
+  "50_person_steps": "the ten people five times under invented names, --min-samples 50; only the time counts"
+ },
+ "places_like_the_regions": {
+  "places": 180,
+  "bases": 502726
+ },
+ "slices": {
+  "places": 2829,
+  "bases": 21619288,
+  "bytes_per_person_mean": 84497400
+ },
+ "steps": {
+  "slices_of_one_person_mean_of_10": {
+   "people": 1,
+   "seconds": 81.8,
+   "processor_seconds": 134.9,
+   "memory_gb_all_processes": 1.97,
+   "finished": true
+  },
+  "depth_1_person_1_processor": {
+   "people": 1,
+   "seconds": 231.0,
+   "processor_seconds": 231.6,
+   "memory_gb_all_processes": 0.21,
+   "finished": true
+  },
+  "depth_all": {
+   "people": 10,
+   "seconds": 530.7,
+   "processor_seconds": 2829.1,
+   "memory_gb_all_processes": 1.36,
+   "finished": true
+  },
+  "fit_all": {
+   "people": 10,
+   "seconds": 706.1,
+   "processor_seconds": 1657.2,
+   "memory_gb_all_processes": 1.04,
+   "finished": true
+  },
+  "call_all": {
+   "people": 10,
+   "seconds": 1698.9,
+   "processor_seconds": 3533.5,
+   "memory_gb_all_processes": 2.76,
+   "finished": true
+  },
+  "cn_1_person": {
+   "people": 1,
+   "seconds": 35.0,
+   "processor_seconds": 77.3,
+   "memory_gb_all_processes": 0.68,
+   "finished": true
+  },
+  "call_1_person": {
+   "people": 1,
+   "seconds": 146.4,
+   "processor_seconds": 313.6,
+   "memory_gb_all_processes": 0.89,
+   "finished": true
+  },
+  "depth_50": {
+   "people": 50,
+   "seconds": 2028.6,
+   "processor_seconds": 14720.1,
+   "memory_gb_all_processes": 1.53,
+   "finished": true
+  },
+  "fit_50": {
+   "people": 50,
+   "seconds": 2962.6,
+   "processor_seconds": 6848.0,
+   "memory_gb_all_processes": 1.18,
+   "finished": true
+  },
+  "call_50": {
+   "people": 50,
+   "seconds": 3600.0,
+   "memory_gb_all_processes": 11.28,
+   "finished": false,
+   "stopped_after_minutes": 60
+  }
+ },
+ "slice_against_whole_file": {
+  "people": 1,
+  "background_windows": {
+   "lines": 89960,
+   "same": 89960
+  },
+  "copy_number_lines": {
+   "lines": 145,
+   "same": 142
+  },
+  "change_lines": {
+   "lines": 11568,
+   "same": 11563
+  }
+ },
+ "fit_on_ten_people": {
+  "chr15:43558938-43749512": {
+   "duplicated_bases_without_copy_number_per_copy": 0.818,
+   "genotypes_that_name_a_copy": 0.323
+  },
+  "chr16:20411068-20607534": {
+   "duplicated_bases_without_copy_number_per_copy": 0.005,
+   "genotypes_that_name_a_copy": 0.993
+  },
+  "chr22:23306926-23644932": {
+   "duplicated_bases_without_copy_number_per_copy": 0.1,
+   "genotypes_that_name_a_copy": 0.632
+  },
+  "total_copy_number_given": 1.0,
+  "stretches_skipped_for_too_few_people": 9,
+  "authors_fits_STRC_marker_positions": 668,
+  "authors_five_fits_STRC_reliable": [
+   499,
+   586
+  ]
+ },
+ "estimate_all_37_regions": {
+  "dollars_per_hour": 0.4,
+  "scale_from_three_regions": {
+   "duplicated bases": 25.8,
+   "length": 21.6
+  },
+  "scale_of_the_slices": 2.63,
+  "slower_when_all_processors_are_busy": 1.26,
+  "25_people": {
+   "scaled by duplicated bases": {
+    "hours_on_8_processors": 25.2,
+    "processor_hours": 202,
+    "dollars": 10.1,
+    "hours_by_step": {
+     "reads": 4.5,
+     "depth": 0.8,
+     "fit on 50 other people": 7.7,
+     "copy numbers": 2.2,
+     "calls": 10.0
+    }
+   },
+   "scaled by length": {
+    "hours_on_8_processors": 22.0,
+    "processor_hours": 176,
+    "dollars": 8.8,
+    "hours_by_step": {
+     "reads": 4.5,
+     "depth": 0.8,
+     "fit on 50 other people": 6.5,
+     "copy numbers": 1.8,
+     "calls": 8.4
+    }
+   }
+  },
+  "50_people": {
+   "scaled by duplicated bases": {
+    "hours_on_8_processors": 39.2,
+    "processor_hours": 314,
+    "dollars": 15.7,
+    "hours_by_step": {
+     "reads": 6.0,
+     "depth": 1.1,
+     "fit on 50 other people": 7.7,
+     "copy numbers": 4.4,
+     "calls": 20.0
+    }
+   },
+   "scaled by length": {
+    "hours_on_8_processors": 34.0,
+    "processor_hours": 272,
+    "dollars": 13.6,
+    "hours_by_step": {
+     "reads": 6.0,
+     "depth": 1.1,
+     "fit on 50 other people": 6.5,
+     "copy numbers": 3.7,
+     "calls": 16.8
+    }
+   }
+  }
+ }
+}
