@@ -1,0 +1,279 @@
+{
+ "date": "2026-12-24",
+ "what": "Counts of people with public long reads that did not build their HPRC Release 2 assembly. ID lists, file listings, file headers and published read statistics only; no read, variant or copy number was opened.",
+ "columns": "SMN candidates have both haplotypes anchored at 100, 20 or 5 kb. Development people: 77 of the 78, HG002 is left out as a control. 38 of them are anchored at SMN (20 kb), 18 of these are outside the pilot panel.",
+ "sets": {
+  "hprc_r10_rerun": {
+   "people": 157,
+   "candidates_of_144": 98,
+   "smn_candidates_of_52_55_59": [
+    31,
+    33,
+    36
+   ],
+   "development_of_77": 54,
+   "smn_development_of_38": 25,
+   "smn_development_outside_panel_of_18": 12
+  },
+  "hprc_r10_topup_2026_release2_used_r10": {
+   "people": 12,
+   "candidates_of_144": 7,
+   "smn_candidates_of_52_55_59": [
+    3,
+    4,
+    4
+   ],
+   "development_of_77": 5,
+   "smn_development_of_38": 3,
+   "smn_development_outside_panel_of_18": 3
+  },
+  "hprc_fiberseq_ont": {
+   "people": 52,
+   "candidates_of_144": 30,
+   "smn_candidates_of_52_55_59": [
+    11,
+    11,
+    11
+   ],
+   "development_of_77": 20,
+   "smn_development_of_38": 8,
+   "smn_development_outside_panel_of_18": 2
+  },
+  "hprc_fiberseq_hifi": {
+   "people": 58,
+   "candidates_of_144": 32,
+   "smn_candidates_of_52_55_59": [
+    8,
+    9,
+    10
+   ],
+   "development_of_77": 15,
+   "smn_development_of_38": 10,
+   "smn_development_outside_panel_of_18": 6
+  },
+  "kg_ont_consortium": {
+   "people": 500,
+   "candidates_of_144": 8,
+   "smn_candidates_of_52_55_59": [
+    7,
+    8,
+    8
+   ],
+   "development_of_77": 4,
+   "smn_development_of_38": 1,
+   "smn_development_outside_panel_of_18": 1
+  },
+  "kg_ont_vienna": {
+   "people": 1019,
+   "candidates_of_144": 28,
+   "smn_candidates_of_52_55_59": [
+    13,
+    14,
+    16
+   ],
+   "development_of_77": 14,
+   "smn_development_of_38": 7,
+   "smn_development_outside_panel_of_18": 4
+  },
+  "kg_pacbio_hifi": {
+   "people": 140,
+   "candidates_of_144": 2,
+   "smn_candidates_of_52_55_59": [
+    2,
+    2,
+    2
+   ],
+   "development_of_77": 0,
+   "smn_development_of_38": 0,
+   "smn_development_outside_panel_of_18": 0
+  }
+ },
+ "together": {
+  "rerun_or_consortium": {
+   "candidates_of_144": 104,
+   "smn_candidates_of_52_55_59": [
+    36,
+    39,
+    42
+   ],
+   "smn_development_of_38": 26,
+   "smn_development_outside_panel_of_18": 13
+  },
+  "rerun_or_consortium_or_vienna_or_fiberseq_ont": {
+   "candidates_of_144": 118,
+   "smn_candidates_of_52_55_59": [
+    42,
+    45,
+    49
+   ],
+   "smn_development_of_38": 29,
+   "smn_development_outside_panel_of_18": 15
+  },
+  "rerun_and_a_second_independent_set": {
+   "sets": "consortium, Vienna or Fiber-seq HiFi",
+   "candidates_of_144": 35,
+   "smn_candidates_of_52_55_59": [
+    13,
+    14,
+    16
+   ],
+   "smn_development_of_38": 12
+  }
+ },
+ "rerun_reads_min_median_max": {
+  "people_with_statistics_for_every_run": 144,
+  "depth_at_3.3Gb": [
+   35.0,
+   58.0,
+   96.9
+  ],
+  "depth_in_reads_50kb_plus": [
+   28.7,
+   46.2,
+   68.4
+  ],
+  "depth_in_reads_100kb_plus": [
+   19.8,
+   30.2,
+   45.8
+  ],
+  "share_of_bases_50kb_plus_pct": [
+   65.1,
+   78.6,
+   86.6
+  ],
+  "share_of_bases_100kb_plus_pct": [
+   27.8,
+   53.0,
+   67.5
+  ],
+  "run_n50": [
+   43083,
+   105004,
+   160179
+  ],
+  "share_of_depth_in_reads_q20_plus_pct": [
+   74.2,
+   84.3,
+   87.5
+  ]
+ },
+ "rerun_reads_smn_candidates_min_median_max": {
+  "people": 33,
+  "depth_at_3.3Gb": [
+   38.1,
+   59.1,
+   84.3
+  ],
+  "depth_in_reads_50kb_plus": [
+   30.9,
+   45.6,
+   68.4
+  ],
+  "depth_in_reads_100kb_plus": [
+   21.8,
+   29.6,
+   45.8
+  ],
+  "bam_gb_per_person_20kb_group": [
+   87,
+   137,
+   196
+  ],
+  "bam_tb_all_33_of_20kb_group": 4.5
+ },
+ "corrected_rerun_reads_smn_candidates_min_median_max": {
+  "people": 34,
+  "share_of_bases_30kb_plus_pct": [
+   86.6,
+   91.7,
+   94.0
+  ],
+  "share_of_bases_60kb_plus_pct": [
+   64.3,
+   76.7,
+   83.4
+  ],
+  "share_of_bases_100kb_plus_pct": [
+   38.6,
+   55.3,
+   66.8
+  ],
+  "note": "interpolated from the NG table of each .ec.summary file; hifiasm-corrected reads of all R10.4.1 data of the person"
+ },
+ "consortium_min_median_max": {
+  "people": 500,
+  "r9": 253,
+  "r10": 247,
+  "depth": [
+   22.6,
+   37.1,
+   99.9
+  ],
+  "n50": [
+   7518,
+   37059,
+   73187
+  ],
+  "share_of_bases_over_25kb_pct": [
+   27.6,
+   61.6,
+   82.9
+  ],
+  "mean_identity_r9_pct": [
+   85.4,
+   96.4,
+   97.5
+  ],
+  "mean_identity_r10_pct": [
+   94.2,
+   97.5,
+   98.7
+  ]
+ },
+ "consortium_smn_candidates": {
+  "people": 8,
+  "depth": [
+   29.1,
+   38.9,
+   69.8
+  ],
+  "n50": [
+   12373,
+   29278,
+   52169
+  ]
+ },
+ "vienna_min_median_max": {
+  "people": 1019,
+  "depth_yield_over_3.1Gb": [
+   1.4,
+   16.6,
+   141.0
+  ],
+  "n50": [
+   5976,
+   20661,
+   54016
+  ]
+ },
+ "vienna_smn_candidates": {
+  "people": 16,
+  "depth": [
+   5.0,
+   18.1,
+   32.2
+  ],
+  "n50": [
+   7743,
+   20248,
+   34609
+  ]
+ },
+ "hgsvc3": {
+  "people": 65,
+  "candidates_of_144": 2,
+  "with_new_hprc_r10_runs": 47,
+  "of_these_not_in_release2": 46
+ }
+}
