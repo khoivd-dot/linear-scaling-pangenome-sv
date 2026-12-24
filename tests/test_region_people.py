@@ -112,5 +112,16 @@ def test_people_who_cross_and_their_share(tmp_path, monkeypatch):
     out = json.loads((t / "sum.json").read_text())
     x = out["regions"][region]
     assert x["passes"] and x["people_with_both_haplotypes"] == 1 and x["haplotypes_that_cross"] == 2
-    assert out["use"] == {"draw, g": [region], "draw_disease, g": [None]}   # already in the first set, and the next one fails
+    assert out["use"] == {"draw, g": [region], "draw_disease, g": [None]}   # among the first four drawn, and the next one fails
     assert "P#" not in json.dumps(out)
+
+
+def test_the_disease_set_avoids_the_first_four_drawn_and_not_later_ones(monkeypatch):
+    names = list("abcdefg")
+    cross = {"why": None, "length": 9, "in_grch38": 9, "duplicated": 10}
+    results = [{**{n: {**cross, "readable": 5} for n in names}, "a": {**cross, "readable": 1}} for _ in range(2)]
+    monkeypatch.setattr(rp, "PEOPLE", 1)
+    win = {"windows": {n: ["chr1", 0, 9] for n in names}, "lists": {"draw, g": names, "draw_disease, g": ["b", "f", "g"]}}
+    use = rp.summary(win, [{"sample": "P", "hap": h} for h in "12"], results)["use"]
+    assert use["draw, g"][:5] == ["b", "c", "d", "e", "f"] and use["draw, g"][6:] == [None] * 5   # a fails and is replaced
+    assert use["draw_disease, g"] == ["f", "g"]                                                    # f is in both sets

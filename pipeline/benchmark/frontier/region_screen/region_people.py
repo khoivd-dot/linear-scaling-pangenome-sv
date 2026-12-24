@@ -41,7 +41,7 @@ CHECKED = 24                 # regions of a group that are looked at, in the ord
 AROUND = 500_000             # of the contig on each side of what the chains say
 MIN_DUPLICATION = 10_000     # as in the screen's list
 WANTED = {"draw": 11, "draw_disease": 2}   # regions of a group that the study uses; draw's first is for development
-APART = 4                    # the disease set avoids the first set's first four of each group, its size when both were drawn
+APART = 4                    # the disease set avoids the first four drawn of each group, the first set's size when both were drawn
 CONTROLS = {"22q11.2": ("chr22", 18_600_000, 21_500_000), "SMN": ("chr5", 69_400_000, 71_500_000)}
 CHAINS = "annotation/chains/minigraph-cactus/{}_vs_GRCh38.chain.gz"
 SEGDUPS = "annotation/segdups/{}.segdups_eichler.bed"
@@ -242,14 +242,12 @@ def summary(win, rows, results):
             "haplotypes_under_the_cutoff": sum(s < CUTOFF for s in share),
             "length_against_grch38": [round(f(g["length"] / g["in_grch38"] for g in got), 3) for f in (min, max)] if got else None}
         x["passes"] = len(mine) >= 2 * PEOPLE and x["readable_share"]["median"] >= CUTOFF
-    use, taken = {}, set()
-    for which, n in WANTED.items():
-        for name, order in win["lists"].items():
-            if name.startswith(which + ","):
-                use[name] = [r for r in order if out[r]["passes"] and r not in taken][:n]
-                if len(use[name]) < n:
-                    use[name] += [None] * (n - len(use[name]))   # look at more regions of this group
-        taken |= {r for v in use.values() for r in v[:APART] if r}
+    lists, use = win["lists"], {}
+    apart = {r for name, order in lists.items() if name.startswith("draw,") for r in order[:APART]}
+    for name, order in lists.items():
+        n = WANTED[name.split(",")[0]]
+        got = [r for r in order if out[r]["passes"] and (name.startswith("draw,") or r not in apart)][:n]
+        use[name] = got + [None] * (n - len(got))   # None: look at more regions of this group
     return {"schema_version": "1", "rule": {"end": END, "far": FAR, "people": PEOPLE, "of": len(rows) // 2, "cutoff": CUTOFF,
                                             "min_duplication": MIN_DUPLICATION, "checked_per_group": CHECKED},
             "controls": {c: out.pop(c) for c in CONTROLS if c in out}, "regions": out, "use": use}
