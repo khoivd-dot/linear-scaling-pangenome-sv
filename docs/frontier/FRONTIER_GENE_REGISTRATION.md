@@ -40,9 +40,9 @@ This study cannot show:
 
 The rules are in [FRONTIER_GENE_REFERENCE.md](FRONTIER_GENE_REFERENCE.md). Variants come from the person's own assembly, on copies named by the 10 kb downstream of the gene. Absence counts only inside the person's mask.
 
-One requirement has no source yet. The rules ask for a total copy number that the assembly did not contribute to. In the pilot it comes from the short reads that the arms also use, which is allowed for development only. **Without an independent total for the final people, their masks stay closed and the primary question cannot be scored.** This has to be solved before a freeze.
+One requirement is met at SMN and not at *CYP2D6*. The rules ask for a total copy number that the assembly did not contribute to. In the pilot it comes from the short reads that the arms also use, which is allowed for development only. **Without an independent total for the final people, their masks stay closed and the primary question cannot be scored.** This has to be solved before a freeze.
 
-Two public read sets could supply it: the 1000 Genomes phase 3 low-coverage genomes, which are a different library, and HPRC's Omni-C reads in people whose assembly was phased from their parents. By a comparison of ID lists alone, one or the other exists for 50 to 56 of the 52 to 59 SMN candidates, and nobody is in both. The MLPA workbook covers 14 to 16. Whether either read set gives reliable totals has to be shown on development people first, by a pass rule written before the test. Neither is adopted.
+Two public read sets could supply it: the 1000 Genomes phase 3 low-coverage genomes, which are a different library, and HPRC's Omni-C reads in people whose assembly was phased from their parents. By a comparison of ID lists alone, one or the other exists for 50 to 56 of the 52 to 59 SMN candidates, and nobody is in both. The MLPA workbook covers 14 to 16. Both were tested on development people, by a pass rule written before the test. Both passed at SMN and both failed at *CYP2D6* ([result](FRONTIER_GENE_REFERENCE.md#result-usable-at-smn-not-at-cyp2d6)). At *CYP2D6* only the 3 to 5 candidates in GeT-RM have an independent total.
 
 ## Arms and settings
 
@@ -86,7 +86,7 @@ A known weakness: all task threads share one project folder, so the separation b
 
 | Open item | Who | Depends on |
 |---|---|---|
-| Independent total copy number for the final people | B02, B01 | A test of the two candidate read sets on development people |
+| Independent total copy number at *CYP2D6* for the final people (SMN is solved) | B02, B01 | A third source, such as HPRC's new nanopore reads, tested by the same rule |
 | Someone independent to hold the evaluation labels | Khoa | A person or service outside this project |
 | Permission and specimen identity of the candidates | B01, Khoa | Review of the data terms |
 | A long-read design with its cost | B02, B06, B07, B00, approved by Khoa | Independent long reads for enough people |
@@ -100,3 +100,4 @@ A known weakness: all task threads share one project folder, so the separation b
 | 2026-12-23 | 0.1 | First draft |
 | 2026-12-23 | 0.2 | Links to the pilot gate and the decision table; possible sources for the total copy number |
 | 2026-12-24 | 0.3 | On hold: no marker tells SMN1 from SMN2. Reviewer practice passed |
+| 2026-12-24 | 0.4 | Independent copy totals: both sources usable at SMN, neither at *CYP2D6* |

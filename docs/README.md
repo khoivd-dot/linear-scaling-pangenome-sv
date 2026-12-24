@@ -66,6 +66,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_DUPLICATED_REGIONS.md](frontier/FRONTIER_DUPLICATED_REGIONS.md) | Which duplicated regions of the genome short reads can test at all, from the reference alone, the regions drawn for a study, and its sketch (draft) | `region_screen.json` |
 | [FRONTIER_DUPLICATED_REGIONS_SCORING.md](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md) | How the duplicated-regions study is scored and why it needs 30 random regions (draft, written before any graph or read of them) | `region_study_size.json` |
 | [FRONTIER_SMN_LONG_READS_ALONE.md](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) | How many SMN variants long reads alone find on the right gene: question, scoring and stopping rules (draft, no long read opened) | none yet |
+| [FRONTIER_SMN_LONG_READS.md](frontier/FRONTIER_SMN_LONG_READS.md) | The same study: what published work already shows, how the development person was chosen, the steps from public files to variants per gene (draft) | none yet |
 | [FRONTIER_LITERATURE.md](frontier/FRONTIER_LITERATURE.md) | Literature and data check of 24 December 2026: recent papers, competing tools with licences, and new public people outside Release 2 | none |
 | [upstream/](upstream/) | Draft bug reports for pggb and vcfbub (not posted) | |
 
