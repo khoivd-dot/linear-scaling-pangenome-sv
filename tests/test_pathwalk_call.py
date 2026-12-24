@@ -173,3 +173,12 @@ def test_calls_on_an_overlap_aware_stitched_graph_land_on_grch38(tmp_path):
     pathwalk_call.main([str(p), str(out), "--region-start", "1000"])
     body = [l.split("\t") for l in out.read_text().splitlines() if not l.startswith("#")]
     assert [f[:2] + f[3:5] for f in body] == [["chr21", "1071", ref[70], hap[70]]]
+
+
+def test_guide_example_runs_as_written(tmp_path):
+    guide = open(os.path.join(ROOT, "docs", "methods", "PATHWALK_GUIDE.md")).read()
+    graph, records = [b.split("```")[0] for b in guide.split("```text\n")[1:]]
+    src, out = tmp_path / "example.gfa", tmp_path / "example.vcf"
+    src.write_text(graph)
+    pathwalk_call.main([str(src), str(out)])
+    assert [x for x in out.read_text().splitlines() if x[0] != "#"] == records.splitlines()
