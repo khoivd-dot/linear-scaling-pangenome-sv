@@ -716,6 +716,7 @@ def figure6():
               [[n, sd, v] for (n, sd), v in power.items()])
     same = size["no_worse"]
     planned = [t for t in same["table"] if t["regions"] == 30]
+    assert all(t["chance"][same["true_difference"].index(-1.0)] <= 0.025 for t in planned)  # the legend says so
     chance = {(diff, t["sd_between_regions"]): 100 * c for t in planned for diff, c in zip(same["true_difference"], t["chance"])}
     write_csv("fig6e_no_worse.csv", ["regions", "true_difference_points", "sd_between_regions_points", "chance_percent"],
               [[30, diff, sd, round(v, 1)] for (diff, sd), v in chance.items()])
@@ -1020,12 +1021,12 @@ region was kept if both haplotypes of at least {f6["rule"]["people"]} of the {f6
 read it there. The first kept region of a group is for development, the next ten are for the main test. {f6["replaced"]} regions failed and
 were replaced (crosses), {f6["hard"][0]} of them among the first {sum(f6["hard"])} with a share of 20 to 40%. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of {f6["disease"]} holds regions with a gene that ClinVar names as the cause of a
-disease (rings; {f6["both"]} of them are also in the random set). **d**, Smallest mean gain of path-walk over another panel that the study could show with 90% power,
+disease (rings; {f6["both"]} of them are also in the random set). **d**, Smallest true mean gain of path-walk over another panel that would come out as "better" with 90% power,
 with {f6["people"]} people and an assumed spread of {f6["sd_people"]:.0f} points between people in one region. Nobody knows yet how much regions differ. If the
 spread is 4 points, 9 regions can show a gain of {f6["power"][9, 4]:.1f} points and 30 a gain of {f6["power"][30, 4]:.1f}. **e**, The study's first step since 24
 December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
 showing it with 30 regions, {f6["people"]} people and Test 2's spread of {f6["no_worse_sd"]} points between people, for four true differences. If the two are truly equal it is
-{f6["chance"][0.0, 1]:.0f}% at a spread of 1 point between regions and {f6["chance"][0.0, 2]:.0f}% at 2. At 1 point behind, the edge of the margin, it is {f6["chance"][-1.0, 1]:.1f}% by design. The study is a
+{f6["chance"][0.0, 1]:.0f}% at a spread of 1 point between regions and {f6["chance"][0.0, 2]:.0f}% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. The study is a
 draft and not approved. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
