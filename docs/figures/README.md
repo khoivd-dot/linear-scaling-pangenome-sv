@@ -117,23 +117,26 @@ Data: `docs/results/gene_benchmark/molecule_reach.json`, `long_read_sets.json`. 
 
 ![Figure 6](figure-6.png)
 
-Counted from the GRCh38 reference alone; no person's data was used. The readable share is the part of a region's duplicated
+The readable shares are counted from the GRCh38 reference alone, without any person's data. The readable share is the part of a region's duplicated
 bases that lies under at least one 31-base word found once in the genome. The rule, with its 20% cutoff, was merged before the
 run. **a**, All 273 regions with at least 100 kb of duplicated sequence, in steps of 5%. 226 pass and hold
 87 of the 113 million duplicated bases. **b**, Four places with a known answer, and what the rule had to give
 for each. All four came out as expected. *CYP2D6* had no share in the first run, because its copies are shorter than the list's
 10 kb, and was then measured on the list of all segmental duplications. **c**, Length and share of every region,
 on a logarithmic y axis. Regions could be drawn if they pass, are at most 1.5 Mb long and hold a gene that is at least half
-duplicated; 22q11.2 and 17q21.31 were left out. The order is random (seed 42) in each of three groups of share: the first region
-of a group is for development, the next ten for the main test. A second set of 6 holds regions with a gene that ClinVar
-names as the cause of a disease (rings; 1 of them is also in the random set). Regions that fail the next check, on the
-panel people's assemblies, will be replaced. **d**, Smallest mean gain of path-walk that the study could show with 90% power,
+duplicated; 22q11.2 and 17q21.31 were left out. The order is random (seed 42) in each of three groups of share. A
+region was kept if both haplotypes of at least 16 of the 20 panel people cross it in one piece and short reads can still
+read it there. The first kept region of a group is for development, the next ten are for the main test. 16 regions failed and
+were replaced (crosses), 12 of them among the first 23 with a share of 20 to 40%. The random set therefore does not stand for
+the regions with the most rearrangement. The second set of 6 holds regions with a gene that ClinVar names as the cause of a
+disease (rings; 2 of them are also in the random set). **d**, Smallest mean gain of path-walk that the study could show with 90% power,
 with 50 people and an assumed spread of 8 points between people in one region. Nobody knows yet how much regions differ. If the
 spread is 4 points, 9 regions can show a gain of 5.6 points and 30 a gain of 2.6. The study is a draft and
 not approved. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
-Data: `docs/results/region_screen.json`, `region_study_size.json`. Write-ups:
+Data: `docs/results/region_screen.json`, `region_people.json`, `region_study_size.json`. Write-ups:
 [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md),
+[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
