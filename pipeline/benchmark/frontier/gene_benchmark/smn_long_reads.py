@@ -1,0 +1,384 @@
+#!/usr/bin/env python3
+"""SMN with long reads alone: one person's new HPRC nanopore runs, from the public files to variants per gene.
+
+    smn_long_reads.py choose --people people.jsonl --roles pilot_people.tsv --listing files.tsv --index ont.csv \\
+                             --genotyped 2504.idx 698.idx --key custodian.key --out private/
+    smn_long_reads.py targets --out DIR
+    smn_long_reads.py stream URL SIZE ETAG LOG.json                     (the file goes to stdout)
+    smn_long_reads.py fit < ALL.sam > RUN.sam
+    smn_long_reads.py keep --out DIR RUN.sam ...
+    smn_long_reads.py identity --person ID --genotypes calls.tsv --out FILE.json RUN.sam ...
+    smn_long_reads.py name --out DIR SMN1.sam SMN2.sam
+    smn_long_reads.py table --targets DIR --out FILE.tsv SMN1.vcf SMN2.vcf unknown.vcf
+
+The rules are in docs/frontier/FRONTIER_SMN_LONG_READS.md. Everything but `targets` is about one person: it belongs
+outside the repository, and only sizes and times are for others. Positions are GRCh38, 0-based half-open.
+"""
+import argparse
+import csv
+import hashlib
+import json
+import re
+import subprocess
+import sys
+import time
+from bisect import bisect_left
+from collections import defaultdict
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from gene_benchmark import eligibility as e, variant_count as v  # noqa: E402
+
+RERUNS = ("UCSC_HPRC_ONT_Year1_R10", "UCSC_HPRC_NANOPORE_YEAR2_R10", "UCSC_HPRC_NANOPORE_YEAR3_R10",
+          "UCSC_HPRC_PLUS_nanopore_R10")                   # HPRC's R10.4.1 runs of people first read with R9.4.1
+TOPUP = "HPRC_25X_100KB_TOPUP"
+BUCKET = "https://s3-us-west-2.amazonaws.com/human-pangenomics/"
+SMN = v.LOCI["SMN"]
+SHARED, IDENTITY = 5000, 0.95       # bases of a molecule that must match a gene window, and how well
+PART = 64 << 20
+
+
+def run_name(path):
+    """A run's name without its base-calling, and the version of the base-caller."""
+    name = path.rsplit("/", 1)[-1]
+    version = re.search(r"_dorado(\d+(?:\.\d+)*)", name)
+    return re.sub(r"_dorado.*|\.bam$", "", name), tuple(map(int, version[1].split("."))) if version else ()
+
+
+def run_lists(listing, used):
+    """{person: [(size, key)]} of the new R10.4.1 runs, for people with at least one rerun set.
+
+    listing: [(size, key)]. used: names of the runs in the Release 2 index. Of two base-callings the newest counts.
+    """
+    best, rerun = defaultdict(dict), set()
+    for size, key in listing:
+        submission = key.split("--")[-1].split("/")[0]
+        who = re.search(r"(?:HG|NA|GM)(\d{5})", key)
+        if submission not in (*RERUNS, TOPUP) or not key.endswith(".bam") or not who:
+            continue
+        who = who[0].replace("GM", "NA")
+        name, version = run_name(key)
+        if name in used:
+            raise ValueError("a run of a rerun set is in the Release 2 index")
+        if submission != TOPUP:
+            rerun.add(who)
+        best[who][name] = max(best[who].get(name, ((), 0, "")), (version, size, key))
+    return {who: [x[1:] for _, x in sorted(best[who].items())] for who in rerun}
+
+
+def choose(anchored, roles, runs, genotyped, key):
+    """The first person by keyed digest among those the rule allows, and how many it allows."""
+    able = sorted((set(anchored) & set(runs) & set(genotyped)) - set(roles),
+                  key=lambda i: e.keyed_digest(key, ["smn long reads", i]))
+    return able[0], len(able)
+
+
+def do_choose(a):
+    e.outside_repo(a.out, Path(__file__).resolve().parents[4])
+    index = list(csv.DictReader(open(a.index)))
+    if not index:
+        raise ValueError("empty Release 2 index")
+    listing = [(int(s), k) for s, k, *_ in csv.reader(open(a.listing), delimiter="\t")]
+    runs = run_lists(listing, {run_name(r["filename"])[0] for r in index})
+    first = defaultdict(set)
+    for r in index:
+        first[r["sample_id"]].add(r["sequencing_chemistry"])
+    runs = {i: r for i, r in runs.items() if first[i] == {"R941"}}
+    anchored = {p["id"] for p in map(json.loads, open(a.people)) if p["locus"] == "SMN"}
+    roles = {line.split("\t")[0].strip() for line in open(a.roles)}
+    who, able = choose(anchored, roles, runs, set().union(*map(e.read_index, a.genotyped)), e.custodian_key(a.key))
+    lines = []
+    for size, path in runs[who]:
+        head = subprocess.run(["curl", "-sSfI", BUCKET + path], capture_output=True, text=True, check=True).stdout
+        etag = re.search(r'(?im)^etag: "([^"]+)"', head)[1]
+        if int(re.search(r"(?im)^content-length: (\d+)", head)[1]) != size:
+            raise ValueError("a file has changed since it was listed")
+        lines.append(f"{BUCKET}{path}\t{size}\t{etag}\n")
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "runs.tsv").write_text("".join(lines))
+    (a.out / "person.txt").write_text(who + "\n")
+    print(json.dumps({"anchored_at_smn": len(anchored), "with_new_runs": len(anchored & set(runs)),
+                      "allowed_by_the_rule": able, "people_with_new_runs": len(runs)}))
+
+
+def window(gene):
+    s, t = SMN["genes"][gene]
+    return s - SMN["flank"], t + SMN["flank"]
+
+
+def do_targets(a):
+    """GENE.fa for each gene with 10 kb on both sides, and find.fa: these and single-copy sequence beside SMN."""
+    a.out.mkdir(parents=True, exist_ok=True)
+    every = ""
+    places = {g: window(g) for g in SMN["genes"]} | {f"beside{n}": x for n, x in enumerate(SMN["sides"])}
+    for name, (s, t) in places.items():
+        fasta = f">{name}\n{v.fetch(v.GRCH38, SMN['contig'], s, t)}\n"
+        (a.out / f"{name}.fa").write_text(fasta)
+        every += fasta
+    (a.out / "find.fa").write_text(every)
+
+
+def read_fasta(path):
+    name, *lines = Path(path).read_text().split("\n")
+    return name[1:], "".join(lines)
+
+
+def do_stream(a, out=sys.stdout.buffer):
+    """One file in parts, fetched side by side and written in order. Stops when the file is not the listed one."""
+    def part(at):
+        end = min(at + PART, a.size) - 1
+        for wait in (1, 5, 20, 60, 0):
+            got = subprocess.run(["curl", "-sSf", "--max-time", "300", "-H", f'If-Match: "{a.etag}"',
+                                  "-r", f"{at}-{end}", a.url], capture_output=True)
+            if got.returncode == 0 and len(got.stdout) == end - at + 1:
+                return got.stdout
+            time.sleep(wait)
+        raise RuntimeError(f"part at {at} not complete: {got.stderr.decode()[-200:]}")
+    start, digest, waiting, todo = time.time(), hashlib.sha256(), [], iter(range(0, a.size, PART))
+    with ThreadPoolExecutor(a.threads) as pool:
+        while True:
+            while len(waiting) < 2 * a.threads and (at := next(todo, None)) is not None:
+                waiting.append(pool.submit(part, at))
+            if not waiting:
+                break
+            data = waiting.pop(0).result()
+            digest.update(data)
+            out.write(data)
+    out.flush()
+    a.log.write_text(json.dumps({"bytes": a.size, "seconds": round(time.time() - start), "sha256": digest.hexdigest()}))
+
+
+class Alignment:
+    """One line of a SAM file with = and X in its CIGAR."""
+
+    def __init__(self, line):
+        f = line.rstrip("\n").split("\t")
+        self.fields, self.name, self.flag, self.target = f, f[0], int(f[1]), f[2]
+        self.start, self.seq = int(f[3]) - 1, f[9]
+        self.steps = [(int(n), op) for n, op in re.findall(r"(\d+)([MIDNSHP=X])", f[5])]
+
+    def walk(self):
+        """(operation, position in the target, position in the read as written, length)"""
+        t, q = self.start, 0
+        for n, op in self.steps:
+            yield op, t, q, n
+            t += n * (op in "=XMDN")
+            q += n * (op in "=XMISH")
+
+    def matches(self):
+        return sum(n for n, op in self.steps if op == "=")
+
+    def identity(self):
+        """Matches over matches, changed bases, and insertions and deletions counted once each."""
+        return self.matches() / max(1, sum(n if op in "=X" else 1 for n, op in self.steps if op in "=XID"))
+
+    def span(self):
+        got = [(q, q + n) for op, _, q, n in self.walk() if op == "="]
+        return got[0][0], got[-1][1]
+
+    def stretch(self, lo, hi):
+        """The part of the read that lies on [lo, hi) of the target, or None."""
+        got = [(q + max(0, lo - t), q + min(n, hi - t)) for op, t, q, n in self.walk()
+               if op in "=X" and t < hi and t + n > lo]
+        return (got[0][0], got[-1][1]) if got else None
+
+    def differences(self, a, b):
+        """Changed bases, insertions and deletions between two positions of the read. An indel is one."""
+        return sum(max(0, min(q + n, b) - max(q, a)) if op == "X" else a <= q < b
+                   for op, _, q, n in self.walk() if op in "XID")
+
+    def bases(self, places):
+        """{place: base} at the sorted places of the target that the read covers."""
+        return {at: self.seq[q + at - t] for op, t, q, n in self.walk() if op in "=X"
+                for at in places[bisect_left(places, t):bisect_left(places, t + n)]}
+
+
+def alignments(paths):
+    for path in paths:
+        with open(path) as f:
+            for line in f:
+                if line[0] != "@" and line.split("\t", 3)[2] != "*":
+                    yield Alignment(line)
+
+
+def fits(x):
+    return x.matches() >= SHARED and x.identity() >= IDENTITY
+
+
+def do_fit(a):
+    """Only the alignments that fit. Repeats that also lie elsewhere in the genome would fill the disk."""
+    for line in sys.stdin:
+        if line[0] != "@" and line.split("\t", 3)[2] != "*" and fits(Alignment(line)):
+            sys.stdout.write(line)
+
+
+def do_keep(a):
+    """reads.fq with every molecule of which one part fits a gene window. Takes the output of `fit`."""
+    genes, kept, bases, depth = SMN["genes"], {}, 0, defaultdict(int)
+    for x in alignments(a.sam):
+        depth[x.target] += x.matches()
+        if x.target in genes and x.name not in kept:      # every line holds the whole molecule (minimap2 -Y)
+            seq, qual = (v.revcomp(x.seq), x.fields[10][::-1]) if x.flag & 16 else (x.seq, x.fields[10])
+            kept[x.name] = f"@{x.name}\n{seq}\n+\n{qual}\n"
+            bases += len(seq)
+    a.out.mkdir(parents=True, exist_ok=True)
+    (a.out / "reads.fq").write_text("".join(kept.values()))
+    beside = [depth[f"beside{n}"] / (t - s) for n, (s, t) in enumerate(SMN["sides"])]
+    copies = 2 * sum(depth[g] / (window(g)[1] - window(g)[0]) for g in genes) / max(1e-9, sum(beside) / len(beside))
+    print(json.dumps({"molecules": len(kept), "bases": bases, "depth_beside_smn": [round(d, 1) for d in beside],
+                      "copies_by_depth": round(copies, 2)}))
+
+
+def closest(counts, genotypes):
+    """{person: mean distance between the share of the second base in the reads and the person's genotype}.
+
+    counts: {position: (first, second)}. genotypes: {position: {person: copies of the second base, 0 to 2}}.
+    """
+    off = defaultdict(list)
+    for at, (one, two) in counts.items():
+        if one + two >= 5:
+            for who, n in genotypes[at].items():
+                off[who].append(abs(two / (one + two) - n / 2))
+    return {who: sum(x) / len(x) for who, x in off.items()}
+
+
+def do_identity(a):
+    """For each run, how far it is from the person's published genotypes and how many of all people are closer."""
+    lines = csv.reader(open(a.genotypes), delimiter="\t")
+    people, site = next(lines)[3:], {}
+    for pos, one, two, *g in lines:
+        n = [x.count("1") for x in g]
+        if len(one) == len(two) == 1 and 0.05 <= sum(n) / (2 * len(n)) <= 0.95:
+            site[int(pos) - 1] = (one, two, dict(zip(people, n)))
+    out = {}
+    for path in a.sam:
+        counts = defaultdict(lambda: [0, 0])
+        for x in alignments([path]):
+            if x.target.startswith("beside") and fits(x):
+                s, t = SMN["sides"][int(x.target[6:])]
+                for at, b in x.bases(sorted(p - s for p in site if s <= p < t)).items():
+                    if b in site[at + s][:2]:
+                        counts[at + s][b == site[at + s][1]] += 1
+        off = closest(counts, {at: g for at, (_, _, g) in site.items()})
+        own = off.get(a.person)
+        out[Path(path).name] = {"places": sum(sum(c) >= 5 for c in counts.values()), "distance": own,
+                                "people_closer": own is not None and sum(d < own for d in off.values()),
+                                "next_distance": min((d for w, d in off.items() if w != a.person), default=None)}
+    a.out.write_text(json.dumps(out, indent=1))
+
+
+def name_molecule(one, two):
+    """"SMN1", "SMN2" or None: the gene with at least MARGIN fewer differences over the part of the 10 kb after the gene
+    that the molecule covers. one, two: the same molecule on the window of SMN1 and on that of SMN2."""
+    cover = []
+    for x, gene in ((one, "SMN1"), (two, "SMN2")):
+        s, t = SMN["genes"][gene]
+        cover.append(x.stretch(SMN["flank"] + t - s, 2 * SMN["flank"] + t - s))
+    if None in cover:
+        return None
+    a, b = max(c[0] for c in cover), min(c[1] for c in cover)
+    n = one.differences(a, b), two.differences(a, b)
+    return "SMN1" if n[0] + v.MARGIN <= n[1] else "SMN2" if n[1] + v.MARGIN <= n[0] else None
+
+
+def pairs(one, two):
+    """Every fitting part of a molecule on SMN1's window, with the part on SMN2's that shares most of its bases."""
+    other = defaultdict(list)
+    for x in two:
+        if fits(x):
+            other[x.name, x.flag & 16].append((x.span(), x))
+    for x in one:
+        if fits(x):
+            (s, t), best = x.span(), (0, None)
+            for (a, b), y in other[x.name, x.flag & 16]:
+                best = max(best, (min(t, b) - max(s, a), y), key=lambda z: z[0])
+            if best[1]:
+                yield x, best[1]
+
+
+def do_name(a):
+    """GENE.sam and unknown.sam (on SMN1's window). A molecule that holds two copies of the gene becomes two reads."""
+    size = {g: window(g)[1] - window(g)[0] for g in SMN["genes"]}
+    out = {k: [f"@HD\tVN:1.6\tSO:unsorted\n@SQ\tSN:{g}\tLN:{size[g]}\n@RG\tID:1\tSM:person\n"]
+           for k, g in (("SMN1", "SMN1"), ("SMN2", "SMN2"), ("unknown", "SMN1"))}
+    seen, count, after = defaultdict(int), defaultdict(int), defaultdict(int)
+    for one, two in pairs(*(list(alignments([p])) for p in (a.smn1, a.smn2))):
+        gene = name_molecule(one, two)
+        f = list((two if gene == "SMN2" else one).fields)
+        seen[f[0]] += 1
+        f[0], f[1], f[4] = f"{f[0]}/{seen[f[0]]}", str(int(f[1]) & 16), "60"
+        out[gene or "unknown"].append("\t".join([*f[:11], "RG:Z:1"]) + "\n")
+        count[gene or "unknown"] += 1
+        s, t = SMN["genes"]["SMN1"]
+        covered = one.stretch(SMN["flank"] + t - s, 2 * SMN["flank"] + t - s)
+        after["none of the 10 kb" if not covered else "part of the 10 kb"] += gene is None
+    a.out.mkdir(parents=True, exist_ok=True)
+    for k, lines in out.items():
+        (a.out / f"{k}.sam").write_text("".join(lines))
+    print(json.dumps({"parts_named": dict(count), "unnamed_with": dict(after),
+                      "molecules_with_two_copies": sum(n > 1 for n in seen.values())}))
+
+
+def plain(seq, at, ref, alt):
+    """The change without shared bases, an insertion or deletion moved left as far as it goes: variant_count's form."""
+    while ref and alt and ref[-1] == alt[-1]:
+        ref, alt = ref[:-1], alt[:-1]
+    while ref and alt and ref[0] == alt[0]:
+        at, ref, alt = at + 1, ref[1:], alt[1:]
+    while bool(ref) != bool(alt) and at and seq[at - 1] == (ref or alt)[-1]:
+        at -= 1
+        ref, alt = (seq[at] + x[:-1] if x else x for x in (ref, alt))
+    return at, ref, alt
+
+
+def do_table(a):
+    """One row per change inside a gene, with its molecules. Gene "unknown": unnamed molecules, at SMN1's position."""
+    rows = []
+    for gene, path in (("SMN1", a.smn1), ("SMN2", a.smn2), ("unknown", a.unknown)):
+        frame = "SMN1" if gene == "unknown" else gene
+        seq, (s, t) = read_fasta(a.targets / f"{frame}.fa")[1], SMN["genes"][frame]
+        for line in open(path):
+            if line[0] == "#":
+                continue
+            f = line.rstrip("\n").split("\t")
+            sample = dict(zip(f[8].split(":"), f[9].split(":")))
+            depths = sample["AD"].split(",")
+            for n, alt in enumerate(f[4].split(","), 1):
+                if str(n) not in re.split(r"[/|]", sample["GT"]) or not set(alt) <= set("ACGT"):
+                    continue
+                at, ref, new = plain(seq, int(f[1]) - 1, f[3], alt)
+                if SMN["flank"] <= at and at + len(ref) <= SMN["flank"] + t - s:
+                    rows.append([gene, window(frame)[0] + at, ref, new, depths[n], sum(map(int, depths)),
+                                 sample["GT"], f[6]])
+    with open(a.out, "w", newline="") as f:
+        out = csv.writer(f, delimiter="\t", lineterminator="\n")
+        out.writerow(["gene", "position", "ref", "alt", "molecules", "molecules_here", "genotype", "filter"])
+        out.writerows(sorted(rows))
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="what", required=True)
+    parts = {k: sub.add_parser(k) for k in ("choose", "targets", "stream", "fit", "keep", "identity", "name", "table")}
+    for k, names in {"choose": ("people", "roles", "listing", "index", "key", "out"), "targets": ("out",),
+                     "keep": ("out",), "identity": ("genotypes", "out"), "name": ("out",),
+                     "table": ("targets", "out")}.items():
+        for n in names:
+            parts[k].add_argument(f"--{n}", type=Path, required=True)
+    parts["choose"].add_argument("--genotyped", type=Path, nargs="+", required=True)
+    parts["identity"].add_argument("--person", required=True)
+    for n, kind in (("url", str), ("size", int), ("etag", str), ("log", Path)):
+        parts["stream"].add_argument(n, type=kind)
+    parts["stream"].add_argument("--threads", type=int, default=8)
+    for k in ("keep", "identity"):
+        parts[k].add_argument("sam", nargs="+")
+    for k in ("name", "table"):
+        for n in ("smn1", "smn2", *(["unknown"] if k == "table" else [])):
+            parts[k].add_argument(n, type=Path)
+    a = ap.parse_args()
+    globals()[f"do_{a.what}"](a)
+
+
+if __name__ == "__main__":
+    main()
