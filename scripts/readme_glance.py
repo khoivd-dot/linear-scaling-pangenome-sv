@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""Rebuild the "Results at a glance" table in README.md from the committed result files.
+
+The table sits between two marker comments. Nothing in it is typed by hand, so a changed
+result file changes the table. Standard library only.
+
+    python3 scripts/readme_glance.py            # rewrite the table
+    python3 scripts/readme_glance.py --check    # exit 1 if the README is out of date
+"""
+import json
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+RES = ROOT / "docs" / "results"
+START, END = "<!-- glance:start (scripts/readme_glance.py) -->", "<!-- glance:end -->"
+
+
+def load(rel):
+    return json.loads((RES / rel).read_text())
+
+
+def rows():
+    reps = load("tier1_controls.json")["replicates"]
+    lap = [reps[r]["windows"]["excess_bp"] for r in ("rep1", "rep2", "rep3")]
+    rand = [v["excess_bp"] for k, v in reps["rep1"].items() if k.startswith("random_")]
+    yield ("Do chunk seams add sequence?", "Only when chunks overlap",
+           f"{min(lap):+,} to {max(lap):+,} bp with 50 kb overlap; {min(rand):+} to {max(rand):+} bp over "
+           f"{len(rand)} random zero-overlap cut sets", "[1a](#figure-1)", "[Tier 1](docs/tiers/TIER1_CONTROLS.md)")
+
+    arm = {n: load(f"tier4_runs/tier4_arm_n{n}_p90_rep1.json")["graphs"] for n in (6, 40)}
+    gb = {n: arm[n]["arm.hotspots1m"]["cost"]["max_peak_rss_mb"] / 1000 for n in arm}
+    assert arm[40]["arm.mono"]["missing"]
+    yield ("Does chunking save memory on a 31 Mb arm?", "Yes",
+           f"6 haplotypes: {gb[6]:.2f} GB per chunk against {arm[6]['arm.mono']['cost']['max_peak_rss_mb'] / 1000:.1f} GB. "
+           f"40 haplotypes: {gb[40]:.2f} GB per chunk; the monolithic build gave no result on a 16 GB runner",
+           "[1d](#figure-1)", "[Tier 4](docs/tiers/TIER4.md)")
+
+    cuts = [load(f"tier4_runs/tier4_cuts_n6_p98_rep{r}.json")["graphs"] for r in (1, 2)]
+    f1 = {g: [c[f"r22.{g}"]["truth_a10k"]["all"]["sd"]["f1"] for c in cuts] for g in ("mono", "windows0")}
+    yield ("Are chunked graphs worse inside duplications?", "No, better under `vg deconstruct`",
+           f"22q11.2, `-p 98`, in-SD F1 {' and '.join(f'{v:.3f}' for v in f1['windows0'])} chunked, "
+           f"{' and '.join(f'{v:.3f}' for v in f1['mono'])} monolithic (two replicates)",
+           "[2a](#figure-2)", "[Tier 5](docs/tiers/TIER5.md)")
+
+    for name, rel, verdict, fig, doc in (
+            ("first test", "frontier_realistic_combined.json", "Claim dropped", "none", "FRONTIER_REALISTIC.md"),
+            ("second test, region-masked index", "frontier_realistic_rept2.json", "Claim survives", "[2c-d](#figure-2)",
+             "FRONTIER_REALISTIC2.md")):
+        an = load(f"frontier_runs/{rel}")["analysis"]
+        gain, (lo, hi) = an["paired_in_sd_f1_gain"], an["bootstrap_ci95_mean"]
+        yield (f"Do path-walk panels genotype duplications better? Pre-registered, {name}", verdict,
+               f"Better in {sum(v > 0 for v in gain.values())} of {len(gain)} held-out people; median F1 gain "
+               f"{an['median_gain'] + 1e-9:+.3f}, 95% interval of the mean {lo:+.3f} to {hi:+.3f}", fig,
+               f"[Realistic {'1' if fig == 'none' else '2'}](docs/frontier/{doc})")
+
+    e3 = load("frontier_runs/frontier_e3_p95k79_rep1.json")
+    yield ("Can a filter on the alignments reduce paralog merging without chunking? Pre-registered", e3["verdict"].capitalize(),
+           f"Median in-SD F1 gain {e3['arms']['r17.F']['pathwalk_refill.f1_sd']['median']:+.3f} at 17q21.31; the rule asked for +0.05",
+           "[3a](#figure-3)", "[E3](docs/frontier/FRONTIER_E3.md)")
+
+    e4 = load("frontier_runs/frontier_e4_rep1.json")["primary"]
+    yield ("Does a map of excess copies mark the windows with most call errors? Pre-registered",
+           "Passes narrowly, adds nothing over the SD annotation",
+           f"AUC {e4['auc']:.3f} (bar 0.70); the SD annotation alone gives {e4['other_auc']:.3f}", "[3b](#figure-3)",
+           "[E4](docs/frontier/FRONTIER_E4.md)")
+
+    g = load("frontier_runs/frontier_e6.json")["graphs"]
+    cpu = sorted(g[r]["monox"]["cpu_s"] / g[r]["mono"]["cpu_s"] for r in g)
+    mem = [g[r]["windows0"]["max_peak_rss_mb"] / g[r]["mono"]["max_peak_rss_mb"] for r in g]
+    yield ("What saves resources at 100 haplotypes?", "Chunking saves memory, `-x auto` saves time",
+           f"Chunks peak at {' and '.join(f'{m:.2f}' for m in mem)} of the monolithic memory; `-x auto` uses "
+           f"{' and '.join(f'{c:.2f}' for c in cpu)} of its CPU time (two replicates)", "[3c](#figure-3)",
+           "[E6](docs/frontier/FRONTIER_E6.md)")
+
+    gate = load("gene_benchmark/pilot_gate_cyp2d6.json")["rules"]["k51m3"]
+    a, b = (gate["arms"][0][k] for k in ("A+", "B+"))
+    yield ("Does path-walk place CYP2D6 variants on the right gene copy more often? Pilot",
+           f"Open: {b['people']} people cannot show a gain",
+           f"{b['claims']['correct']} variants on the correct copy against {a['claims']['correct']}, a mean gain of "
+           f"{100 * (b['recovery'] - a['recovery']):.1f} points", "[4a](#figure-4)",
+           "[Pilot](docs/frontier/FRONTIER_GENE_PILOT_GATE.md#result-at-cyp2d6)")
+
+    smn = load("gene_benchmark/marker_limits.json")["SMN build 1"]["sources"]["assemblies"]
+    marks = [k[g]["marks"] for k in smn["named_by_the_rule"].values() for g in ("SMN1", "SMN2")]
+    assert not any(marks)
+    yield ("Can short reads place a variant on SMN1 or SMN2?", "Not with this readout; the question moves to long reads",
+           f"No sequence of 31, 51 or 71 bases is in 90% of one gene's copies and in none of the other's "
+           f"({smn['copies']} assembled copies)", "[4b](#figure-4)",
+           "[Gene arms](docs/frontier/FRONTIER_GENE_ARMS.md#no-k-mer-inside-the-genes-tells-smn1-from-smn2)")
+
+
+def table():
+    out = ["| Question | Answer | Numbers | Figure | Write-up |", "|---|---|---|---|---|"]
+    return "\n".join(out + ["| " + " | ".join(r) + " |" for r in rows()])
+
+
+def main():
+    readme = ROOT / "README.md"
+    text = readme.read_text()
+    head, rest = text.split(START)
+    new = f"{head}{START}\n{table()}\n{END}{rest.split(END)[1]}"
+    if "--check" in sys.argv[1:]:
+        if new != text:
+            sys.exit("README.md table is out of date: run python3 scripts/readme_glance.py")
+    else:
+        readme.write_text(new)
+
+
+if __name__ == "__main__":
+    main()

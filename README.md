@@ -1,6 +1,6 @@
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-683%20passed%2C%2010%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-685%20passed%2C%2010%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -15,19 +15,83 @@ Working on this repository with a coding agent? Start with [AGENTS.md](AGENTS.md
 
 ## Contents
 
-1. [Key findings](#key-findings)
+1. [Results at a glance](#results-at-a-glance)
 2. [Results figures](#results-figures)
-3. [Frontier: calling and genotyping inside segmental duplications](#frontier-calling-and-genotyping-inside-segmental-duplications)
-4. [Quick start](#quick-start)
-5. [How it works](#how-it-works)
-6. [Experiments and reproducibility](#experiments-and-reproducibility)
-7. [Web explorer](#web-explorer)
-8. [Configuration](#configuration)
-9. [DNAnexus](#dnanexus)
-10. [Repository structure](#repository-structure)
-11. [Current state](#current-state)
-12. [Team](#team)
-13. [License](#license)
+3. [Recent changes](#recent-changes)
+4. [Key findings](#key-findings)
+5. [Frontier: calling and genotyping inside segmental duplications](#frontier-calling-and-genotyping-inside-segmental-duplications)
+6. [Gene benchmark: SMN1/SMN2 and CYP2D6](#gene-benchmark-smn1smn2-and-cyp2d6)
+7. [Quick start](#quick-start)
+8. [How it works](#how-it-works)
+9. [Experiments and reproducibility](#experiments-and-reproducibility)
+10. [Web explorer](#web-explorer)
+11. [Configuration](#configuration)
+12. [DNAnexus](#dnanexus)
+13. [Repository structure](#repository-structure)
+14. [Current state](#current-state)
+15. [Team](#team)
+16. [License](#license)
+
+## Results at a glance
+
+SD means segmental duplication, and in-SD F1 is the accuracy of variant calls inside one, from 0 to 1. This table is written by `python3 scripts/readme_glance.py` from the committed result files. "Pre-registered" means the pass rule was fixed before the run.
+
+<!-- glance:start (scripts/readme_glance.py) -->
+| Question | Answer | Numbers | Figure | Write-up |
+|---|---|---|---|---|
+| Do chunk seams add sequence? | Only when chunks overlap | +4,697 to +4,744 bp with 50 kb overlap; -93 to +163 bp over 20 random zero-overlap cut sets | [1a](#figure-1) | [Tier 1](docs/tiers/TIER1_CONTROLS.md) |
+| Does chunking save memory on a 31 Mb arm? | Yes | 6 haplotypes: 0.97 GB per chunk against 12.1 GB. 40 haplotypes: 2.96 GB per chunk; the monolithic build gave no result on a 16 GB runner | [1d](#figure-1) | [Tier 4](docs/tiers/TIER4.md) |
+| Are chunked graphs worse inside duplications? | No, better under `vg deconstruct` | 22q11.2, `-p 98`, in-SD F1 0.945 and 0.947 chunked, 0.869 and 0.869 monolithic (two replicates) | [2a](#figure-2) | [Tier 5](docs/tiers/TIER5.md) |
+| Do path-walk panels genotype duplications better? Pre-registered, first test | Claim dropped | Better in 8 of 11 held-out people; median F1 gain +0.037, 95% interval of the mean -0.022 to +0.047 | none | [Realistic 1](docs/frontier/FRONTIER_REALISTIC.md) |
+| Do path-walk panels genotype duplications better? Pre-registered, second test, region-masked index | Claim survives | Better in 11 of 11 held-out people; median F1 gain +0.060, 95% interval of the mean +0.038 to +0.080 | [2c-d](#figure-2) | [Realistic 2](docs/frontier/FRONTIER_REALISTIC2.md) |
+| Can a filter on the alignments reduce paralog merging without chunking? Pre-registered | Claim dropped | Median in-SD F1 gain +0.004 at 17q21.31; the rule asked for +0.05 | [3a](#figure-3) | [E3](docs/frontier/FRONTIER_E3.md) |
+| Does a map of excess copies mark the windows with most call errors? Pre-registered | Passes narrowly, adds nothing over the SD annotation | AUC 0.710 (bar 0.70); the SD annotation alone gives 0.741 | [3b](#figure-3) | [E4](docs/frontier/FRONTIER_E4.md) |
+| What saves resources at 100 haplotypes? | Chunking saves memory, `-x auto` saves time | Chunks peak at 0.39 and 0.39 of the monolithic memory; `-x auto` uses 0.48 and 0.70 of its CPU time (two replicates) | [3c](#figure-3) | [E6](docs/frontier/FRONTIER_E6.md) |
+| Does path-walk place CYP2D6 variants on the right gene copy more often? Pilot | Open: 4 people cannot show a gain | 166 variants on the correct copy against 165, a mean gain of 0.6 points | [4a](#figure-4) | [Pilot](docs/frontier/FRONTIER_GENE_PILOT_GATE.md#result-at-cyp2d6) |
+| Can short reads place a variant on SMN1 or SMN2? | Not with this readout; the question moves to long reads | No sequence of 31, 51 or 71 bases is in 90% of one gene's copies and in none of the other's (71 assembled copies) | [4b](#figure-4) | [Gene arms](docs/frontier/FRONTIER_GENE_ARMS.md#no-k-mer-inside-the-genes-tells-smn1-from-smn2) |
+<!-- glance:end -->
+
+## Results figures
+
+All four figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files. Click one to enlarge it. The full legends, with every source file named, are in [docs/figures/README.md](docs/figures/README.md); the numbers behind each panel are CSV files in [docs/figures/source-data/](docs/figures/source-data/), and editable SVGs sit next to the PNGs.
+
+<a id="figure-1"></a>
+
+![Figure 1: chunk seams and the cost of building a chromosome arm](docs/figures/figure-1.png)
+
+**Figure 1. Chunk seams and the cost of building a chromosome arm.** **a**, Extra node sequence in the stitched graph relative to the monolithic graph, chr21:20-21 Mb: only overlapping windows add sequence. **b**, Truvari F1 against the monolithic callset; hotspot layouts fall inside the spread of 20 random cut sets. **c**, CPU-seconds per Mb per haplotype on the 31 Mb chr21 long arm. **d**, Peak memory of the largest build; the monolithic build gave no result at 20 and 40 haplotypes on a 16 GB runner.
+
+<a id="figure-2"></a>
+
+![Figure 2: accuracy inside segmental duplications](docs/figures/figure-2.png)
+
+**Figure 2. Accuracy inside segmental duplications.** **a**, In-SD truth F1 for monolithic, windows0, paralog-split (sdsplit) and control-cut (ctrl) graphs, two replicates. **b**, Path-walk calling of the monolithic graph against vg deconstruct calls of the monolithic and chunked graphs. **c**, PanGenie genotyping of 11 held-out people from whole-genome reads, standard panel vs path-walk panel. **d**, Paired gain per person with the pre-registered summary (median +0.060; 95% bootstrap CI of the mean +0.038 to +0.080).
+
+<a id="figure-3"></a>
+
+![Figure 3: follow-up experiments on graph building](docs/figures/figure-3.png)
+
+**Figure 3. Follow-up experiments on graph building.** **a**, E3: filtering the alignments before the graph is built gains far less than the +0.05 the rule asked for. **b**, E4: a map of excess copies just clears its bar of 0.70 for finding the windows with most call errors, and the SD annotation alone does as well. **c**, E6: cost at 100 haplotypes relative to the monolithic build. **d**, E6: two builds of the same input differ, and different layouts differ several times more.
+
+<a id="figure-4"></a>
+
+![Figure 4: gene benchmark in development](docs/figures/figure-4.png)
+
+**Figure 4. Gene benchmark in development.** Nothing here is an accuracy result. **a**, CYP2D6 pilot on four test people. Filled points follow the rules written beforehand and stay the pilot's result. The matching rule was changed after they had been seen, and open points show the new score. The y axis starts at 80%. **b**, Share of a gene's assembled copies that carry the best 51-base sequence absent from the partner gene. SMN1 and SMN2 stay below the 90% the short-read readout needs. **c**, Usable variants per person: full range, quartiles and median. **d**, Simulated power for an assumed gain of 2.9 points. The gain comes from 22q11.2, so the curves are optimistic.
+
+The pilot's August charts (single-point speed and accuracy, modelled scaling) are kept in [`docs/pilot/`](docs/pilot/) and listed under [Pilot benchmark on DNAnexus](#pilot-benchmark-on-dnanexus-aug-28-2026).
+
+## Recent changes
+
+Covers every pull request merged up to #71 (2026-12-24, 00:55 UTC).
+
+| Date | What changed | Pull requests |
+|---|---|---|
+| 24 Dec | SMN moves to long reads. Draft rules for scoring and study size are written; no long read has been opened | [#69](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/69), [#71](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/71), [#72](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/72) |
+| 24 Dec | CYP2D6 pilot scored on four test people. No short sequence tells SMN1 from SMN2 | [#66](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/66), [#67](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/67), [#68](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/68), [#70](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/70) |
+| 23 Dec | Pilot rules written before its first call; causes found for the gene copies the exports lose | [#48](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/48) to [#65](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/65), without #58 |
+| 23 Dec | Gene benchmark code, eligibility counts, matched arms on 22q11.2, variant counts and study-size simulations | [#21](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/21) to [#47](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/47) |
+| 13 Dec | E3, E4 and E6 results; paper draft with an evidence ledger | [#14](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/14) to [#20](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/20) |
 
 ## Key findings
 
@@ -55,20 +119,6 @@ What to take from it:
 - **seqwish bug, fixed here.** The pinned PGGB build (commit 4225c6c) passes its default `-B 10M` to seqwish unparsed, so any input sequence over about 1 Mb comes out under-collapsed (22q11.2: 12.3 Mb of node sequence instead of 4.3 Mb). `config/pipeline.yaml` now sets `transclose_batch: 100000000` and every runner passes it; set `PGGB_TRANSCLOSE_BATCH=pggb-default` to get the old behaviour. The 1 Mb chr21 results are not affected.
 
 The paper draft (revised 2026-12-13, all tiers and frontier experiments) is [docs/paper/manuscript.md](docs/paper/manuscript.md), generated from `manuscript.src.md` by `python3 docs/paper/number_refs.py`. Every number in it comes from the ledger scripts in [docs/paper/ledger/](docs/paper/ledger/), which read the committed result files; [paper-ledger.md](docs/paper/paper-ledger.md) lists the open items and [verification-report.md](docs/paper/verification-report.md) says what is still missing before submission. The November draft and its five figures are kept in [docs/history/manuscript-2026-11-28.md](docs/history/manuscript-2026-11-28.md) and [docs/paper/figures/](docs/paper/figures/).
-
-## Results figures
-
-Both figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files, at journal double-column width (183 mm). Full legends, with every source file named, are in [docs/figures/README.md](docs/figures/README.md); the numbers behind each panel are in [docs/figures/source-data/](docs/figures/source-data/). Editable SVGs sit next to the PNGs.
-
-![Figure 1: chunk seams and the cost of building a chromosome arm](docs/figures/figure-1.png)
-
-**Figure 1. Chunk seams and the cost of building a chromosome arm.** **a**, Extra node sequence in the stitched graph relative to the monolithic graph, chr21:20-21 Mb: only overlapping windows add sequence. **b**, Truvari F1 against the monolithic callset; hotspot layouts fall inside the spread of 20 random cut sets. **c**, CPU-seconds per Mb per haplotype on the 31 Mb chr21 long arm. **d**, Peak memory of the largest build; the monolithic build gave no result at 20 and 40 haplotypes on a 16 GB runner.
-
-![Figure 2: accuracy inside segmental duplications](docs/figures/figure-2.png)
-
-**Figure 2. Accuracy inside segmental duplications.** **a**, In-SD truth F1 for monolithic, windows0, paralog-split (sdsplit) and control-cut (ctrl) graphs, two replicates. **b**, Path-walk calling of the monolithic graph against vg deconstruct calls of the monolithic and chunked graphs. **c**, PanGenie genotyping of 11 held-out people from whole-genome reads, standard panel vs path-walk panel. **d**, Paired gain per person with the pre-registered summary (median +0.060; 95% bootstrap CI of the mean +0.038 to +0.080).
-
-The pilot's August charts (single-point speed and accuracy, modelled scaling) are kept in [`docs/pilot/`](docs/pilot/) and listed under [Pilot benchmark on DNAnexus](#pilot-benchmark-on-dnanexus-aug-28-2026).
 
 ## Frontier: calling and genotyping inside segmental duplications
 
@@ -108,6 +158,9 @@ Green: the pre-registered claim held. Orange: it was dropped. Grey: descriptive,
 | E4 and E2b (pre-registered, frozen and run 2026-12-13) | Does a map of excess copies, built only from HPRC release 2's GRCh38 alignments, mark the windows where graph calls go wrong? And does the released graph keep paralog copies apart? | **E4 passes, narrowly, but adds nothing over the SD annotation.** Stratified AUC 0.710 (bar 0.70, interval 0.511-0.823); SD fraction alone scores 0.741. No sign it predicts path-walk errors (0.547, reported only). E2b (descriptive): SD windows have about two thirds of their node sequence on nodes whose traversals the release's own alignments place at two or more GRCh38 loci, against under 1% outside SDs. E2c could not run. | [FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md) |
 | E6 (plan fixed before the runs, 2026-12-13) | What do 100-haplotype builds cost at 17q21.31 with and without `-x auto` sparsification and chunking, and how far apart are two builds of the same input? | **`-x auto` saves time, not memory; chunking saves memory; replicates differ.** `-x auto` cut CPU to 0.48-0.70 of the monolithic build with in-SD F1 within replicate noise; peak memory stayed at 0.98-1.00. Chunking cut peak memory to 0.39. Graph edit distance between replicate builds is 880 per Mb (monolithic) and 300 (chunked); monolithic vs chunked is about 6,400. | [FRONTIER_E6.md](docs/frontier/FRONTIER_E6.md) |
 
+<details>
+<summary><b>Details per experiment</b> (validation, realistic tests 1 and 2, E3, E4, E2b, E2c)</summary>
+
 **Validation.**
 - Released calls omit about half of the alignment-detectable variants inside the 22q11.2 and SMN1/SMN2 SDs: in-SD F1 0.65 and 0.64, against 0.94-0.97 outside (3 samples).
 - Path-walk re-calling of the released graph, after an inversion fix, raises 22q11.2 in-SD recall from 0.51 to 0.985 and finds every SMN2 truth variant (65/65).
@@ -134,12 +187,44 @@ Green: the pre-registered claim held. Orange: it was dropped. Grey: descriptive,
 - The 17q21.31 haplotypes are labelled 36 H1 / 4 H2 (MAPT strand), and the four H2 haplotypes sit in 19 of the 20 largest cross-copy pairs.
 - Full run: stage `tier4-e3`, three dispatches started 2026-12-12. A second advisor review replaced a QC gate that could not fail with an independent minigraph-cactus re-projection, fixed the off-diagonal test to use CIGAR-aligned positions, and added an alignment-free revisit rule.
 - Result (runs 49022966323, 49022976420, 49022986734): **claim dropped**. Median in-SD F1 gain F minus M +0.004 (rule 0.05), spot check +0.006; QC gate, planted variants (1 wrong copy in each arm), no-cost and revisit rules all held. 13 of 40 haplotypes (all H1, in-SD F1 0.60-0.68) are collapsed in every monolithic `-p 95` arm, `-k 311` included, and only 1 is at `-p 98`: a post hoc pattern; the pre-registered diagnostic is mixed, so no mechanism is claimed. The +0.004 is about the size of build noise. Path-walk first scored no calls on the chunked graphs because the stitched reference path carries no start coordinate; fixed 2026-12-13 (`--region-start`), and re-called post hoc (stage `tier4-e3c`), path-walk on chunked graphs differs from path-walk on monolithic ones by a median of at most 0.0023 in-SD F1 at both loci and settings, and the 13 collapsed haplotypes stay collapsed ([Deviation 1 addendum](docs/frontier/FRONTIER_E3.md#deviations)).
+
 **E4, E2b, E2c.**
 - E4 asks whether an excess-copy map *A* (share of 424 HPRC release 2 haplotypes with two or more copies of a 10 kb GRCh38 window, from `hprc465vsgrch38.aln.paf.gz`) ranks the windows where `vg deconstruct` calls on the E3 graphs disagree most with the truth. Two Opus advisor passes before freezing; frozen at commit c98886c with Khoa's approval.
 - Result (run 49134138011): rules 1-4 pass (map QC, informative, primary AUC 0.710 with circular-shift p = 0.0005, `-p 95 -k 79` 0.708), rule 5 fails to separate the map from the SD annotation (difference −0.030, interval −0.106 to 0.034). Half of the copy-gain windows have no usable truth, so the test covers single-copy windows only.
 - E2b: each traversal of a locus node in the released `p98-k311` graph is placed on GRCh38 through its contig's alignment. In SD windows about two thirds of node sequence sits on nodes placed at two or more loci; merged paralogs and misplaced alignments would both give this, and E2b cannot tell them apart.
 - E2c (genome-wide `impg partition` reconstruction): `impg index` over 466 tracepoint files did not finish within a 6-hour runner job; not run.
 - Draft upstream reports (not posted): [pggb `-B 10M`](docs/upstream/pggb-transclose-batch.md), [vcfbub nested sites](docs/upstream/vcfbub-nested-span.md).
+
+</details>
+
+## Gene benchmark: SMN1/SMN2 and CYP2D6
+
+This benchmark asks whether a variant that path-walk recovers really belongs to the gene copy it is reported on. It is in development: nothing is registered, no final case has been opened, and there is no accuracy result for either gene. The protocol, job list and every change are in [FRONTIER_GENE_BENCHMARK.md](docs/frontier/FRONTIER_GENE_BENCHMARK.md).
+
+```mermaid
+flowchart LR
+    S["Rules, code and<br/>eligibility counts"] --> G["Graphs of 20 people<br/>built twice per gene region"]
+    G --> C["CYP2D6 pilot<br/>4 test people, scored"]
+    G --> M["SMN: no short sequence<br/>names the gene"]
+    M --> L["SMN with long reads<br/>design being written"]
+    C --> D["Margins, limits and<br/>study size: not approved"]
+    L --> D
+    D --> R["Registration and<br/>final cases: not started"]
+    class S,G,C done
+    class M stop
+    class L now
+    class D,R todo
+    classDef done fill:#d9f2e6,stroke:#009E73
+    classDef stop fill:#fbe3d6,stroke:#D55E00
+    classDef now fill:#e8eef7,stroke:#0072B2
+    classDef todo fill:#eeeeee,stroke:#666666
+```
+
+Green: done. Orange: stopped by the finding. Blue: in progress. Grey: not started or not approved.
+
+- **CYP2D6 pilot (Figure 4a).** Every check written beforehand passed. Path-walk (B+) placed one more variant on the correct copy than the standard panel (A+). Four people are too few to call that a gain. A panel made without a graph (C+) first scored higher, because the scorer gave the two graph panels no credit for one stretch that can be written in several equal ways. The scorer was then repaired, and B+ and C+ are equal ([result](docs/frontier/FRONTIER_GENE_PILOT_GATE.md#result-at-cyp2d6)).
+- **SMN (Figure 4b).** SMN1 and SMN2 have exchanged so much sequence that no 31, 51 or 71-base sequence marks either gene. The SMN part stopped before any person's reads were scored ([why](docs/frontier/FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read)).
+- **Study size (Figure 4c-d).** Long reads that did not help build the reference exist for at most 24 of the SMN candidates by a first count. By a draft estimate, 24 people could show a gain of about 5 to 6 points at best ([draft rules](docs/frontier/FRONTIER_GENE_LONG_READS_SCORING.md)).
 
 ## Quick start
 
@@ -151,7 +236,7 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run the 693 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
+make test            # Run the 695 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -205,7 +290,7 @@ Merge status: the overlap-aware stitch is on main (`pipeline/merge/merge_graphs.
 
 The pilot used four haplotype-resolved assemblies from HPRC Release 2 and GRCh38, restricted to a 1 Mb smoke-test interval on chr21 (chr21:20,000,000–21,000,000). Each haplotype assembly has its own coordinate system, so minimap2 first aligns each haplotype to GRCh38 and projects the interval boundaries onto the haplotype's own sequence, dropping mappings below MAPQ 20 or query coverage 0.90. samtools-based interval extraction and a custom multi-FASTA builder then produce the per-haplotype sequence for the interval. From this input two graphs are built. The monolithic baseline runs PGGB once over the full interval and all haplotypes in Docker (the pinned image is pggb commit 4225c6c, not the v0.6.0 release). The parallel graph cuts the same interval into overlapping 400 kb windows (50 kb pairwise overlap), extracts each haplotype's sub-sequence per chunk under a parent-locus constraint that rejects chunks spanning contig boundaries or with ambiguous strand orientation, and runs PGGB on each chunk independently with identical parameters. Local synthetic runs and real HPRC runs are orchestrated the same way: a Makefile drives local execution, and a matching set of DNAnexus applets and shell scripts stages inputs and launches the chunked and baseline jobs in the cloud.
 
-Chunk graphs are handled with an in-house GFA data model and parser that supports the full GFA1 structure (headers, segments, links, paths, and the official W-line walk format) with round-trip parsing, serialization and file I/O. Reassembly has two strategies. A namespace-safe disjoint union concatenates chunk graphs without merging shared content and serves as a diagnostic baseline. The overlap-aware stitch, the project's core methodological contribution, finds each haplotype's common subpath in a chunk pair's overlap and welds matching segment IDs across the boundary into one continuous graph; a boundary report records per-haplotype stitch success and base-level identity at each seam. On synthetic data, `make demo` yields an EQUIVALENT 5-component graph with 2/2 boundaries passing. On HPRC release 2 data (chr21:20–21 Mb, 5 haplotypes, zero-overlap chunks), every haplotype path matches the monolithic build and truvari F1 against the monolithic callset is about 0.998 ([Tier 1](docs/tiers/TIER1_CONTROLS.md), [Tier 2](docs/tiers/TIER2.md)). Variants are called from both graphs with vg deconstruct and compared with truvari; the linear-reference SV callset for the same haplotypes is made with dipcall. A pytest suite (339 tests spanning the GFA model, chunking, merging, interval mapping, pipeline orchestration and the benchmark kits) covers the pipeline, and results are exported as compact JSON for a Next.js/React/TypeScript dashboard.
+Chunk graphs are handled with an in-house GFA data model and parser that supports the full GFA1 structure (headers, segments, links, paths, and the official W-line walk format) with round-trip parsing, serialization and file I/O. Reassembly has two strategies. A namespace-safe disjoint union concatenates chunk graphs without merging shared content and serves as a diagnostic baseline. The overlap-aware stitch, the project's core methodological contribution, finds each haplotype's common subpath in a chunk pair's overlap and welds matching segment IDs across the boundary into one continuous graph; a boundary report records per-haplotype stitch success and base-level identity at each seam. On synthetic data, `make demo` yields an EQUIVALENT 5-component graph with 2/2 boundaries passing. On HPRC release 2 data (chr21:20–21 Mb, 5 haplotypes, zero-overlap chunks), every haplotype path matches the monolithic build and truvari F1 against the monolithic callset is about 0.998 ([Tier 1](docs/tiers/TIER1_CONTROLS.md), [Tier 2](docs/tiers/TIER2.md)). Variants are called from both graphs with vg deconstruct and compared with truvari; the linear-reference SV callset for the same haplotypes is made with dipcall. A pytest suite spanning the GFA model, chunking, merging, interval mapping, pipeline orchestration and the benchmark kits covers the pipeline, and results are exported as compact JSON for a Next.js/React/TypeScript dashboard.
 
 <img src="docs/pilot/methods-slide-1.png" width="800"><br>
 <img src="docs/pilot/methods-slide-2.png" width="800">
@@ -226,6 +311,7 @@ flowchart LR
     T4 --> T5["Tier 5<br/>paralog-split cuts"]
     T4 --> F["Frontier<br/>E1, E2, validation,<br/>realistic tests, E3"]
     F --> F2["Frontier<br/>E4, E2b, E6"]
+    F --> GB["Gene benchmark<br/>SMN1/SMN2, CYP2D6<br/>in development"]
     T5 --> PA["Paper draft<br/>docs/paper/"]
     F2 --> PA
 ```
@@ -246,8 +332,8 @@ flowchart LR
 | E3 | [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) | `pipeline/benchmark/frontier/select_e3.py`, `e3_offdiag.py`, `e3_paf.sh`, `e3_paf_filter.py`, `e3_labels.py`, `e3_mcproj.py`, `e3_analyse.py`, `e3c_compare.py`, `tier4/haps_e3.tsv`, `tier4/haps_e3_labels.tsv`; stages `frontier-e3-gonogo`, `tier4-e3`, `tier4-e3c` | `docs/results/frontier_runs/frontier_e3_gonogo_rep1.json`, `frontier_e3_p95k79_rep1.json`, `frontier_e3_p98k311_rep1.json`, `frontier_e3_p95k79_repspot1.json`, `frontier_e3_plant_rep1.json`, `frontier_e3c_pathwalk_*.json`; `docs/results/tier4_runs/tier4_e3_n40_*.json` |
 | E4, E2b, E2c | [FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md) (pre-registered, frozen 2026-12-13) | `pipeline/benchmark/frontier/e4.py`, `e4_analyse.py`, `e2b.py`, `e2c.sh`; stages `keep-artifacts`, `frontier-e4` | `docs/results/frontier_runs/frontier_e4_rep1.json` (result), `frontier_e4_dryrun.json` (pre-freeze dry run) |
 | E6 | [FRONTIER_E6.md](docs/frontier/FRONTIER_E6.md) (analysis plan fixed before the runs, run 2026-12-13) | `pipeline/benchmark/frontier/select_e6.py`, `e6.py`, `tier4/haps_e6.tsv`; stages `tier4-e6`, `frontier-e6-compare` | `docs/results/frontier_runs/frontier_e6.json` (result), `docs/results/tier4_runs/tier4_e6_n100_p98k311_rep1.json`, `_rep2.json` |
-| Gene benchmark (SMN1/SMN2, CYP2D6) | [FRONTIER_GENE_BENCHMARK.md](docs/frontier/FRONTIER_GENE_BENCHMARK.md) (protocol 0.1, in development, no accuracy results; the pilot ran at CYP2D6, and the SMN question is on hold because short reads cannot tell the two genes apart) | [pipeline/benchmark/frontier/gene_benchmark/](pipeline/benchmark/frontier/gene_benchmark/); runs on Kaggle or Google Cloud | [docs/results/gene_benchmark/baseline.json](docs/results/gene_benchmark/baseline.json) (baseline replay, no accuracy result) |
-| README figures | [docs/figures/README.md](docs/figures/README.md) | `scripts/make_readme_figures.py` | [docs/figures/source-data/](docs/figures/source-data/) |
+| Gene benchmark (SMN1/SMN2, CYP2D6) | [FRONTIER_GENE_BENCHMARK.md](docs/frontier/FRONTIER_GENE_BENCHMARK.md) (protocol 0.1, in development, no accuracy results; the pilot ran at CYP2D6, and the SMN question is moving to long reads because short reads cannot tell the two genes apart) | [pipeline/benchmark/frontier/gene_benchmark/](pipeline/benchmark/frontier/gene_benchmark/); runs on Kaggle or Google Cloud | [docs/results/gene_benchmark/](docs/results/gene_benchmark/) (baseline replay, counts, calibration, export checks, pilot gate; no accuracy result) |
+| README figures and table | [docs/figures/README.md](docs/figures/README.md) | `scripts/make_readme_figures.py`, `scripts/readme_glance.py` | [docs/figures/source-data/](docs/figures/source-data/) |
 | Paper figures | [docs/paper/manuscript.md](docs/paper/manuscript.md) | `scripts/make_paper_figures.py` | [docs/paper/figures/](docs/paper/figures/) |
 
 Each write-up lists the commands it was run with.
@@ -405,7 +491,7 @@ flowchart LR
 | `pipeline/benchmark/frontier/gene_benchmark/` | SMN1/SMN2 and CYP2D6 benchmark: shared names and row contracts (`schema.py`), cost ceiling (`budget.py`), eligibility and reference rules (`eligibility.py`, `anchors.py`, `reference.py`), arms, copy readout and pilot (`arms.py`, `copy_evidence.py`, `locus_pilot.sh`), specialist callers (`smn.py`, `cyp2d6.py`), scoring (`bundle.py`, `match.py`, `score.py`, `check_results.py`, `calibrate.py`) |
 | `pipeline/export/` | `build_web_dataset.py` (GFA → bounded web JSON) and web-data helpers |
 | `pipeline/haploblocks/prepare_block.py` | haploblocks.org block → PanSN FASTA, optional dedupe |
-| `scripts/` | `run_pggb.py` (canonical PGGB runner, reads config), `fetch_hprc_index.py` (official HPRC release 2 index), `download_hprc.py` (download with gzip validation), `prepare_reference.sh` (GRCh38 chr21 from DNAnexus/NCBI), `setup_demo.py` (synthetic end-to-end demo), `check_environment.sh` (tiered environment checker), `build_site_results.py`, `make_readme_figures.py`, `make_paper_figures.py` |
+| `scripts/` | `run_pggb.py` (canonical PGGB runner, reads config), `fetch_hprc_index.py` (official HPRC release 2 index), `download_hprc.py` (download with gzip validation), `prepare_reference.sh` (GRCh38 chr21 from DNAnexus/NCBI), `setup_demo.py` (synthetic end-to-end demo), `check_environment.sh` (tiered environment checker), `build_site_results.py`, `make_readme_figures.py` (README figures), `readme_glance.py` (README results table), `make_paper_figures.py` |
 | `.github/workflows/experiment.yml` | Long benchmark runs on GitHub runners (manual dispatch) |
 | `dnanexus/` | Applets `pggb_chunk` and `pggb_baseline`; `run_pipeline.sh` (master orchestrator), `run_parallel_chunks.sh`, `stage_inputs.sh`, `setup_workstation.sh` |
 | `aws/` | AWS Batch kit for haploblocks.org blocks |
@@ -413,18 +499,18 @@ flowchart LR
 | `docs/README.md` | Index of every write-up, with its question and result files |
 | `docs/tiers/` | Pilot and Tier 1-5 write-ups (`RECOMBINATION_CHUNKS.md`, `TIER1_CONTROLS.md`, `TIER2.md` … `TIER5.md`) |
 | `docs/frontier/` | Frontier write-ups, pre-registrations and advisor reviews (`FRONTIER_*.md`) |
-| `docs/results/` | Result data: `tier1_controls.json`, `tier2.json`, `tier3.json`, `tier3_path_revisits_*.tsv`, `recombination_chunks_comparison.json`, `tier4_runs/` and `frontier_runs/` (one JSON per GitHub run, committed by the workflow), `tier5/` (paralog pairs), `gene_benchmark/` (baseline replay, archive digests and 22q11.2 export audit) |
+| `docs/results/` | Result data: `tier1_controls.json`, `tier2.json`, `tier3.json`, `tier3_path_revisits_*.tsv`, `recombination_chunks_comparison.json`, `tier4_runs/` and `frontier_runs/` (one JSON per GitHub run, committed by the workflow), `tier5/` (paralog pairs), `gene_benchmark/` (baseline replay, archive digests, eligibility and variant counts, scoring calibration, export checks and the CYP2D6 pilot gate) |
 | `docs/figures/` | README figures, legends and source data (generated) |
 | `docs/paper/` | Manuscript source and generated draft, evidence ledger scripts, verified references, figures |
 | `docs/methods/` | Methods, architecture, static-results architecture, demo walkthrough, DNAnexus operations |
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 693 pytest tests |
+| `tests/` | 695 pytest tests |
 
 ## Current state
 
-`python3 -m pytest -q` reports 683 passed, 10 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2 and two need igzip). Without pysam and mappy, 563 pass and 37 skip.
+`python3 -m pytest -q` reports 685 passed, 10 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2 and two need igzip). Without pysam and mappy, 564 pass and 38 skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
@@ -435,7 +521,7 @@ flowchart LR
 | Merge (disjoint union) | ✅ | Namespace-safe concatenation, diagnostic only |
 | Overlap-aware stitch | ✅ | `overlap_aware_stitch()`; `make demo` EQUIVALENT, 5 components |
 | Synthetic demo | ✅ | `make demo` generates full vertical slice |
-| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters, E4 map and tests, E2b locus consistency, E6 edit-distance parsing, gene benchmark contracts, scoring, arms and cost ceiling; 611 tests |
+| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters, E4 map and tests, E2b locus consistency, E6 edit-distance parsing, gene benchmark contracts, scoring, arms and cost ceiling, README table and links |
 | Web explorer | ✅ Interactive | Cytoscape.js graph, sample/haplotype selector, inspector, 4 tabs, real JSON loading |
 | Web dataset export | ✅ | `pipeline/export/build_web_dataset.py`: GFA → bounded compact JSON (no sequences) |
 | Web JSON guard | ✅ | `guard_no_genomic()` blocks GFA/FASTA/VCF/BAM/CRAM; `WEB_MAX_FILE_MB` size guard |
@@ -446,10 +532,11 @@ flowchart LR
 | Stitch boundary validation | ✅ | `results/merge/boundary_report.tsv`; per-haplotype PASS/FAIL |
 | Equivalence validation | ✅ | `make demo` EQUIVALENT; 1 Mb HPRC windowed stitch EQUIVALENT; independent zero-overlap chunk builds on HPRC chr21:20-21 Mb keep every haplotype path identical to monolithic ([Tier 1](docs/tiers/TIER1_CONTROLS.md)) |
 | Variant comparison | ✅ | `vg deconstruct` + truvari; F1 ≈ 0.998 vs monolithic ([Tier 1](docs/tiers/TIER1_CONTROLS.md), [Tier 2](docs/tiers/TIER2.md)); truth-set scoring in [Tier 3](docs/tiers/TIER3.md) and [Tier 4](docs/tiers/TIER4.md) |
-| Results figures | ✅ | `scripts/make_readme_figures.py` → `docs/figures/` (Figures 1-2, legends, source data) |
+| Results figures | ✅ | `scripts/make_readme_figures.py` → `docs/figures/` (Figures 1-4, legends, source data); `scripts/readme_glance.py` → results table |
 | E3 | ✅ Done (negative) | Claim dropped; results and two deviations in [FRONTIER_E3.md](docs/frontier/FRONTIER_E3.md) |
 | E4, E2b, E2c | ✅ Done | E4 passes narrowly (AUC 0.710) but does not separate from the SD annotation; E2b finds two thirds of SD node sequence placed at two or more GRCh38 loci; E2c not run ([FRONTIER_E4.md](docs/frontier/FRONTIER_E4.md)) |
 | E6 | ✅ Done | 100 haplotypes at 17q21.31: `-x auto` halves CPU time at no F1 cost beyond noise but saves no memory; chunking cuts peak memory to 0.39; replicate builds differ by 880 (mono) and 300 (chunked) node-boundary edits per Mb, layouts by about 6,400 ([FRONTIER_E6.md](docs/frontier/FRONTIER_E6.md)) |
+| Gene benchmark | 🟡 In development | CYP2D6 pilot scored on four people; SMN moving to long reads; nothing registered ([FRONTIER_GENE_BENCHMARK.md](docs/frontier/FRONTIER_GENE_BENCHMARK.md)) |
 | Paper | 🟡 Draft, not ready | Target: one Research article for Genome Biology, bioRxiv preprint first. Draft revised and reviewed once ([manuscript.md](docs/paper/manuscript.md)). Still owed: final figures, Additional file 1, path-walk method details, archived release DOI, venue formatting, and the authors' declarations (affiliations, funding, competing interests, contributions, AI-use wording); 12 `[MISSING]` items in all ([verification-report.md](docs/paper/verification-report.md)) |
 
 ## Team

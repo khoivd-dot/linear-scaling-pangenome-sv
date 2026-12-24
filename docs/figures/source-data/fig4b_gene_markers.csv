@@ -1,0 +1,13 @@
+gene,copies,k,largest_share_of_copies_with_a_kmer_absent_from_the_other_gene
+SMN1,46,31,0.3478
+SMN1,46,51,0.3478
+SMN1,46,71,0.3478
+SMN2,25,31,0.88
+SMN2,25,51,0.88
+SMN2,25,71,0.88
+CYP2D6,40,31,1.0
+CYP2D6,40,51,1.0
+CYP2D6,40,71,1.0
+CYP2D7,43,31,1.0
+CYP2D7,43,51,1.0
+CYP2D7,43,71,1.0
