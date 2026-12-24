@@ -29,7 +29,7 @@ Not checked: assembly quality at any target region, kinship beyond the pedigree 
 
 ## Suggestions
 
-- **Duplicated regions.** The third arm on HPRC's route, the comparison with ctyper on development people, and the matching rule fixed first are in the [draft design](FRONTIER_DUPLICATED_REGIONS.md#what-the-study-would-ask). Two papers can help to choose regions that pass the screen: Lin 2026 lists 30 large ones that differ by over 1 Mb between haplotypes, and Suzuki 2026 lists 30 duplicated ones, with PGGB graphs on Zenodo (10.5281/zenodo.14160240).
+- **Duplicated regions.** The third arm on HPRC's route, the comparison with ctyper on development people, and the matching rule fixed first are in the [draft design](FRONTIER_DUPLICATED_REGIONS.md#what-the-study-would-ask). The study's regions are drawn at random from those that pass the screen, so published lists should describe the drawn regions and not choose them. Two such lists are the 30 large regions of Lin 2026, which differ by over 1 Mb between haplotypes, and the 30 duplicated ones of Suzuki 2026, with PGGB graphs on Zenodo (10.5281/zenodo.14160240).
 - **SMN with long reads.** Write down what is new against the papers in point 7 before the design is fixed.
 
 ## Sources
