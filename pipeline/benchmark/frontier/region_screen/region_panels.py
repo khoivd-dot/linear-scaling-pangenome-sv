@@ -8,6 +8,7 @@
         does this. The records of an allele have to give back the allele, or it stops.
     region_panels.py longsites GRAPH.gfa OUT.vcf CHROM START     the standard export with HPRC's limit for a site, 100 kb of
         GRCh38, in place of 10 kb of any allele (needs docker)
+    region_panels.py reference IN.fa OUT.fa          a chromosome of N with the region in its place, so that positions are GRCh38's
     region_panels.py summary RES_DIR OUT.json        totals of every step; names nobody
     region_panels.py collect OUT.json RES_DIR...     the summaries of several regions, by the name of their folder
 """
@@ -151,6 +152,14 @@ def sites(source, vcf, gfa, out):
     return n
 
 
+def reference(source, out):
+    with open(source) as fh:
+        name, seq = fh.read().split(">")[1].split("\n", 1)
+    chrom, _, span = name.split("#")[-1].partition(":")
+    with open(out, "w") as fh:
+        fh.write(f">{chrom}\n{'N' * int(span.split('-')[0])}{seq.replace(chr(10), '')}{'N' * 1000}\n")
+
+
 def summary(res_dir):
     read = lambda p: json.load(open(p))
     d = {"schema_version": "1", "steps": {}, "panels": {}}
@@ -176,7 +185,8 @@ def summary(res_dir):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for cmd, names in (("seqfile", "source out_dir"), ("sites", "source vcf gfa out"), ("longsites", "gfa out chrom start"), ("summary", "res_dir out"), ("collect", "out")):
+    for cmd, names in (("seqfile", "source out_dir"), ("sites", "source vcf gfa out"), ("longsites", "gfa out chrom start"),
+                       ("reference", "source out"), ("summary", "res_dir out"), ("collect", "out")):
         p = sub.add_parser(cmd)
         for n in names.split():
             p.add_argument(n)
@@ -189,6 +199,8 @@ def main(argv=None):
     elif a.cmd == "longsites":
         import score_vs_truth
         score_vs_truth.graph_vcf(a.gfa, a.out, a.chrom, int(a.start), None, LONG_SITES)
+    elif a.cmd == "reference":
+        reference(a.source, a.out)
     else:
         got = summary(a.res_dir) if a.cmd == "summary" else {os.path.basename(os.path.normpath(d)): summary(d) for d in a.res_dirs}
         with open(a.out, "w") as fh:

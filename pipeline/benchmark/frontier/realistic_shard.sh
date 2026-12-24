@@ -5,10 +5,12 @@
 # position), so the N shards hold every primary read once. Reads (no secondary, supplementary, duplicate or QC-fail
 # records) go through BBDuk k=31 (exact, mm=f) against $W/kmers.fa (realistic.py kmer-filter: region + flanks + panel
 # alleles, minus k-mers seen more than 10 times elsewhere in GRCh38). Progress (seconds, FASTQ bytes) every 10 minutes.
+# READS=FILE reads a copy of the file on disk instead, which gives the same reads; BBDUK_MEMORY (4g) is for larger sets of k-mers.
 # Needs samtools, bbduk.sh, pv; the NYGC GRCh38 FASTA in $W/nygc for CRAMs. Writes OUTDIR/shard_<S>_<K>.{fq.gz,json}.
 set -euo pipefail
 S=$1; N=$2; K=$3; O=$4; F=$(dirname "$(readlink -f "$0")"); mkdir -p "$O"
 read -r URL SUB < <(python3 "$F/realistic.py" reads "$S")
+URL=${READS:-$URL}
 A=(); [ "$SUB" = - ] || A=(-s "$SUB")
 REF=$W/nygc/GRCh38_full_analysis_set_plus_decoy_hla.fa; [ -s "$REF" ] && A+=(-T "$REF")   # CRAMs only
 samtools view -H "$URL" > "$O/header.sam"
@@ -31,6 +33,11 @@ local_copy() {   # some small-contig batches fail every time over HTTP on the 69
 batches() {
   set -f   # batches hold "*" (unplaced reads): no globbing
   while read -r B; do
+    if [ -n "${READS:-}" ]; then   # no network, so no copy of a batch: names, flags, positions, sequences and qualities alone
+      # shellcheck disable=SC2086
+      samtools view -@ 2 -u --input-fmt-option required_fields=0x62f -F 0xF00 "${A[@]}" "$SRC" $B | samtools fastq -F 0x900 - 2>> "$O/fastq.log" || return 1
+      continue
+    fi
     for try in 1 2 3 4 5; do
       # shellcheck disable=SC2086
       samtools view -@ 3 -b --output-fmt-option level=1 -F 0xF00 "${A[@]}" -o "$O/batch.bam" "$SRC" $B && break
@@ -42,6 +49,6 @@ batches() {
 }
 T0=$(date +%s)
 batches | pv -f -n -t -b -i 600 2> >(sed -u 's/^/progress (seconds, FASTQ bytes): /' >&2) \
-  | bbduk.sh -Xmx4g in=stdin.fq int=f outm="$O/shard_${S}_$K.fq.gz" ref="$W/kmers.fa" k=31 hdist=0 mm=f threads=2 2> "$O/bbduk.log"
+  | bbduk.sh -Xmx"${BBDUK_MEMORY:-4g}" in=stdin.fq int=f outm="$O/shard_${S}_$K.fq.gz" ref="$W/kmers.fa" k=31 hdist=0 mm=f threads=2 2> "$O/bbduk.log"
 T1=$(date +%s); tail -12 "$O/bbduk.log"; grep -c processed "$O/fastq.log"
 python3 "$F/realistic.py" shard-json "$S" "$K" "$REG" "$O/bbduk.log" "$O/shard_${S}_$K.fq.gz" $((T1 - T0)) "$O/shard_${S}_$K.json"

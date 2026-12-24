@@ -13,7 +13,7 @@ Path-walk's defaults have two known record faults, and `--exact` repairs both ([
 3. **`--exact` becomes the path-walk arm, unless the defaults are more than 0.5 points higher on average and also higher in at least two of the three regions.**
 
 - **The choice holds for all other regions**: the random ones, those with a disease gene, and 22q11.2 with new people. The version that is not chosen is not run there.
-- It rests on the F1 alone and never on the gain over another panel. Choosing the version with the larger gain over HPRC's route would favour path-walk in the main comparison.
+- It rests on the F1 against the truth alone, never on the gain over another panel. Choosing the version with the larger gain over HPRC's route would favour path-walk in the main comparison.
 - No third version and no other setting is tried on these reads. If the spelling check of the scoring rules fails, that route is repaired first, and the choice is made afterwards by the same rule.
 - 0.5 points is what the scoring rules allow two arms to differ when they are given the same haplotypes. A smaller difference could come from the spelling.
 - [Test 2](FRONTIER_REALISTIC2.md) used the defaults, and its result stands.
@@ -24,7 +24,7 @@ Path-walk's defaults have two known record faults, and `--exact` repairs both ([
 
 **People:** the ten new people of [Test 2](FRONTIER_REALISTIC2.md) ([list](../../pipeline/benchmark/tier4/haps_realistic2.tsv)), without NA12878, who has no truth in most duplicated bases. None is in the panel. Their Release 2 assemblies and reads have been used in this project before. No Release 3 person and no candidate for the main test is touched.
 
-**Reads:** each person's whole 30x file from the 1000 Genomes Project, handled as in Test 2 (`realistic_shard.sh`). A read is kept if it shares a 31-base word with a region or a panel allele, unless that word occurs more than ten times elsewhere in GRCh38. Two things differ from Test 2:
+**Reads:** each person's whole 30x file from the 1000 Genomes Project, handled as in Test 2 (`realistic_shard.sh`), but copied to the disk first. A read is kept if it shares a 31-base word with a region or a panel allele, unless that word occurs more than ten times elsewhere in GRCh38. Two things differ from Test 2:
 
 - **All regions of the study are read out in one pass.** For the 34 regions that have no panel yet, the words of GRCh38's window are used. Then each region gets its own reads, by its own words. So the pass costs what it will cost in the main test, except for the panel alleles of those regions. Reads of the 34 regions are counted and deleted. Nothing is genotyped there.
 - **A region's reads do not depend on which other regions run with it.** The words are chosen for each region alone, and "elsewhere" means everything outside its own window.
@@ -52,3 +52,9 @@ Seconds, processor seconds and the most memory of every step, on a machine that 
 | Word lists and indexes of a region | regions |
 
 Only totals are published, as in Test 2. Genotypes, sequences and results of single people stay in private storage.
+
+## Running it
+
+[`region_genotypes.sh`](../../pipeline/benchmark/frontier/region_screen/region_genotypes.sh) prepares the words and indexes once and then takes one person after the other, up to PanGenie's genotypes and Test 2's score. The scoring program takes it from there. `region_genotypes.py summary` gives the totals, and `choose` applies the rule above.
+
+Both programs were tested on invented sequence: a region of 220 kb with a duplication, two people and reads with errors. Two things were checked there because they save time in the main test. Sharing out the reads of all regions in one pass gives a region exactly the reads that its own words would have picked. And PanGenie gives the same genotypes from those as from the reads of all regions together.
