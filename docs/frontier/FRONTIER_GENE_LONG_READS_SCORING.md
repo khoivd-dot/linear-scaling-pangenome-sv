@@ -2,7 +2,9 @@
 
 Status: **draft, written on 24 December 2026 before any long read was opened.** Khoa chose that day to keep the SMN question and move it to long reads, because [short reads cannot tell SMN1 from SMN2](FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read). The cutoffs are Claude's proposals. B07 writes how the arms work, B02 which reads exist. No paid run on long reads starts before Khoa has approved the design and its cost.
 
-**The answer to the size question first.** Khoa kept SMN because 50 to 59 families could show a gain of 4 to 5 points. **That no longer holds if only people with independent long reads can take part.** B02's first count of ID lists gives at most 24 such people, or fewer if some are in both lists. They could show a gain of about 5 to 6 points at best, and only if long reads can place every change.
+**The answer to the size question first.** Khoa kept SMN because 50 to 59 families could show a gain of 4 to 5 points. With long reads that were not used to build the reference, 31 to 36 people are possible. By a normal approximation they could show 4.4 to 5.1 points if long reads can place every change, so the basis just holds. It fails if many changes cannot be placed.
+
+*Corrected on 24 December 2026.* The first version said at most 24 people and concluded that the basis no longer holds. B02 then found that HPRC has sequenced most of its people again with newer nanopore reads (R10.4.1), which its Release 2 assemblies do not contain.
 
 ## The question
 
@@ -48,27 +50,34 @@ Two things follow, whatever B07 finds:
 
 **Single bases and small insertions or deletions** are always shown separately. Both count in the main result. If no readout rule passes the error limit with both, but one passes with single bases alone, the main result is limited to single bases. That is decided on the thresholds people only, before a test person is read, and is written in the result. Of the 121 changes in the thresholds people's reference, 110 are single bases.
 
-**The reads must not have built the reference.** The assemblies come from HPRC's own long reads. An arm that reads those same molecules is tested on the data behind the answer, and an error in them would count as a correct call. HPRC reads may therefore be used to test the software and to measure cost. They may not choose a threshold, pass a check or support a result.
+**The reads must not have built the reference.** An arm that reads the molecules an assembly was made from is tested on the data behind the answer, and an error in them would count as a correct call. Reads that went into the HPRC Release 2 assemblies may therefore be used to test the software and to measure cost. They may not choose a threshold, pass a check or support a result. HPRC's newer R10.4.1 reads are other molecules of the same people and can be used, if B02 confirms it for each person.
+
+**Corrected reads need care.** Read correction compares a read with similar reads. At SMN these can come from the other gene, so correction could change the bases that name the gene. The arms use uncorrected reads, unless B07 has first measured that correction does no harm there.
 
 ## What a study could show
 
 The table gives the smallest gain that a study shows with 90% power, in points of all changes a person has. It uses the number of changes in 38 development people, a margin of 1 point, and the share of changes on which the arms disagree at 22q11.2 (12%).
 
-| People | All changes | Without changes that only match the other gene |
-|---|---|---|
-| 13 | 6.6 | 7.2 |
-| 16 | 6.1 | 6.7 |
-| 20 | 5.6 | 6.1 |
-| 24 | 5.2 | 5.6 |
-| 59 | 3.7 | 4.0 |
+| People | Who they are | All changes | Without changes that only match the other gene |
+|---|---|---|---|
+| 31 | R10.4.1 reads, both haplotypes anchored at 100 kb | 4.7 | 5.1 |
+| 33 | the same at 20 kb | 4.6 | 5.0 |
+| 36 | the same at 5 kb | 4.4 | 4.8 |
+| 39 | with the 1000 Genomes ONT consortium, 20 kb | 4.3 | 4.7 |
+| 42 | the same at 5 kb | 4.2 | 4.5 |
+| 45 | with the Vienna set as well, 20 kb | 4.1 | 4.4 |
+| 49 | the same at 5 kb | 3.9 | 4.3 |
+| 59 | every SMN candidate at 5 kb, for comparison | 3.7 | 4.0 |
 
-A gain of 5 points needs 27 or 33 people, a gain of 4 points 47 or 59. This is a normal approximation. At 59 people it agrees with the [simulation](FRONTIER_GENE_SCORING.md#third-result-smn-counts-2026-12-23), which gave 4 and 5 in whole points. For fewer than about 30 people it is somewhat optimistic. The simulation has to be run for the real number of people before anything is registered.
+**The main case is the R10.4.1 group alone, 31 to 36 people.** The other sets have very different depth and read length. Mixing them needs a rule of its own, and it lowers the number by half a point at most.
+
+A gain of 5 points needs 27 or 33 people, a gain of 4 points 47 or 59. This is a normal approximation. At 59 people it agrees with the [simulation](FRONTIER_GENE_SCORING.md#third-result-smn-counts-2026-12-23), which gave 4 and 5 in whole points. For 31 to 36 people a small-sample correction adds 0.1 points. All these people still have to be confirmed as eligible, and nobody is so far. The simulation has to be run for the real number of people before anything is registered.
 
 Three things can move these numbers:
 
-- **Not every change can be placed.** If reads can place half of them, all of the gain has to come from that half. With 24 people the arms would then have to differ by about 8 points among the changes that can be placed.
+- **Not every change can be placed.** If reads can place half of them, all of the gain has to come from that half. With 33 people the arms would then have to differ by 7.0 to 7.6 points among the changes that can be placed.
 - **The arms may disagree less than at 22q11.2.** Fewer people are then needed for the same gain, but the gain gets smaller too, because it can never exceed the share on which they disagree. At CYP2D6 with short reads B+ and A+ differed on one variant in 185. A true difference that small cannot be shown with any number of people available here, whatever the reads.
-- **More people.** Independent reads for HPRC people, or other people with an assembly and a second read set, would help more than any change to the method.
+- **Fewer people than possible.** Everyone who drops out during the checks raises the smallest gain.
 
 If the largest possible gain from B07's count is below the smallest gain for the people B02 finds, the comparison can be described but not claimed. I would then advise against paying for it as a test of path-walk.
 
@@ -112,7 +121,7 @@ Four people cannot show a gain. "Go on" means that the comparison works, and it 
 
 ## Still open
 
-- The number of people with independent reads, and the length and depth of these reads (B02).
+- Which people are eligible, and the length and depth of their reads (B02).
 - What single molecules can place, how often short ones get the wrong name, and where the arms differ (B07).
 - One run of the family simulation with the real number of people and the disagreement that B07 finds.
 - Whether the assembly remains a fair reference (B02), and Khoa's choice of the main comparison.
