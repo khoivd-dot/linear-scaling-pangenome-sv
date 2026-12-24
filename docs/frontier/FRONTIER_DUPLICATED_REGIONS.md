@@ -23,7 +23,7 @@ Code: [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/).
 
 ## What the study asks
 
-**Which method genotypes duplicated regions best from ordinary 30x short reads, and does a panel written by path-walk beat the standard export?** The answer is useful whichever method wins. These parts are a design in progress. Khoa approves it with its cost before the main run. How it is scored, and why nine random regions are too few, is in [FRONTIER_DUPLICATED_REGIONS_SCORING.md](FRONTIER_DUPLICATED_REGIONS_SCORING.md).
+**Which method genotypes duplicated regions best from ordinary 30x short reads, and is a panel written by path-walk as good as the one that HPRC's route gives?** The second part first asked if path-walk beats the standard export. It [changed](FRONTIER_DUPLICATED_REGIONS_SCORING.md#why-the-main-comparison-changed) on 24 December 2026, before any read was opened, because HPRC's route turned out to be the stronger opponent. The gain over the standard export is still tested, as the second step. The answer is useful whichever method wins. These parts are a design in progress. Khoa approves it with its cost before the main run. How it is scored, and why nine random regions are too few, is in [FRONTIER_DUPLICATED_REGIONS_SCORING.md](FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 
 | Part | Plan |
 |---|---|
