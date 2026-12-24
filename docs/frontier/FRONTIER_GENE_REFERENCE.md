@@ -239,6 +239,14 @@ Nobody reached 100. Counting every difference, including those in repeats and un
 
 Of the 184 copies on 103 anchored haplotypes, 113 were named SMN1, 70 SMN2 and one stayed unnamed. The place on the chromosome pointed to the other gene for 35 copies, and the exon 7 base did for 8. Three SMN2 copies have the same 6,310-base deletion, which removes the exon 7 base.
 
+#### Which short words tell SMN1 from SMN2
+
+[`gene_markers.py`](../../pipeline/benchmark/frontier/gene_benchmark/gene_markers.py) rebuilds the 183 named copies from GRCh38 and their saved differences. It then looks for words of 31, 51 and 71 bases that are in at least 90% of one gene's copies and in none of the other's, which is the test of the graph arms. The counts are in [`smn_gene_markers.json`](../results/gene_benchmark/smn_gene_markers.json).
+
+No word passes for either gene at any length. The best word that no SMN1 copy has is in 60 of 70 SMN2 copies (86%). The best word that no SMN2 copy has is in 19 of 113 SMN1 copies (17%). At a limit of 80%, SMN2 has 9 marking sites with 31 bases, all between 25,399 and 27,120 bases into the gene, and SMN1 has none. Even when up to 20% of the other gene's copies may have the word, no site lies in the first 22 kb of either gene. With words of these lengths, a short read that carries a variant there cannot show which gene it is on.
+
+The names come from the 10 kb after the gene, not from the gene itself. The people overlap with the panel of the graph arms, which use the same naming rule, so this is not an independent sample. A stretch that could not be read counts as GRCh38, which can only make the genes look more different than they are.
+
 ### CYP2D6
 
 Run the same day at commit f2dd227 ([`cyp2d6_variant_count.json`](../results/gene_benchmark/cyp2d6_variant_count.json)). 74 of the 78 people had both haplotypes anchored at 20 kb, against 38 for SMN.

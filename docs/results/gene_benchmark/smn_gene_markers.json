@@ -1,0 +1,262 @@
+{
+ "people": 65,
+ "copies": {
+  "SMN2": 70,
+  "SMN1": 113
+ },
+ "gene_bases": {
+  "SMN1": 27929,
+  "SMN2": 27927
+ },
+ "words": {
+  "31": {
+   "SMN1": {
+    "best_share_with_none_in_other": 0.168,
+    "in_90%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_20%_of_other": {
+     "words": 309,
+     "sites": 14,
+     "first_and_last_site": [
+      25105,
+      27587
+     ]
+    },
+    "in_80%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_20%_of_other": {
+     "words": 420,
+     "sites": 15,
+     "first_and_last_site": [
+      24962,
+      27587
+     ]
+    }
+   },
+   "SMN2": {
+    "best_share_with_none_in_other": 0.857,
+    "in_90%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_20%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_0%_of_other": {
+     "words": 275,
+     "sites": 9,
+     "first_and_last_site": [
+      25399,
+      27120
+     ]
+    },
+    "in_80%_and_at_most_5%_of_other": {
+     "words": 275,
+     "sites": 9,
+     "first_and_last_site": [
+      25399,
+      27120
+     ]
+    },
+    "in_80%_and_at_most_20%_of_other": {
+     "words": 372,
+     "sites": 14,
+     "first_and_last_site": [
+      23201,
+      27120
+     ]
+    }
+   }
+  },
+  "51": {
+   "SMN1": {
+    "best_share_with_none_in_other": 0.168,
+    "in_90%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_20%_of_other": {
+     "words": 485,
+     "sites": 11,
+     "first_and_last_site": [
+      25105,
+      27587
+     ]
+    },
+    "in_80%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_20%_of_other": {
+     "words": 685,
+     "sites": 13,
+     "first_and_last_site": [
+      24943,
+      27587
+     ]
+    }
+   },
+   "SMN2": {
+    "best_share_with_none_in_other": 0.857,
+    "in_90%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_20%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_0%_of_other": {
+     "words": 453,
+     "sites": 8,
+     "first_and_last_site": [
+      25399,
+      27120
+     ]
+    },
+    "in_80%_and_at_most_5%_of_other": {
+     "words": 453,
+     "sites": 8,
+     "first_and_last_site": [
+      25399,
+      27120
+     ]
+    },
+    "in_80%_and_at_most_20%_of_other": {
+     "words": 617,
+     "sites": 12,
+     "first_and_last_site": [
+      23201,
+      27120
+     ]
+    }
+   }
+  },
+  "71": {
+   "SMN1": {
+    "best_share_with_none_in_other": 0.168,
+    "in_90%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_20%_of_other": {
+     "words": 592,
+     "sites": 10,
+     "first_and_last_site": [
+      25105,
+      27587
+     ]
+    },
+    "in_80%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_20%_of_other": {
+     "words": 889,
+     "sites": 11,
+     "first_and_last_site": [
+      24923,
+      27587
+     ]
+    }
+   },
+   "SMN2": {
+    "best_share_with_none_in_other": 0.857,
+    "in_90%_and_at_most_0%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_5%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_90%_and_at_most_20%_of_other": {
+     "words": 0,
+     "sites": 0,
+     "first_and_last_site": null
+    },
+    "in_80%_and_at_most_0%_of_other": {
+     "words": 597,
+     "sites": 7,
+     "first_and_last_site": [
+      25399,
+      27120
+     ]
+    },
+    "in_80%_and_at_most_5%_of_other": {
+     "words": 597,
+     "sites": 7,
+     "first_and_last_site": [
+      25399,
+      27120
+     ]
+    },
+    "in_80%_and_at_most_20%_of_other": {
+     "words": 830,
+     "sites": 11,
+     "first_and_last_site": [
+      23201,
+      27120
+     ]
+    }
+   }
+  }
+ }
+}
