@@ -1,6 +1,6 @@
 # Parallel Pangenome Graph Construction (Linear Scaling SV)
 
-[![Tests](https://img.shields.io/badge/tests-764%20passed%2C%2012%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-771%20passed%2C%2012%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://collaborativebioinformatics.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -104,10 +104,11 @@ The pilot's August charts (single-point speed and accuracy, modelled scaling) ar
 
 ## Recent changes
 
-Covers every pull request merged up to #112 (2026-12-24, 10:31 UTC).
+Covers every pull request merged up to #114 (2026-12-24, 11:53 UTC).
 
 | Date | What changed | Pull requests |
 |---|---|---|
+| 24 Dec | Locityper, another tool to compare on duplicated regions, can be run with this project's own panel at the genes there. Tested on invented sequence only; no result yet | [#114](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/114) |
 | 24 Dec | SMN with long reads: the steps ran on one development person. Reading all 33 candidates would take about 16 hours and $6 on one machine. Eight more development people come next | [#103](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/103), [#111](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/111) |
 | 24 Dec | ctyper, one of the other tools to compare on duplicated regions, costs about $0.11 per person. How good it is has not been tested | [#112](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/112) |
 | 24 Dec | The study of duplicated regions now asks first if path-walk is no worse than HPRC's route, and only then if it beats the standard export. Changed before any read was opened | [#104](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/104), [#105](https://github.com/khoivd-dot/linear-scaling-pangenome-sv/pull/105) |
@@ -279,7 +280,7 @@ cd linear-scaling-pangenome-sv
 pip install pyyaml pytest
 make check           # Verify your environment
 make demo            # Generate synthetic data, build GFAs, stitch, export web JSON
-make test            # Run the 776 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
+make test            # Run the 783 tests (pysam, mappy, samtools and minimap2 enable the optional ones)
 make web             # Start Next.js dev server at http://localhost:3000
 ```
 
@@ -532,7 +533,7 @@ flowchart LR
 | `pipeline/benchmark/tier2/` … `tier5/` | Per-tier kits: scaling and hard regions (tier2); truth set, scoring, SD groups, 10 Mb and replicates (tier3); chr21 arm and HG002/GIAB kit with manifests, projection, fan-out build and scoring (tier4); paralog-split cuts (tier5) |
 | `pipeline/benchmark/frontier/` | Path-walk caller, planted variants, held-out and realistic PanGenie tests, E3 filters and analysis, E4 map and analysis, E2b locus consistency, E2c partition script |
 | `pipeline/benchmark/frontier/gene_benchmark/` | SMN1/SMN2 and CYP2D6 benchmark: shared names and row contracts (`schema.py`), cost ceiling (`budget.py`), eligibility and reference rules (`eligibility.py`, `anchors.py`, `reference.py`, `release3_people.py`), arms, copy readout and pilot (`arms.py`, `copy_evidence.py`, `locus_pilot.sh`), the long-read count at SMN (`molecule_reach.py`) and SMN from long reads alone (`smn_long_reads.py`), specialist callers (`smn.py`, `cyp2d6.py`), scoring (`bundle.py`, `match.py`, `score.py`, `check_results.py`, `calibrate.py`) |
-| `pipeline/benchmark/frontier/region_screen/`, `region_score.py`, `region_calls.py`, `region_genes.py` | Study of duplicated regions with short reads: the reference-only screen (`region_screen.py`, `unique_words.c`), the check on the panel people's assemblies (`region_people.py`), the four panels (`region_panels.sh`, `region_panels.py`), genotyping of the development people and the cost forecast (`region_genotypes.sh`, `region_genotypes.py`), genotypes turned back into sequence and scored (`region_calls.py`), the table by gene (`region_genes.py`), scoring and study size (`region_score.py`) |
+| `pipeline/benchmark/frontier/region_screen/`, `region_score.py`, `region_calls.py`, `region_genes.py` | Study of duplicated regions with short reads: the reference-only screen (`region_screen.py`, `unique_words.c`), the check on the panel people's assemblies (`region_people.py`), the four panels (`region_panels.sh`, `region_panels.py`), genotyping of the development people and the cost forecast (`region_genotypes.sh`, `region_genotypes.py`), Locityper with this project's panel (`region_locityper.sh`, `region_locityper.py`), genotypes turned back into sequence and scored (`region_calls.py`), the table by gene (`region_genes.py`), scoring and study size (`region_score.py`) |
 | `pipeline/export/` | `build_web_dataset.py` (GFA → bounded web JSON) and web-data helpers |
 | `pipeline/haploblocks/prepare_block.py` | haploblocks.org block → PanSN FASTA, optional dedupe |
 | `scripts/` | `run_pggb.py` (canonical PGGB runner, reads config), `fetch_hprc_index.py` (official HPRC release 2 index), `download_hprc.py` (download with gzip validation), `prepare_reference.sh` (GRCh38 chr21 from DNAnexus/NCBI), `setup_demo.py` (synthetic end-to-end demo), `check_environment.sh` (tiered environment checker), `build_site_results.py`, `make_readme_figures.py` (README figures), `readme_glance.py` (README results table), `make_paper_figures.py` |
@@ -550,11 +551,11 @@ flowchart LR
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 776 pytest tests |
+| `tests/` | 783 pytest tests |
 
 ## Current state
 
-`python3 -m pytest -q` reports 764 passed, 12 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, one needs both, two need igzip and one needs rtg). Without pysam and mappy, 633 pass and 43 skip.
+`python3 -m pytest -q` reports 771 passed, 12 skipped (2026-12-24, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, one needs both, two need igzip and one needs rtg). Without pysam and mappy, 640 pass and 43 skip.
 
 | Component | Status | Notes |
 |-----------|--------|-------|
@@ -565,7 +566,7 @@ flowchart LR
 | Merge (disjoint union) | ✅ | Namespace-safe concatenation, diagnostic only |
 | Overlap-aware stitch | ✅ | `overlap_aware_stitch()`; `make demo` EQUIVALENT, 5 components |
 | Synthetic demo | ✅ | `make demo` generates full vertical slice |
-| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters, E4 map and tests, E2b locus consistency, E6 edit-distance parsing, gene benchmark contracts, scoring, arms, long-read reach and cost ceiling, SMN from long reads, region screen, panels, genotypes, gene table and scoring, README table and links |
+| Tests | ✅ | GFA, chunking, merge (`tests/test_merge.py`), PGGB config, web dataset export, interval mapping, W-line, provenance, graph stats, hotspot chunks, cut projection, touching-chunk stitch, haploblocks, Tier 4 manifests and projection, site results, path-walk calling, planted variants, held-out and realistic tests, E3 filters, E4 map and tests, E2b locus consistency, E6 edit-distance parsing, gene benchmark contracts, scoring, arms, long-read reach and cost ceiling, SMN from long reads, region screen, panels, genotypes, Locityper, gene table and scoring, README table and links |
 | Web explorer | ✅ Interactive | Cytoscape.js graph, sample/haplotype selector, inspector, 4 tabs, real JSON loading |
 | Web dataset export | ✅ | `pipeline/export/build_web_dataset.py`: GFA → bounded compact JSON (no sequences) |
 | Web JSON guard | ✅ | `guard_no_genomic()` blocks GFA/FASTA/VCF/BAM/CRAM; `WEB_MAX_FILE_MB` size guard |
