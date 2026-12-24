@@ -21,22 +21,27 @@ The 20% is a choice, made before any share was counted. Two copies that differ e
 
 Code: [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/).
 
-## What the study would ask
+## What the study asks
 
-Does a panel written by path-walk genotype duplicated regions better than the standard export, from ordinary 30x short reads? The parts below are a sketch. They become a design with a cost after the checks below on development people.
+**Which method genotypes duplicated regions best from ordinary 30x short reads, and does a panel written by path-walk beat the standard export?** The answer is useful whichever method wins. Khoa asked on 24 December to push the project for the most impact, and the goal thread proposed to compare tools and to choose regions with disease genes. Both are taken up here. These parts are a design in progress. Khoa approves it with its cost before the main run.
 
-| Part | Sketch |
+| Part | Plan |
 |---|---|
-| Regions | 22q11.2 again as a repeat with new people, and several new regions as the main test |
-| People | Up to 145 people of HPRC Release 3 who are not in Release 2, with two assembled haplotypes and 1000 Genomes 30x reads. The number that is usable is not known yet |
+| Regions | 3 for development, 9 drawn at random and 6 drawn among those with a disease gene ([lists](#the-draw)). 22q11.2 again as a repeat with new people |
+| People | About 50 of the up to 145 people of HPRC Release 3 who are not in Release 2, with two assembled haplotypes and 1000 Genomes 30x reads. The number that is usable is not known yet |
 | Panel | Release 2 people only. Release 3 assemblies stay out of every panel and unopened at the target regions until the rules are fixed |
-| Size | With Test 2's spread between people (SD 3.7 points), 50 people can show a gain of 1.7 points in one region, or 2.8 by a cautious reading of that spread. The spread between regions is unknown, and it will limit the study more than the number of people |
+| Panel arms, all read by PanGenie | Standard export; the same without the 10 kb limit; path-walk; HPRC's published route (Minigraph-Cactus, no vcfwave) with the same people |
+| Other tools | ctyper, Locityper, Parascopy and SDrecall, as far as their licence allows, their databases do not hold the test people, and they run within the budget. Each one that is left out is named with the reason |
+| Report | F1 per region, and for each gene: right copy, wrong copy, missed, cannot tell |
+| Size | With Test 2's spread between people (SD 3.7 points), 50 people can show a gain of 1.7 points in one region, or 2.8 by a cautious reading of that spread. The spread between regions is unknown, and it will limit the study more than the number of people. That is why the money goes into more regions and tools before more people |
 
-**Three weak points to settle on development people first:**
+**Cost, a first guess.** Reading a person's 30x file took 8 shards of 4 to 18 minutes on 4 processors in Test 2, so 2 to 10 processor hours per person for all regions together. That is about $0.10 to $0.50 per person at $0.05 per processor hour, or $5 to $25 for 50 people. A graph of 2.9 Mb took 6.1 processor hours, and these regions are mostly a tenth of that. The other tools have not been measured. The estimate is made after the development people have run.
 
-- **The standard panel may be weaker than it has to be.** Ours is PGGB, `vcfbub -a 10000` and vcfwave. HPRC's published PanGenie route starts from a Minigraph-Cactus graph and does not use vcfwave ([genotyping-pipelines](https://github.com/eblerjana/genotyping-pipelines)). A third arm should follow that route with the same people, or a win could be a win over a weak baseline. The 10 kb limit has already misled us once, [at SMN](FRONTIER_GENE_ARMS.md).
-- **Another tool may do better than either panel.** ctyper ([Nature Genetics 2025](https://doi.org/10.1038/s41588-025-02346-4)), Locityper and Parascopy read copy-number-variable genes from short reads. If one of them is clearly ahead, the choice of export matters less.
-- **One variant can be split over many alleles.** How split alleles are matched has to be fixed before any result is seen, and results are to be reported by type and size.
+**To settle on development people first:**
+
+- **The standard panel may be weaker than it has to be.** Ours is PGGB, `vcfbub -a 10000` and vcfwave. HPRC's published PanGenie route starts from a Minigraph-Cactus graph and does not use vcfwave ([genotyping-pipelines](https://github.com/eblerjana/genotyping-pipelines)). Without that arm a win could be a win over a weak baseline. The 10 kb limit has already misled us once, [at SMN](FRONTIER_GENE_ARMS.md).
+- **Another tool may do better than every panel.** ctyper ([Nature Genetics 2025](https://doi.org/10.1038/s41588-025-02346-4)) reads copy-number-variable genes from short reads. If it is clearly ahead, the choice of export matters less.
+- **One variant can be split over many alleles.** How split alleles are matched has to be fixed before any result is seen, and results are reported by type and size.
 
 HPRC's terms for using Release 3 have to be read before anything is published. The page cannot be opened from the project's machines.
 
@@ -78,5 +83,20 @@ A result for duplicated regions in general needs regions that nobody picked beca
 | 60% or more | chr1:202368480-202646058 | 277 kb | 80% | *PPP1R12B* |
 
 The draw was written after the shares were known and before any graph, assembly or read of these regions was looked at.
+
+### A second set: regions with a disease gene
+
+A random draw speaks for duplicated regions in general, but many of them hold no gene that matters to a patient. A second, separate set therefore holds only regions with a gene that ClinVar's gene table names as the cause of a disease, leaving out traits, blood groups and risk factors ([table of 24 December 2026](https://ftp.ncbi.nlm.nih.gov/pub/clinvar/gene_condition_source_id)). The gene itself has to be readable at 20% or more. The order again comes from seed 42, and the first two of each group that are not in the first set are taken. The two sets are reported apart.
+
+| Group | Region (GRCh38) | Length | Readable | Disease genes and their readable share |
+|---|---|---|---|---|
+| 20 to 40% | chr16:70811384-71168670 | 357 kb | 29% | *HYDIN* (29%) |
+| 20 to 40% | chr2:111252926-111615296 | 362 kb | 31% | *ANAPC1* (40%) |
+| 40 to 60% | chr1:1464080-1752193 | 288 kb | 56% | *ATAD3A* (68%) |
+| 40 to 60% | chr1:161442834-161677104 | 234 kb | 40% | *FCGR2A* (62%), *FCGR2B* (33%), *FCGR3A* (62%) |
+| 60% or more | chr4:8941476-9800170 | 858 kb | 61% | *DRD5* (93%) |
+| 60% or more | chr3:93808617-93932902 | 124 kb | 86% | *PROS1* (89%) |
+
+Four regions of the first set hold disease genes as well (*STRC*, *DDX11*, *CA5A*, *IGLL1*). For comparison, some genes outside both sets: *PMS2* 50%, *HBA1* 25%, *HBA2* 33%, *CYP21A2* 42%, *NCF1* 18%, *C4A* 3%. The *HBA* and *CYP21A2* copies are too short for the region rule and are measured on the list of all duplications, like *CYP2D6*. *PMS2* is therefore 50% here and 49% in the table of regions.
 
 **Next check, on the graph panel's own people (Release 2 assemblies):** both haplotypes cross the region without a gap in enough people to build a graph, and the readable share stays at 20% or more when the words are counted over their assembled copies.

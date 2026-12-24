@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
 """Rank GRCh38's duplicated regions by how much of them short reads could tell apart.
 
-    region_screen.py segdups_gt10kb.bed.gz segdups.bed.gz covered.bed genes.gtf.gz out.json
+    region_screen.py segdups_gt10kb.bed.gz segdups.bed.gz covered.bed genes.gtf.gz out.json [gene_condition_source_id]
 
 covered.bed comes from unique_words.c, run on both lists merged. The rule and its limits: docs/frontier/FRONTIER_DUPLICATED_REGIONS.md.
+The last file is ClinVar's table of genes and diseases; with it a second draw covers regions with a disease gene.
 Uses the public reference only, no person's data.
 """
+import csv
 import gzip
 import json
 import random
@@ -20,6 +22,7 @@ CUTOFF = 0.20              # share of duplicated bases under a word that occurs 
 LONGEST_DRAWN = 1_500_000  # longest region that the study draws
 GROUPS = {"20 to 40%": (0.20, 0.40), "40 to 60%": (0.40, 0.60), "60% or more": (0.60, 1.01)}
 USED = [("chr22", 18_600_000, 21_500_000), ("chr17", 45_400_000, 46_600_000)]   # regions the project has tuned on or scored
+NO_DISEASE = re.compile("susceptib|blood group|quantitat|metabolism|response|risk|resistance|predisposition|addiction", re.I)
 AUTOSOMES = {f"chr{i}" for i in range(1, 23)}
 # places where the answer is known: short reads worked at the first two and not at the SMN genes
 # (CYP2D6 lies in copies under 10 kb, so it is measured on GIAB's list of all segmental duplications)
@@ -135,8 +138,16 @@ def screen(dup, short, covered, genes):
             "regions": regions, "dropped": dropped}
 
 
-def draw(regions):
-    """The order in which regions are tried, per group. One seed, the project's usual 42, and no other was tried."""
+def disease_genes(path):
+    """Genes that ClinVar's table names as the cause of a disease, without traits, blood groups and mere risk factors."""
+    with open(path, newline="") as f:
+        return {r["AssociatedGenes"] for r in csv.DictReader(f, delimiter="\t") if r["AssociatedGenes"] and not NO_DISEASE.search(r["DiseaseName"])}
+
+
+def draw(regions, wanted=None):
+    """The order in which regions are tried, per group. One seed, the project's usual 42, and no other was tried.
+
+    wanted: only regions where one of these genes is itself readable."""
     out = {}
     for name, (low, high) in GROUPS.items():
         names = []
@@ -144,7 +155,7 @@ def draw(regions):
             c, span = r["region"].split(":")
             a, b = map(int, span.split("-"))
             used = any(c == d and a <= y and b > x for d, x, y in USED)
-            if low <= r["share"] < high and r["length"] <= LONGEST_DRAWN and r["genes"] and not used:
+            if low <= r["share"] < high and r["length"] <= LONGEST_DRAWN and not used and any(wanted is None or (g in wanted and s >= CUTOFF) for g, s in r["genes"]):
                 names.append(r["region"])
         names.sort()
         random.Random(42).shuffle(names)
@@ -156,6 +167,10 @@ def main():
     dup, short, covered = map(read_bed, sys.argv[1:4])
     out = screen(dup, short, covered, read_genes(sys.argv[4]))
     out["draw"] = draw(out["regions"])
+    if len(sys.argv) > 6:
+        wanted = disease_genes(sys.argv[6])
+        out["draw_disease"] = draw(out["regions"], wanted)
+        out["disease_genes"] = sorted({g for r in out["regions"] for g, _ in r["genes"]} & wanted)
     with open(sys.argv[5], "w") as f:
         json.dump(out, f, indent=1)
     print("controls", json.dumps(out["controls"]), "ok" if out["controls_ok"] else "NOT as expected")
