@@ -10,6 +10,9 @@
         The rule of docs/frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md: --exact becomes the path-walk arm, unless the defaults
         are more than MARGIN points better on average and better in at least MOST regions. The tables are those of region_calls.py score, one
         for each region.
+    region_genotypes.py forecast OUT.json SUMMARY.json PANELS.json REGIONS.json
+        What the main test needs: SUMMARY from `summary`, PANELS and REGIONS are docs/results/region_panels_development.json and
+        region_people.json. An estimate: what a region costs is taken to grow with its length.
 """
 import argparse
 import csv
@@ -28,6 +31,9 @@ from region_score import MIN_TRUTH, f1  # noqa: E402
 ARMS = ("standard", "standard_keep", "pathwalk", "pathwalk_exact", "mc")
 DEFAULT, EXACT = "pathwalk", "pathwalk_exact"
 REGIONS, MARGIN, MOST = 3, 0.5, 2
+# for the forecast: processors of the two development machines, dollars for a processor-hour with its disk, and the hours that the
+# machine of the crossing check held for one person's two assemblies (4 processors, 43 minutes, 20 people)
+MACHINE, PANEL_MACHINE, DOLLARS, CROSSING = 8, 4, 0.07, 4 * 43 / 60 / 20
 
 
 def candidates(work):
@@ -139,22 +145,54 @@ def choose(*tables):
             "f1": {r: {a: round(v, 2) for a, v in x.items()} for r, x in mean.items()}, "people": people}
 
 
+def forecast(got, panels, people, sizes=(25, 50)):
+    """Processor-hours that machines have to be held for, busy or not, and dollars; busy hours beside them."""
+    used = {r for v in people["use"].values() for r in v if r}
+    length = {}
+    for r in used:
+        a, b = map(int, people["regions"][r]["window"].split(":")[1].split("-"))
+        length[r.replace(":", "_")] = (b - a) / 1e6
+    dev = set(panels)
+    dev_mb, rest_mb = (sum(length[r] for r in length if (r in dev) == want) for want in (True, False))
+    fewer = (len(ARMS) - 1) / len(ARMS)   # one version of path-walk less
+    take = lambda steps, held, busy: (sum(x[held] for x in steps), sum(x[busy] for x in steps))  # noqa: E731
+    per_mb = lambda kind, k=1: [k * x / dev_mb for x in take([got["cost"][kind][r] for r in dev], "seconds", "processor_seconds")]  # noqa: E731
+    parts = {}   # {part: (held, busy) in processor-hours}
+    person = take([got["cost"][k][""] for k in ("fetch", "extract", "share")], "seconds", "processor_seconds")
+    parts["person"] = person[0] * MACHINE / 3600 + CROSSING, person[1] / 3600 + CROSSING
+    for name, kinds in (("person_and_regions", (("genotype", fewer), ("truth", 1), ("score", 1))), ("regions", (("index", fewer),))):
+        x = [per_mb(k, f) for k, f in kinds]
+        parts[name] = sum(v[0] for v in x) * rest_mb * MACHINE / 3600, sum(v[1] for v in x) * rest_mb / 3600
+    built = take([x for r in dev for x in panels[r]["steps"].values()], "seconds", "cpu_seconds")
+    parts["regions"] = parts["regions"][0] + built[0] / dev_mb * rest_mb * PANEL_MACHINE / 3600, parts["regions"][1] + built[1] / dev_mb * rest_mb / 3600
+    out = {"regions": len(length) - len(dev), "megabases": round(rest_mb, 1), "processor_hours": {
+        k: {"held": round(h, 2), "busy": round(b, 2)} for k, (h, b) in parts.items()}, "people": {}}
+    for n in sizes:
+        held, busy = (n * (parts["person"][i] + parts["person_and_regions"][i]) + parts["regions"][i] for i in (0, 1))
+        out["people"][str(n)] = {"held": round(held), "busy": round(busy), "dollars": round(held * DOLLARS, 1)}
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for cmd, names in (("candidates", "work"), ("summary", "work results out"), ("choose", "out")):
+    for cmd, names in (("candidates", "work"), ("summary", "work results out"), ("choose", "out"), ("forecast", "out")):
         p = sub.add_parser(cmd)
         for n in names.split():
             p.add_argument(n)
-    p.add_argument("tables", nargs="+")
+        if cmd in ("choose", "forecast"):
+            p.add_argument("tables", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "candidates":
         candidates(a.work)
         return
-    got = summary(a.work, a.results) if a.cmd == "summary" else choose(*a.tables)
+    if a.cmd == "summary":
+        got = summary(a.work, a.results)
+    else:
+        got = choose(*a.tables) if a.cmd == "choose" else forecast(*map(load, a.tables))
     with open(a.out, "w") as fh:
         json.dump(got, fh, indent=1)
-    if a.cmd == "choose":
+    if a.cmd != "summary":
         print(json.dumps(got))
 
 
