@@ -33,15 +33,26 @@ A result here says whether a variant is present somewhere in SMN1 or SMN2. It sa
 
 ### 1. How large a gain is possible, without a read
 
-An arm finds only changes that its own panel has. The largest gain B+ could show can therefore be measured before any read is opened:
+Written before the check ran and before any of its numbers were known. The script is [`either_gene.py`](../../pipeline/benchmark/frontier/gene_benchmark/either_gene.py).
 
-1. The gene copies of development people who are not in the panel are cut into error-free fragments of the length and depth of the real reads. The four test people are left out and their reference stays sealed. That leaves the four thresholds people and at most ten others.
-2. The normal readout runs on these fragments with the exports of A, A-keep, B, C and D, on both builds, under the nine rules.
-3. For each person, three shares are counted: units found by B and not by A, by A and not by B, and by both. Only means over people are reported.
+An arm finds only changes that its own panel has. How much B+ could add can therefore be measured without opening a read:
 
-**SMN stops here** if the share found by B and not by A, averaged over people and builds, is below the smallest gain that the possible families can show with 90% power. Real reads add errors and gaps, so they are not expected to raise that share. The best of the nine rules is used for this test, which favours going on.
+1. The people are development people who are not in the panel, not a thresholds or test person and not related to any of them. At most ten qualify. The test people's reference stays sealed.
+2. Their assembled gene copies are cut into read pairs without errors: 2 × 150 bases from fragments of 450, one every 20 bases. Each copy is then read 15 times, about as in a 30× genome.
+3. The normal readout runs on these pairs with the exports of A, A-keep, B, C and D, on both builds, under the nine rules. The count of k-mers elsewhere in the genome is left out for every arm, because it was never made for A-keep.
+4. For each person, the units found by B and not by A are counted, and the reverse, as shares of all the person's units. The same is done against A-keep. Only means over people are reported.
 
-This check may not be used to change an arm or a setting. It uses the reference of the ten other people, so they are no longer fully unseen if a repair has to be tested later.
+**The number needed.** B has to find at least 5% of a person's units that the other arm misses, as a mean over people and both builds. With 20 units per person that is one change per person. If the family simulation with the real number of units needs a larger gain at 59 families for 90% power, that larger number counts instead.
+
+| Result | What follows |
+|---|---|
+| Enough against A and against A-keep, under the best of the nine rules for each | Possible. The option can be chosen, and steps 2 and 3 decide |
+| Too few against either | **The option ends.** No study of this size could show that path-walk finds more |
+| Fewer than five people have a unit | No verdict |
+
+The check leans towards going on. The reads have no errors or gaps, nothing in them comes from elsewhere in the genome, the losses are not subtracted, and the best rule is taken after the fact. "Too few" is therefore a safe reason to stop. "Possible" does not show that real reads would find these changes.
+
+The check may not be used to change an arm or a setting. It uses the reference of these people, so they are no longer fully unseen if a repair has to be tested later.
 
 ### 2. The readout rule
 
@@ -81,13 +92,8 @@ This is not known yet, and the signs are not good.
 - With changes counted per gene and without bases that only match the other gene, the [simulation](FRONTIER_GENE_SCORING.md#third-result-smn-counts-2026-12-23) gave 5 points as the smallest gain that 50 or 59 families show with 90% power. Joining the genes leaves fewer units per person, so the smallest gain will be 5 points or more.
 - Khoa kept the SMN question on the basis of 4 to 5 points. The gate sends it back if the number is above 5.
 
-Before step 1 is judged, the simulation runs again with the real number of units per person, counted by B02 in the 38 development people under the rules above. The way the arms disagree still comes from 22q11.2, which makes the answer provisional. After step 3 it runs once more with the disagreement seen at SMN.
+For step 1 the simulation runs again with the real number of units per person, counted in the 38 development people under the rules above (`either_gene.py units`, run by B02). The way the arms disagree still comes from 22q11.2, which makes the answer provisional. After step 3 it runs once more with the disagreement seen at SMN.
 
 ## What has to be built
 
-1. `score.py`: join the reference units and claims of the two genes and drop the names, for this question only. The matching rules stay. `check_results.py` gets its own version of the same step.
-2. `calibrate.py`: the gate takes A-keep as a second comparison.
-3. B07: the readout on error-free fragments, and A-keep as an arm of the readout.
-4. B02: the units per person, and the gene copies for step 1, both kept private.
-
-Nothing is built before Khoa has chosen, except the counts in step 1, which show whether the option is worth choosing.
+If Khoa chooses this option: `score.py` and `check_results.py` each get their own version of the joining step, for this question only, and the gate in `calibrate.py` takes A-keep as a second comparison. B07 adds A-keep as an arm of the readout, with its k-mers checked against the whole genome. The matching rules stay. `either_gene.py` serves step 1 alone.
