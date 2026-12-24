@@ -1,0 +1,301 @@
+#!/usr/bin/env python3
+"""One spelling for every panel arm of the duplicated-regions study (docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
+
+    region_calls.py score WORK REGION SEGDUPS.bed OUT_DIR --rtg RTG [--truth truth/r] [--arms A,B]
+        PanGenie's genotypes -> the two sequences they say the person has -> variants, all read off in one way -> rtg vcfeval.
+        OUT_DIR/table.tsv: a row per person and arm for region_score.py. It names people and stays private.
+        OUT_DIR/score.json: totals. An arm without a genotype file counts as failed.
+    region_calls.py check WORK REGION SEGDUPS.bed OUT.json --rtg RTG [--truth truth/r] [--arms A,B] [--own truth/w]
+        The same route with the truth's own sequence in every bubble that the arm's panel has, in place of PanGenie's choice.
+        --own also scores a second truth, made with the truth command, against the first. Totals only.
+    region_calls.py truth REGION.fa OUT_PREFIX HAP.fa...
+        The truth from a haplotype's own sequence of the window (region_people.py person), for people without a published
+        alignment: OUT_PREFIX_SAMPLE_HAP.vcf and .bed, as tier3/truth_calls.py writes them.
+
+WORK holds region.fa (first record GRCh38#0#CHROM:START-END), ref.fa and sdf (the chromosome with N outside the window),
+panels/ARM.vcf (heldout.py bubbles), geno/PERSON_ARM.vcf, and truth/r_PERSON_HAP.vcf and .bed.
+
+A genotype does not say which alleles lie on one chromosome, so the first allele of every bubble goes on the first sequence.
+vcfeval ignores the phase as well. Each sequence is aligned to the window with minimap2's asm5 settings, as the truth's
+contigs were with Winnowmap, and tier3/truth_calls.py reads the variants off both. The variants have to give back the
+sequence. Where no alignment covers a bubble in one piece, the bubble's own allele is used, and that is counted.
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import subprocess
+import sys
+from collections import Counter, namedtuple
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [HERE, os.path.join(HERE, "..", "tier3")]
+import realistic  # noqa: E402
+from heldout import read_vcf, trim  # noqa: E402
+
+ARMS = ("standard", "standard_keep", "pathwalk", "pathwalk_exact", "mc")
+COUNTS = ("tp_base", "fn", "tp_call", "fp")
+LEAST_F1, MOST_APART = 99.5, 0.5   # the check's rule, written before any read was opened
+Hit = namedtuple("Hit", "query_sequence reference_start reference_end cigartuples query_alignment_length mapping_quality")
+
+
+# ---------------------------------------------------------------- sequences and variants
+def apply(R, edits):
+    """R with edits (start, end, bases) put in; None if two of them touch the same bases."""
+    parts, at = [], 0
+    for s, e, b in sorted(edits):
+        if s < at:
+            return None
+        parts += [R[at:s], b]
+        at = e
+    return "".join(parts) + R[at:]
+
+
+def record(R, s, e, b):
+    """The edit as (position from 0, REF, ALT), with the base before it where one side would be empty."""
+    if s == e or not b:
+        s -= 1
+        b = R[s] + b
+    return s, R[s:e], b
+
+
+def align(R, seq):
+    """seq on R, as the objects that tier3/truth_calls.py reads."""
+    import mappy
+    out = []
+    for h in mappy.Aligner(seq=R, preset="asm5").map(seq):
+        if h.is_primary:
+            q = seq if h.strand > 0 else mappy.revcomp(seq)
+            a = h.q_st if h.strand > 0 else len(seq) - h.q_en
+            out.append(Hit(q[a:a + h.q_en - h.q_st], h.r_st, h.r_en, tuple((op, n) for n, op in h.cigar), h.q_en - h.q_st, h.mapq))
+    return out
+
+
+def read_off(R, alns, least=50_000, mapq=5):
+    """(stretches of R under one long alignment, the variants in each), by the truth's own rules."""
+    import truth_calls
+    spans = truth_calls.callable_intervals(alns, 0, len(R), 10_000, least, mapq)
+    return [(s, e, set(truth_calls.calls(a, R, s, e))) for s, e, a in spans]
+
+
+def spell(R, edits, n, aligner=align):
+    """{(position, REF, ALT)} on R of the sequence that the edits make; n counts the edits that kept their own spelling."""
+    edits = [x for x in (trim(s, R[s:e], b) for s, e, b in edits) if x[0] < x[1] or x[2]]
+    seq = apply(R, edits)
+    if seq is None:
+        raise SystemExit("FATAL: two bubbles overlap")
+    left, out = set(edits), set()
+    # the truth also asks for 50 kb, to trust the place of a contig; here the place is known and checked
+    for s, e, found in read_off(R, aligner(R, seq), 0, 0) if edits else []:
+        mine = {x for x in edits if s < x[0] and x[1] < e}
+        cut = [x for x in edits if x not in mine and x[0] <= e and s <= x[1]]
+        found = {r for r in found if not any(r[0] <= b and a <= r[0] + len(r[1]) for a, b, _ in cut)}
+        # what is read off has to say what the genotypes say
+        if apply(R[s:e], [(a - s, b - s, x) for a, b, x in mine]) == apply(R[s:e], [trim(p - s, r, x) for p, r, x in found]):
+            out |= found
+            left -= mine
+    n["edits"] += len(edits)
+    n["edits_in_own_spelling"] += len(left)
+    return out | {record(R, *x) for x in left}
+
+
+def chosen(path, start, n):
+    """PanGenie's genotypes as the edits of two sequences; a bubble without a full genotype stays GRCh38, so it counts as missed."""
+    haps = [], []
+    for _, p, ref, alts, gts in read_vcf(path):
+        (g,) = gts.values()
+        n["bubbles"] += 1
+        if len(g) != 2 or None in g:
+            n["bubbles_without_a_genotype"] += 1
+            continue
+        for hap, k in zip(haps, g):
+            if k:
+                hap.append((p - start, p - start + len(ref), alts[k - 1]))
+    return haps
+
+
+def bubble_spans(path, start):
+    return [(p - start, p - start + len(ref)) for _, p, ref, _, _ in read_vcf(path)]
+
+
+def diploid(chrom, start, h1, h2):
+    """VCF lines of two sets of variants. Unlike realistic.diploid_records it keeps two variants of one haplotype that share
+    position and REF, such as a changed base and an insertion behind it."""
+    lines = []
+    for p, ref in sorted({r[:2] for r in h1 | h2}):
+        a, b = ({r[2] for r in h if r[:2] == (p, ref)} for h in (h1, h2))
+        both, a, b = a & b, sorted(a - b), sorted(b - a)
+        gts = [(x, "1|1") for x in sorted(both)] + [(f"{x},{y}", "1|2") for x, y in zip(a, b)]
+        k = min(len(a), len(b))
+        gts += [(x, "1|0") for x in a[k:]] + [(x, "0|1") for x in b[k:]]
+        lines += [f"{chrom}\t{start + p + 1}\t.\t{ref}\t{x}\t60\tPASS\t.\tGT\t{g}\n" for x, g in gts]
+    return lines
+
+
+# ---------------------------------------------------------------- scoring
+def compare(d, truth, calls, bed, sd, rtg, tmp):
+    """{name: vcfeval's counts inside duplications} for calls {name: (h1, h2)}, all on the same truth records.
+
+    vcfeval drops a stretch it finds too complex. Such a stretch is then left out for every name."""
+    os.makedirs(tmp, exist_ok=True)
+    ref = os.path.join(d.work, "ref.fa")
+    header = ["##fileformat=VCFv4.2\n", f"##contig=<ID={d.chrom},length={d.start + len(d.R)}>\n",
+              '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n',
+              "#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\tS\n"]
+    for line in open(ref + ".fai"):
+        header[1] = f"##contig=<ID={d.chrom},length={line.split(chr(9))[1]}>\n"
+    vcf = lambda name, haps: realistic.bgzip_vcf(header, diploid(d.chrom, d.start, *haps), os.path.join(tmp, name + ".vcf"))  # noqa: E731
+    base, files, hard = vcf("truth", truth), {name: vcf("calls_" + name, haps) for name, haps in calls.items()}, set()
+    while True:
+        left = realistic.subtract(bed, [(d.chrom, a, b) for a, b in sorted(hard)])
+        regions, before = realistic.write_bed(left, os.path.join(tmp, "score.bed")), len(hard)
+        out = {}
+        for name, path in files.items():
+            od = os.path.join(tmp, "eval_" + name)
+            subprocess.run(["rm", "-rf", od], check=True)
+            p = subprocess.run([rtg, "vcfeval", "-b", base, "-c", path, "-t", os.path.join(d.work, "sdf"), "-e", regions, "-o", od,
+                                "--vcf-score-field", "QUAL", "-T", "4"], capture_output=True, text=True)
+            if p.returncode:
+                raise SystemExit(f"FATAL: vcfeval failed: {(p.stdout + p.stderr)[-500:]}")
+            hard |= too_complex(p.stdout + p.stderr)
+            out[name] = realistic.stratify(od, d.chrom, sd)["sd"]
+        if len(hard) == before:
+            break
+    if len({x["tp_base"] + x["fn"] for x in out.values()}) > 1:
+        raise SystemExit("FATAL: the arms were scored on different truth records")
+    return {k: Counter({c: x[c] for c in COUNTS}) for k, x in out.items()}, sum(b - a for a, b in hard)
+
+
+def too_complex(text):
+    """The stretches that vcfeval's message names, from 0, with a base more on each side for a variant that starts at the edge."""
+    return {(int(a) - 2, int(b) + 1) for a, b in re.findall(r"too complex .*? at reference region [^\s:]+:(\d+)-(\d+)", text)}
+
+
+def f1(c):
+    x = realistic.prf(*(c[k] for k in COUNTS))["f1"]
+    return None if x is None else round(100 * x, 2)
+
+
+Data = namedtuple("Data", "work chrom start R sd people truth")
+
+
+def load(work, segdups, truth):
+    from gene_benchmark.arms import read_fasta
+    name, R = next(iter(read_fasta(os.path.join(work, "region.fa")).items()))
+    chrom, start = re.fullmatch(r"GRCh38#0#([^:]+):(\d+)-\d+", name).groups()
+    prefix = os.path.join(work, truth)
+    people = sorted(os.path.basename(p)[len(os.path.basename(prefix)) + 1:-6] for p in glob.glob(glob.escape(prefix) + "_*_1.vcf"))
+    if not people:
+        raise SystemExit("FATAL: no truth")
+    return Data(work, chrom, int(start), R.upper(), realistic.read_bed(segdups, chrom), people, prefix)
+
+
+def truth_of(d, person, prefix=None):
+    """Both haplotypes' variants on the window, and where both can be judged."""
+    haps, beds = [], []
+    for h in "12":
+        at = f"{prefix or d.truth}_{person}_{h}"
+        beds.append(realistic.read_bed(at + ".bed", d.chrom))
+        haps.append({(p - d.start, ref, alts[0]) for _, p, ref, alts, _ in read_vcf(at + ".vcf")
+                     if d.start < p and p + len(ref) < d.start + len(d.R)})
+    return haps, realistic.intersect(realistic.intersect(*beds), [(d.chrom, d.start, d.start + len(d.R))])
+
+
+def score(d, region, arms, out_dir, rtg):
+    os.makedirs(out_dir, exist_ok=True)
+    route, total, rows, hard = {a: Counter() for a in arms}, {a: Counter() for a in arms}, [], 0
+    for person in d.people:
+        truth, bed = truth_of(d, person)
+        geno = {a: os.path.join(d.work, "geno", f"{person}_{a}.vcf") for a in arms}
+        calls = {a: [spell(d.R, x, route[a]) for x in chosen(p, d.start, route[a])] if os.path.exists(p) else (set(), set())
+                 for a, p in geno.items()}
+        got, dropped = compare(d, truth, calls, bed, d.sd, rtg, os.path.join(out_dir, "tmp"))
+        hard += dropped
+        for a, c in got.items():
+            total[a] += c
+            rows.append((region, person, a, "called" if os.path.exists(geno[a]) else "failed", *(c[k] for k in COUNTS)))
+    with open(os.path.join(out_dir, "table.tsv"), "w") as fh:
+        fh.write("region\tperson\tarm\tstatus\ttp_truth\tfn\ttp_call\tfp\n")
+        fh.writelines("\t".join(map(str, r)) + "\n" for r in rows)
+    out = {"region": region, "people": len(d.people), "bases_too_complex_for_vcfeval": hard,
+           "arms": {a: {"f1_of_the_pooled_counts": f1(total[a]), **total[a], "route": dict(route[a]),
+                        "failed": sum(r[2] == a and r[3] == "failed" for r in rows)} for a in arms}}
+    with open(os.path.join(out_dir, "score.json"), "w") as fh:
+        json.dump(out, fh, indent=1)
+    return out
+
+
+def check(d, region, arms, rtg, tmp, own=None):
+    route, total, second = {a: Counter() for a in arms}, {a: Counter() for a in arms}, Counter()
+    for person in d.people:
+        truth, bed = truth_of(d, person)
+        for a in arms:
+            spans = bubble_spans(os.path.join(d.work, "panels", a + ".vcf"), d.start)
+            edits = [{trim(*r): r for r in h} for h in truth]
+            inside = [{x: r for x, r in h.items() if any(s < x[0] and x[1] <= e for s, e in spans)} for h in edits]
+            for h in inside:   # two variants of the truth that touch say nothing about the route
+                if apply(d.R, h) is None:
+                    route[a]["truth_haplotypes_left_out"] += 1
+                    break
+            else:
+                mine = realistic.intersect(bed, realistic.merge([(d.chrom, d.start + s, d.start + e) for s, e in spans]))
+                got, _ = compare(d, [set(h.values()) for h in inside], {a: [spell(d.R, list(h), route[a]) for h in inside]}, mine, d.sd, rtg, tmp)
+                total[a] += got[a]
+        if own:
+            haps, other = truth_of(d, person, os.path.join(d.work, own))
+            got, _ = compare(d, truth, {"own": haps}, realistic.intersect(bed, other), d.sd, rtg, tmp)
+            second += got["own"]
+    f = {a: f1(total[a]) for a in arms}
+    ok = None not in f.values() and min(f.values()) >= LEAST_F1 and max(f.values()) - min(f.values()) <= MOST_APART
+    out = {"region": region, "people": len(d.people), "rule": {"least_f1": LEAST_F1, "most_apart": MOST_APART}, "passes": ok,
+           "arms": {a: {"f1": f[a], **total[a], "route": dict(route[a])} for a in arms}}
+    if own:
+        out["own_truth_against_the_published_alignment"] = {"f1": f1(second), **second}
+    return out
+
+
+def make_truth(region_fa, prefix, paths):
+    from gene_benchmark.arms import read_fasta
+    name, R = next(iter(read_fasta(region_fa).items()))
+    chrom, start = re.fullmatch(r"GRCh38#0#([^:]+):(\d+)-\d+", name).groups()
+    start, R = int(start), R.upper()
+    for path in paths:
+        (name, seq), = read_fasta(path).items()
+        sample, hap = name.split("#")[:2]
+        spans = read_off(R, align(R, seq))
+        with open(f"{prefix}_{sample}_{hap}.bed", "w") as fh:
+            fh.writelines(f"{chrom}\t{start + s}\t{start + e}\n" for s, e, _ in spans)
+        with open(f"{prefix}_{sample}_{hap}.vcf", "w") as fh:
+            fh.write("##fileformat=VCFv4.2\n" + '##FORMAT=<ID=GT,Number=1,Type=String,Description="Genotype">\n')
+            fh.write(f"#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t{sample}\n")
+            fh.writelines(f"{chrom}\t{start + p + 1}\t.\t{r}\t{a}\t60\tPASS\t.\tGT\t1\n" for p, r, a in sorted(set().union(*(x[2] for x in spans))))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    for cmd in ("score", "check"):
+        p = sub.add_parser(cmd)
+        for x in ("work", "region", "segdups", "out"):
+            p.add_argument(x)
+        p.add_argument("--rtg", required=True); p.add_argument("--truth", default="truth/r"); p.add_argument("--arms", default=",".join(ARMS))
+        if cmd == "check":
+            p.add_argument("--own")
+    p = sub.add_parser("truth")
+    p.add_argument("region_fa"); p.add_argument("prefix"); p.add_argument("haps", nargs="+")
+    a = ap.parse_args(argv)
+    if a.cmd == "truth":
+        return make_truth(a.region_fa, a.prefix, a.haps)
+    d, arms = load(a.work, a.segdups, a.truth), a.arms.split(",")
+    if a.cmd == "score":
+        out = score(d, a.region, arms, a.out, a.rtg)
+    else:
+        out = check(d, a.region, arms, a.rtg, os.path.splitext(a.out)[0] + "_tmp", a.own)
+        with open(a.out, "w") as fh:
+            json.dump(out, fh, indent=1)
+    print(json.dumps({k: v.get("f1", v.get("f1_of_the_pooled_counts")) for k, v in out["arms"].items()}), out.get("passes", ""))
+
+
+if __name__ == "__main__":
+    main()

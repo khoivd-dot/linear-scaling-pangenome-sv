@@ -20,12 +20,24 @@ Counted from public file lists, sample tables and the 1000 Genomes 3,202-sample 
 
 | Source | People outside Release 2 | Notes |
 |---|---|---|
-| HPRC Release 3 (`human-pangenomics/R3_HPRC`, commit 1e49b82) | 145 of 345 | Both haplotype FASTAs public; all in the 1000 Genomes 30x index; no first-degree relative in Release 2 listed. AFR 63, EAS 26, SAS 25, EUR 24, AMR 7 |
+| HPRC Release 3 (`human-pangenomics/R3_HPRC`, commit 1e49b82) | 145 of 345 | Both haplotype FASTAs public; all in the 1000 Genomes 30x index; no first-degree relative in Release 2 listed. They come from 24 of the 26 populations of the 1000 Genomes Project |
 | 1000 Genomes PacBio HiFi (`s3://1000g-ont/1KGP_PacBio_WGS/`) | 136 of 140 | Also outside Release 3 and HGSVC. HiFi-only assemblies; no terms found |
 | HGSVC with R10.4.1 nanopore reads from UCSC | 46 of 47 | Also outside Release 3 |
-| All three, without listed first-degree relatives in Release 2 | 318 | AFR 109, EUR 62, SAS 57, EAS 56, AMR 34 |
+| All three, without listed first-degree relatives in Release 2 | 318 | From all 26 populations |
 
-Not checked: assembly quality at any target region, kinship beyond the pedigree file, and HPRC's data use terms (its website could not be opened). Short reads and assemblies come from the same cell lines. Release 3 assemblies stay out of every panel and unopened at target regions until the rules are fixed.
+Not checked: assembly quality at any target region, and kinship beyond the pedigree file. Short reads and assemblies come from the same cell lines. Release 3 assemblies stay out of every panel and unopened at target regions until the rules are fixed.
+
+## HPRC's rules for its data
+
+Read on 24 December 2026 on HPRC's website: [data use](https://humanpangenome.org/data-use/) (dated 14 April 2025), [publication policy](https://humanpangenome.org/publication-policy/), and the ethics group's [statement on ASW and MXL samples](https://humanpangenome.org/sample-use-asw-mxl/) (December 2023).
+
+- **Use is open.** The data are in the public domain, and HPRC states best practices it expects users to follow. The data use page describes Release 2 and does not name Release 3. These pages and the Release 3 repository mention no waiting period before others may publish.
+- **A publication has to credit HPRC.** The wording for outside users is: "We would like to acknowledge the Human Pangenome Reference Consortium (BioProject ID: PRJNA730823) and its funder, the National Human Genome Research Institute (NHGRI)." The publication policy also asks for a preprint before or together with a journal submission.
+- **No attempt to identify a participant,** and no personal data of a participant in a publication.
+- **No continental group labels.** The data use page asks users to avoid them unless they are described and justified, and the ethics group advises against using them to select, group or report samples. Use the population names of the 1000 Genomes Project instead. Test 1, Test 2 and E4 drew their people by continental group. A paper has to say why, and new draws should use populations.
+- **ASW and MXL samples** must not stand in for Indigenous ancestry. Seven of the 145 people belong to these two groups.
+
+This is a reading of the pages, not legal advice.
 
 ## Suggestions
 
