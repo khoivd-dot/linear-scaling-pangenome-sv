@@ -1,0 +1,705 @@
+{
+ "what": "The pilot's checks at CYP2D6 on the four test people (calibrate.py gate, both graph builds). Totals and means over people only.",
+ "date": "2026-12-23",
+ "code": "e306f4a1b2e783b2f8bb60286b3aec3e8ba7abb3",
+ "calls_list_sha256": "385670a73a9811a7c6ca96a655a13cf216570cdf4442ae3b77568b18779075c5",
+ "note": "Four people cannot show a gain. The reference comes from the same kind of assembly as the panel, so this is no accuracy result.",
+ "locus": "CYP2D6",
+ "joint_rule": "k51m3",
+ "rules": {
+  "k51m3": {
+   "endpoint": "cyp2d6.small_variant",
+   "checks": [
+    {
+     "check": "cells_that_did_not_finish",
+     "value": 0,
+     "result": "go_on"
+    },
+    {
+     "check": "fewest_judged_claims",
+     "value": 166,
+     "result": "go_on"
+    },
+    {
+     "check": "error_share",
+     "value": {
+      "B+": 0.0,
+      "A+": 0.0
+     },
+     "result": "go_on"
+    },
+    {
+     "check": "added_errors",
+     "value": 0.0,
+     "result": "go_on"
+    },
+    {
+     "check": "recovery",
+     "value": {
+      "B+": 0.8933172943974338,
+      "A+": 0.887219733421824
+     },
+     "result": "go_on"
+    },
+    {
+     "check": "people_without_a_correct_variant",
+     "value": 0,
+     "result": "go_on"
+    },
+    {
+     "check": "unknown_panel_share",
+     "value": {
+      "largest_difference": 0.0,
+      "builds": [
+       {
+        "A+": {
+         "unknown_share": 0.0,
+         "joined_unknown_share": 0.0
+        },
+        "B+": {
+         "unknown_share": 0.0,
+         "joined_unknown_share": 0.0
+        }
+       },
+       {
+        "A+": {
+         "unknown_share": 0.0,
+         "joined_unknown_share": 0.0
+        },
+        "B+": {
+         "unknown_share": 0.0,
+         "joined_unknown_share": 0.0
+        }
+       }
+      ],
+      "cause": null
+     },
+     "result": "go_on"
+    },
+    {
+     "check": "rerun_noise",
+     "value": 0.0,
+     "result": "go_on"
+    },
+    {
+     "check": "gain",
+     "value": 0.006097560975609756,
+     "result": "go_on"
+    }
+   ],
+   "arms": [
+    {
+     "A+": {
+      "claims": {
+       "correct": 165,
+       "unassigned": 1,
+       "unresolved": 4
+      },
+      "judged": 166,
+      "people": 4,
+      "error_share": 0.0,
+      "recovery": 0.887219733421824
+     },
+     "B+": {
+      "claims": {
+       "correct": 166,
+       "unassigned": 1,
+       "unresolved": 4
+      },
+      "judged": 167,
+      "people": 4,
+      "error_share": 0.0,
+      "recovery": 0.8933172943974338
+     },
+     "C+": {
+      "claims": {
+       "contradicted": 4,
+       "correct": 170,
+       "unassigned": 1
+      },
+      "judged": 175,
+      "people": 4,
+      "error_share": 0.022857142857142857,
+      "recovery": 0.9150724517449256
+     }
+    },
+    {
+     "A+": {
+      "claims": {
+       "correct": 165,
+       "unassigned": 1,
+       "unresolved": 4
+      },
+      "judged": 166,
+      "people": 4,
+      "error_share": 0.0,
+      "recovery": 0.887219733421824
+     },
+     "B+": {
+      "claims": {
+       "correct": 166,
+       "unassigned": 1,
+       "unresolved": 4
+      },
+      "judged": 167,
+      "people": 4,
+      "error_share": 0.0,
+      "recovery": 0.8933172943974338
+     },
+     "C+": {
+      "claims": {
+       "contradicted": 4,
+       "correct": 170,
+       "unassigned": 1
+      },
+      "judged": 175,
+      "people": 4,
+      "error_share": 0.022857142857142857,
+      "recovery": 0.9150724517449256
+     }
+    }
+   ],
+   "noise": {
+    "effect": {
+     "donors": 4,
+     "families": 4,
+     "estimate": 0.0,
+     "high": 1.2047292712329494,
+     "note": "every donor has the same value; interval allows for unseen families"
+    },
+    "wrong_copy": {
+     "donors": 4,
+     "families": 4,
+     "estimate": 0.0,
+     "high": 1.2047292712329494,
+     "note": "every donor has the same value; interval allows for unseen families"
+    },
+    "lost_coverage": {
+     "donors": 4,
+     "families": 4,
+     "estimate": 0.0,
+     "high": 1.2047292712329494,
+     "note": "every donor has the same value; interval allows for unseen families"
+    },
+    "false_calls": {
+     "donors": 4,
+     "families": 4,
+     "estimate": 0.0,
+     "high": null,
+     "note": "every donor has the same value and the measure has no upper limit"
+    }
+   },
+   "result": "go_on",
+   "b_minus_c_recovery": [
+    -0.021755157347491783,
+    -0.021755157347491783
+   ]
+  },
+  "k51m4": {
+   "endpoint": "cyp2d6.small_variant",
+   "checks": [
+    {
+     "check": "cells_that_did_not_finish",
+     "value": 0,
+     "result": "go_on"
+    },
+    {
+     "check": "fewest_judged_claims",
+     "value": 166,
+     "result": "go_on"
+    },
+    {
+     "check": "error_share",
+     "value": {
+      "B+": 0.0,
+      "A+": 0.0
+     },
+     "result": "go_on"
+    },
+    {
+     "check": "added_errors",
+     "value": 0.0,
+     "result": "go_on"
+    },
+    {
+     "check": "recovery",
+     "value": {
+      "B+": 0.8883172943974338,
+      "A+": 0.8771176926054974
+     },
+     "result": "go_on"
+    },
+    {
+     "check": "people_without_a_correct_variant",
+     "value": 0,
+     "result": "go_on"
+    },
+    {
+     "check": "unknown_panel_share",
+     "value": {
+      "largest_difference": 0.0,
+      "builds": [
+       {
+        "A+": {
+         "unknown_share": 0.0,
+         "joined_unknown_share": 0.0
+        },
+        "B+": {
+         "unknown_share": 0.0,
+         "joined_unknown_share": 0.0
+        }
+       },
+       {
+        "A+": {
+         "unknown_share": 0.0,
+         "joined_unknown_share": 0.0
+        },
+        "B+": {
+         "unknown_share": 0.0,
+         "joined_unknown_share": 0.0
+        }
+       }
+      ],
+      "cause": null
+     },
+     "result": "go_on"
+    },
+    {
+     "check": "rerun_noise",
+     "value": 0.0,
+     "result": "go_on"
+    },
+    {
+     "check": "gain",
+     "value": 0.011199601791936287,
+     "result": "go_on"
+    }
+   ],
+   "arms": [
+    {
+     "A+": {
+      "claims": {
+       "correct": 162,
+       "unassigned": 4,
+       "unresolved": 4
+      },
+      "judged": 166,
+      "people": 4,
+      "error_share": 0.0,
+      "recovery": 0.8771176926054974
+     },
+     "B+": {
+      "claims": {
+       "correct": 164,
+       "unassigned": 3,
+       "unresolved": 4
+      },
+      "judged": 167,
+      "people": 4,
+      "error_share": 0.0,
+      "recovery": 0.8883172943974338
+     },
+     "C+": {
+      "claims": {
+       "contradicted": 4,
+       "correct": 168,
+       "unassigned": 3
+      },
+      "judged": 175,
+      "people": 4,
+      "error_share": 0.022857142857142857,
+      "recovery": 0.9100724517449256
+     }
+    },
+    {
+     "A+": {
+      "claims": {
+       "correct": 162,
+       "unassigned": 4,
+       "unresolved": 4
+      },
+      "judged": 166,
+      "people": 4,
+      "error_share": 0.0,
+      "recovery": 0.8771176926054974
+     },
+     "B+": {
+      "claims": {
+       "correct": 164,
+       "unassigned": 3,
+       "unresolved": 4
+      },
+      "judged": 167,
+      "people": 4,
+      "error_share": 0.0,
+      "recovery": 0.8883172943974338
+     },
+     "C+": {
+      "claims": {
+       "contradicted": 4,
+       "correct": 168,
+       "unassigned": 3
+      },
+      "judged": 175,
+      "people": 4,
+      "error_share": 0.022857142857142857,
+      "recovery": 0.9100724517449256
+     }
+    }
+   ],
+   "noise": {
+    "effect": {
+     "donors": 4,
+     "families": 4,
+     "estimate": 0.0,
+     "high": 1.2047292712329494,
+     "note": "every donor has the same value; interval allows for unseen families"
+    },
+    "wrong_copy": {
+     "donors": 4,
+     "families": 4,
+     "estimate": 0.0,
+     "high": 1.2047292712329494,
+     "note": "every donor has the same value; interval allows for unseen families"
+    },
+    "lost_coverage": {
+     "donors": 4,
+     "families": 4,
+     "estimate": 0.0,
+     "high": 1.2047292712329494,
+     "note": "every donor has the same value; interval allows for unseen families"
+    },
+    "false_calls": {
+     "donors": 4,
+     "families": 4,
+     "estimate": 0.0,
+     "high": null,
+     "note": "every donor has the same value and the measure has no upper limit"
+    }
+   },
+   "result": "go_on",
+   "b_minus_c_recovery": [
+    -0.021755157347491783,
+    -0.021755157347491783
+   ]
+  }
+ },
+ "result": "go_on",
+ "gain_depends_on_the_rule": false,
+ "after_the_scorer_was_changed": {
+  "why": "Records without a known phase are now compared as a whole cluster (FRONTIER_GENE_SCORING.md, Matching). The change was made after these people were read, because one short stretch of CYP2D7 was written differently by the reference, by A+ and B+, and by C+. The result above, by the rules written beforehand, stays the pilot's result.",
+  "rules": {
+   "k51m3": {
+    "checks": [
+     {
+      "check": "cells_that_did_not_finish",
+      "value": 0,
+      "result": "go_on"
+     },
+     {
+      "check": "fewest_judged_claims",
+      "value": 174,
+      "result": "go_on"
+     },
+     {
+      "check": "error_share",
+      "value": {
+       "B+": 0.0,
+       "A+": 0.0
+      },
+      "result": "go_on"
+     },
+     {
+      "check": "added_errors",
+      "value": 0.0,
+      "result": "go_on"
+     },
+     {
+      "check": "recovery",
+      "value": {
+       "B+": 0.9368276090924175,
+       "A+": 0.9307300481168077
+      },
+      "result": "go_on"
+     },
+     {
+      "check": "people_without_a_correct_variant",
+      "value": 0,
+      "result": "go_on"
+     },
+     {
+      "check": "unknown_panel_share",
+      "value": {
+       "largest_difference": 0.0,
+       "builds": [
+        {
+         "A+": {
+          "unknown_share": 0.0,
+          "joined_unknown_share": 0.0
+         },
+         "B+": {
+          "unknown_share": 0.0,
+          "joined_unknown_share": 0.0
+         }
+        },
+        {
+         "A+": {
+          "unknown_share": 0.0,
+          "joined_unknown_share": 0.0
+         },
+         "B+": {
+          "unknown_share": 0.0,
+          "joined_unknown_share": 0.0
+         }
+        }
+       ],
+       "cause": null
+      },
+      "result": "go_on"
+     },
+     {
+      "check": "rerun_noise",
+      "value": 0.0,
+      "result": "go_on"
+     },
+     {
+      "check": "gain",
+      "value": 0.006097560975609756,
+      "result": "go_on"
+     }
+    ],
+    "arms": [
+     {
+      "A+": {
+       "claims": {
+        "correct": 173,
+        "unassigned": 1
+       },
+       "judged": 174,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9307300481168077
+      },
+      "B+": {
+       "claims": {
+        "correct": 174,
+        "unassigned": 1
+       },
+       "judged": 175,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9368276090924175
+      },
+      "C+": {
+       "claims": {
+        "correct": 174,
+        "unassigned": 1
+       },
+       "judged": 175,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9368276090924175
+      }
+     },
+     {
+      "A+": {
+       "claims": {
+        "correct": 173,
+        "unassigned": 1
+       },
+       "judged": 174,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9307300481168077
+      },
+      "B+": {
+       "claims": {
+        "correct": 174,
+        "unassigned": 1
+       },
+       "judged": 175,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9368276090924175
+      },
+      "C+": {
+       "claims": {
+        "correct": 174,
+        "unassigned": 1
+       },
+       "judged": 175,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9368276090924175
+      }
+     }
+    ],
+    "b_minus_c_recovery": [
+     0.0,
+     0.0
+    ],
+    "result": "go_on"
+   },
+   "k51m4": {
+    "checks": [
+     {
+      "check": "cells_that_did_not_finish",
+      "value": 0,
+      "result": "go_on"
+     },
+     {
+      "check": "fewest_judged_claims",
+      "value": 174,
+      "result": "go_on"
+     },
+     {
+      "check": "error_share",
+      "value": {
+       "B+": 0.0,
+       "A+": 0.0
+      },
+      "result": "go_on"
+     },
+     {
+      "check": "added_errors",
+      "value": 0.0,
+      "result": "go_on"
+     },
+     {
+      "check": "recovery",
+      "value": {
+       "B+": 0.9318276090924175,
+       "A+": 0.9206280073004811
+      },
+      "result": "go_on"
+     },
+     {
+      "check": "people_without_a_correct_variant",
+      "value": 0,
+      "result": "go_on"
+     },
+     {
+      "check": "unknown_panel_share",
+      "value": {
+       "largest_difference": 0.0,
+       "builds": [
+        {
+         "A+": {
+          "unknown_share": 0.0,
+          "joined_unknown_share": 0.0
+         },
+         "B+": {
+          "unknown_share": 0.0,
+          "joined_unknown_share": 0.0
+         }
+        },
+        {
+         "A+": {
+          "unknown_share": 0.0,
+          "joined_unknown_share": 0.0
+         },
+         "B+": {
+          "unknown_share": 0.0,
+          "joined_unknown_share": 0.0
+         }
+        }
+       ],
+       "cause": null
+      },
+      "result": "go_on"
+     },
+     {
+      "check": "rerun_noise",
+      "value": 0.0,
+      "result": "go_on"
+     },
+     {
+      "check": "gain",
+      "value": 0.011199601791936287,
+      "result": "go_on"
+     }
+    ],
+    "arms": [
+     {
+      "A+": {
+       "claims": {
+        "correct": 170,
+        "unassigned": 4
+       },
+       "judged": 174,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9206280073004811
+      },
+      "B+": {
+       "claims": {
+        "correct": 172,
+        "unassigned": 3
+       },
+       "judged": 175,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9318276090924175
+      },
+      "C+": {
+       "claims": {
+        "correct": 172,
+        "unassigned": 3
+       },
+       "judged": 175,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9318276090924175
+      }
+     },
+     {
+      "A+": {
+       "claims": {
+        "correct": 170,
+        "unassigned": 4
+       },
+       "judged": 174,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9206280073004811
+      },
+      "B+": {
+       "claims": {
+        "correct": 172,
+        "unassigned": 3
+       },
+       "judged": 175,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9318276090924175
+      },
+      "C+": {
+       "claims": {
+        "correct": 172,
+        "unassigned": 3
+       },
+       "judged": 175,
+       "people": 4,
+       "error_share": 0.0,
+       "recovery": 0.9318276090924175
+      }
+     }
+    ],
+    "b_minus_c_recovery": [
+     0.0,
+     0.0
+    ],
+    "result": "go_on"
+   }
+  },
+  "result": "go_on",
+  "readout_rule_chosen_again_with_it": {
+   "choice": "k51m3",
+   "choice_of_each_arm": {
+    "A+": "k51m3",
+    "B+": "k51m4",
+    "C+": "k51m4"
+   }
+  }
+ }
+}
