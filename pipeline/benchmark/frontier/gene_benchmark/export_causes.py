@@ -53,6 +53,8 @@ def joined(s, texts):
         while lo < hi:
             mid = (lo + hi + 1) // 2
             lo, hi = (mid, hi) if any(s[at:at + mid] in q for q in texts) else (lo, mid - 1)
+        if 0 < len(s) - at - lo < PIECE:   # it ran on into the last piece, which needs its own length
+            lo = len(s) - at - PIECE
         if lo < PIECE:
             return False
         at += lo; n += 1

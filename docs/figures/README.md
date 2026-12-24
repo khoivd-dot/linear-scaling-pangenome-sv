@@ -148,8 +148,8 @@ Data: `docs/results/region_screen.json`, `region_people.json`, `region_study_siz
 
 ![Figure 7](figure-7.png)
 
-Panels of the three development regions (chr15:43558938-43749512, chr16:20411068-20607534, chr22:23306926-23644932, GRCh38), built from 40 haplotypes of 20 people. No read
-has been opened, so nothing here says how well PanGenie genotypes with a panel. Each haplotype was cut into pieces of about 25
+Panels of the three development regions (chr15:43558938-43749512, chr16:20411068-20607534, chr22:23306926-23644932, GRCh38), built from 40 haplotypes of 20 people. No reads
+are used here, so nothing says how well PanGenie genotypes with a panel. Each haplotype was cut into pieces of about 25
 bases and compared with what the panel says about it. "HPRC's route" is a Minigraph-Cactus graph of the same people with its own VCF. It is not HPRC's
 own panel, which holds other people. The other four come from one PGGB graph per region. **a**, Of the pieces in which the assembly
 differs from GRCh38 (5,929, 11,851, 28,630; slightly different numbers without the 10 kb limit), the share that the panel does not spell exactly as the

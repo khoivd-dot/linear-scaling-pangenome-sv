@@ -119,7 +119,7 @@ def rows():
     yield ("Which panel keeps most of what the assemblies carry in duplicated regions? Three development regions",
            "HPRC's route beats path-walk with its defaults; path-walk with `--exact` loses nothing",
            f"Changed pieces spelled exactly: {span['mc']} (HPRC's route), {span['pathwalk']} (path-walk), {span['standard']} "
-           "(standard export). No read opened, so this does not show which one genotypes best", "[7a](#figure-7)",
+           "(standard export). Counted without reads, so this does not show which one genotypes best", "[7a](#figure-7)",
            "[Region panels](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions)")
 
 

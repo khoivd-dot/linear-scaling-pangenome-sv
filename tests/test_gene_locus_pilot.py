@@ -87,6 +87,19 @@ def test_setup_and_genome_count(genome, tmp_path):
         assert set((tmp_path / "found" / f"found.k{k}.txt").read_text().split()) == ce.kmers(gene[100:200], k)
 
 
+def test_a_gene_kmer_that_lies_in_a_control_window_marks_no_gene():
+    r = random.Random(6)
+    rs = lambda n: "".join(r.choice("ACGT") for _ in range(n))  # noqa: E731
+    one = rs(3000); two = "".join("ACGT"[("ACGT".index(c) + 1) % 4] if i % 150 == 60 else c for i, c in enumerate(one))
+    region = rs(500) + one + rs(500) + two + rs(500)
+    genes = [ce.Gene("SMN1", 500, 3500, "+"), ce.Gene("SMN2", 4000, 7000, "+")]
+    ex = {("P", h): {"calls": [], "missing": [], "unphased": [], "unusable": []} for h in "12"}
+    piece = one[30:100]
+    p = ce.prepare(region, genes, ex, ce.Rule(k=31, min_molecules=2, **pilot.FIXED), controls=(rs(2000) + piece + rs(2000), rs(4000)))
+    dup = ce.kmers(piece, 31)
+    assert "SMN1" in p["markers"].genes.values() and not dup & set(p["markers"].genes) and not dup & p["controls"]
+
+
 def test_totals_add_people_and_drop_what_describes_one(tmp_path):
     for who, n in (("a", 2), ("b", 3)):
         d = tmp_path / "in" / "build1" / "k31m2" / who

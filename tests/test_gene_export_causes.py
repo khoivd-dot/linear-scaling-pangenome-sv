@@ -72,3 +72,5 @@ def test_joined_tells_a_junction_from_a_wrong_base():
     assert export_causes.joined(t[:400] + t[3000:3500], [t])
     assert not export_causes.joined(t[:400] + ("A" if t[400] != "A" else "C") + t[401:900], [t])
     assert not export_causes.joined(t[:900], [t])   # one piece is no junction
+    last = t[3000:3105]   # the first piece also fits ten bases of the last one, which leaves it 95 of its own
+    assert export_causes.joined(t[:400] + last, [t[:400] + last[:10] + t[4000:4300], t[2900:3200]])

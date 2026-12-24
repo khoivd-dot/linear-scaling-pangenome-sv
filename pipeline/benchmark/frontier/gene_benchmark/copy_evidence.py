@@ -504,16 +504,20 @@ def on_gene(R, g, h, calls, gaps):
     q, unknown = spell(R, g.start, g.end, calls, gaps)
     diffs, unread = variant_count.differences(q, R[h.start:h.end])
     steps = sorted([(p, p + len(a), len(b) - len(a)) for p, a, b in diffs] + unread)
-    moved = lambda x, ends: h.start + x + sum(d for s, e, d in steps if (e <= x if ends else s < x))  # noqa: E731
-    out, open_ = [], [(a, b) for a, b in unknown] + [(a, b) for a, b, _ in unread]
+    at = lambda a, b: h.start + a + sum(d for s, e, d in steps if (s, e) < (a, b))  # noqa: E731
+    out, open_ = [], [(at(a, b), at(a, b) + b - a + d) for a, b, d in unread]
+    for a, b in unknown:   # an end inside a difference takes in the whole difference
+        a = min([s for s, e, _ in steps if s < a < e], default=a)
+        b = max([e for s, e, _ in steps if s < b < e], default=b)
+        open_.append(sorted((h.start + a + sum(d for s, e, d in steps if e <= a), h.start + b + sum(d for s, e, d in steps if s < b))))
     for p, a, b in diffs:
+        s = at(p, p + len(a))
         if touches(q, (p, a, b), unknown):
-            open_.append((p, p + len(a)))
+            open_.append((s, s + len(b)))
         else:
-            s = h.start + p + sum(d for s, e, d in steps if (s, e) < (p, p + len(a)))
             out.append((s, s + len(b), b, a))
     merged = []
-    for a, b in sorted((moved(a, True), moved(b, False)) for a, b in open_):
+    for a, b in sorted(map(tuple, open_)):
         if merged and a <= merged[-1][1]:
             merged[-1][1] = max(b, merged[-1][1])
         else:
@@ -557,7 +561,7 @@ def panel_hypotheses(R, genes, export, k, covered=None, name_flank=0):
             members[name or g.name].append((name, calls, gaps))
     for g in genes:
         seqs[(g.name, R[g.start:g.end], frozenset())] = None   # GRCh38 is a hypothesis too
-        full = [(name, sorted(calls + [(a, b, R[a:b], "N" * (b - a)) for a, b in gaps], key=lambda c: c[:2]), gaps)
+        full = [(name, sorted(calls + [(a, b, R[a:b], "N" * (b - a)) for a, b in gaps if a < b], key=lambda c: c[:2]), gaps)
                 for name, calls, gaps in members[g.name]]
         there = {}
         for a, b in {tuple(y) for _, _, gaps in full for y in gaps}:
@@ -661,7 +665,8 @@ def prepare(R, genes, export, rule, covered=None, controls=(), background=(), ba
     for g in sorted(genes, key=lambda g: g.start):
         rest.append(R[at:g.start + k - 1]); at = max(at, g.end - k + 1)
     back = union(kmers(b, k) for b in [*rest, R[at:], *background]) | set(background_kmers or ())
-    markers = Markers(copies, k, rule.marker_share, back, veto)
+    gene_back = back | union(kmers(c, k) for c in controls)   # reads of the control windows are fetched too
+    markers = Markers(copies, k, rule.marker_share, gene_back, veto)
     in_ref = {g.name: kmers(R[g.start:g.end], k) for g in genes}
     conv = union(kmers(s, k) for s in convertible)
     touched = set()
@@ -670,9 +675,9 @@ def prepare(R, genes, export, rule, covered=None, controls=(), background=(), ba
         alt_k = union(allele_kmers(e, k, e.alt) for e in f["events"])
         plain = [v for g, v in in_ref.items() if g not in f["native"]]
         tell, f["kinds"] = telling(f["events"], k)
-        fits = {x for x in alt_k - ref_k if x not in back and not any(x in v for v in plain)}
+        fits = {x for x in alt_k - ref_k if x not in gene_back and not any(x in v for v in plain)}
         f["alt_k"], f["own"], f["hint"] = alt_k, fits & tell, fits - tell   # hint: fits this allele and others
-        f["ref_own"] = {x for x in ref_k - alt_k if x not in back}
+        f["ref_own"] = {x for x in ref_k - alt_k if x not in gene_back}
         f["exclude"] = ref_k | alt_k | conv
         touched |= ref_k | alt_k
     for f in fams:   # a part of a long allele says nothing when another panel allele at the place has it too
