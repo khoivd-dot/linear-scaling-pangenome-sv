@@ -1,6 +1,6 @@
 # Duplicated regions: what the other tools cost
 
-Status: **24 December 2026. Locityper has run on three development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). What each tool will be compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper was measured [before](../results/gene_benchmark/tool_costs.json).
+Status: **24 December 2026. Locityper has run on three development people and Parascopy on ten. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). What each tool will be compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper was measured [before](../results/gene_benchmark/tool_costs.json).
 
 ## Locityper
 
@@ -48,3 +48,51 @@ Both limits, 90% and 300 kb, were set on 24 December 2026 without looking at any
 One setting differs from the authors' default: reads are also fetched from the places in GRCh38 that look like the locus. For one person both ways were run. The time was the same, and eight of nine choices were too.
 
 All numbers: [`region_tool_locityper.json`](../results/region_tool_locityper.json). Code: [`region_locityper.sh`](../../pipeline/benchmark/frontier/region_screen/region_locityper.sh) and [`region_locityper.py`](../../pipeline/benchmark/frontier/region_screen/region_locityper.py), with every package fixed in [`locityper.lock`](../../pipeline/benchmark/frontier/region_screen/locityper.lock).
+
+## Parascopy
+
+**Parascopy ran, and 50 people in all 37 regions should cost about $16, an estimate. Its fit on ten people is not good enough to use, so the main test needs a fit on well over 50 people outside the test.**
+
+[Parascopy](https://doi.org/10.1038/s41467-022-30930-3) 1.19.2 gathers the reads of all copies of a gene and works out how many copies a person has, in total and of each one. It then calls changes for all copies together and, where it can, for each copy. To tell copies apart it uses positions where they differ in GRCh38. A fit on many people says which of these positions can be trusted. It ran on Test 2's ten people without NA12878, in the three development regions, with the authors' [table of similar places](https://doi.org/10.5281/zenodo.15019940).
+
+| Step | How often | Time on 8 processors | Processor time | Most memory |
+|---|---|---|---|---|
+| Fetching slices of the reads | per person | 82 s | 135 s | 2.0 GB |
+| Background depth, ten people | per person | 53 s each | 283 s each | 1.4 GB |
+| Fit on ten people | once | 706 s | 1,657 s | 1.0 GB |
+| Fit on 50 (the ten people five times) | once | 2,963 s | 6,848 s | 1.2 GB |
+| Copy numbers with a ready fit | per person | 35 s | 77 s | 0.7 GB |
+| Calls, ten people together | per person | 170 s each | 353 s each | 2.8 GB |
+
+Calls for 50 people together were stopped after 60 minutes, unfinished, at 11.3 GB. One region uses one processor, so with three regions most of the machine was idle.
+
+Only slices are fetched: the regions, the places like them, and the places where Parascopy measures depth, about 84 MB a person. For one person the whole file was read too. 142 of 145 copy number lines and 11,563 of 11,568 change lines were the same.
+
+### Estimate for the main test
+
+| People | Processor hours | Hours on 8 processors | Cost at $0.40 an hour |
+|---|---|---|---|
+| 25 | 202 | 25 | $10 |
+| 50 | 314 | 39 | $16 |
+
+Both rows include reading and fitting 50 other people. The three regions are scaled up by their duplicated bases, 26 times. Scaled by length, 22 times, 50 people cost $14.
+
+I would plan $30 for 50 people. A fit on 100 people adds about $4.50. The fit measured here skipped much of one region, so a complete one takes longer. The time of the calls is scaled from ten people and was never measured for 50. The largest region has 2.7 times the duplicated bases of the three development regions together and runs on one processor, so the people have to be split over several runs.
+
+### What the fit on ten people gives
+
+The total copy number was given everywhere. The number of each copy was not:
+
+| Region | Duplicated bases without a number for each copy | Genotypes that name a copy |
+|---|---|---|
+| chr15 (*CATSPER2*, *CKMT1A/B*, *STRC*) | 82% | 32% |
+| chr16 (*ACSM2A/B*) | 0.5% | 99% |
+| chr22 (*IGLL1*) | 10% | 63% |
+
+Part of the cause is a setting. Parascopy asks for 50 people, and the limit was lowered to ten for this run. It counts only people with the usual number of copies, so one person with an extra copy was enough to skip a stretch. This happened in nine stretches. In the authors' five fits, each on about 500 people, 499 to 586 of 668 positions around *STRC* can be trusted, so more people should help. Those ready fits are not used in the main test, because they come from [almost all test people](FRONTIER_DUPLICATED_REGIONS_PEOPLE.md).
+
+### How it names the copy
+
+`variants.vcf.gz` has one line for each copy. `GT` is the genotype of the copy at that position, `PGT` the genotype of all copies together, and `pos2` lists the same position in the other copies. `variants_pooled.vcf.gz` has one line for all copies. So it fits both the gene table and "found on any copy".
+
+All numbers: [`region_tool_parascopy.json`](../results/region_tool_parascopy.json). The newest conda package is 1.19.0. It supplied the libraries and the authors' modified freebayes, and the program itself was the 1.19.2 source.
