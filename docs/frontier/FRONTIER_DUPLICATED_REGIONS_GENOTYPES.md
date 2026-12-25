@@ -105,7 +105,7 @@ All numbers: [`region_genotypes_development.json`](../results/region_genotypes_d
 
 ## Running it
 
-**The main test runs the same program in two jobs.** `READS_ONLY=1` stops at PanGenie's genotypes and opens no assembly. Truth and score come later, in a job of their own, so nobody can see a score while genotypes are still being made. `ARMS` leaves out path-walk's defaults, and a region [without `standard_keep`](FRONTIER_DUPLICATED_REGIONS_PANELS.md#how-the-main-regions-are-built) runs without it. On invented data both options gave the same genotypes as the full run.
+**The main test runs the same program in two jobs.** `READS_ONLY=1` stops at PanGenie's genotypes and opens no assembly. Truth and score come later, in a job of their own, so nobody can see a score while genotypes are still being made. `ARMS` leaves out path-walk's defaults, and a region [without `standard_keep`](FRONTIER_DUPLICATED_REGIONS_PANELS.md#how-the-main-regions-are-built) runs without it. On invented data both options together gave the same genotypes as the full run for `standard` and `pathwalk_exact`; `mc` had no earlier result to compare with.
 
 [`region_genotypes.sh`](../../pipeline/benchmark/frontier/region_screen/region_genotypes.sh) prepares the words and indexes once and then takes one person after the other, up to PanGenie's genotypes and Test 2's score. The scoring program takes it from there. `region_genotypes.py summary` gives the totals, and `choose` applies the rule above.
 
