@@ -156,8 +156,8 @@ differs from GRCh38 (5,929, 11,851, 28,630; slightly different numbers without t
 assembly does. HPRC's route keeps 98.8 to 100%, path-walk with its defaults 97.5 to 99.2% and the standard export
 92.6 to 97.8%. On chr22 HPRC's route misses 2 pieces. Without the 10 kb limit the standard export changes by at most 0.4 points. **b**, All compared
 pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
-another sequence at some pieces, from two known faults in its records that `--exact` repairs. Which of the
-two versions the main test uses is decided on development people, by a rule written before their reads of these regions were opened. **c**, Time for each region on a machine with 4 processors and 32 GB, the
+another sequence at some pieces, from two known faults in its records that `--exact` repairs. A rule
+written before the reads of the development people were opened picks `--exact` for the main test. **c**, Time for each region on a machine with 4 processors and 32 GB, the
 checks included.
 Data: `docs/results/region_panels_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
