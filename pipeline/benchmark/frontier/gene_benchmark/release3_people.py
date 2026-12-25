@@ -3,8 +3,10 @@
 
     release3_people.py --listing r3_files.tsv --release2 assemblies.csv ont.csv hifi.csv --wgs 2504.idx 698.idx \\
                        --pedigree g1k.ped --trios 3202_ped.txt --cryptic related.txt --used ids.txt \\
-                       --out private/people.txt
+                       --out private/people.txt [--key custodian.key --quality qv.tsv --test order.txt --fit fit.txt]
 
+With --key the order of the test people is drawn as well, and other people of the 2,504 on whose reads a tool may be
+fitted. quality: "person<TAB>haplotype<TAB>yak's adjusted QV of the whole haplotype", from HPRC's *.yak.qv files.
 listing: "size<TAB>key" of the bucket folder with the Release 3 assemblies. No assembly is opened. The rule is in
 docs/frontier/FRONTIER_DUPLICATED_REGIONS_PEOPLE.md. IDs go to --out, outside the repository; only counts are printed.
 """
@@ -20,6 +22,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from gene_benchmark import eligibility as e  # noqa: E402
 
 HAPLOTYPE = re.compile(r"((?:HG|NA|GM)\d{5})\.assembly\.haplotype([12])\.fasta(?:\.gz)?$")
+LEAST_QV, LEAST_BASES = 50, 2_800_000_000      # of each haplotype of a test person
 WHOLE = 500_000_000           # bytes: a smaller file is not a whole haplotype, also when it is compressed
 
 
@@ -55,12 +58,31 @@ def usable(assembled, release2, wgs, used, links):
     return steps, len({cluster[i] for i in steps[-1][1]})
 
 
+def good_enough(files, quality):
+    """People whose two haplotypes both reach LEAST_QV and LEAST_BASES. quality: {(person, haplotype): QV}"""
+    size = {(m[1].replace("GM", "NA"), m[2]): s for s, m in ((s, HAPLOTYPE.search(k)) for s, k in files) if m}
+    return {who for who, _ in size if all(size.get((who, h), 0) >= LEAST_BASES and quality.get((who, h), 0) >= LEAST_QV
+                                          for h in "12")}
+
+
+def draw(people, cluster, key, purpose):
+    """One person per family, in the order of a keyed digest, which nobody without the key can work out."""
+    order, families = [], set()
+    for who in sorted(people, key=lambda i: e.keyed_digest(key, [purpose, i])):
+        if cluster[who] not in families:
+            families.add(cluster[who])
+            order.append(who)
+    return order
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for n in ("listing", "pedigree", "trios", "cryptic", "used", "out"):
         ap.add_argument(f"--{n}", type=Path, required=True)
     for n in ("release2", "wgs"):
         ap.add_argument(f"--{n}", type=Path, nargs="+", required=True)
+    for n in ("key", "quality", "test", "fit"):
+        ap.add_argument(f"--{n}", type=Path)
     a = ap.parse_args()
     e.outside_repo(a.out, Path(__file__).resolve().parents[4])
     files = [(int(s), k) for s, k, *_ in csv.reader(open(a.listing), delimiter="\t")]
@@ -71,7 +93,21 @@ def main():
                              set(a.used.read_text().split()), links)
     people = steps[-1][1]
     a.out.write_text("".join(f"{i}\n" for i in sorted(people)))
-    print(json.dumps({"steps": {n: len(p) for n, p in steps}, "families": families}, indent=1))
+    out = {"steps": {n: len(p) for n, p in steps}, "families": families}
+    if a.key:
+        key, main_index = a.key.read_bytes(), e.read_index(a.wgs[0])
+        quality = {(i, h): float(q) for i, h, q in csv.reader(open(a.quality), delimiter="\t")}
+        near = release2 | steps[0][1] | set(a.used.read_text().split())       # with every Release 3 person
+        cluster = e.family_clusters(near | main_index, links)
+        taken = {cluster[i] for i in near}
+        good = people & good_enough(files, quality)
+        test = draw(good, cluster, key, "duplicated regions, test")
+        fit = draw({i for i in main_index if cluster[i] not in taken}, cluster, key, "duplicated regions, fit")
+        for path, order in ((a.test, test), (a.fit, fit)):
+            e.outside_repo(path, Path(__file__).resolve().parents[4])
+            path.write_text("".join(f"{i}\n" for i in order))
+        out |= {"good assemblies": len(good), "test order": len(test), "people for fitting": len(fit)}
+    print(json.dumps(out, indent=1))
 
 
 if __name__ == "__main__":

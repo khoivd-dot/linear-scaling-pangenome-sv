@@ -26,3 +26,14 @@ def test_relatives_of_anyone_used_before_are_left_out():
     new = {f"NA0000{n}" for n in range(1, 7)}
     steps, families = r.usable(new | {"NA00007"}, {"NA00007", "NA00009"}, new - {"NA00006"}, {"NA00008"}, links)
     assert [len(p) for _, p in steps] == [7, 6, 5, 2] and steps[-1][1] == {"NA00003", "NA00004"} and families == 1
+
+
+def test_the_draw_takes_one_good_person_per_family_in_an_order_only_the_key_gives():
+    files = [(r.LEAST_BASES - (n == 3), f"x/NA0000{n}.assembly.haplotype{h}.fasta") for n in range(1, 6) for h in "12"]
+    quality = {(f"NA0000{n}", h): 50 - (n == 2 and h == "2") for n in range(1, 6) for h in "12"}
+    good = r.good_enough(files, quality)
+    assert good == {"NA00001", "NA00004", "NA00005"} and r.good_enough(files, {}) == set()
+    family = {"NA00001": 1, "NA00004": 1, "NA00005": 2}
+    orders = {tuple(r.draw(good, family, bytes([k]) * 32, "test")) for k in range(20)}
+    assert all(len(o) == 2 and "NA00005" in o for o in orders) and len(orders) > 1
+    assert orders == {tuple(r.draw(good, family, bytes([k]) * 32, "test")) for k in range(20)}
