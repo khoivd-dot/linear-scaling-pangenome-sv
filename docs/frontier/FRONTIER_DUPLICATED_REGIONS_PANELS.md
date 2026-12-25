@@ -143,6 +143,38 @@ Lengths include the ends. Together with its setup the machine ran for 36 minutes
 
 **The other 34 regions should cost about $3 to $5 to build, an estimate.** They hold 18.5 Mb. PGGB took about 3,000 to 3,300 processor seconds per Mb here, and 7,600 for Test 2's one region of 2.9 Mb, so 17 to 39 processor hours. With the other steps, and with processors that are not always busy, that is about 40 to 70 processor hours at $0.07, or 5 to 9 hours on 8 processors. The least certain step is `standard_keep`: vcfwave's time grows with the size of a site and not only of the region, and three of the regions are longer than 1 Mb. The script for the other regions therefore gives it [a time limit](#how-the-main-regions-are-built).
 
+## Result: the 62 regions of the main test
+
+**All 62 regions have their panels, and path-walk `--exact` and HPRC's route say nearly the same about the assemblies.** The panels were built on 25 December 2026, before any new person had a genotype. The table gives the share of changed pieces that a panel spells exactly as the assembly does, of 1.28 million pieces.
+
+| Panel | Regions | All pieces | Median region | Lowest region | Regions with 99% or more |
+|---|---|---|---|---|---|
+| `standard` | 62 | 97.0% | 97.8% | 83.6% | 4 |
+| `standard_keep` | 59 | 94.3% | 97.6% | 18.4% | 5 |
+| `mc` | 62 | 99.1% | 100.0% | 80.2% | 50 |
+| `pathwalk_exact` | 62 | 99.6% | 100.0% | 80.8% | 57 |
+
+- **Path-walk and `mc` differ by more than 0.05 points in 22 regions:** path-walk keeps more in 16 and less in 6. This says how faithful the panels are, and not how well PanGenie genotypes with them.
+- **Both keep only 80% in `chr16:14687148-15398378`.** Most haplotypes there carry a large inversion against GRCh38, and nearly all losses are on pieces that lie on the other strand. The standard export keeps 92% there, because it still writes some of the small changes inside the inversion.
+- **Three regions have no `standard_keep`:** `chr2:86708834-87995626`, `chr16:74328242-74556263` and `chr1:161442834-161677104`. It did not finish within its hour. They leave [that comparison only](FRONTIER_DUPLICATED_REGIONS_SCORING.md).
+
+**In four regions the export without the 10 kb limit is far worse than the one with it.** All four are in the hardest group:
+
+| Region | `standard` | `standard_keep` |
+|---|---|---|
+| `chr16:14687148-15398378` | 91.8% | 18.4% |
+| `chr11:4217830-4341822` | 83.8% | 60.8% |
+| `chr15:30076789-30844901` | 97.2% | 66.1% |
+| `chr15:84045983-84596420` | 95.1% | 72.4% |
+
+I ran the steps again for all four, and the cause is the same. PGGB folds copies of GRCh38 that resemble each other onto one another. A long site around one copy, with 20 to 68 kb of GRCh38, passes the limit of 100 kb, and `vcfbub` then drops every small site that belongs to it. The same small sites also describe the other copies, elsewhere in the window, and there nothing takes their place. In each region 755 to 4,118 small sites are lost in this way. With the limit of 10 kb the long site is opened, and its small sites stay. In the other 55 regions the two exports are within 3 points of each other.
+
+The setting was fixed beforehand and stays. A gain over `standard_keep` in these four regions can come from this side effect, so it should not be put down to the 10 kb limit alone.
+
+**Time and cost.** The three machines ran for 18.9 hours in all, about $6.60. PGGB took 9.2 hours of that, Minigraph-Cactus 3.2 and `standard_keep` 2.0, without its three failed attempts of an hour each. The estimate was $4.30.
+
+All numbers: [`region_panels_main.json`](../results/region_panels_main.json).
+
 ## Running it
 
 `region_people.py` does step 1 and writes each region's input. `region_panels.sh IN.fa WORK RESULTS` does step 2 for one region. Both are in [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/). Sequences and calls of single people stay in private storage. Only totals are published.
