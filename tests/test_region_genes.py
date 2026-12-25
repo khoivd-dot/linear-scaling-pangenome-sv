@@ -190,3 +190,19 @@ def test_a_change_on_an_open_copy_is_found_and_cannot_be_placed(tmp_path):
                          for x in f.read_text().splitlines(True)))
     x = table()
     assert x["cannot tell"] == x["found on any copy"] == before["changes"] > 30 and x["right copy"] == x["findings"] == 0
+
+
+def test_two_changes_that_look_the_same_on_another_copy_stay_two():
+    left, right = "ACGGTCAGCGTC", "GCATCGGACTGA"
+    gene, copy = left + "TTATT" + right, left + "TTTT" + right      # the copy lacks the A, so a T lost on either side of it looks the same there
+    R = gene + "CCCCC" + copy
+    a = len(left)
+    hits = [Hit(0, len(gene), 0, len(gene), 1, 9000, [(len(gene), 0)]),
+            Hit(0, len(gene), len(gene) + 5, len(R), 1, 8000, [(a + 2, 0), (1, 1), (2 + len(right), 0)])]
+    d, wins = rc.Data("", "c", 0, R, None, None, None), rg.copies("c", 0, R, 0, len(gene), lambda *_: hits)
+    truth = {rc.record(R, a, a + 1, ""), rc.record(R, a + 3, a + 4, "")}, set()
+    phase, count = lambda s, n: "t", {}
+    for name, said in (("both", truth), ("one", ({rc.record(R, a + 3, a + 4, "")}, set())), ("copy", ({rc.record(R, len(gene) + 5 + a, len(gene) + 6 + a, "")}, set()))):
+        n = rg.tally(d, wins, rg.rows(d, truth, wins, "unit_key", phase), rg.rows(d, said, wins, "prediction_key", phase), [("c", 0, len(R))], [], set())
+        count[name] = [n[k] for k in ("changes", "right copy", "wrong copy", "missed")]
+    assert count == {"both": [2, 2, 0, 0], "one": [2, 1, 0, 1], "copy": [2, 0, 1, 1]}
