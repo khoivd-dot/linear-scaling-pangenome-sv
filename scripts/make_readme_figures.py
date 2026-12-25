@@ -693,13 +693,15 @@ def figure5():
 def figure6():
     d = load("region_screen.json")
     cut, regions, controls = 100 * d["rule"]["cutoff"], d["regions"], d["controls"]
-    check = load("region_people.json")  # the panel people's assemblies: which drawn regions they cross
+    check = load("region_people_all.json")  # the panel people's assemblies: which drawn regions they cross
+    size_of = {"20 to 40%": 15, "40 to 60%": 20, "60% or more": 25}  # random regions of the approved study, by group (scoring write-up, "The final size")
     role, disease = {}, set()
     for group, order in d["draw"].items():
-        kept = check["use"][f"draw, {group}"]  # the first is for development, the rest for the main test
-        for r in order[:order.index(kept[-1]) + 1]:
+        kept = check["use"][f"draw, {group}"]  # the first is for development, the next for the main test, the rest are spare
+        for r in order:
             assert check["regions"][r]["passes"] == (r in kept)
-            role[r] = "development" if r == kept[0] else "random" if r in kept else "replaced"
+            role[r] = ("failed" if r not in kept else "development" if r == kept[0]
+                       else "random" if r in kept[:1 + size_of[group]] else "spare")
         disease.update(check["use"][f"draw_disease, {group}"])
     write_csv("fig6ac_region_screen.csv", ["region_grch38", "length_bp", "duplicated_bp", "readable_share", "passes", "random_draw", "disease_set"],
               [[r["region"], r["length"], r["duplicated"], r["share"], "yes" if r["passes"] else "no", role.get(r["region"], ""),
@@ -754,7 +756,8 @@ def figure6():
     for key, lab, kw in ((None, "not drawn", dict(s=5, color="#cccccc", lw=0)),
                          ("random", "random set", dict(s=15, color=C["pathwalk"], edgecolor="white", linewidth=0.4)),
                          ("development", "development", dict(s=15, color=C["shift"], edgecolor="white", linewidth=0.4)),
-                         ("replaced", "failed the check", dict(s=11, color="#555555", marker="x", linewidth=0.7))):
+                         ("spare", "spare", dict(s=9, color="#9fd8c5", lw=0)),
+                         ("failed", "failed the check", dict(s=11, color="#555555", marker="x", linewidth=0.7))):
         pts = [r for r in regions if role.get(r["region"]) == key and (key or r["region"] not in disease)]
         ax.scatter([100 * r["share"] for r in pts], [r["length"] / 1e6 for r in pts], label=f"{lab} ({len(pts)})",
                    zorder=2 if key is None else 3, **kw)
@@ -797,8 +800,8 @@ def figure6():
     letter(ax, "e", -0.20)
     save(fig, "figure-6")
     return {"n": len(regions), "pass": npass, "mb": sum(r["duplicated"] for r in regions) / 1e6,
-            "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "replaced": sum(v == "replaced" for v in role.values()), "rule": check["rule"],
-            "hard": [sum(role.get(r) == k for r in d["draw"]["20 to 40%"]) for k in ("replaced", "random", "development")], "disease": len(disease),
+            "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "failed": sum(v == "failed" for v in role.values()), "drawn": len(role), "random": sum(v == "random" for v in role.values()), "spare": sum(v == "spare" for v in role.values()), "rule": check["rule"],
+            "hard": [sum(role.get(r) == k for r in d["draw"]["20 to 40%"]) for k in ("failed", "random", "development", "spare")], "disease": len(disease),
             "both": sum(role.get(r) == "random" for r in disease), "power": power, "sd_people": spread_people, "people": people,
             "chance": chance, "no_worse_sd": same["sd_between_people_in_one_region"]}
 
@@ -886,47 +889,54 @@ def figure7():
 
 
 def figure8():
-    d = load("gene_benchmark/smn_long_reads_development.json")
+    """Two rounds: the check on new people after the repair (a, b), the development people before it (c, d)."""
+    check, first = load("gene_benchmark/smn_long_reads_check.json"), load("gene_benchmark/smn_long_reads_development.json")
+    assert check["check"]["result"] == "pass"
+    rounds = [(f"Check: {check['check']['people']} new people, repaired steps", check["changes_that_can_be_checked"], check["readings"], "check"),
+              (f"Before the repair: {first['people_counted']} development people", first["changes_that_can_be_checked"],
+               first["by_the_rules_written_before"], "development")]
     ways = [("named", "Molecules named first,\nall reads"), ("named_thinned_to_30x", "The same, thinned to 30x"),
             ("named_thinned_to_15x", "The same, thinned to 15x"), ("ordinary_mapping_without_names", "Ordinary mapping,\nno names")]
     ends = [("right_gene", "right gene", C["nopanel"], "white"), ("wrong_gene", "wrong gene", C["limit"], "white"),
             ("gene_unknown", "found, gene unknown", "#bbbbbb", "#222222"), ("missed", "missed", "#666666", "white")]
-    n, res = d["changes_that_can_be_checked"], d["by_the_rules_written_before"]
-    assert set(res) == {k for k, _ in ways} and all(sum(r[e[0]] for e in ends) == n for r in res.values())
-    write_csv("fig8_smn_long_reads.csv", ["reading", "changes_checked"] + [e[0] for e in ends] + ["false_calls"],
-              [[k, n] + [res[k][e[0]] for e in ends] + [res[k]["false_calls"]] for k, _ in ways])
+    write_csv("fig8_smn_long_reads.csv", ["round", "reading", "changes_checked"] + [e[0] for e in ends] + ["false_calls"],
+              [[tag, k, n] + [res[k][e[0]] for e in ends] + [res[k]["false_calls"]] for _, n, res, tag in rounds for k, _ in ways])
 
-    fig = plt.figure(figsize=(WIDTH, 50 * MM))
-    gs = fig.add_gridspec(1, 2, left=0.145, right=0.985, top=0.83, bottom=0.19, wspace=0.12, width_ratios=[2.6, 1])
-    ax = fig.add_subplot(gs[0])
-    for y, (k, _) in enumerate(ways):
-        left = 0
-        for key, lab, col, ink in ends:
-            v = res[k][key]
-            ax.barh(y, 100 * v / n, 0.62, left=100 * left / n, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
-            if v:
-                ax.text(100 * (left + v / 2) / n, y, str(v), ha="center", va="center", fontsize=5, color=ink)
-            left += v
-    ax.set_yticks(range(len(ways)))
-    ax.set_yticklabels([lab for _, lab in ways])
-    ax.invert_yaxis()
-    ax.set_xlim(0, 100)
-    ax.set_xlabel(f"Share of the {n} changes that can be checked (%)")
-    ax.legend(ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
-    letter(ax, "a", -0.2)
+    fig = plt.figure(figsize=(WIDTH, 92 * MM))
+    gs = fig.add_gridspec(2, 2, left=0.145, right=0.985, top=0.86, bottom=0.10, wspace=0.12, hspace=0.62, width_ratios=[2.6, 1])
+    for row, (title, n, res, _) in enumerate(rounds):
+        assert set(res) == {k for k, _ in ways} and all(sum(r[e[0]] for e in ends) == n for r in res.values())
+        ax = fig.add_subplot(gs[row, 0])
+        for y, (k, _) in enumerate(ways):
+            left = 0
+            for key, lab, col, ink in ends:
+                v = res[k][key]
+                ax.barh(y, 100 * v / n, 0.62, left=100 * left / n, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
+                if v / n > 0.012:  # a narrower piece has no room for its number, which is in the source data
+                    ax.text(100 * (left + v / 2) / n, y, str(v), ha="center", va="center", fontsize=5, color=ink)
+                left += v
+        ax.set_yticks(range(len(ways)))
+        ax.set_yticklabels([lab for _, lab in ways])
+        ax.invert_yaxis()
+        ax.set_xlim(0, 100)
+        ax.set_xlabel(f"Share of the {n} changes that can be checked (%)")
+        ax.text(0, 1.03, title, transform=ax.transAxes, va="bottom", fontsize=6)
+        if row == 0:
+            fig.legend(*ax.get_legend_handles_labels(), ncol=4, loc="upper left", bbox_to_anchor=(0.138, 0.995))
+        letter(ax, "ac"[row], -0.2)
 
-    ax = fig.add_subplot(gs[1])
-    for y, (k, _) in enumerate(ways):
-        v = res[k]["false_calls"]
-        ax.barh(y, v, 0.62, color=C["limit"])
-        ax.text(v + 1, y, str(v), va="center", fontsize=5.5)
-    ax.set_yticks([])
-    ax.invert_yaxis()
-    ax.set_xlim(0, 75)
-    ax.set_xlabel("False calls")
-    letter(ax, "b", -0.06)
+        ax = fig.add_subplot(gs[row, 1])
+        for y, (k, _) in enumerate(ways):
+            v = res[k]["false_calls"]
+            ax.barh(y, v, 0.62, color=C["limit"])
+            ax.text(v + 1, y, str(v), va="center", fontsize=5.5)
+        ax.set_yticks([])
+        ax.invert_yaxis()
+        ax.set_xlim(0, 75)
+        ax.set_xlabel("False calls")
+        letter(ax, "bd"[row], -0.06)
     save(fig, "figure-8")
-    return d
+    return check, first
 
 
 def figure9():
@@ -1113,20 +1123,20 @@ for each. All four came out as expected. *CYP2D6* had no share in the first run,
 on a logarithmic y axis. Regions could be drawn if they pass, are at most 1.5 Mb long and hold a gene that is at least half
 duplicated; 22q11.2 and 17q21.31 were left out. The order is random (seed 42) in each of three groups of share. A
 region was kept if both haplotypes of at least {f6["rule"]["people"]} of the {f6["rule"]["of"]} panel people cross it in one piece and short reads can still
-read it there. The first kept region of a group is for development, the next ten are for the main test. {f6["replaced"]} regions failed and
-were replaced (crosses), {f6["hard"][0]} of them among the first {sum(f6["hard"])} with a share of 20 to 40%. The random set therefore does not stand for
+read it there. The first kept region of a group is for development, the next {f6["random"]} (15, 20 and 25 by group) are
+for the main test, and the other {f6["spare"]} are spare. {f6["failed"]} of the {f6["drawn"]} drawn regions failed (crosses), {f6["hard"][0]} of them among the {sum(f6["hard"])} with a share of 20 to 40%. The list is final only after the test people's assemblies have been looked at. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of {f6["disease"]} holds regions with a gene that ClinVar names as the cause of a
 disease (rings; {f6["both"]} of them are also in the random set). **d**, Smallest true mean gain of path-walk over another panel that would come out as "better" with 90% power,
 with {f6["people"]} people and an assumed spread of {f6["sd_people"]:.0f} points between people in one region. Nobody knows yet how much regions differ. If the
 spread is 4 points, 9 regions can show a gain of {f6["power"][9, 4]:.1f} points and 30 a gain of {f6["power"][30, 4]:.1f}. **e**, The study's first step since 24
 December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
 showing it with 30 regions, {f6["people"]} people and Test 2's spread of {f6["no_worse_sd"]} points between people, for four true differences. If the two are truly equal it is
-{f6["chance"][0.0, 1]:.0f}% at a spread of 1 point between regions and {f6["chance"][0.0, 2]:.0f}% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. **c** to **e** show the first plan of 30 regions
-and 50 people. The approved study has 60 random regions, these 30 among them, and 25 people; the write-up gives its numbers. Passing is necessary and not
+{f6["chance"][0.0, 1]:.0f}% at a spread of 1 point between regions and {f6["chance"][0.0, 2]:.0f}% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. **d** and **e** show the first plan of 30 regions
+and 50 people. The approved study has 60 random regions and 25 people; the write-up gives its numbers. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
-Data: `docs/results/region_screen.json`, `region_people.json`, `region_study_size.json`. Write-ups:
+Data: `docs/results/region_screen.json`, `region_people_all.json`, `region_study_size.json`. Write-ups:
 [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md),
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
@@ -1153,17 +1163,17 @@ Data: `docs/results/region_panels_development.json`. Write-up:
 
 ![Figure 8](figure-8.png)
 
-Totals over {f8["people_counted"]} development people, read with public nanopore reads (HPRC, R10.4.1) and compared with their assemblies, by the rules
-written before the reads were opened and before any repair. An eighth person was read but has no complete reference mask and is not counted. **a**, What became of
-the {f8["changes_that_can_be_checked"]} changes from GRCh38 that can be checked; they are {f8["different_changes"]} different ones. In the first three rows each molecule is
+Totals over people, read with public nanopore reads (HPRC, R10.4.1) and compared with their assemblies. In the first three rows each molecule is
 first named SMN1 or SMN2, and changes are then called gene by gene. "Gene unknown" means that only molecules without a name show the change. The last row
-maps the same reads in the ordinary way. As a mean over people, the first row finds {100 * f8["by_the_rules_written_before"]["named"]["mean_over_people"]:.1f}% on the right gene ({100 * f8["by_the_rules_written_before"]["named"]["interval_people_resampled"][0]:.0f} to {100 * f8["by_the_rules_written_before"]["named"]["interval_people_resampled"][1]:.0f}% when
-people are resampled, which is rough with so few). **b**, Changes that were called and are not in the assemblies. The 15 changes of the first row without a gene
-or missed had one cause, which has been repaired. The repaired steps have to pass on people they have not seen, so there is no error rate for them yet.
-The mask covers {100 * f8["share_of_the_bases_of_both_genes_inside_the_mask"]["seven_people"]:.0f}% of the bases of both genes. Of {f8["small_differences_in_the_assemblies"]} small differences, {f8["of_these_in_repeats_and_not_counted"]} lie in repeats and are not counted, and
-only {f8["insertions_and_deletions_among_the_checked"]} of those checked are insertions or deletions.
-Data: `docs/results/gene_benchmark/smn_long_reads_development.json`. Write-up:
-[FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#what-came-out).
+maps the same reads in the ordinary way. **a**, **b**, The check. The steps had been repaired and frozen, and the limits written, before these people's reads were opened. Twelve
+people were read, and {f8[0]["left_out"]["people"]} are left out by the rule that nobody else's published genotypes may fit a person's reads better. **a**, What became of the {f8[0]["changes_that_can_be_checked"]} changes from GRCh38 that can be
+checked ({f8[0]["different_changes"]} different ones). As a mean over people {100 * f8[0]["check"]["found"]:.0f}% were found on the right gene ({100 * f8[0]["check"]["found_interval"][0]:.0f} to {100 * f8[0]["check"]["found_interval"][1]:.0f}% when people are resampled; the limit was 80%), and
+{100 * f8[0]["check"]["wrong"]:.1f}% of the judged claims were wrong (the limit was 5%). With all twelve people the check passes too. **b**, Changes that were called and are not in the assemblies. **c**, **d**, The
+same for {f8[1]["people_counted"]} development people before the repair, {f8[1]["changes_that_can_be_checked"]} changes. Their 15 changes without a gene or missed had one cause, which was then repaired.
+The people of the check were chosen for an earlier panel and are not a random sample. The mask covers {100 * f8[0]["share_of_the_bases_of_both_genes_inside_the_mask"]:.0f}% of the bases of both genes in them. Of their {f8[0]["small_differences_in_the_assemblies"]} small
+differences, {f8[0]["of_these_in_repeats_and_not_counted"]} lie in repeats and are not counted, and only {f8[0]["insertions_and_deletions_among_them"]} of those checked are insertions or deletions.
+Data: `docs/results/gene_benchmark/smn_long_reads_check.json`, `smn_long_reads_development.json`. Write-up:
+[FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#result-pass).
 
 ## Figure 9. First scores of the panels in duplicated regions
 
