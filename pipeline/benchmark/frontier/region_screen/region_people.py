@@ -2,17 +2,20 @@
 """Do the panel people's own assemblies cross the drawn regions, and can short reads still tell their copies apart?
 
     region_people.py windows region_screen.json GRCh38.fa segdups.bed.gz windows.json
-    region_people.py person windows.json GRCh38.fa HAPS.tsv ROW OUT_DIR --unique-words BINARY [--tmp DIR]
+    region_people.py person windows.json GRCh38.fa HAPS.tsv ROW OUT_DIR --unique-words BINARY [--tmp DIR] [--no-chains]
         one haplotype, the ROW-th (from 0) of HAPS.tsv (tier4/haps_heldout.tsv): OUT_DIR/ROW.json, and OUT_DIR/seq/REGION/ROW.fa
-        for every region it crosses. Regions that OUT_DIR/ROW.json already holds are not measured again
+        for every region it crosses. Regions that OUT_DIR/ROW.json already holds are not measured again.
+        --no-chains: for assemblies without HPRC's chains and duplication lists, such as Release 3. minimap2 looks for the ends in
+        the whole assembly (about 6 GB of memory), and the share of readable bases is not measured
     region_people.py summary windows.json HAPS.tsv OUT_DIR totals.json
         counts over people, and which regions the study uses. Names nobody.
     region_people.py input windows.json GRCh38.fa HAPS.tsv OUT_DIR REGION IN.fa
         GRCh38 and both haplotypes of every person who crosses REGION, as the graph builders want them
 
-    region_people.py study totals.json N1 N2 N3 [--without REGION ...]
+    region_people.py study totals.json N1 N2 N3 [--without REGION ...] [--judged people.json]
         the main regions of a study with N1, N2 and N3 random regions (groups from the hardest), longest first, then the disease set's.
         --without: regions whose panels could not be built; the next of the group takes their place.
+        --judged: a list of what region_calls.py people says. Regions that do not pass are replaced too, and none may be missing.
         The development regions, the first of each group, are not among them
 
 The rule was written before any assembly was opened (docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md):
@@ -45,8 +48,9 @@ PEOPLE = 16                  # of 20
 CHECKED = {"draw": None, "draw_disease": 24}   # regions of a group that are looked at, in the order of the draw. None: all
 AROUND = 500_000             # of the contig on each side of what the chains say
 MIN_DUPLICATION = 10_000     # as in the screen's list
-# regions of a group that the study uses; draw's first is for development. A smaller study takes the first ones of each list
-WANTED = {"draw": {"20 to 40%": 16, "40 to 60%": 21, "60% or more": 26}, "draw_disease": 2}
+# regions of a group that are listed. draw: all that pass, in the drawn order. The first is for development, the study takes the next
+# ones, and the rest are there in case one has to be replaced
+WANTED = {"draw": None, "draw_disease": 2}
 APART = 4                    # the disease set avoids the first four drawn of each group, the first set's size when both were drawn
 CONTROLS = {"22q11.2": ("chr22", 18_600_000, 21_500_000), "SMN": ("chr5", 69_400_000, 71_500_000)}
 CHAINS = "annotation/chains/minigraph-cactus/{}_vs_GRCh38.chain.gz"
@@ -127,13 +131,28 @@ def in_chains(path, chrom, a, b):
     return out
 
 
-def cut(fa, chains, ref, window, tmp):
-    """(contig, start, end, strand) of the window on an assembly, or a reason."""
+def in_assembly(assembly, ref, windows, tmp):
+    """What in_chains() says, for both ends of every window, from minimap2 on the whole assembly: {region: [left, right]}."""
+    from gene_benchmark.locus_pilot import write_record
+    query, out = os.path.join(tmp, "all_ends.fa"), {r: [{}, {}] for r in windows}
+    with open(query, "w") as fh:
+        for region, (chrom, a, b) in windows.items():
+            for side, x in enumerate((a, b - END)):
+                write_record(fh, f"{side}|{region}", ref.fetch(chrom, x, x + END).upper())
+    with open(query + ".paf", "w") as fh:
+        subprocess.run(["minimap2", "-x", "asm5", "--secondary=no", "-I", "1G", "-t", "2", assembly, query], stdout=fh, check=True, stderr=subprocess.DEVNULL)
+    with open(query + ".paf") as fh:
+        for f in (line.split("\t") for line in fh):
+            side, _, region = f[0].partition("|")
+            x = [int(f[9]), int(f[7]), int(f[8])]
+            out[region][int(side)][f[5]] = max(x, out[region][int(side)].get(f[5], x))   # the best piece on each contig
+    return out
+
+
+def cut(fa, found, ref, window, tmp):
+    """(contig, start, end, strand) of the window on an assembly, or a reason. found: where to look for its two ends."""
     import gene_benchmark.locus_pilot as lp
     chrom, a, b = window
-    found = [in_chains(chains, chrom, *w) for w in ((a, a + END), (b - END, b))]
-    if not all(found):
-        return "an end is not in the chains"
     best = [max(x.items(), key=lambda kv: kv[1][0]) for x in found]
     if best[0][0] != best[1][0]:
         return "the ends lie on different contigs"
@@ -173,7 +192,7 @@ def duplicated(path, contig, a, b):
     return merge(out)
 
 
-def person(win, ref_fa, rows, i, out_dir, binary, tmp):
+def person(win, ref_fa, rows, i, out_dir, binary, tmp, chains=True):
     import pysam
     from gene_benchmark.locus_pilot import write_record
     from pathwalk_call import revcomp
@@ -188,16 +207,22 @@ def person(win, ref_fa, rows, i, out_dir, binary, tmp):
     asm, here = row["assembly"], os.path.join(tmp, f"row{i}")
     os.makedirs(here, exist_ok=True)
     path = {k: os.path.join(here, k) for k in ("a.fa.gz", "a.fa.gz.fai", "a.fa.gz.gzi", "chain.gz", "segdups.bed")}
-    for k, url in zip(path, (row["url"], row["url"] + ".fai", row["url"] + ".gzi", base + CHAINS.format(asm), base + SEGDUPS.format(asm))):
+    urls = [row["url"], row["url"] + ".fai", row["url"] + ".gzi", base + CHAINS.format(asm), base + SEGDUPS.format(asm)]
+    for k, url in list(zip(path, urls))[:5 if chains else 3 if row["url"].endswith(".gz") else 1]:   # an unzipped assembly is indexed here
         if url.startswith("http"):
             subprocess.run(["curl", "-sSf", "--retry", "5", "--retry-all-errors", "-o", path[k], url], check=True)
         else:
             os.symlink(os.path.abspath(url), path[k])
+    if not chains and not row["url"].endswith(".gz"):
+        path["a.fa.gz"] = os.path.join(here, "a.fa")
+        os.rename(os.path.join(here, "a.fa.gz"), path["a.fa.gz"])
+    todo = {r: w for r, w in win["windows"].items() if w and r not in out}
     with pysam.FastaFile(path["a.fa.gz"]) as fa, pysam.FastaFile(ref_fa) as ref:
-        for region, window in win["windows"].items():
-            if not window or region in out:
-                continue
-            got = cut(fa, path["chain.gz"], ref, window, here)
+        look = None if chains else in_assembly(path["a.fa.gz"], ref, todo, here)
+        for region, window in todo.items():
+            chrom, a, b = window
+            found = look[region] if look else [in_chains(path["chain.gz"], chrom, *w) for w in ((a, a + END), (b - END, b))]
+            got = cut(fa, found, ref, window, here) if all(found) else f"an end is not in the {'chains' if chains else 'assembly'}"
             if isinstance(got, str):
                 out[region] = {"why": got}
                 continue
@@ -206,9 +231,11 @@ def person(win, ref_fa, rows, i, out_dir, binary, tmp):
             if "N" in seq:
                 out[region] = {"why": "a gap (N) between the ends"}
                 continue
-            dup = duplicated(path["segdups.bed"], contig, a, b)
-            bed += [(region, contig, x, y) for x, y in dup]
-            out[region] = {"why": None, "length": b - a, "in_grch38": window[2] - window[1], "duplicated": sum(y - x for x, y in dup), "readable": 0}
+            out[region] = {"why": None, "length": b - a, "in_grch38": window[2] - window[1]}
+            if chains:
+                dup = duplicated(path["segdups.bed"], contig, a, b)
+                bed += [(region, contig, x, y) for x, y in dup]
+                out[region].update(duplicated=sum(y - x for x, y in dup), readable=0)
             os.makedirs(os.path.join(out_dir, "seq", region.replace(":", "_")), exist_ok=True)
             with open(os.path.join(out_dir, "seq", region.replace(":", "_"), f"{i}.fa"), "w") as fh:
                 write_record(fh, f"{row['sample']}#{row['hap']}#{contig.split('#')[-1]}{'_rc' if strand == '-' else ''}:{a}-{b}",
@@ -258,8 +285,8 @@ def summary(win, rows, results):
     lists, use = win["lists"], {}
     apart = {r for name, order in lists.items() if name.startswith("draw,") for r in order[:APART]}
     for name, order in lists.items():
-        which, _, group = name.partition(", ")
-        n = WANTED[which] if isinstance(WANTED[which], int) else WANTED[which][group]
+        which = name.split(", ")[0]
+        n = WANTED[which]
         got = [r for r in order if out[r]["passes"] and (name.startswith("draw,") or r not in apart)][:n]
         use[name] = got + [None] * (n - len(got) if CHECKED[which] else 0)   # None: look at more regions of this group
     return {"schema_version": "1", "rule": {"end": END, "far": FAR, "people": PEOPLE, "of": len(rows) // 2, "cutoff": CUTOFF,
@@ -296,9 +323,9 @@ def main(argv=None):
         for n in names.split():
             p.add_argument(n)
         if cmd == "study":
-            p.add_argument("sizes", nargs="+", type=int); p.add_argument("--without", nargs="*", default=[])
+            p.add_argument("sizes", nargs="+", type=int); p.add_argument("--without", nargs="*", default=[]); p.add_argument("--judged")
         if cmd == "person":
-            p.add_argument("--unique-words", required=True); p.add_argument("--tmp", default="/tmp")
+            p.add_argument("--unique-words"); p.add_argument("--tmp", default="/tmp"); p.add_argument("--no-chains", action="store_true")
     a = ap.parse_args(argv)
     if a.cmd == "windows":
         with open(a.screen) as fh:
@@ -309,14 +336,25 @@ def main(argv=None):
         return
     if a.cmd == "study":
         with open(a.totals) as fh:
-            print("\n".join(study(json.load(fh), a.sizes, a.without)))
+            totals = json.load(fh)
+        passes = None
+        if a.judged:
+            with open(a.judged) as fh:
+                passes = {x["region"]: x["passes"] for x in json.load(fh)}
+            a.without += [r for r, ok in passes.items() if not ok]
+        names = study(totals, a.sizes, a.without)
+        if passes is not None and set(names) - set(passes):
+            raise SystemExit(f"region_people: not judged yet: {sorted(set(names) - set(passes))}")
+        print("\n".join(names))
         return
     with open(a.windows) as fh:
         win = json.load(fh)
     rows = read_rows(a.haps)
     if a.cmd == "person":
+        if not a.unique_words and not a.no_chains:
+            ap.error("person needs --unique-words, or --no-chains")
         os.makedirs(a.out_dir, exist_ok=True)
-        person(win, a.ref, rows, int(a.row), a.out_dir, a.unique_words, a.tmp)
+        person(win, a.ref, rows, int(a.row), a.out_dir, a.unique_words, a.tmp, not a.no_chains)
         return
     results = []
     for i in range(len(rows)):

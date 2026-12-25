@@ -100,6 +100,19 @@ def test_people_who_cross_and_their_share(tmp_path, monkeypatch):
     for g in got[:2]:
         assert g["duplicated"] == 60_000 and g["length"] == b - a + 90_000
         assert g["readable"] / g["duplicated"] == pytest.approx(0.61, abs=0.01)
+    # without HPRC's chains and lists, zipped or not: the same sequences and reasons
+    for d in ("P1", "P2", "Q1", "Q2"):
+        (t / d / "annotation").rename(t / d / "hidden")
+    subprocess.run(f"gzip -dc {t}/P2/asm.fa.gz > {t}/P2/asm.fasta", shell=True, check=True)
+    (t / "haps2.tsv").write_text((t / "haps.tsv").read_text().replace("P2/asm.fa.gz", "P2/asm.fasta"))
+    for i in range(4):
+        run("person", t / "w.json", t / "ref.fa", t / "haps2.tsv", i, t / "plain", "--no-chains", "--tmp", t)
+    plain = [json.loads((t / f"plain/{i}.json").read_text())[region] for i in range(4)]
+    assert [g["why"] for g in plain] == [g["why"] for g in got] and "readable" not in plain[0]
+    seq = "seq/" + region.replace(":", "_")
+    assert all((t / "plain" / seq / f"{i}.fa").read_text() == (t / "out" / seq / f"{i}.fa").read_text() for i in range(2))
+    for d in ("P1", "P2", "Q1", "Q2"):
+        (t / d / "hidden").rename(t / d / "annotation")
     # a second list of regions: what is measured stays, and nothing is fetched when nothing is new
     kept = json.loads((t / "out/0.json").read_text())
     kept[region]["length"] = -1
@@ -150,10 +163,10 @@ def test_a_larger_study_keeps_the_regions_of_the_first_and_goes_on_in_the_drawn_
     for group, order in screen["draw"].items():
         first = [r for r in order[:24] if had["regions"][r]["passes"]][:11]
         assert had["use"][f"draw, {group}"][:11] == first
-        assert rp.WANTED["draw"][group] > 11 and len(order) >= rp.WANTED["draw"][group]
+    assert rp.WANTED["draw"] is None and rp.CHECKED["draw"] is None   # all that pass are listed, so none is left out in between
 
 
-def test_the_study_takes_the_first_of_each_group_without_the_development_region(capsys):
+def test_the_study_takes_the_first_of_each_group_without_the_development_region(capsys, tmp_path):
     windows = {r: f"chr1:0-{n}" for r, n in zip("abcdefgh", (9, 5, 7, 6, 9, 8, 3, 4))}
     totals = {"regions": {f"chr1:{r}": {"window": w} for r, w in windows.items()},
               "use": {"draw, x": ["chr1:a", "chr1:b", "chr1:c"], "draw, y": ["chr1:e", "chr1:f"], "draw_disease, x": ["chr1:c", "chr1:g"],
@@ -163,3 +176,10 @@ def test_the_study_takes_the_first_of_each_group_without_the_development_region(
     assert rp.study(totals, [1, 1], ["chr1:b"]) == ["chr1:f", "chr1:c", "chr1:h", "chr1:g"]   # the next of the group takes its place
     with pytest.raises(SystemExit):
         rp.study(totals, [1])
+    (tmp_path / "t.json").write_text(json.dumps(totals))
+    judged = [{"region": f"chr1:{r}", "passes": r != "b"} for r in "bcfgh"]
+    run = lambda x: ((tmp_path / "j.json").write_text(json.dumps(x)), rp.main(["study", str(tmp_path / "t.json"), "1", "1", "--judged", str(tmp_path / "j.json")]))  # noqa: E731
+    run(judged)
+    assert capsys.readouterr().out.split() == ["chr1:f", "chr1:c", "chr1:h", "chr1:g"]
+    with pytest.raises(SystemExit, match="chr1:c"):
+        run(judged[:1] + judged[2:])   # c would take b's place and was never judged

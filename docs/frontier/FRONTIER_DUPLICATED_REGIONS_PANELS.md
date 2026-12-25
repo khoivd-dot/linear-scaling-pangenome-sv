@@ -43,7 +43,7 @@ The check took 43 minutes on 4 processors with 32 GB for all 40 assemblies.
 Written on 25 December 2026, before any further region was looked at. [Khoa decides](FRONTIER_DUPLICATED_REGIONS_SCORING.md) between 30 random regions and 60 (15, 20 and 25 by group). So that the answer can be used at once, the rest of the draw is checked now, by the rule above and on the same 40 haplotypes.
 
 - **All drawn regions are looked at**, in place of the first 24 of each group: 9, 16 and 28 more. Most of the time goes into fetching and reading the assemblies, whatever the number of regions.
-- **The order of the draw decides, as before.** Each group's list holds the first regions that pass: 16, 21 and 26 with the one for development. A study of 30 uses the first eleven of each list, which are the regions already named. Looking at more regions cannot change them.
+- **The order of the draw decides, as before.** Each group's list holds every region that passes, first the one for development. A study of 30 uses the next ten of each list, which are the regions already named, and a study of 60 the next 15, 20 and 25. The rest are spare. Looking at more regions cannot change them.
 - **Nothing fills a gap from another group.** If the hardest group runs out before 15, it keeps what it has.
 - The regions measured before are not measured again. No Release 3 assembly is opened, and no reads.
 
@@ -53,6 +53,8 @@ Written on 25 December 2026, before any panel of a main region existed.
 
 - **Four panels:** `standard`, `standard_keep`, `pathwalk_exact` and `mc`. Path-walk's defaults were [not chosen](FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#result-so-far) and are not built.
 - **`standard_keep` gets one hour a region.** It took up to 6 minutes in the development regions, and its time grows with the size of the largest sites. If it does not end in time or in memory, the region goes on without it, and the results say for how many regions this happened.
+- **The new people's assemblies come before their reads.** The [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#who-is-in-it) ask for a least number of people who can be judged in a region, and a region can fall short: in the regions chosen so far, 16 to 20 of the 20 panel people cross with both haplotypes. So the truth is made first, for the chosen regions and the next five of each group. Only the number of people per region and the share of duplicated bases that can be judged are read from it. A region that falls short is replaced by the next of its group, and the list is final before any panel is built or any read is opened.
+- **Release 3 has no chain files.** The ends of a window are therefore looked for in the whole assembly with minimap2 (`region_people.py person --no-chains`). Everything after that is the same as for the panel people. On the ten development people this has to give the windows that are already there.
 - **A region without its other three panels** is tried a second time. If that fails too, the next region of its group that passes takes its place, before any read of the new people is opened. Every such exchange is reported with its reason.
 
 ## Step 2: the panels
