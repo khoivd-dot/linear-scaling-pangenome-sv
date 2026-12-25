@@ -99,12 +99,12 @@ Picking out reads is the largest step, and it hardly depends on the number of re
 
 **The main test should cost about $17 with 25 people and $31 with 50, an estimate.** It covers the other 34 regions (18.5 Mb) with four panels: 240 or 443 processor-hours that machines are held for, at $0.07. With 12 processors at once that is about 20 or 37 hours. Panels and indexes are 38 of these hours, whatever the number of people. The estimate lets the cost of a region grow with its length, which is probably too much for the scores and too little for `standard_keep`. Other tools, repeats and 22q11.2 are not in it.
 
-**The study as chosen, 60 random regions with 25 people, should cost about $17.** With the disease set these are [62 different regions](FRONTIER_DUPLICATED_REGIONS_PANELS.md#more-regions-if-the-study-grows), 30.4 Mb before one was replaced (30.9 Mb after).
+**The study as chosen, 60 random regions with 25 people, should cost about $19.** With the disease set these are [62 different regions](FRONTIER_DUPLICATED_REGIONS_PANELS.md#more-regions-if-the-study-grows), 30.4 Mb before one was replaced (30.9 Mb after).
 
 | Part | Processor-hours | Cost | Where the number comes from |
 |---|---|---|---|
-| Panels and indexes | 62 | $4.30 | the estimate above |
-| Reads and genotypes | 142 | $10.00 | the estimate above |
+| Panels | 76 | $6.60 | done on 25 December 2026, in 18.9 machine hours |
+| Reads, indexes and genotypes | 142 | $10.00 | the estimate above |
 | Truth | 7 | $0.50 | done on 25 December 2026, in 1.9 hours |
 | Check and scores | 24 | about $2.10 | a trial of the scoring job on the ten development people, by length of region and number of people |
 
