@@ -3,10 +3,10 @@
 50 bases that a person carries in a gene is found on the right copy, on a wrong copy, missed, or the arm cannot tell.
 
     region_genes.py table WORK REGION SEGDUPS.bed GENES.gtf.gz REGION_SCREEN.json OUT.json [--arms A,B] [--least N] [--truth truth/r]
-                          [--people PEOPLE.tsv] [--without GENE,GENE]
+                          [--people PEOPLE.tsv] [--without GENE,GENE] [--within BASES.bed]
         WORK is the folder of region_calls.py. --least: a bubble with a genotype quality (GQ) under N gives no answer.
         OUT.json holds totals over people and names nobody. PEOPLE.tsv has the same counts for each person, for compare, and stays private.
-        --without: genes that the arms do not cover. They get no counts, and are not "missed".
+        --without: genes that the arms do not cover. They get no counts, and are not "missed". --within: only changes on these bases count.
     region_genes.py limit OUT.json...
         Tables of the development regions with several --least: for every arm the lowest limit that the rule allows.
     region_genes.py compare LIMITS.json REGION_SCREEN.json REGION_PEOPLE.json TOOLS OUT.json PEOPLE.tsv...
@@ -106,7 +106,8 @@ def answers(path, start, least):
 
 def by_copy(path, start, least):
     """(changes as (REF and ALT edit, copies with it or None where the copy is open, line), stretches without an answer) of a tool
-    with a line for each copy. A person can have one or three copies, so GT holds any number of alleles."""
+    with a line for each copy. A person can have one or three copies, so GT holds any number of alleles. Quality 0 is
+    Parascopy's sign that its own filter rejects the line, which is no answer."""
     said, silent = [], []
     with open(path) as fh:
         for n, f in enumerate(line.rstrip("\n").split("\t") for line in fh if line[0] != "#"):
@@ -114,7 +115,7 @@ def by_copy(path, start, least):
             x = dict(zip(f[8].split(":"), f[9].split(":")))
             for gt, gq in ("GT", "GQ"), ("PGT", "PGQ"):
                 g, q = x.get(gt, ".").replace("|", "/").split("/"), x.get(gq, ".")
-                if "." not in g and (not least or q != "." and float(q) >= least):
+                if "." not in g and (not least if q == "." else float(q) >= least and float(q) > 0):
                     for k in {int(k) for k in g} - {0}:
                         alt, many = alts[k - 1], g.count(str(k)) if gt == "GT" else None
                         # neighbouring changed bases in one record are single changes, as in the truth
@@ -201,8 +202,8 @@ def interval(people):
     return [round(got[int(DRAWS * q)], 3) for q in (0.025, 0.975)]
 
 
-def table(d, region, genes, arms, least=0, each=None):
-    """genes: {name: (start, end) on the window}. each: a list that takes one row for every person, gene and arm."""
+def table(d, region, genes, arms, least=0, each=None, within=None):
+    """genes: {name: (start, end) on the window}. each: a list that takes one row for every person, gene and arm. within: stretches as in a BED."""
     wins = {g: copies(d.chrom, d.start, d.R, *span) for g, span in genes.items()}
     count, called = defaultdict(list), Counter()
     for arm in arms:
@@ -217,6 +218,7 @@ def table(d, region, genes, arms, least=0, each=None):
             panel |= leftmost(d.R, rc.spell(d.R, edits, Counter()))
         for person in d.people:
             truth, bed = rc.truth_of(d, person)
+            bed = bed if within is None else rc.realistic.intersect(bed, within)
             path = os.path.join(d.work, "geno", f"{person}_{arm}.vcf")
             called[arm] += os.path.exists(path)
             # a failed run answers nothing anywhere
@@ -296,13 +298,15 @@ def compare(rows, limits, sets, tools):
             raise SystemExit(f"FATAL: two rows for one person at {r['gene']}, {r['arm']}, limit {r['least']}")
         at[r["person"]] = Counter({k: int(r[k]) for k in COUNTS})
     arms, first, out = sorted({a for a, _ in data}), region_score.FIRST, {}
+    scored = {g for (a, _), genes in data.items() if a == first for g in genes}   # a tool may have run in a region that was left out
     for a in {first, *arms}:
         for least in {0.0, float(limits[a] or 0)}:
             if (a, least) not in data:
                 raise SystemExit(f"FATAL: no counts for {a} with limit {least:g}")
     for name, regions in sets.items():
         for how in ("without a limit", "with each method's own limit"):
-            got = {a: {g: p for g, p in data[a, 0.0 if how == "without a limit" else float(limits[a] or 0)].items() if g[0] in regions} for a in arms}
+            got = {a: {g: p for g, p in data[a, 0.0 if how == "without a limit" else float(limits[a] or 0)].items() if g in scored and g[0] in regions}
+                   for a in arms}
             all_have = set.intersection(*map(set, got.values()))
 
             def people(a, genes):
@@ -337,7 +341,7 @@ def main(argv=None):
     for x in ("work", "region", "segdups", "gtf", "screen", "out"):
         p.add_argument(x)
     p.add_argument("--truth", default="truth/r"); p.add_argument("--arms", default=",".join(rc.ARMS)); p.add_argument("--least", type=float, default=0)
-    p.add_argument("--people"); p.add_argument("--without", default="")
+    p.add_argument("--people"); p.add_argument("--without", default=""); p.add_argument("--within")
     p = sub.add_parser("limit")
     p.add_argument("tables", nargs="+")
     p = sub.add_parser("compare")
@@ -360,7 +364,8 @@ def main(argv=None):
     genes = {g: (s - d.start, e - d.start) for c, s, e, g in read_genes(a.gtf)
              if g in wanted and c == d.chrom and d.start <= s and e <= d.start + len(d.R)}
     skip, each = set(filter(None, a.without.split(","))) & set(genes), []
-    out = table(d, a.region, {g: x for g, x in genes.items() if g not in skip}, a.arms.split(","), a.least, each)
+    out = table(d, a.region, {g: x for g, x in genes.items() if g not in skip}, a.arms.split(","), a.least, each,
+                rc.realistic.read_bed(a.within, d.chrom) if a.within else None)
     out["genes_not_covered"] = sorted(skip)
     if a.people:
         with open(a.people, "w") as fh:

@@ -296,7 +296,8 @@ Three rules keep this fair:
 - **Parascopy has a line for each copy, and it is read line by line.** This was settled on 25 December 2026, before its answers were compared with any truth:
     - An allele in the genotype of a copy is a change on that copy, however many alleles the genotype has. A person can have one or three copies.
     - If the copy has no genotype, or one below the quality limit, the genotype of all copies together is read, with its own quality and the same limit. A change in it is "cannot tell", and also "found on any copy". If it says that no copy has a change, a change there is "missed".
-    - Where neither exists, or Parascopy did not analyse the place, the answer is "cannot tell".
+    - Where neither exists, or Parascopy did not analyse the place, the answer is "cannot tell". So is a line that its own filter rejects, which has quality 0.
+    - It analyses only duplicated bases and leaves gaps: about 85% of the bases of the ten development genes in one person. The main comparison counts all bases of the genes, as a user would see them. A second one counts only the bases with a copy number in at least half of the people, for path-walk as well. Any tool that leaves out more than 5% of the bases of its genes gets this second comparison. For ctyper it is 1.4% in the 37 regions first drawn.
     - Its quality limit comes from the same list as for all others.
 - **ctyper names whole alleles, and their changes against GRCh38 come from its published allele table.** This too was settled on 25 December 2026, before any comparison with a truth:
     - Two alleles at a place are read as the person's two sequences there.
