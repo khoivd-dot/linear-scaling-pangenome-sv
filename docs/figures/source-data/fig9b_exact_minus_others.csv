@@ -1,0 +1,4 @@
+compared_with,chr15_43558938-43749512,chr16_20411068-20607534,chr22_23306926-23644932,mean,sd_between_people,sd_between_regions
+standard,0.74,0.22,2.02,0.99,2.59,0.92
+standard_keep,0.74,4.36,2.32,2.47,3.3,1.81
+mc,-0.7,0.52,-0.09,-0.09,2.22,0.61

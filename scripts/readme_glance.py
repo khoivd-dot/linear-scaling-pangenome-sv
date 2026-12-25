@@ -132,6 +132,15 @@ def rows():
            "(standard export). Counted without reads, so this does not show which one genotypes best", "[7a](#figure-7)",
            "[Region panels](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions)")
 
+    d = load("region_scores_development.json")["spelling_in_small_groups"]
+    gain = {o: d["differences"][f"pathwalk_exact minus {o}"] for o in ("mc", "standard")}
+    assert abs(gain["mc"]["mean"]) < 0.5 < gain["standard"]["mean"] < 1.5  # the answer below
+    yield ("Which panel genotypes duplicated regions best from short reads? Development only, three regions",
+           "Path-walk with `--exact` and HPRC's route are level; no evidence for a panel yet",
+           f"Mean F1 difference over ten people: {gain['mc']['mean']:+.1f} points against HPRC's route and {gain['standard']['mean']:+.1f} "
+           "against the standard export. The main test, 60 regions and 25 new people, has not been run", "[9](#figure-9)",
+           "[Region scoring](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)")
+
 
 def table():
     out = ["| Question | Answer | Numbers | Figure | Write-up |", "|---|---|---|---|---|"]
