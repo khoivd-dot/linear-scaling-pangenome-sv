@@ -1,8 +1,8 @@
 # Duplicated regions: how the study is scored, and how large it has to be (B06, B09)
 
-Status: **draft of 24 December 2026, written before any graph, call or read of these regions existed. The main comparison was changed later that day, after the panels of the three development regions were built and before any read was opened** ([why](#why-the-main-comparison-changed)). The design is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). The cutoffs below are Claude's proposals. Khoa approves them with the design and its cost, before the main run.
+Status: **draft of 24 December 2026, written before any graph, call or read of these regions existed. The main comparison was changed later that day, after the panels of the three development regions were built and before any read was opened** ([why](#why-the-main-comparison-changed)). The design is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). **Khoa approved the study with 60 random regions and 25 people on 25 December 2026** ([final size](#the-final-size)). The decision card gave the size, the cost and the comparison with HPRC's route. The single cutoffs below are Claude's proposals and were not listed on it.
 
-**Nine random regions are too few. I first recommended 30, and 60 with half the people after the [development results](#what-ten-development-people-show).** Nine can show a gain of 5.9 points, the mean of Test 2, only if regions differ by 4 points or less (standard deviation). They can show 3 points only if regions hardly differ. Thirty can show 3 points up to a spread of 4.6. More people do not help: 25 and 50 give almost the same answer. The graphs of 30 regions are estimated at about $1.50 for the standard panel instead of $0.50, and each person's reads are read once whatever the number of regions.
+**The study has 60 random regions and 25 people.** Nine regions, the first plan, are too few. I first recommended 30 with 50 people, and 60 with 25 after the [development results](#what-ten-development-people-show). Nine can show a gain of 5.9 points, the mean of Test 2, only if regions differ by 4 points or less (standard deviation). They can show 3 points only if regions hardly differ. Thirty can show 3 points up to a spread of 4.6. More people do not help: 25 and 50 give almost the same answer. The graphs of 30 regions are estimated at about $1.50 for the standard panel instead of $0.50, and each person's reads are read once whatever the number of regions.
 
 **The main comparison is path-walk against HPRC's route, and the claim I expect is "no worse", not "better".** Both panels keep almost everything the assemblies say, so there is little left to win.
 
@@ -13,7 +13,7 @@ Status: **draft of 24 December 2026, written before any graph, call or read of t
 1. For each person and region, the F1 of each panel arm, scored as in [Test 2](FRONTIER_REALISTIC2.md): `rtg vcfeval`, genotypes have to match, only duplicated bases, only where both of the person's haplotypes can be judged.
 2. The gain is path-walk's F1 minus the other panel's, in points. The mean over people gives one gain per region.
 3. Regions of one readability group count equally. The three groups are weighted by the 35, 44 and 63 regions they were drawn from, so the result speaks for all 142.
-4. The 95% interval comes from the spread of the regions inside their groups (t distribution, 27 degrees of freedom with 30 regions). The spread of the people is added, because the same people are tested everywhere. This makes the interval a little too wide. In simulated studies without a true gain, at least 95% of the intervals held zero (400 studies for each of four settings).
+4. The 95% interval comes from the spread of the regions inside their groups (t distribution, 57 degrees of freedom with 60 regions). The spread of the people is added, because the same people are tested everywhere. This makes the interval a little too wide. In simulated studies without a true gain, at least 95% of the intervals held zero (400 studies for each of four settings).
 
 The interval gives one of five answers. A difference of 1 point is the smallest one that counts, in both directions:
 
@@ -69,7 +69,7 @@ Written on 24 December 2026, before any read was opened. These are guesses, put 
 
 ### The order of the main run
 
-Settled on 25 December 2026, before any assembly of a test person was opened at these regions. It starts after Khoa has approved the design.
+Settled on 25 December 2026, before any assembly of a test person was opened at these regions. Khoa has [approved](#the-final-size) the study.
 
 1. **Truth** from the test people's assemblies. Only the number of people who count in each region and the share that can be judged are looked at.
 2. **The final list of regions.** Replacements are made here, so they cost no reads and nobody knows a call yet.
@@ -129,7 +129,7 @@ With a spread of 8 points between people, "truly equal" falls to 83% (first give
 **The three development regions cannot settle it.** A standard deviation from three values is too rough: the true one can be from 0.6 to 4.4 times the measured one (90% interval). It also mixes the differences between the three groups into the spread. So:
 
 - The validity of the result does not depend on a guess. The interval uses the spread that the main regions show.
-- The number of regions is fixed now, at 30, and not after the development regions. (A larger number is recommended since later the same day, [with the reasons](#what-this-means-for-the-size).) These are the next ones in the [drawn order](FRONTIER_DUPLICATED_REGIONS.md#the-draw), ten for each group, so nothing new has to be drawn.
+- The number of regions is fixed now, at 30, and not after the development regions. (It is 60 since 25 December, [with the reasons](#what-this-means-for-the-size).) These are the next ones in the [drawn order](FRONTIER_DUPLICATED_REGIONS.md#the-draw), ten for each group, so nothing new has to be drawn.
 - The development regions show other things that the plan needs: the spread between people, the records per person, the share that can be judged, the cost, and whether the four panels can be built at all.
 - If their measured spread is above 5 points, Khoa hears before the main run that even 30 regions may show nothing smaller than 3 to 4 points.
 
@@ -193,9 +193,27 @@ With 2.2 points between people, 25 people are as good as 50, and more regions he
 | 45 | 100 / 87 / 55% | 1.2 / 1.4 / 1.6 |
 | 60 (15, 20 and 25 by group) | 100 / 96 / 70% | 1.2 / 1.3 / 1.5 |
 
-- **I now recommend 60 regions with 25 people instead of 30 with 50**, because both need the same number of genotyping runs. Khoa decides, and until then the number is open. The advice changed after the development scores were read. A larger number is still sound because those three regions are not part of the main result and no region of the main test has been read. The next regions come in the drawn order and by the same rule, the 30 already chosen stay in, and the number is final before the first main region is read.
+- **I recommended 60 regions with 25 people instead of 30 with 50**, because both need the same number of genotyping runs. The advice changed after the development scores were read. A larger number is still sound because those three regions are not part of the main result and no region of the main test has been read. The next regions come in the drawn order and by the same rule, the 30 already chosen stay in, and the number is final before the first main region is read.
 - **The hardest group cannot give 20.** It has 35 regions, 14 of the 26 checked have passed, and one is for development. So the split is 15, 20 and 25, which also follows the sizes of the groups. If the hardest group runs out before 15, it keeps what it has, and no other group fills the gap.
 - **If the true gain over the standard export is 1.0 points, the study calls it "better" only half the time**, with any number of regions, because the margin is 1 point. I do not lower the margin after seeing these results.
+
+**The table still holds if fewer than 25 people count in a region.** Some assemblies will not cross a region in one piece. With 60 regions, equal panels and a spread between regions of 1 / 2 / 3 points:
+
+| People who count in each region | "No worse", 2.2 points between people | "No worse", 3.7 points between people |
+|---|---|---|
+| 25 | 100 / 96 / 70% | 100 / 93 / 67% |
+| 20 | 100 / 95 / 70% | 100 / 92 / 66% |
+| 16 | 100 / 95 / 69% | 100 / 91 / 65% |
+
+The smallest gain called better changes by 0.02 points at most. The number of regions carries the result, and the people's noise is already small beside a spread of 1 point.
+
+### The final size
+
+Khoa chose it on 25 December 2026 at 00:41 UTC. No assembly and no read of a new person had been opened at these regions. **It does not change any more.**
+
+- **60 random regions:** 15 from the group with 20 to 40% readable, 20 with 40 to 60%, and 25 with 60% or more. They are the first ones in the drawn order that pass, after the one for development. If the hardest group has fewer than 15, the study has fewer regions.
+- **The six regions with a disease gene**, reported apart. Those that are also in the random set are run once.
+- **25 people**, one from each family, in the order drawn from the 137. Nobody is added later, and nobody is replaced because one region is not whole in their assemblies: they are then missing in that region only. A region needs [15 who count](#who-is-in-it).
 
 ## The set with disease genes
 
