@@ -271,7 +271,7 @@ The table covers every protein-coding gene that is at least half duplicated, in 
 - Whether the genotype is right as well is a separate column.
 - A wrong copy can be seen only if the similar copy lies in the same window. Otherwise the gene is marked "wrong copy cannot be seen". For these genes the class is empty and never zero.
 - The interval resamples people. A gene where fewer than 20 people carry a change gets counts without an interval.
-- **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. For PanGenie the limits to try are a genotype quality of 0, 10, 20, 30, 50, 100, 200, 500 and 1,000. They were fixed on 24 December 2026, before the development people were genotyped. The primary F1 uses no limit, as in Test 2.
+- **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. For PanGenie the limits to try are a genotype quality of 0, 10, 20, 30, 50, 100, 200, 500 and 1,000. They were fixed on 24 December 2026, before the development people were genotyped. Every other tool that gives a quality of this kind (-10 log10 of the chance of an error) gets the same list, so that nobody can fit a list to a tool. For Locityper this was settled on 25 December, before its answers were compared with any truth. It has one quality for a whole locus, so a limit silences a gene as a whole. The primary F1 uses no limit, as in Test 2.
 - Genes are not ranked, and no gene is called safe for clinical use.
 
 ## What can be compared with each other tool
@@ -289,11 +289,12 @@ Three rules keep this fair:
 
 - **"Found on any copy" is printed for every method.** It is right copy, wrong copy and copy left open together. A tool that finds the change and honestly leaves the copy open is then not treated like one that saw nothing.
 - **Each method is judged on the genes it covers**, and all methods once more on the genes that all of them cover. A gene outside a tool's list is "not covered" and not "missed".
+- **A tool that looks only at its own loci cannot report a change on a similar copy outside them.** Its share of wrong copies is then too low, and the text beside the table says so. The share on the right copy does not suffer from this.
 - **Two haplotype tools use a panel.** With their own databases they may know more people than our panels do, or the test people themselves. A tool runs with a database that holds none of the test people, and the size of the panel is given. Where it can be built from our panel people, that version is the main one.
 
 I also propose one line for what laboratories have today: the public GATK calls of the same 1000 Genomes 30x reads, if they can be had for these people. I have not checked that. It would show whether any of these methods improves on ordinary calling.
 
-**No fishing.** There is no test between tools and no "best tool" by its rank alone. For each tool the difference from path-walk in "right copy" is given with an interval. The level is 5% divided by the number of tools that ran, and 5% covers them all. Settings are the authors' defaults, except for the quality limit above. Every tool that was planned is named in the result, also if it failed or could not be run.
+**No fishing.** There is no test between tools and no "best tool" by its rank alone. For each tool the difference from path-walk in "right copy" is given with an interval, on the genes that both cover (`region_genes.py compare`). The interval draws the people again, the same ones for both methods, and needs at least 20 of them. The level is 5% divided by the number of tools that ran, and 5% covers them all. The main reading is with each method's own quality limit. The same without any limit stands beside it. The random regions and those with a disease gene are given apart. Settings are the authors' defaults, except for the quality limit above. Every tool that was planned is named in the result, also if it failed or could not be run.
 
 ## What stops the study
 

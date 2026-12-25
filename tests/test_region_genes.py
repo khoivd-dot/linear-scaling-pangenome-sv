@@ -85,12 +85,47 @@ def test_the_interval_draws_people():
     assert 0.2 <= low < 0.4 and 0.6 < high <= 0.8
 
 
+def person(region, gene, arm, least, who, changes, right):
+    return dict.fromkeys(rg.COUNTS, 0) | {"region": region, "gene": gene, "arm": arm, "least": str(least), "person": who,
+                                          "changes": changes, "right copy": right, "missed": changes - right}
+
+
+def test_a_tool_is_compared_with_path_walk_on_the_genes_that_both_cover():
+    rows = []
+    for i in range(24):
+        for least in (0, 10):
+            rows += [person("r1", "G", "pathwalk_exact", least, i, 10, 9 - least // 10), person("r2", "H", "pathwalk_exact", least, i, 10, 0)]
+        rows += [person("r1", "G", "tool", 0, i, 10, 4 + 2 * (i % 2)), person("d", "D", "tool", 0, i, 5, 5), person("d", "D", "pathwalk_exact", 0, i, 5, 5),
+                 person("d", "D", "pathwalk_exact", 10, i, 5, 5)]
+    limits, sets = {"pathwalk_exact": 10, "tool": None}, {"random": {"r1", "r2"}, "disease": {"d"}}
+    out = rg.compare(rows, limits, sets, 3)
+    free, own = out["random"]["without a limit"], out["random"]["with each method's own limit"]
+    x = free["arms"]["tool"]
+    assert x["right copy"] == 0.5 and x["genes"] == 1 and free["arms"]["pathwalk_exact"]["right copy"] == 0.45      # its gene H stays in
+    assert free["arms"]["pathwalk_exact"]["on_the_genes_that_all_cover"]["right copy"] == 0.9 and free["genes_that_all_cover"] == 1
+    y = x["against_path_walk"]
+    assert y["difference"] == -0.4 and y["genes"] == 1 and y["people"] == 24 and y["level"] == 0.0167
+    # each person is 0.1 above or below the mean: SD of the mean 0.1 / 24 ** 0.5 = 0.0204, times 2.39 for 5% / 3
+    assert y["interval"] == [pytest.approx(-0.4 - 0.049, abs=0.01), pytest.approx(-0.4 + 0.049, abs=0.01)]
+    assert own["arms"]["tool"]["against_path_walk"]["difference"] == -0.3 and own["arms"]["pathwalk_exact"]["limit"] == 10
+    assert out["disease"]["without a limit"]["arms"]["tool"]["against_path_walk"]["difference"] == 0
+    with pytest.raises(SystemExit, match="no counts for tool with limit 20"):
+        rg.compare(rows, limits | {"tool": 20}, sets, 3)
+    with pytest.raises(SystemExit, match="different changes"):
+        rg.compare([r | {"changes": 11} if r["arm"] == "tool" else r for r in rows], limits, sets, 3)
+    with pytest.raises(SystemExit, match="two rows"):
+        rg.compare([*rows, rows[0]], limits, sets, 3)
+
+
 def test_right_genotypes_are_all_on_the_right_copy(tmp_path):
     pytest.importorskip("mappy")
     from test_region_calls import world as whole_window
     w = whole_window(tmp_path)
     d = rc.load(str(w), str(tmp_path / "sd.bed"), "truth/r")
-    out = rg.table(d, "R", {"twin": (92_000, 108_000), "alone": (10_000, 20_000)}, ["mc"])
+    each = []
+    out = rg.table(d, "R", {"twin": (92_000, 108_000), "alone": (10_000, 20_000)}, ["mc"], each=each)
+    assert [r[:5] for r in each] == [("R", g, "mc", 0, "P") for g in ("twin", "alone")]
+    assert dict(zip((*rg.KEYS, *rg.COUNTS), each[0]))["changes"] == out["genes"]["twin"]["arms"]["mc"]["changes"]
     twin, alone = (out["genes"][g] for g in ("twin", "alone"))
     x = twin["arms"]["mc"]
     assert twin["copies_in_the_window"] == 1 and twin["share_with_a_copy_in_the_window"] > 0.95
