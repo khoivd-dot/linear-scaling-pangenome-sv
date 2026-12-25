@@ -1,0 +1,7 @@
+method,quality_limit,findings_wrong_pct,changes_found_pct
+standard,0,3.83,84.89
+pathwalk_exact,0,5.3,89.49
+pathwalk_exact,10,3.75,85.79
+mc,0,5.31,89.76
+mc,10,3.04,86.04
+locityper,0,10.26,88.27
