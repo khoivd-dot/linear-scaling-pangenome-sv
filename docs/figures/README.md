@@ -145,11 +145,11 @@ Data: `docs/results/region_screen.json`, `region_people_all.json`, `region_main_
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 
-## Figure 7. How faithful the first panels of the duplicated regions are
+## Figure 7. How faithful the panels of the duplicated regions are
 
 ![Figure 7](figure-7.png)
 
-Panels of the three development regions (chr15:43558938-43749512, chr16:20411068-20607534, chr22:23306926-23644932, GRCh38), built from 40 haplotypes of 20 people. No reads
+**a** and **b** show the panels of the three development regions (chr15:43558938-43749512, chr16:20411068-20607534, chr22:23306926-23644932, GRCh38), built from 40 haplotypes of 20 people. No reads
 are used here, so nothing says how well PanGenie genotypes with a panel. Each haplotype was cut into pieces of about 25
 bases and compared with what the panel says about it. "HPRC's route" is a Minigraph-Cactus graph of the same people with its own VCF. It is not HPRC's
 own panel, which holds other people. The other four come from one PGGB graph per region. **a**, Of the pieces in which the assembly
@@ -158,10 +158,12 @@ assembly does. HPRC's route keeps 98.8 to 100%, path-walk with its defaults 97.5
 92.6 to 97.8%. On chr22 HPRC's route misses 2 pieces. Without the 10 kb limit the standard export changes by at most 0.4 points. **b**, All compared
 pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
 another sequence at some pieces, from two known faults in its records that `--exact` repairs. A rule
-written before the reads of the development people were opened picks `--exact` for the main test. **c**, Time for each region on a machine with 4 processors and 32 GB, the
-checks included.
-Data: `docs/results/region_panels_development.json`. Write-up:
-[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
+written before the reads of the development people were opened picks `--exact` for the main test. **c**, The same share as in **a** for the 62 regions of the main test, built with the same 20 people
+before any test person had a genotype. The y axis is logarithmic above 0.1%. Over all regions path-walk with `--exact` keeps 99.6% of the changed pieces, HPRC's route 99.1%, the standard
+export 97.0% and the export without its 10 kb limit 94.3% of those in the 59 regions where it could be built. Path-walk loses at most 1% in 57 regions and HPRC's route in 50. In four regions of the
+hardest group the export without the limit keeps only 18 to 72%, a side effect of how it filters nested sites. A gain over it there should not be put down to the 10 kb limit alone.
+Data: `docs/results/region_panels_development.json`, `region_panels_main.json`. Write-up:
+[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test).
 
 ## Figure 8. SMN1 and SMN2 read with real long reads
 
