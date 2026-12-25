@@ -99,9 +99,37 @@ Picking out reads is the largest step, and it hardly depends on the number of re
 
 **The main test should cost about $17 with 25 people and $31 with 50, an estimate.** It covers the other 34 regions (18.5 Mb) with four panels: 240 or 443 processor-hours that machines are held for, at $0.07. With 12 processors at once that is about 20 or 37 hours. Panels and indexes are 38 of these hours, whatever the number of people. The estimate lets the cost of a region grow with its length, which is probably too much for the scores and too little for `standard_keep`. Other tools, repeats and 22q11.2 are not in it.
 
-**The study as chosen, 60 random regions with 25 people, should cost about $24 by the same estimate.** With the disease set these are [62 different regions](FRONTIER_DUPLICATED_REGIONS_PANELS.md#more-regions-if-the-study-grows), 30.4 Mb. That makes 346 processor-hours, or about 29 hours with 12 processors at once. Truth and score are still counted at the price of Test 2's program. The new program is cheaper, so this part is probably too high.
+**The study as chosen, 60 random regions with 25 people, should cost about $17.** With the disease set these are [62 different regions](FRONTIER_DUPLICATED_REGIONS_PANELS.md#more-regions-if-the-study-grows), 30.4 Mb.
+
+| Part | Processor-hours | Cost | Where the number comes from |
+|---|---|---|---|
+| Panels and indexes | 62 | $4.30 | the estimate above |
+| Reads and genotypes | 142 | $10.00 | the estimate above |
+| Truth | 7 | $0.50 | done on 25 December 2026, in 1.9 hours |
+| Check and scores | 24 | about $2.10 | a trial of the scoring job on the ten development people, by length of region and number of people |
+
+An estimate with Test 2's scoring program gave $24. The new program is much cheaper. If long regions take more time than their length suggests, the last row is too low.
 
 All numbers: [`region_genotypes_development.json`](../results/region_genotypes_development.json), made with `region_genotypes.py summary` and `forecast`.
+
+## How much a score depends on the truth
+
+**The main test makes its truth in another way than the scores above, and that moves a region's mean F1 by up to 1.9 points.** The published scores of the ten development people are judged against HPRC's own alignments of their assemblies. The new people have none, so their truth comes from our alignment of each person's sequence of the window ([the rule](FRONTIER_DUPLICATED_REGIONS_SCORING.md#matching-one-spelling-for-all-arms)). On 25 December 2026 the main test's truth and scoring jobs ran on the ten people as a trial. No new person's data was in it.
+
+| Region | Bases judged, published and our truth | Variants where both judge: same, only published, only ours | People with the same counts in every arm | F1 path-walk `--exact`, published and our truth | F1 HPRC's route | F1 standard |
+|---|---|---|---|---|---|---|
+| chr15 | 2.55 and 2.71 Mb | 4,610, 16, 27 | 2 of 10 | 76.4 and 75.2 | 77.1 and 75.8 | 75.6 and 73.7 |
+| chr16 | 2.73 and 2.69 Mb | 11,233, 8, 11 | 7 of 10 | 91.1 and 91.5 | 90.6 and 90.9 | 90.9 and 91.2 |
+| chr22 | 5.05 and 5.05 Mb | 17,954, 24, 38 | 4 of 10 | 93.1 and 93.0 | 93.2 and 93.3 | 91.1 and 90.8 |
+
+- **Where both truths judge, they agree almost everywhere:** 33,797 variants are in both, 48 only in the published one and 76 only in ours. The windows themselves are the same, letter for letter, wherever they were cut twice.
+- **Wherever a score moved, the truths differ,** in the area or in some variants. In no case did the counts change while the truths agreed, so scoring four arms in place of five changed nothing.
+- **The arms move together.** Path-walk stays ahead of the standard export in all three regions, and within 0.7 points of HPRC's route with either truth. Ten people in three regions are still no evidence for or against a panel.
+- **One person can move by 19 points.** That person has an extra copy of about 100 kb on one chromosome. HPRC's alignment is split there, and half of the window was not judged. Ours runs through the extra copy as one insertion, and the whole window is judged. About a third of the changes in the added half are found, in every arm. Reads of the extra copy may be the cause, because GRCh38 has one place for both copies. I did not test that.
+
+So F1 values of the main test should not be set beside the development values above. Differences between arms in the same run move much less.
+
+All numbers: [`region_truths_compared.json`](../results/region_truths_compared.json), made with [`region_truths.py`](../../pipeline/benchmark/frontier/region_screen/region_truths.py).
 
 ## Running it
 
