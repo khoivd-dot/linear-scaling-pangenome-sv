@@ -8,8 +8,9 @@
     region_parascopy.py calls PLACES.json GENOME.fa CALLS OUT
         CALLS/PERSON (a folder of `parascopy call`) -> OUT/regions/REGION/{panels/parascopy.vcf,geno/PERSON_parascopy.vcf}, the layout that
         region_genes.py reads. Private. A line is one change at one copy, with that copy's genotype GT and the genotype PGT of all copies
-        together; INFO pos2 lists the same place in the other copies. A stretch that Parascopy did not analyse is one line with GT ./.
-        A region without calls (its fit failed) is one such line. The panel has no people, because Parascopy uses none.
+        together. A line that Parascopy's own filter rejects has GQ and PGQ 0. INFO pos2 lists the same place in the
+        other copies. A stretch that Parascopy did not analyse is one line with GT ./., and so is a region without calls (its fit failed).
+        The panel has no people, because Parascopy uses none.
         OUT/regions/REGION/analysed.bed: the bases that were analysed in at least half of the people.
     region_parascopy.py summary PLACES.json FIT CALLS OUT STEPS.tsv SUMMARY.json
         Totals that name nobody. FIT may be missing folders: those regions had no fit.
@@ -32,6 +33,7 @@ from region_people import place  # noqa: E402
 ARM = "parascopy"
 HEAD = "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT"
 KEYS = ("GT", "GQ", "PGT", "PGQ", "FILT")
+REJECTS = {"UnknownAgCN", "StrandBias", "UnpairedBias"}   # Parascopy gives these quality 0 in variants_pooled.vcf.gz, so PGQ gets it here too
 LIMITS = (10, 20, 30, 40, 50)   # of --min-samples, to say what another limit would have skipped
 
 
@@ -107,6 +109,8 @@ def one(folder, chrom, lo, hi, seq, n):
             x["GT"] = "./."
         for k in ("GQ", "PGQ"):
             x[k] = "0" if x[k] == "." else x[k]
+        if REJECTS & set(re.split("[,;]", x["FILT"])):
+            x["PGQ"] = "0"
         kept.append((s, s + len(f[3]), f, x))
     kept.sort(key=lambda r: r[:2])
     out = []
@@ -226,7 +230,8 @@ def summary(where, fit, folder, out, steps, path):
     cost = {k: {"runs": len(v), "seconds": round(statistics.mean(x[0] for x in v)), "most_seconds": max(x[0] for x in v),
                 "processor_seconds": round(statistics.mean(x[1] for x in v)), "most_mb_of_one_process": max(x[2] for x in v)} for k, v in took.items()}
     with open(path, "w") as fh:
-        json.dump({"schema_version": "1", "people": len(people), "regions": regions, "genes_without_a_locus": {r: x for r, x in without.items() if x}, "cost": cost}, fh, indent=1)
+        json.dump({"schema_version": "1", "people": len(people), "regions": regions, "cost": cost,
+                   "genes_without_a_locus": {r: x for r, x in without.items() if x}}, fh, indent=1)
 
 
 def main(argv=None):

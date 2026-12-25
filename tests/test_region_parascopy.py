@@ -48,6 +48,7 @@ def test_calls_become_lines_that_the_gene_table_reads(tmp_path):
     person(tmp_path / "P", [
         line(200, 1, alt, "0/1:0/0/0/1:40:60:33:"),
         line(300, 2, "N", "0/0/1/1:7:60:UnknownPsCN", "PGT:PGQ:DP:FILT"),   # only the genotype of all copies
+        line(320, 1, "N", "0/1:0/0/0/1:40:60:0:LowReadDepth,StrandBias"),
         line(400, 5, "N", "0/1:0/0/0/1:40:60:5:"), line(402, 1, "N", "1/1:1/1:40:60:50:"),   # they overlap: the surer one stays
         line(90, 1, "N", "0/1:0/1:1:1:1:"), line(1_099, 1, "N", "0/1:0/1:1:1:1:").replace(f"\t{SEQ[-1]}\t", f"\t{SEQ[-1]}A\t")],          # outside the window
         [(100, 500, 4, "2,2", "chr1:601-900:+,chr2:1-9:+"), (500, 600, "*", "*", "*")])
@@ -55,12 +56,13 @@ def test_calls_become_lines_that_the_gene_table_reads(tmp_path):
     rows, gaps = rp.one(str(tmp_path / "P"), "chr1", 100, 1_100, SEQ, n)
     assert gaps == [(500, 600), (900, 1_100)]
     got = [(int(f[1]) - 1, len(f[3]), f[9]) for f in (r.split("\t") for r in rows)]
-    assert got == [(200, 1, "0/1:33:0/0/0/1:40:."), (300, 2, "./.:0:0/0/1/1:7:UnknownPsCN"), (402, 1, "1/1:50:1/1:40:."),
+    assert got == [(200, 1, "0/1:33:0/0/0/1:40:."), (300, 2, "./.:0:0/0/1/1:7:UnknownPsCN"), (320, 1, "0/1:0:0/0/0/1:0:LowReadDepth,StrandBias"),
+                   (402, 1, "1/1:50:1/1:40:."),
                    (500, 100, "./.:0:.:0:."), (900, 200, "./.:0:.:0:.")]
-    assert n["overlapping_lines_left_out"] == 1 and n["genotype_names_a_copy"] == 2 and n["copy_left_open"] == 1
+    assert n["overlapping_lines_left_out"] == 1 and n["genotype_names_a_copy"] == 3 and n["copy_left_open"] == 1
     (tmp_path / "p.vcf").write_text("\n".join([rp.HEAD + "\tP", *rows]) + "\n")
     haps, silent, spans = rg.answers(str(tmp_path / "p.vcf"), 100, 0)[:3]
-    assert haps == ([(302, 303, "N")], [(100, 101, alt), (302, 303, "N")])
+    assert haps == ([(302, 303, "N")], [(100, 101, alt), (220, 221, "N"), (302, 303, "N")])
     assert (400, 500) in silent and (800, 1_000) in silent and (100, 101) not in silent
 
 
