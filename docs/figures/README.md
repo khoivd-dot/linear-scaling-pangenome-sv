@@ -126,20 +126,20 @@ for each. All four came out as expected. *CYP2D6* had no share in the first run,
 on a logarithmic y axis. Regions could be drawn if they pass, are at most 1.5 Mb long and hold a gene that is at least half
 duplicated; 22q11.2 and 17q21.31 were left out. The order is random (seed 42) in each of three groups of share. A
 region was kept if both haplotypes of at least 16 of the 20 panel people cross it in one piece and short reads can still
-read it there. The first kept region of a group is for development, the next ten are for the main test. 16 regions failed and
-were replaced (crosses), 12 of them among the first 23 with a share of 20 to 40%. The random set therefore does not stand for
+read it there. The first kept region of a group is for development, the next 60 (15, 20 and 25 by group) are
+for the main test, and the other 48 are spare. 31 of the 142 drawn regions failed (crosses), 17 of them among the 35 with a share of 20 to 40%. The list is final only after the test people's assemblies have been looked at. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of 6 holds regions with a gene that ClinVar names as the cause of a
-disease (rings; 2 of them are also in the random set). **d**, Smallest true mean gain of path-walk over another panel that would come out as "better" with 90% power,
+disease (rings; 4 of them are also in the random set). **d**, Smallest true mean gain of path-walk over another panel that would come out as "better" with 90% power,
 with 50 people and an assumed spread of 8 points between people in one region. Nobody knows yet how much regions differ. If the
 spread is 4 points, 9 regions can show a gain of 5.7 points and 30 a gain of 2.7. **e**, The study's first step since 24
 December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
 showing it with 30 regions, 50 people and Test 2's spread of 3.7 points between people, for four true differences. If the two are truly equal it is
-99% at a spread of 1 point between regions and 68% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. **c** to **e** show the first plan of 30 regions
-and 50 people. The approved study has 60 random regions, these 30 among them, and 25 people; the write-up gives its numbers. Passing is necessary and not
+99% at a spread of 1 point between regions and 68% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. **d** and **e** show the first plan of 30 regions
+and 50 people. The approved study has 60 random regions and 25 people; the write-up gives its numbers. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
-Data: `docs/results/region_screen.json`, `region_people.json`, `region_study_size.json`. Write-ups:
+Data: `docs/results/region_screen.json`, `region_people_all.json`, `region_study_size.json`. Write-ups:
 [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md),
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
@@ -166,17 +166,17 @@ Data: `docs/results/region_panels_development.json`. Write-up:
 
 ![Figure 8](figure-8.png)
 
-Totals over 7 development people, read with public nanopore reads (HPRC, R10.4.1) and compared with their assemblies, by the rules
-written before the reads were opened and before any repair. An eighth person was read but has no complete reference mask and is not counted. **a**, What became of
-the 269 changes from GRCh38 that can be checked; they are 114 different ones. In the first three rows each molecule is
+Totals over people, read with public nanopore reads (HPRC, R10.4.1) and compared with their assemblies. In the first three rows each molecule is
 first named SMN1 or SMN2, and changes are then called gene by gene. "Gene unknown" means that only molecules without a name show the change. The last row
-maps the same reads in the ordinary way. As a mean over people, the first row finds 95.6% on the right gene (91 to 100% when
-people are resampled, which is rough with so few). **b**, Changes that were called and are not in the assemblies. The 15 changes of the first row without a gene
-or missed had one cause, which has been repaired. The repaired steps have to pass on people they have not seen, so there is no error rate for them yet.
-The mask covers 78% of the bases of both genes. Of 475 small differences, 203 lie in repeats and are not counted, and
-only 20 of those checked are insertions or deletions.
-Data: `docs/results/gene_benchmark/smn_long_reads_development.json`. Write-up:
-[FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#what-came-out).
+maps the same reads in the ordinary way. **a**, **b**, The check. The steps had been repaired and frozen, and the limits written, before these people's reads were opened. Twelve
+people were read, and 3 are left out by the rule that nobody else's published genotypes may fit a person's reads better. **a**, What became of the 316 changes from GRCh38 that can be
+checked (122 different ones). As a mean over people 99% were found on the right gene (98 to 100% when people are resampled; the limit was 80%), and
+0.3% of the judged claims were wrong (the limit was 5%). With all twelve people the check passes too. **b**, Changes that were called and are not in the assemblies. **c**, **d**, The
+same for 7 development people before the repair, 269 changes. Their 15 changes without a gene or missed had one cause, which was then repaired.
+The people of the check were chosen for an earlier panel and are not a random sample. The mask covers 81% of the bases of both genes in them. Of their 614 small
+differences, 264 lie in repeats and are not counted, and only 25 of those checked are insertions or deletions.
+Data: `docs/results/gene_benchmark/smn_long_reads_check.json`, `smn_long_reads_development.json`. Write-up:
+[FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#result-pass).
 
 ## Figure 9. First scores of the panels in duplicated regions
 

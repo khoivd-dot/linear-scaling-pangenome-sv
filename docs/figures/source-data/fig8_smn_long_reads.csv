@@ -1,5 +1,9 @@
-reading,changes_checked,right_gene,wrong_gene,gene_unknown,missed,false_calls
-named,269,254,0,11,4,4
-named_thinned_to_30x,269,253,0,8,8,9
-named_thinned_to_15x,269,222,0,20,27,17
-ordinary_mapping_without_names,269,212,22,0,35,65
+round,reading,changes_checked,right_gene,wrong_gene,gene_unknown,missed,false_calls
+check,named,316,313,0,1,2,1
+check,named_thinned_to_30x,316,313,0,1,2,9
+check,named_thinned_to_15x,316,265,0,21,30,10
+check,ordinary_mapping_without_names,316,238,23,0,55,29
+development,named,269,254,0,11,4,4
+development,named_thinned_to_30x,269,253,0,8,8,9
+development,named_thinned_to_15x,269,222,0,20,27,17
+development,ordinary_mapping_without_names,269,212,22,0,35,65
