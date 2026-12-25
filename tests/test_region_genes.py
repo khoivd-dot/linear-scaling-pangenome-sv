@@ -68,7 +68,7 @@ def test_one_change_at_two_equivalent_places_is_one_row():
 def test_a_bubble_under_the_quality_limit_gives_no_answer(tmp_path):
     f = tmp_path / "g.vcf"
     f.write_text("#h\nc\t106\t.\tG\tA\t.\t.\t.\tGT:GQ\t1/1:40\nc\t111\t.\tG\tC\t.\t.\t.\tGT:GQ\t0/1:20\nc\t121\t.\tG\tC\t.\t.\t.\tGT:GQ\t./.:0\n")
-    assert rg.answers(str(f), 100, 30) == (([(5, 6, "A")], [(5, 6, "A")]), [(10, 11), (20, 21)], [(5, 6), (10, 11), (20, 21)])
+    assert rg.answers(str(f), 100, 30) == (([(5, 6, "A")], [(5, 6, "A")]), [(10, 11), (20, 21)], [(5, 6), (10, 11), (20, 21)], [])
     assert rg.answers(str(f), 100, 0)[1] == [(20, 21)]
 
 
@@ -165,3 +165,23 @@ def test_a_tool_with_a_line_for_each_copy(tmp_path):
     assert {k: n[k] for k in rg.CLASSES} == {"right copy": 4, "wrong copy": 1, "missed": 1, "cannot tell": 3} and n["changes"] == 9
     assert n["right copy and genotype"] == 3 and n["found on any copy"] == 7 and (n["findings"], n["wrong findings"]) == (4, 0)
     assert len(rg.by_copy(str(f), START, 0)[1]) == 1
+
+
+def test_one_allele_and_alleles_whose_copy_is_open(tmp_path):
+    f = tmp_path / "g.vcf"
+    f.write_text("#h\nc\t106\t.\tG\tA\t.\t.\t.\tGT:GQ\t1/.:99.5\nc\t111\t.\tG\tC,T\t.\t.\t.\tGT:GQ:PGT:PGQ\t./.:0:0/2/1:99.5\n"
+                 "c\t121\t.\tG\tC\t.\t.\t.\tGT:GQ:PGT:PGQ\t./.:0:1/1/1:90\n")
+    assert rg.answers(str(f), 100, 95) == (([(5, 6, "A")], []), [(5, 6), (20, 21)], [(5, 6), (10, 11), (20, 21)], [[], [(10, 11, "T")], [(10, 11, "C")]])
+
+
+def test_a_change_on_an_open_copy_is_found_and_cannot_be_placed(tmp_path):
+    pytest.importorskip("mappy")
+    from test_region_calls import world as whole_window
+    w = whole_window(tmp_path)
+    d = rc.load(str(w), str(tmp_path / "sd.bed"), "truth/r")
+    table = lambda: rg.table(d, "R", {"twin": (92_000, 108_000)}, ["mc"])["genes"]["twin"]["arms"]["mc"]  # noqa: E731
+    before, f = table(), Path(w) / "geno" / "P_mc.vcf"
+    f.write_text("".join(x if x[0] == "#" else "\t".join([*x.split("\t")[:8], "GT:PGT", "./.:" + x.split("\t")[9].split(":")[0].strip() + "/0"]) + "\n"
+                         for x in f.read_text().splitlines(True)))
+    x = table()
+    assert x["cannot tell"] == x["found on any copy"] == before["changes"] > 30 and x["right copy"] == x["findings"] == 0
