@@ -165,6 +165,11 @@ def test_right_genotypes_score_100_in_every_arm_whatever_the_size_of_its_bubbles
     for side in arms["mc"]["tolerant_rule"].values():
         assert {k: v["all"] - v["matched"] for k, v in side["50 bases to 1 kb"].items()} == {"deletion": 0, "insertion": 0}
     assert got["pathwalk"] == ["failed", "0", str(n), "0", "0"]     # no genotype file: no calls, and it is said
+    rc.main(["score", *base, str(tmp_path / "out2"), "--rtg", RTG, "--arms", "mc,standard_keep", "--not-built", "standard_keep"])
+    rows = [x.split("\t") for x in (tmp_path / "out2/table.tsv").read_text().splitlines()[1:]]
+    assert {r[2]: r[3:] for r in rows} == {"mc": got["mc"], "standard_keep": ["not_built", "0", "0", "0", "0"]}
+    with pytest.raises(SystemExit, match="has files of it"):
+        rc.main(["score", *base, str(tmp_path / "out2"), "--rtg", RTG, "--arms", "mc", "--not-built", "mc"])
     rc.main(["check", *base, str(tmp_path / "check.json"), "--rtg", RTG, "--arms", "standard,mc", "--own", "truth/w"])
     out = json.loads((tmp_path / "check.json").read_text())
     assert out["passes"] and out["own_truth_against_the_published_alignment"]["f1"] == 100

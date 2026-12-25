@@ -57,7 +57,13 @@ Written on 24 December 2026, before any read was opened. These are guesses, put 
 - **A person counts in a region with at least 20 truth records there.** An F1 from fewer is mostly noise. This depends on the assembly alone and is settled before any call.
 - **A region needs 20 such people.** Otherwise the next region of its group takes its place, also before any call. The program lists every region that was passed over, and each one needs a written reason.
 - **A run that fails is repeated once.** If it fails again it counts as no calls, for that arm. Nobody is left out because of a bad result.
-- **Path-walk runs in one version**, its defaults or `--exact`. The choice is made on the development people by F1 against the truth, never by the gain over HPRC's route, and it is written down before any other region is read.
+- **A region may lack the panel without the 10 kb limit, and only this one.** Its building stops after one hour in a region, because larger sites can take very long. Such a region is left out of step 3 below and stays in all other comparisons. To count it as a run without calls would favour path-walk only because of our time limit.
+    - The result says how many regions this was, and gives the gain over the standard export in the regions that remain, so that steps 2 and 3 can be compared on the same regions.
+    - The table of genes says "no panel" for this arm in such a region, and never "missed".
+    - Step 3 then speaks only for regions where that panel can be built. The missing ones probably hold the largest sites, which is where the limit matters most.
+    - At least two thirds of the regions in each group need this panel. With fewer, step 3 is not tested, and the testing ends there.
+    - This rule was written on 25 December 2026, before any panel of a main region was built. The two thirds are Claude's proposal, like the other cutoffs.
+- **Path-walk runs in one version**, its defaults or `--exact`. It is [`--exact`](#what-ten-development-people-show). The choice is made on the development people by F1 against the truth, never by the gain over HPRC's route, and it is written down before any other region is read.
 - **All four arms are scored on the same truth records.** If `vcfeval` gives up on a stretch in one arm, the stretch is left out for all.
 - All regions and people are scored once, at the end. Nobody looks at gains before that, and the number of regions does not change after the first look.
 

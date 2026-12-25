@@ -4,7 +4,8 @@
     region_calls.py score WORK REGION SEGDUPS.bed OUT_DIR --rtg RTG [--truth truth/r] [--arms A,B]
         PanGenie's genotypes -> the two sequences they say the person has -> variants, all read off in one way -> rtg vcfeval.
         OUT_DIR/table.tsv: a row per person and arm for region_score.py. It names people and stays private.
-        OUT_DIR/score.json: totals, also by size of the change; from 50 bases up with a tolerant rule beside vcfeval. An arm without a genotype file counts as failed.
+        OUT_DIR/score.json: totals, also by size of the change; from 50 bases up with a tolerant rule beside vcfeval. An arm without a genotype file counts as failed,
+        unless --not-built names it: then the region has no such panel, and its rows say so.
     region_calls.py check WORK REGION SEGDUPS.bed OUT.json --rtg RTG [--truth truth/r] [--arms A,B] [--own truth/w]
         The same route with the truth's own sequence in every bubble that the arm's panel has, in place of PanGenie's choice.
         --own also scores a second truth, made with the truth command, against the first, for the people who have it. Totals only.
@@ -318,7 +319,11 @@ def truth_of(d, person, prefix=None):
     return haps, realistic.intersect(realistic.intersect(*beds), [(d.chrom, d.start, d.start + len(d.R))])
 
 
-def score(d, region, arms, out_dir, rtg):
+def score(d, region, arms, out_dir, rtg, not_built=()):
+    for a in not_built:
+        if glob.glob(os.path.join(d.work, "geno", f"*_{a}.vcf")) or os.path.exists(os.path.join(d.work, "panels", a + ".vcf")):
+            raise SystemExit(f"FATAL: {a} is said to be not built, but {region} has files of it")
+    arms = [a for a in arms if a not in not_built]
     os.makedirs(out_dir, exist_ok=True)
     route, total, sizes, big = ({a: Counter() for a in arms} for _ in range(4))
     rows, hard = [], 0
@@ -336,10 +341,11 @@ def score(d, region, arms, out_dir, rtg):
             sizes[a] += by_size
             big[a] += large(d.R, truth, calls[a], zone)
             rows.append((region, person, a, "called" if os.path.exists(geno[a]) else "failed", *(c[k] for k in COUNTS)))
+        rows += [(region, person, a, "not_built", 0, 0, 0, 0) for a in not_built]
     with open(os.path.join(out_dir, "table.tsv"), "w") as fh:
         fh.write("region\tperson\tarm\tstatus\ttp_truth\tfn\ttp_call\tfp\n")
         fh.writelines("\t".join(map(str, r)) + "\n" for r in rows)
-    out = {"region": region, "people": len(d.people), "bases_too_complex_for_vcfeval": hard,
+    out = {"region": region, "people": len(d.people), "not_built": sorted(not_built), "bases_too_complex_for_vcfeval": hard,
            "arms": {a: {"f1_of_the_pooled_counts": f1(total[a]), **total[a], "route": dict(route[a]),
                         "found_by_vcfeval": shares(sizes[a]), "tolerant_rule": shares(big[a]),
                         "failed": sum(r[2] == a and r[3] == "failed" for r in rows)} for a in arms}}
@@ -406,6 +412,8 @@ def main(argv=None):
         p.add_argument("--rtg", required=True); p.add_argument("--truth", default="truth/r"); p.add_argument("--arms", default=",".join(ARMS))
         if cmd == "check":
             p.add_argument("--own")
+        else:
+            p.add_argument("--not-built", default="", help="arms without a panel here, as not_built in the panels' summary.json")
     p = sub.add_parser("truth")
     p.add_argument("region_fa"); p.add_argument("prefix"); p.add_argument("haps", nargs="+")
     a = ap.parse_args(argv)
@@ -413,7 +421,7 @@ def main(argv=None):
         return make_truth(a.region_fa, a.prefix, a.haps)
     d, arms = load(a.work, a.segdups, a.truth), a.arms.split(",")
     if a.cmd == "score":
-        out = score(d, a.region, arms, a.out, a.rtg)
+        out = score(d, a.region, arms, a.out, a.rtg, [x for x in a.not_built.split(",") if x])
     else:
         out = check(d, a.region, arms, a.rtg, os.path.splitext(a.out)[0] + "_tmp", a.own)
         with open(a.out, "w") as fh:
