@@ -40,12 +40,27 @@ The check took 43 minutes on 4 processors with 32 GB for all 40 assemblies.
 
 ### More regions, if the study grows
 
-Written on 25 December 2026, before any further region was looked at. [Khoa decides](FRONTIER_DUPLICATED_REGIONS_SCORING.md) between 30 random regions and 60 (15, 20 and 25 by group). So that the answer can be used at once, the rest of the draw is checked now, by the rule above and on the same 40 haplotypes.
+Written on 25 December 2026, before any further region was looked at. Khoa decides between 30 random regions and 60 (15, 20 and 25 by group). So that the answer can be used at once, the rest of the draw is checked now, by the rule above and on the same 40 haplotypes.
 
 - **All drawn regions are looked at**, in place of the first 24 of each group: 9, 16 and 28 more. Most of the time goes into fetching and reading the assemblies, whatever the number of regions.
 - **The order of the draw decides, as before.** Each group's list holds every region that passes, first the one for development. A study of 30 uses the next ten of each list, which are the regions already named, and a study of 60 the next 15, 20 and 25. The rest are spare. Looking at more regions cannot change them.
 - **Nothing fills a gap from another group.** If the hardest group runs out before 15, it keeps what it has.
 - The regions measured before are not measured again. No Release 3 assembly is opened, and no reads.
+
+**Khoa chose 60 regions and 25 people on 25 December 2026, and the draw has enough regions for it.** The rest of the draw was checked the same day, in 38 minutes on 4 processors:
+
+| Readable share on GRCh38 | Drawn | Pass | For development | In the study | Spare |
+|---|---|---|---|---|---|
+| 20 to 40% | 35 | 18 | 1 | 15 | 2 |
+| 40 to 60% | 44 | 34 | 1 | 20 | 13 |
+| 60% or more | 63 | 59 | 1 | 25 | 33 |
+
+- **The hardest group has only two spare regions.** Of its 17 that failed, eight have no clear end in GRCh38, eight are crossed by fewer than 16 people, and one is not readable enough. If more than two of the study's regions fall short in the new people, this group ends below 15.
+- The regions named before have the same counts as before and stay in.
+- Four of the six disease regions now lie in the random set as well, so the study has 62 different regions, 30.4 Mb of GRCh38 with their ends. They hold 16 to 20 of the 20 people, and 40 of them all 20.
+- 22q11.2 was measured with the same unsuitable window as before, so it is still a check that was not made. *SMN* came out at 8% again.
+
+Every region's counts are in [`region_people_all.json`](../results/region_people_all.json). The list for the study is not final before [the new people's assemblies](#how-the-main-regions-are-built) have been looked at.
 
 ### How the main regions are built
 
