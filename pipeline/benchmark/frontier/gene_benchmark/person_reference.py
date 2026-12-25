@@ -2,6 +2,7 @@
 """B02 of the gene benchmark: paired gene windows, and what a development person carries on each gene copy.
 
     person_reference.py build --donors development_ids.txt --genome GRCh38.fa --out private/ [--reads crams.tsv]
+                              [--locus SMN]
     person_reference.py hand-over --people private/people.jsonl --roles roles.tsv --role thresholds
                                   --codes codes.tsv --run-id ID --out private/
     person_reference.py recode --calls work/ --roles roles.tsv --role thresholds --codes codes.tsv --out private/
@@ -168,7 +169,7 @@ def build(a):
     controls = [v.fetch(v.GRCH38, v.LOCI["SMN"]["contig"], s, e) for s, e in CONTROL]
     totals = {}
     with ProcessPoolExecutor() as pool, open(a.out / "people.jsonl", "w") as f:
-        for name, locus in v.LOCI.items():
+        for name, locus in ((n, x) for n, x in v.LOCI.items() if a.locus in (None, n)):
             genes, flank = locus["genes"], locus["flank"]
             write_jsonl(a.out / f"windows_{name}.jsonl", gene_windows(name))
             windows = {g: v.fetch(v.GRCH38, locus["contig"], s - flank, e + flank) for g, (s, e) in genes.items()}
@@ -262,6 +263,7 @@ def main():
     p.add_argument("--donors", type=Path, required=True, help="people already used in the project, one ID per line")
     p.add_argument("--genome", type=Path, help="GRCh38 with its .fai, to read the CRAM files")
     p.add_argument("--reads", type=Path, help="person and CRAM address, one pair per line")
+    p.add_argument("--locus", choices=v.LOCI, help="open this locus only")
     p.add_argument("--out", type=Path, required=True)
     p = sub.add_parser("hand-over")
     for x in ("people", "roles", "codes", "out"):

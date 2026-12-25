@@ -43,6 +43,8 @@ Khoa chose 25 people and 60 regions on 25 December 2026. This rule was written b
 3. **The first 25 are the test people.** Nobody is replaced later. If a person's assembly does not cross a region, that person doesn't count there, by the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#who-is-in-it).
 4. **Parascopy is fitted on other people.** It needs the short reads of more than 50. They are drawn the same way from the 2,504 unrelated people of the 1000 Genomes Project, without anyone in HPRC's Release 2 or 3, anyone this project has used, and all their relatives. So no future test person is spent on this.
 
+**Drawn on 25 December 2026, after this rule was merged.** All 137 people pass point 1 (QV 50.3 to 62.6), so nobody was removed for quality. The 25 and the 60 people for Parascopy are in private lists. Their keyed digests are `2922fb53…28a4` and `0c9310f0…75e0`, so that the lists can be checked later.
+
 QV says little about a duplicated region itself, because yak judges by short words, and an error that copies the other gene leaves only known words behind. HMM-Flagger's list, which looks at read depth, exists for some people only.
 
 ## Still open
