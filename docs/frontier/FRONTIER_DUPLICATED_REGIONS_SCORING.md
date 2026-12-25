@@ -152,6 +152,8 @@ Read on 24 December 2026, after the [check of the scoring route](#matching-one-s
 - **`--exact` minus the standard export: +0.7, +0.2 and +2.0, mean +1.0.** This is the lower end of [what I expected](#what-i-expect).
 - Neither warning above is reached: the regions differ by 1.2 points against HPRC's route (limit 2), and the spread is far below 5.
 
+> **Correction, 25 December 2026. The gene numbers below are being made again.** The program looked for a gene's other copies with a filter that drops a copy scoring under about 80% of the gene itself. Eight of the ten genes were therefore treated as having no copy in the window, *ACSM2A* and *ACSM2B* among them. For such a gene, a change reported on both copies counted as "right copy" and one reported only on the wrong copy as "missed". The share on the right copy may therefore be too high for every panel. The F1 results above do not use this step and stay as they are. The main regions had not been scored.
+
 **In the ten genes, the gain over the standard export is nearly gone once every panel has its quality limit.** They hold 5,852 changes, counted once for each person:
 
 | | Standard | Path-walk `--exact` | HPRC's route |
@@ -271,7 +273,7 @@ The table covers every protein-coding gene that is at least half duplicated, in 
 - Whether the genotype is right as well is a separate column.
 - A wrong copy can be seen only if the similar copy lies in the same window. Otherwise the gene is marked "wrong copy cannot be seen". For these genes the class is empty and never zero.
 - The interval resamples people. A gene where fewer than 20 people carry a change gets counts without an interval.
-- **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. For PanGenie the limits to try are a genotype quality of 0, 10, 20, 30, 50, 100, 200, 500 and 1,000. They were fixed on 24 December 2026, before the development people were genotyped. The primary F1 uses no limit, as in Test 2.
+- **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. For PanGenie the limits to try are a genotype quality of 0, 10, 20, 30, 50, 100, 200, 500 and 1,000. They were fixed on 24 December 2026, before the development people were genotyped. Every other tool that gives a quality of this kind (-10 log10 of the chance of an error) gets the same list, so that nobody can fit a list to a tool. For Locityper this was settled on 25 December, before its answers were compared with any truth. It has one quality for a whole locus, so a limit silences a gene as a whole. The primary F1 uses no limit, as in Test 2.
 - Genes are not ranked, and no gene is called safe for clinical use.
 
 ## What can be compared with each other tool
@@ -289,11 +291,27 @@ Three rules keep this fair:
 
 - **"Found on any copy" is printed for every method.** It is right copy, wrong copy and copy left open together. A tool that finds the change and honestly leaves the copy open is then not treated like one that saw nothing.
 - **Each method is judged on the genes it covers**, and all methods once more on the genes that all of them cover. A gene outside a tool's list is "not covered" and not "missed".
+- **A tool that looks only at its own loci cannot report a change on a similar copy outside them.** Its share of wrong copies is then too low, and the text beside the table says so. The share on the right copy does not suffer from this.
+- **If a method knows one of the two alleles at a place, that one counts.** What it lacks there is "cannot tell". Locityper has such places where a panel haplotype has a gap.
+- **Parascopy has a line for each copy, and it is read line by line.** This was settled on 25 December 2026, before its answers were compared with any truth:
+    - An allele in the genotype of a copy is a change on that copy, however many alleles the genotype has. A person can have one or three copies.
+    - If the copy has no genotype, or one below the quality limit, the genotype of all copies together is read, with its own quality and the same limit. A change in it is "cannot tell", and also "found on any copy". If it says that no copy has a change, a change there is "missed".
+    - Where neither exists, or Parascopy did not analyse the place, the answer is "cannot tell".
+    - Its quality limit comes from the same list as for all others.
+- **ctyper names whole alleles, and their changes against GRCh38 come from its published allele table.** This too was settled on 25 December 2026, before any comparison with a truth:
+    - Two alleles at a place are read as the person's two sequences there.
+    - With one allele, its changes count as reported. A change it lacks is "cannot tell", because the second copy may be gone or lie elsewhere.
+    - With three or more alleles, nothing says which of them lie at this place. A change on one of them is "cannot tell" and "found on any copy". A change on none of them is "missed".
+    - Where several of its gene groups cover a place, the one with the longest GRCh38 allele answers.
+    - A gene of which its database holds less than half is "not covered". In the other genes, stretches outside the database are "cannot tell".
+    - Its quality is the share of an allele's words that agree with the reads, in percent, and the poorer allele counts. The common list does not fit such a number. The limits to try are 0, 90, 95, 98, 99, 99.5, 99.8 and 99.9.
 - **Two haplotype tools use a panel.** With their own databases they may know more people than our panels do, or the test people themselves. A tool runs with a database that holds none of the test people, and the size of the panel is given. Where it can be built from our panel people, that version is the main one.
+
+**Copy numbers are not compared yet.** ctyper and Parascopy give them, but no truth for the number of copies has been made for these regions. Until there is one, their copy numbers are kept and not judged.
 
 I also propose one line for what laboratories have today: the public GATK calls of the same 1000 Genomes 30x reads, if they can be had for these people. I have not checked that. It would show whether any of these methods improves on ordinary calling.
 
-**No fishing.** There is no test between tools and no "best tool" by its rank alone. For each tool the difference from path-walk in "right copy" is given with an interval. The level is 5% divided by the number of tools that ran, and 5% covers them all. Settings are the authors' defaults, except for the quality limit above. Every tool that was planned is named in the result, also if it failed or could not be run.
+**No fishing.** There is no test between tools and no "best tool" by its rank alone. For each tool the difference from path-walk in "right copy" is given with an interval, on the genes that both cover (`region_genes.py compare`). The interval draws the people again, the same ones for both methods, and needs at least 20 of them. The level is 5% divided by the number of tools that ran, and 5% covers them all. The main reading is with each method's own quality limit. The same without any limit stands beside it. The random regions and those with a disease gene are given apart. Settings are the authors' defaults, except for the quality limit above. Every tool that was planned is named in the result, also if it failed or could not be run.
 
 ## What stops the study
 

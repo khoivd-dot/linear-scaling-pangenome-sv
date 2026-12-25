@@ -134,8 +134,8 @@ with 50 people and an assumed spread of 8 points between people in one region. N
 spread is 4 points, 9 regions can show a gain of 5.7 points and 30 a gain of 2.7. **e**, The study's first step since 24
 December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
 showing it with 30 regions, 50 people and Test 2's spread of 3.7 points between people, for four true differences. If the two are truly equal it is
-99% at a spread of 1 point between regions and 68% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. The study is a
-draft and not approved. Passing is necessary and not
+99% at a spread of 1 point between regions and 68% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. **c** to **e** show the first plan of 30 regions
+and 50 people. The approved study has 60 random regions, these 30 among them, and 25 people; the write-up gives its numbers. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
@@ -177,3 +177,16 @@ The mask covers 78% of the bases of both genes. Of 475 small differences, 203 li
 only 20 of those checked are insertions or deletions.
 Data: `docs/results/gene_benchmark/smn_long_reads_development.json`. Write-up:
 [FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#what-came-out).
+
+## Figure 9. First scores of the panels in duplicated regions
+
+![Figure 9](figure-9.png)
+
+**Development results.** Ten people of Test 2 in three regions (chr15:43558938-43749512, chr16:20411068-20607534, chr22:23306926-23644932, GRCh38), genotyped with PanGenie from ordinary 30x
+reads. They set the design of the study and are no evidence for or against a panel. All panels hold the same 20 other people. **a**, Mean F1 over the ten people for changes of
+up to 1 kb on duplicated bases, without a quality limit. The axis starts at 70%. The filled green points are path-walk with `--exact`, the open ones its
+defaults, which are 1.4 points lower on average. The rule written beforehand therefore picks `--exact`. **b**, `--exact` minus each of three other panels, by region (points) and as a mean
+(line). Against HPRC's route the mean is -0.1, and people differ by 2.2 points (SD) inside a region.
+The counts by gene in the same file are left out here, because they are being made again ([why](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)). The F1 values do not depend on them.
+Data: `docs/results/region_scores_development.json`. Write-up:
+[FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show).
