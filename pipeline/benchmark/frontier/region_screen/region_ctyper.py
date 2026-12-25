@@ -44,9 +44,14 @@ SWAP = str.maketrans("ACGT", "TGCA")
 
 def edits(span, cigar, start, R):
     """(first base, last base, [(start, end, bases)]) on the window R, from an alignment such as 5M1Xac2Itggg3Dcat90M. An insertion has the
-    bases on both sides before its own, except at the ends."""
+    bases on both sides before its own, except at the ends. None if too little is aligned. A few alleles, nearly all of them GRCh38's own,
+    have their plain sequence there. It counts if it is GRCh38's at that place."""
     a, b = map(int, span[:-1].split("-"))
     back = span[-1] == "-"
+    if cigar.isalpha():
+        seq, lo, hi = cigar.upper(), max(a - 1 - start, 0), min(b - start, len(R))
+        seq = seq[::-1].translate(SWAP) if back else seq
+        return (a - 1 - start, b - start, []) if len(seq) == b - a + 1 and seq[lo + start - a + 1:hi + start - a + 1] == R[lo:hi] else None
     ops = [(int(n), op, s.upper()) for n, op, s in re.findall(r"(\d+)([MIDX=])([A-Za-z]*)", cigar)]
     if sum(n for n, op, _ in ops if op != "I") != b - a + 1:
         raise SystemExit("FATAL: an alignment is not as long as its place on GRCh38")
@@ -96,7 +101,7 @@ def prepare(table, panels, gtf, screen, out, regions):
     os.makedirs(out, exist_ok=True)
     with open(screen) as fh:
         wanted = {r["region"]: {g for g, _ in r["genes"]} for r in json.load(fh)["regions"]}
-    places, near, samples = {r: panel(os.path.join(panels, r.replace(":", "_") + ".fa"))[:3] for r in regions}, defaultdict(dict), set()
+    places, near, samples, unread = {r: panel(os.path.join(panels, r.replace(":", "_") + ".fa"))[:3] for r in regions}, defaultdict(dict), set(), 0
     with gzip.open(table, "rt") as fh:
         for f in (line.rstrip("\n").split("\t") for line in fh):
             group, who = NAME.fullmatch(f[0]).groups()
@@ -108,8 +113,10 @@ def prepare(table, panels, gtf, screen, out, regions):
             for r, (chrom, start, R) in places.items():
                 if at[1] == chrom and a - 1 < start + len(R) and start < b:
                     x = edits(at[2], at[3], start, R)
+                    unread += x is None
                     if x:
                         near[r][f[0]] = (group, bool(re.fullmatch(r"chr[0-9XY]+", who)), *x)
+    print(f"{sum(map(len, near.values()))} alleles, and {unread} without a usable alignment")
     everything, without = read_genes(gtf), {}
     for r, (chrom, start, R) in places.items():
         size = len(R)

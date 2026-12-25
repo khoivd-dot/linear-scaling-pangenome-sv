@@ -19,13 +19,13 @@ People are not counted by continental group here, because [HPRC's data rules](FR
 
 | Tool | What it brings along | How many of the 137 are in it |
 |---|---|---|
-| ctyper ([paper](https://doi.org/10.1038/s41588-025-02346-4)) | A finished database of gene copies: HPRC Release 1 (92 haplotypes), the Chinese Pangenome Consortium (114), HGSVC (18), two complete genomes, GRCh38 and CHM13 | None. None of the 137 is among HPRC's first-year assemblies or in HGSVC's tables, and the Chinese consortium sequenced its own volunteers |
+| ctyper ([paper](https://doi.org/10.1038/s41588-025-02346-4)) | A finished database of gene copies: HPRC Release 1 (92 haplotypes), the Chinese Pangenome Consortium (114), HGSVC (18), two complete genomes, GRCh38 and CHM13 | None. None of the 137, and no known relative, is among the names in its published allele table |
 | Locityper ([paper](https://doi.org/10.1038/s41588-025-02362-4)) | No fixed database. The user gives the haplotypes; the paper used HPRC Release 1 | None, if it gets our own panel |
 | SDrecall ([paper](https://doi.org/10.1186/s13059-025-03928-5)) | Nothing from a cohort, except an optional list of common variants from the authors' own 498 control samples. Tested on HG002 to HG007 | None |
 | Parascopy ([paper](https://doi.org/10.1038/s41467-022-30930-3)) | Ready parameters from the 2,504 unrelated people of the 1000 Genomes Project, for 167 regions | **135** |
 | PanGenie | The panel we give it | None |
 
-The papers were found through PubMed. The ctyper row relies on the paper and the names of its [published files](https://zenodo.org/records/16340156); the database was not opened.
+The papers were found through PubMed. For the ctyper row, the names in its [published allele table](https://zenodo.org/records/16340156) were compared with the list on 25 December 2026.
 
 **What follows for the comparison:**
 

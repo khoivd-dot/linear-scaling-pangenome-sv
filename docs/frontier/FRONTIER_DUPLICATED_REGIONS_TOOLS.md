@@ -1,6 +1,6 @@
 # Duplicated regions: what the other tools cost
 
-Status: **25 December 2026. Locityper has run on three development people, twice, and Parascopy on ten. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). What each tool will be compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper was measured [before](../results/gene_benchmark/tool_costs.json).
+Status: **25 December 2026. Locityper has run on three development people, twice, and Parascopy on ten. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). What each tool will be compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper has run on one person, whom its database holds.
 
 ## Locityper
 
@@ -52,6 +52,42 @@ One setting differs from the authors' default: reads are also fetched from the p
 If Locityper fails at a locus twice, the person still counts when at least nine of ten loci are done. The missing ones are "cannot tell", and their number is reported. The database is made once and used for everybody. The program was stopped and restarted on invented data without losing a person.
 
 All numbers: [`region_tool_locityper.json`](../results/region_tool_locityper.json). Code: [`region_locityper.sh`](../../pipeline/benchmark/frontier/region_screen/region_locityper.sh) and [`region_locityper.py`](../../pipeline/benchmark/frontier/region_screen/region_locityper.py), with every package fixed in [`locityper.lock`](../../pipeline/benchmark/frontier/region_screen/locityper.lock).
+
+## ctyper
+
+**ctyper's answers can be read as changes on GRCh38, and none of the possible test people is in its database. 25 people should cost about $3, an estimate.**
+
+[ctyper](https://doi.org/10.1038/s41588-025-02346-4) 1.2.0 names one allele of its database for every copy of a gene that a person has. It runs with the [database that its authors published](https://zenodo.org/records/16340156) (CC BY 4.0), so its result is labelled "as published". The other tools start from other people's genomes.
+
+### What the database holds
+
+- **The bases are there.** The table of alleles aligns each one to GRCh38 and spells out every difference. In all 37 regions, 55,238 alleles with 3,148,567 differences, the bases that it gives for GRCh38 are right without exception. 240 alleles of the genome CHM13 were rebuilt from the table, and all 240 are in the published CHM13 letter for letter.
+- **It does not cover every gene.** 112 of 120 genes of the main regions are covered, and 7 of 10 of the development regions. A gene of which it covers less than half is "not covered" and named. 1.4% of the bases of the covered genes lie outside the database, where the answer is "cannot tell". The final list of regions will change these numbers a little.
+- **It holds none of the 137 possible test people** and none of their known relatives. One of the ten development people is in it. That person gets no answer, and the other nine set the quality limit.
+
+### From alleles to changes
+
+`region_ctyper.py` puts each allele where it aligns to GRCh38. These rules were agreed with the scoring before any score:
+
+| Alleles at a place | What it means |
+|---|---|
+| Two | the person's two sequences there |
+| One | its changes count. What it lacks is "cannot tell", because the other copy may be gone or stand elsewhere |
+| Three or more | all are reported, but the copy is open. Such changes are "cannot tell" and count as "found on any copy" |
+| None | "cannot tell" |
+
+- Several of ctyper's gene groups can cover one place. There the group with the longest GRCh38 allele answers.
+- **Its quality is a percentage**: how many of the allele's 31-base words agree with the reads, for the poorer of the alleles. PanGenie's limits do not fit it. The [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md) give it limits of its own.
+- Its authors [advise against](https://github.com/ChaissonLab/Ctyper/tree/main/tools/Annotation/VCF) using changes derived this way in population studies, and note that choosing whole alleles gives single bases less exactly than aligned reads do. The comparison has to say so.
+- Copy numbers are kept but not judged, since there is no truth for them here.
+
+### Estimate for the main test
+
+One person took 27 minutes on 4 processors, 4 more to fetch the reads, and 9.1 GB ([data](../results/gene_benchmark/tool_costs.json)). With two people at once on 8 processors, 25 people take 7 to 8 hours and cost $2.80 to $3.20. Two at once have not been measured. ctyper reads all of its genes for everybody, so the number of regions does not matter.
+
+The job was tested on invented data: with one person failing, with the machine stopped halfway, and with a test person in the database, where it has to stop.
+
+All numbers: [`region_tool_ctyper.json`](../results/region_tool_ctyper.json). Code: [`region_ctyper.py`](../../pipeline/benchmark/frontier/region_screen/region_ctyper.py).
 
 ## Parascopy
 

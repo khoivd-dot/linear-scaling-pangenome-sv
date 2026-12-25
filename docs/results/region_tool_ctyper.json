@@ -1,0 +1,476 @@
+{
+ "schema_version": "1",
+ "date": "2026-12-25",
+ "tool": "ctyper 1.2.0",
+ "commit": "8d25d94ea4d20fd7835c6a2047b5265a371d1043",
+ "database": "zenodo 16340156, CC BY 4.0",
+ "allele_table_md5": "103261ff984159ea0941b1645a581ab8",
+ "what": "What ctyper's database holds in the 37 regions published on 24 December 2026, and what the main test should cost. Not a result about how good it is.",
+ "genes": {
+  "main": {
+   "genes": 120,
+   "covered": 112,
+   "bases_of_covered_genes": 2961210,
+   "share_of_them_outside_the_database": 0.0142
+  },
+  "development": {
+   "genes": 10,
+   "covered": 7,
+   "bases_of_covered_genes": 210197,
+   "share_of_them_outside_the_database": 0.0
+  }
+ },
+ "check_against_grch38": {
+  "alleles": 55238,
+  "differences": 3148567,
+  "disagreements": 0
+ },
+ "check_against_chm13": {
+  "alleles": 240,
+  "found_whole_in_chm13": 240,
+  "differences_from_grch38_in_them": 12316
+ },
+ "people_in_the_database": {
+  "development": 1,
+  "of": 10,
+  "main": 0,
+  "possible_test_people": 0,
+  "possible_test_people_with_a_known_relative_in_it": 0
+ },
+ "regions": {
+  "chr12:31042402-31201044": {
+   "bases_in_the_database": 126172,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 30940,
+    "bases_in_the_database": 30940
+   },
+   "gene_groups": 2,
+   "alleles": 663,
+   "differences_from_grch38": 62801
+  },
+  "chr15:30076789-30844901": {
+   "bases_in_the_database": 543852,
+   "covered_genes": {
+    "genes": 6,
+    "bases": 101777,
+    "bases_in_the_database": 101777
+   },
+   "gene_groups": 9,
+   "alleles": 4992,
+   "differences_from_grch38": 214552
+  },
+  "chr15:43558938-43749512": {
+   "bases_in_the_database": 262858,
+   "covered_genes": {
+    "genes": 5,
+    "bases": 133786,
+    "bases_in_the_database": 133786
+   },
+   "gene_groups": 7,
+   "alleles": 2775,
+   "differences_from_grch38": 103044
+  },
+  "chr15:84045983-84596420": {
+   "bases_in_the_database": 345497,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 9586,
+    "bases_in_the_database": 9586
+   },
+   "gene_groups": 5,
+   "alleles": 1698,
+   "differences_from_grch38": 69348
+  },
+  "chr16:14687148-15398378": {
+   "bases_in_the_database": 491220,
+   "covered_genes": {
+    "genes": 7,
+    "bases": 368338,
+    "bases_in_the_database": 364516
+   },
+   "gene_groups": 8,
+   "alleles": 3249,
+   "differences_from_grch38": 117479
+  },
+  "chr16:20411068-20607534": {
+   "bases_in_the_database": 88172,
+   "covered_genes": {
+    "genes": 2,
+    "bases": 76411,
+    "bases_in_the_database": 76411
+   },
+   "gene_groups": 1,
+   "alleles": 422,
+   "differences_from_grch38": 48663
+  },
+  "chr16:2534142-2691053": {
+   "bases_in_the_database": 189779,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 65212,
+    "bases_in_the_database": 65212
+   },
+   "gene_groups": 4,
+   "alleles": 1523,
+   "differences_from_grch38": 29178
+  },
+  "chr16:29035180-29638675": {
+   "bases_in_the_database": 343138,
+   "covered_genes": {
+    "genes": 6,
+    "bases": 69202,
+    "bases_in_the_database": 69202
+   },
+   "gene_groups": 10,
+   "alleles": 3512,
+   "differences_from_grch38": 137004
+  },
+  "chr16:5077670-5295784": {
+   "bases_in_the_database": 23015,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 13512,
+    "bases_in_the_database": 13512
+   },
+   "gene_groups": 1,
+   "alleles": 226,
+   "differences_from_grch38": 13958
+  },
+  "chr16:69943596-70249674": {
+   "bases_in_the_database": 338876,
+   "covered_genes": {
+    "genes": 4,
+    "bases": 81157,
+    "bases_in_the_database": 81157
+   },
+   "gene_groups": 9,
+   "alleles": 2591,
+   "differences_from_grch38": 168628
+  },
+  "chr16:70811384-71168670": {
+   "bases_in_the_database": 412580,
+   "covered_genes": {},
+   "gene_groups": 1,
+   "alleles": 864,
+   "differences_from_grch38": 59457
+  },
+  "chr16:74328242-74556263": {
+   "bases_in_the_database": 124238,
+   "covered_genes": {
+    "genes": 2,
+    "bases": 28658,
+    "bases_in_the_database": 28658
+   },
+   "gene_groups": 5,
+   "alleles": 1347,
+   "differences_from_grch38": 61565
+  },
+  "chr16:87856140-88277048": {
+   "bases_in_the_database": 52190,
+   "covered_genes": {},
+   "gene_groups": 2,
+   "alleles": 672,
+   "differences_from_grch38": 25966
+  },
+  "chr17:18384910-18848096": {
+   "bases_in_the_database": 411627,
+   "covered_genes": {
+    "genes": 5,
+    "bases": 104004,
+    "bases_in_the_database": 104004
+   },
+   "gene_groups": 11,
+   "alleles": 2892,
+   "differences_from_grch38": 150926
+  },
+  "chr17:47444174-47594070": {
+   "bases_in_the_database": 109504,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 101724,
+    "bases_in_the_database": 101724
+   },
+   "gene_groups": 1,
+   "alleles": 423,
+   "differences_from_grch38": 22182
+  },
+  "chr19:42702203-43397766": {
+   "bases_in_the_database": 588085,
+   "covered_genes": {
+    "genes": 11,
+    "bases": 215512,
+    "bases_in_the_database": 215512
+   },
+   "gene_groups": 2,
+   "alleles": 1475,
+   "differences_from_grch38": 244963
+  },
+  "chr1:1464080-1752193": {
+   "bases_in_the_database": 287407,
+   "covered_genes": {
+    "genes": 6,
+    "bases": 130743,
+    "bases_in_the_database": 130743
+   },
+   "gene_groups": 9,
+   "alleles": 2320,
+   "differences_from_grch38": 132397
+  },
+  "chr1:161442834-161677104": {
+   "bases_in_the_database": 136970,
+   "covered_genes": {
+    "genes": 6,
+    "bases": 78753,
+    "bases_in_the_database": 78753
+   },
+   "gene_groups": 4,
+   "alleles": 1772,
+   "differences_from_grch38": 82708
+  },
+  "chr1:202368480-202646058": {
+   "bases_in_the_database": 0,
+   "covered_genes": {},
+   "gene_groups": 0,
+   "alleles": 0,
+   "differences_from_grch38": 0
+  },
+  "chr1:248420939-248670880": {
+   "bases_in_the_database": 227170,
+   "covered_genes": {
+    "genes": 9,
+    "bases": 62351,
+    "bases_in_the_database": 62351
+   },
+   "gene_groups": 3,
+   "alleles": 993,
+   "differences_from_grch38": 195327
+  },
+  "chr22:23306926-23644932": {
+   "bases_in_the_database": 0,
+   "covered_genes": {},
+   "gene_groups": 0,
+   "alleles": 0,
+   "differences_from_grch38": 0
+  },
+  "chr2:106215832-106515037": {
+   "bases_in_the_database": 188577,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 77124,
+    "bases_in_the_database": 77124
+   },
+   "gene_groups": 4,
+   "alleles": 1525,
+   "differences_from_grch38": 97259
+  },
+  "chr2:111252926-111615296": {
+   "bases_in_the_database": 37425,
+   "covered_genes": {},
+   "gene_groups": 1,
+   "alleles": 440,
+   "differences_from_grch38": 14120
+  },
+  "chr2:112347167-112449874": {
+   "bases_in_the_database": 78164,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 66120,
+    "bases_in_the_database": 66120
+   },
+   "gene_groups": 1,
+   "alleles": 208,
+   "differences_from_grch38": 12146
+  },
+  "chr2:113283971-113672162": {
+   "bases_in_the_database": 209868,
+   "covered_genes": {
+    "genes": 3,
+    "bases": 77168,
+    "bases_in_the_database": 77168
+   },
+   "gene_groups": 6,
+   "alleles": 1700,
+   "differences_from_grch38": 83581
+  },
+  "chr2:86708834-87995626": {
+   "bases_in_the_database": 572436,
+   "covered_genes": {
+    "genes": 5,
+    "bases": 247301,
+    "bases_in_the_database": 247301
+   },
+   "gene_groups": 5,
+   "alleles": 3768,
+   "differences_from_grch38": 206768
+  },
+  "chr2:94571014-94947869": {
+   "bases_in_the_database": 113497,
+   "covered_genes": {},
+   "gene_groups": 1,
+   "alleles": 423,
+   "differences_from_grch38": 10139
+  },
+  "chr2:97005694-97643144": {
+   "bases_in_the_database": 390058,
+   "covered_genes": {
+    "genes": 3,
+    "bases": 261443,
+    "bases_in_the_database": 261443
+   },
+   "gene_groups": 8,
+   "alleles": 2087,
+   "differences_from_grch38": 125559
+  },
+  "chr3:129999066-130212775": {
+   "bases_in_the_database": 24478,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 31397,
+    "bases_in_the_database": 23144
+   },
+   "gene_groups": 1,
+   "alleles": 226,
+   "differences_from_grch38": 15380
+  },
+  "chr3:93808617-93932902": {
+   "bases_in_the_database": 108814,
+   "covered_genes": {},
+   "gene_groups": 1,
+   "alleles": 447,
+   "differences_from_grch38": 9395
+  },
+  "chr4:8941476-9800170": {
+   "bases_in_the_database": 250807,
+   "covered_genes": {
+    "genes": 21,
+    "bases": 37209,
+    "bases_in_the_database": 37209
+   },
+   "gene_groups": 7,
+   "alleles": 1522,
+   "differences_from_grch38": 130225
+  },
+  "chr5:175902457-176301975": {
+   "bases_in_the_database": 261052,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 116808,
+    "bases_in_the_database": 86803
+   },
+   "gene_groups": 4,
+   "alleles": 1765,
+   "differences_from_grch38": 102503
+  },
+  "chr7:128464296-128659852": {
+   "bases_in_the_database": 74728,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 29874,
+    "bases_in_the_database": 29874
+   },
+   "gene_groups": 3,
+   "alleles": 692,
+   "differences_from_grch38": 25649
+  },
+  "chr7:63017297-64457301": {
+   "bases_in_the_database": 242546,
+   "covered_genes": {
+    "genes": 2,
+    "bases": 62264,
+    "bases_in_the_database": 62264
+   },
+   "gene_groups": 5,
+   "alleles": 1933,
+   "differences_from_grch38": 109943
+  },
+  "chr7:66395484-67339302": {
+   "bases_in_the_database": 725372,
+   "covered_genes": {
+    "genes": 4,
+    "bases": 393722,
+    "bases_in_the_database": 393722
+   },
+   "gene_groups": 8,
+   "alleles": 3434,
+   "differences_from_grch38": 222736
+  },
+  "chr9:83808961-83916090": {
+   "bases_in_the_database": 102588,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 87367,
+    "bases_in_the_database": 87367
+   },
+   "gene_groups": 1,
+   "alleles": 214,
+   "differences_from_grch38": 15781
+  },
+  "chr9:96897114-97270343": {
+   "bases_in_the_database": 100272,
+   "covered_genes": {
+    "genes": 1,
+    "bases": 11944,
+    "bases_in_the_database": 11944
+   },
+   "gene_groups": 2,
+   "alleles": 445,
+   "differences_from_grch38": 27237
+  }
+ },
+ "genes_without_a_locus": {
+  "chr16:20411068-20607534": {
+   "ACSM5": "ctyper's database covers 0% of it"
+  },
+  "chr16:87856140-88277048": {
+   "CA5A": "ctyper's database covers 27% of it"
+  },
+  "chr1:202368480-202646058": {
+   "PPP1R12B": "ctyper's database covers 0% of it"
+  },
+  "chr22:23306926-23644932": {
+   "IGLL1": "ctyper's database covers 0% of it",
+   "DRICH1": "ctyper's database covers 0% of it"
+  },
+  "chr2:94571014-94947869": {
+   "TEKT4": "ctyper's database covers 0% of it",
+   "AQP7B": "ctyper's database covers 0% of it"
+  },
+  "chr4:8941476-9800170": {
+   "DRD5": "ctyper's database covers 0% of it",
+   "DEFB131A": "ctyper's database covers 0% of it"
+  },
+  "chr5:175902457-176301975": {
+   "SIMC1": "ctyper's database covers 0% of it"
+  },
+  "chr9:96897114-97270343": {
+   "CTSV": "ctyper's database covers 3% of it"
+  }
+ },
+ "estimate": {
+  "machine": "c2d-standard-8, two people at once",
+  "dollars_per_hour": 0.4,
+  "from": "docs/results/gene_benchmark/tool_costs.json, one person alone on 4 processors; up to 15% more when two share a disk is a guess",
+  "setup_hours": 0.4,
+  "main_25_people": {
+   "hours": [
+    7.1,
+    8.1
+   ],
+   "dollars": [
+    2.8,
+    3.2
+   ]
+  },
+  "rehearsal_9_people": {
+   "hours": [
+    3.0,
+    3.4
+   ],
+   "dollars": [
+    1.2,
+    1.4
+   ]
+  }
+ }
+}

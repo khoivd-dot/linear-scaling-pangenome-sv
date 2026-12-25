@@ -39,6 +39,13 @@ def test_ragged_ends_are_cut_and_neighbours_become_one_change():
     assert ct.edits(f"{START + 101}-{START + 120}+", "20M", START, R) is None
 
 
+def test_a_plain_sequence_counts_where_it_is_grch38s():
+    place, whole = f"{START + 101}-{START + 200}", R[100:200]
+    assert ct.edits(place + "+", whole.lower(), START, R) == ct.edits(place + "-", turn(whole), START, R) == (100, 200, [])
+    assert ct.edits(place + "+", other(whole[0]) + whole[1:], START, R) is None
+    assert ct.edits(f"{START - 49}-{START + 50}+", "A" * 50 + R[:50], START, R) == (-50, 50, [])   # it begins before the window
+
+
 def test_a_table_that_does_not_fit_grch38_stops():
     with pytest.raises(SystemExit, match="disagrees"):
         ct.edits(f"{START + 101}-{START + 181}+", f"40M1X{other(R[140])}{R[140]}40M", START, R)
@@ -84,7 +91,7 @@ def world(tmp_path, answer, person="S1"):
 
 
 def reads(here, least=0):
-    haps, silent, _ = rg.answers(str(here / "geno/S1_ctyper.vcf"), START, least)
+    haps, silent, *_ = rg.answers(str(here / "geno/S1_ctyper.vcf"), START, least)
     return [sorted(rc.trim(s, R[s:e], b)[0] for s, e, b in h) for h in haps], silent
 
 
@@ -108,16 +115,23 @@ def test_two_alleles_are_two_sequences_and_no_allele_is_no_answer(tmp_path):
 
 
 def test_the_same_allele_twice_and_a_single_one(tmp_path):
-    x = said(world(tmp_path, ["G_group1_D1_h1_3"] * 2 + ["G_group1_D2_h1_5"]))
+    here = world(tmp_path, ["G_group1_D1_h1_3"] * 2 + ["G_group1_D2_h1_5"])
+    x = said(here)
     assert x[1_000, 2_000] == {"GT": "0|0", "GQ": "99"} and x[1_200] == x[1_500] == {"GT": "1|1", "GQ": "99"}
-    assert x[3_000, 4_000] == {"GT": "./.", "GQ": "97.5"} and x[3_300] == {"GT": "1/.", "GQ": "97.5"}   # what a single allele lacks stays open
+    assert x[3_000, 4_000] == {"GT": "./.", "GQ": "97.5"} and x[3_300] == {"GT": "1/.", "GQ": "97.5"}
+    haps, silent = reads(here)
+    assert haps == [[1_200, 1_500, 3_300], [1_200, 1_500]]
+    assert (1_000, 2_000) not in silent and (3_000, 4_000) in silent   # what a single allele lacks stays open
 
 
 def test_three_alleles_leave_the_copy_open_and_decoys_do_not_count(tmp_path):
-    x = said(world(tmp_path, ["G_group1_D1_h1_3", "G_group1_D1_h2_4", "G_group1_D1_h1_3", "G_group1_D2_h2_6", "G_group1_D2_h1_7"]))
+    here = world(tmp_path, ["G_group1_D1_h1_3", "G_group1_D1_h2_4", "G_group1_D1_h1_3", "G_group1_D2_h2_6", "G_group1_D2_h1_7"])
+    x = said(here)
     open_ = lambda g: {"GT": "./.", "GQ": "0", "PGT": g, "PGQ": "97.5"}  # noqa: E731
     assert x == {(0, 1_000): {"GT": "./.", "GQ": "0"}, (1_000, 2_000): open_("0/0/0"), 1_200: open_("1/1/0"), 1_500: open_("1/1/1"),
                  (2_000, 3_000): {"GT": "./.", "GQ": "0"}, (3_000, 4_000): {"GT": "./.", "GQ": "0"}, (4_000, 6_000): {"GT": "./.", "GQ": "0"}}
+    (one, two), silent, _, loose = rg.answers(str(here / "geno/S1_ctyper.vcf"), START, 97)
+    assert not one and not two and (1_000, 2_000) not in silent and [len(h) for h in loose] == [2, 2, 1]
 
 
 def test_the_panel_holds_the_changes_of_all_alleles_without_names(tmp_path):
@@ -137,5 +151,6 @@ def test_people_of_the_database_are_left_out_or_stop_the_run(tmp_path, capsys):
     with pytest.raises(SystemExit, match="holds a person"):
         world(tmp_path, [], person="D1")
     (tmp_path / "people.tsv").write_text("sample\tx\nD1\t.\nS1\t.\n")
+    capsys.readouterr()
     ct.main(["unseen", str(tmp_path / "o"), str(tmp_path / "people.tsv")])
     assert capsys.readouterr().out == "S1\n"
