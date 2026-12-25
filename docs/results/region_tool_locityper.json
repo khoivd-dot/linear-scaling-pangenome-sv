@@ -434,21 +434,210 @@
   }
  },
  "estimate_main_test": {
-  "what": "60 random regions and those with a disease gene, 25 people, one machine of 4 processors. The list of regions is not final: 10 Mb of loci if none is joined, 16 Mb if all loci of a region are.",
+  "what": "62 regions as drawn before the last check, 25 people, one machine of 4 processors, with the times of the rehearsal. 9 Mb of loci if none is joined, 14 Mb if all loci of a region are. Gathering reads from more places than in the rehearsal is not included, because it has not been measured.",
+  "regions": 62,
+  "genes": 214,
+  "genes_beyond_their_window": [
+   "ANAPC1",
+   "HYDIN",
+   "NOX4",
+   "PROS1",
+   "TLK2"
+  ],
   "dollars_per_hour": 0.35,
   "loci_as_they_are_cut": {
-   "locus_megabases": 10.2,
-   "minutes_per_person": 18.9,
+   "locus_megabases": 9.0,
+   "seconds_per_100kb": 9.2,
+   "minutes_per_person": 17.7,
    "minutes_once": 27,
-   "hours_for_25_people": 8.3,
-   "dollars_for_25_people": 2.91
+   "hours_for_25_people": 7.8,
+   "dollars_for_25_people": 2.74
   },
   "every_locus_joined": {
-   "locus_megabases": 15.8,
-   "minutes_per_person": 27.4,
+   "locus_megabases": 14.0,
+   "seconds_per_100kb": 10.6,
+   "minutes_per_person": 28.9,
    "minutes_once": 32,
-   "hours_for_25_people": 12.0,
-   "dollars_for_25_people": 4.19
+   "hours_for_25_people": 12.6,
+   "dollars_for_25_people": 4.4
+  }
+ },
+ "rehearsal": {
+  "date": "2026-12-25",
+  "commit": "5008141de58286a3ddf49758bb6c7efd2fd6c889",
+  "machine": "c2d-highmem-4 (4 processors, 32 GB)",
+  "people": 10,
+  "job_seconds": 3388,
+  "loci": {
+   "PPIP5K1-CKMT1B-STRC": {
+    "region": "chr15:43558938-43749512",
+    "genes": [
+     "PPIP5K1",
+     "CKMT1B",
+     "STRC"
+    ],
+    "bases": 100190,
+    "haplotypes": 39,
+    "of": 40,
+    "left_out": {
+     "an end is missing or there twice": 1
+    },
+    "people": 10,
+    "answered": 10
+   },
+   "CATSPER2-CKMT1A": {
+    "region": "chr15:43558938-43749512",
+    "genes": [
+     "CATSPER2",
+     "CKMT1A"
+    ],
+    "bases": 76815,
+    "haplotypes": 39,
+    "of": 40,
+    "left_out": {
+     "an end is missing or there twice": 1
+    },
+    "people": 10,
+    "answered": 10
+   },
+   "ACSM5": {
+    "region": "chr16:20411068-20607534",
+    "genes": [
+     "ACSM5"
+    ],
+    "bases": 46865,
+    "haplotypes": 40,
+    "of": 40,
+    "left_out": {},
+    "people": 10,
+    "answered": 10
+   },
+   "ACSM2A": {
+    "region": "chr16:20411068-20607534",
+    "genes": [
+     "ACSM2A"
+    ],
+    "bases": 51284,
+    "haplotypes": 40,
+    "of": 40,
+    "left_out": {},
+    "people": 10,
+    "answered": 10
+   },
+   "ACSM2B": {
+    "region": "chr16:20411068-20607534",
+    "genes": [
+     "ACSM2B"
+    ],
+    "bases": 60217,
+    "haplotypes": 40,
+    "of": 40,
+    "left_out": {},
+    "people": 10,
+    "answered": 10
+   },
+   "IGLL1": {
+    "region": "chr22:23306926-23644932",
+    "genes": [
+     "IGLL1"
+    ],
+    "bases": 19187,
+    "haplotypes": 40,
+    "of": 40,
+    "left_out": {},
+    "people": 10,
+    "answered": 10
+   },
+   "DRICH1": {
+    "region": "chr22:23306926-23644932",
+    "genes": [
+     "DRICH1"
+    ],
+    "bases": 43952,
+    "haplotypes": 39,
+    "of": 40,
+    "left_out": {
+     "under half or over twice as long as GRCh38": 1
+    },
+    "people": 10,
+    "answered": 10
+   }
+  },
+  "genes_without_a_locus": {},
+  "fetched_from": {
+   "places": 6,
+   "bases": 402334
+  },
+  "changes_on_grch38": {
+   "chr15_43558938-43749512": {
+    "bubbles": 10450,
+    "edits": 3744,
+    "edits_in_own_spelling": 200
+   },
+   "chr16_20411068-20607534": {
+    "bubbles": 16210,
+    "edits": 8178,
+    "edits_in_own_spelling": 55
+   },
+   "chr22_23306926-23644932": {
+    "bubbles": 5010,
+    "edits": 1259,
+    "edits_in_own_spelling": 0
+   }
+  },
+  "cost": {
+   "count_words": {
+    "runs": 1,
+    "seconds": 310,
+    "processor_seconds": 1233,
+    "most_mb": 17356
+   },
+   "loci": {
+    "runs": 1,
+    "seconds": 18,
+    "processor_seconds": 17,
+    "most_mb": 707
+   },
+   "copies": {
+    "runs": 1,
+    "seconds": 47,
+    "processor_seconds": 94,
+    "most_mb": 13510
+   },
+   "target": {
+    "runs": 1,
+    "seconds": 16,
+    "processor_seconds": 17,
+    "most_mb": 118
+   },
+   "augment": {
+    "runs": 1,
+    "seconds": 9,
+    "processor_seconds": 30,
+    "most_mb": 797
+   },
+   "fetch": {
+    "runs": 10,
+    "seconds": 127,
+    "processor_seconds": 64,
+    "most_mb": 192
+   },
+   "background": {
+    "runs": 10,
+    "seconds": 6,
+    "processor_seconds": 7,
+    "most_mb": 362
+   },
+   "genotype": {
+    "runs": 10,
+    "seconds": 142,
+    "processor_seconds": 234,
+    "most_mb": 931
+   }
+  },
+  "fetch_seconds": {
+   "lowest": 54,
+   "highest": 275
   }
  }
 }
