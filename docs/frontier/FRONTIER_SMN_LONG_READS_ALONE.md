@@ -1,6 +1,6 @@
 # SMN with long reads alone: scoring and rules (B06)
 
-Status: **draft of 24 December 2026, written before any long read was opened. Khoa chose this study that day (01:12 UTC).** The cutoffs are Claude's proposals. Khoa approves the design with its measured cost before the main run. The comparison of path-walk with vg at SMN is [closed](FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count), and nothing here tests a graph.
+Status: **the rules are fixed (25 December 2026). Khoa saw the design with its cost and approved the main run that day, on the condition that the check on twelve people passes. It [passed](FRONTIER_SMN_LONG_READS.md).** Khoa chose this study on 24 December, and the rules were first written before any long read was opened. The cutoffs are Claude's proposals. The comparison of path-walk with vg at SMN is [closed](FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count), and nothing here tests a graph.
 
 ## The question
 
@@ -10,10 +10,10 @@ The study describes one method. It tests no hypothesis and has no winner. Long r
 
 ## People and reads
 
-- **About 33 people**: the SMN candidates with HPRC's new R10.4.1 reads, if B02 confirms them. These reads did not help build the Release 2 assemblies that serve as the reference ([data](FRONTIER_GENE_LONG_READS_DATA.md)).
+- **32 people**: the SMN candidates with HPRC's new R10.4.1 reads, confirmed by B02. There were 33 until the lists were built. One occurs in an earlier test of this project and is left out. These reads did not help build the Release 2 assemblies that serve as the reference ([data](FRONTIER_GENE_LONG_READS_DATA.md)).
 - **Uncorrected reads only.** Correction could change the bases that tell the genes apart.
 - **The method** is [step 1, 2, 4 and 5 of B07's description](FRONTIER_GENE_LONG_READS_ARMS.md#how-each-arm-would-work), without a panel. A molecule gets its gene from the 10 kb after the gene.
-- **Development people come first**: one to measure cost, then eight more, then [twelve people](FRONTIER_SMN_LONG_READS.md#twelve-people-the-repair-has-not-seen) whom the finished steps have not seen. None of them is among the 33.
+- **Development people come first**: one to measure cost, then eight more, then [twelve people](FRONTIER_SMN_LONG_READS.md#twelve-people-the-repair-has-not-seen) whom the finished steps have not seen. None of them is among the 32.
 
 I propose one more line on the same reads, because it costs almost nothing: the same caller after ordinary mapping, without the naming step. It shows what a laboratory gets that does nothing special at SMN. It is described beside the method and not tested against it.
 
@@ -39,22 +39,23 @@ The four add up to all changes in the reference whose gene is known. **The main 
 
 **What "right gene" does not prove.** The method and the reference name a gene by the same 10 kb. A low share on the wrong gene therefore shows that molecules reach that stretch and are read correctly. It does not show that the rule is right for every person. The independent copy count is the only outside check of it here.
 
-## How precise 33 people are
+## How precise 32 people are
 
 The interval resamples people. Its half-width depends on how much people differ:
 
-| Spread between people (SD, points) | 20 people | 25 people | 33 people |
+| Spread between people (SD, points) | 20 people | 25 people | 32 people |
 |---|---|---|---|
+| 1.5 | 0.7 | 0.6 | 0.5 |
 | 3 | 1.4 | 1.2 | 1.1 |
 | 5 | 2.3 | 2.1 | 1.8 |
 | 7.5 | 3.5 | 3.1 | 2.7 |
-| 10 | 4.7 | 4.1 | 3.5 |
+| 10 | 4.7 | 4.1 | 3.6 |
 
-In the eight development people the spread was about 7.5 points, before the repair that B02 made afterwards.
+In the eight development people the spread was about 7.5 points, before the repair that B02 made afterwards. In the nine people of the check it was about 1.5.
 
-If a kind of error is seen in none of 33 people, up to 11% of people could still have it (exact 95% interval; 14% with 25 people and 17% with 20). So the study can say that an error is not common, and never that it does not happen. This sentence belongs in every summary.
+If a kind of error is seen in none of 32 people, up to 11% of people could still have it (exact 95% interval; 14% with 25 people and 17% with 20). So the study can say that an error is not common, and never that it does not happen. This sentence belongs in every summary.
 
-With a median of [36.5 usable changes](../results/gene_benchmark/smn_variant_count.json) per person, 33 people carry roughly 1,200. They are not 1,200 independent tests, because many people share the same changes. The number of different changes is therefore given as well.
+With a median of [36.5 usable changes](../results/gene_benchmark/smn_variant_count.json) per person, 32 people carry roughly 1,200. They are not 1,200 independent tests, because many people share the same changes. The number of different changes is therefore given as well.
 
 ## What stops it
 
@@ -63,9 +64,9 @@ With a median of [36.5 usable changes](../results/gene_benchmark/smn_variant_cou
 | Before a read is opened | B02's list of allowed runs for each person, with its checksum | that person is left out |
 | Before a read is opened | someone has read HPRC's terms for these reads, whose paper is not out | nothing is published. Khoa decides whether to compute |
 | One development person | cost of reading about 137 GB, times the number of people | above the ceiling: Khoa decides |
-| Each run | it matches the person's known genotypes away from SMN and CYP2D6 | the run is left out |
+| Each run | it matches the person's known genotypes away from SMN and CYP2D6. B02's page gives the margin, which was set after the check and before any of the 32 was read | the run is left out before the calling. A person without a usable run is left out of the main numbers. Beside them stands the share if all changes of such people count as "cannot tell". The number of runs and people left out is reported first |
 | Twelve people the steps have not seen | [B02's gate](FRONTIER_SMN_LONG_READS.md#twelve-people-the-repair-has-not-seen): at least 60 judged claims, at most 5% wrong, at least 80% of the changes found on the right gene as a mean over people, an answer for everyone | back to development. The main people are not read |
-| Before the main run | at least 20 confirmed people | the result is called a pilot |
+| Before the main run | at least 20 confirmed people. After it, at least 20 with a usable run | the result is called a pilot |
 | Main run | none on results. A failed run is repeated once, then counts as "cannot tell" | |
 
 This one gate replaces two, on 24 December 2026 and before these people's reads were opened. The thresholds and test people of the old pilot were planned for it, but too few of them have the new R10.4.1 runs. Eight development people were read before, and the settings come from them.
