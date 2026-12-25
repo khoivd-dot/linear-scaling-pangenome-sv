@@ -834,7 +834,7 @@ def figure7():
     write_csv("fig7b_missing_and_wrong.csv", ["region_grch38", "panel", "pieces_compared", "no_genotype", "different_sequence"], wrong_rows)
 
     fig = plt.figure(figsize=(WIDTH, 98 * MM))
-    gs = fig.add_gridspec(2, 2, left=0.065, right=0.985, top=0.94, bottom=0.10, hspace=0.62, wspace=0.2, height_ratios=[1.75, 1])
+    gs = fig.add_gridspec(2, 2, left=0.065, right=0.985, top=0.94, bottom=0.10, hspace=0.62, wspace=0.2, height_ratios=[1.45, 1])
 
     def grouped(ax):
         at = {(p, r): 4 * i + j for i, p in enumerate(names) for j, r in enumerate(d)}
@@ -865,32 +865,37 @@ def figure7():
     ax.set_ylabel("Pieces per 10,000 compared")
     letter(ax, "b", -0.10)
 
-    parts = {"PGGB graph": (["graph_pggb"], C["mono"]), "Minigraph-Cactus graph and VCF": (["graph_mc"], C["mc"]),
-             "Export without the 10 kb limit, mostly vcfwave": (["export_standard_keep"], C["monox"]), "Everything else": (None, "#bbbbbb")}
-    listed = {s for steps, _ in parts.values() for s in steps or []}
+    main = load("region_panels_main.json")  # the 62 regions of the main test, without path-walk's defaults
+    lost, rows = {p: {} for p in ("standard_keep", "standard", "mc", "pathwalk_exact")}, []
+    for r, v in main.items():
+        assert set(v["panels"]) | set(v["not_built"]) == set(lost)
+        for p, x in v["panels"].items():
+            n, ok = x["changed_pieces"]["all"], x["changed_pieces"]["recovered"]
+            lost[p][r] = (n, n - ok)
+            rows.append([r, p, n, ok, round(100 * ok / n, 3)])
+    write_csv("fig7c_main_regions.csv", ["region_grch38", "panel", "changed_pieces", "spelled_exactly", "percent"], rows)
     ax = fig.add_subplot(gs[1, :])
-    minutes, rows = {}, []
-    for y, (r, v) in enumerate(d.items()):
-        left = 0
-        for lab, (steps, col) in parts.items():
-            sec = sum(t["seconds"] for s, t in v["steps"].items() if (s in steps if steps else s not in listed))
-            ax.barh(y, sec / 60, 0.62, left=left, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
-            left += sec / 60
-            rows.append([r, lab, sec])
-        minutes[r] = left
-        ax.text(left + 0.15, y, f"{left:.0f} min", va="center", fontsize=5.5)
-    write_csv("fig7c_build_time.csv", ["region_grch38", "step", "seconds"], rows)
-    ax.set_yticks(range(len(d)))
-    ax.set_yticklabels(chrom)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 19)
-    ax.set_xticks(range(0, 19, 3))
-    ax.set_xlabel("Time to build all five panels of a region, 4 processors (min)")
+    for p, by in lost.items():
+        ys = sorted((100 * miss / n for n, miss in by.values()), reverse=True)
+        lab = names[p][0].replace("\n", " ").replace("Without its", "Standard export without its")
+        ax.plot(range(1, len(ys) + 1), ys, color=names[p][1], lw=0.8, marker="o", ms=2.6, label=f"{lab} ({len(ys)} regions)")
+    ax.set_yscale("symlog", linthresh=0.1, linscale=0.4)
+    ax.set_yticks([0, 0.1, 1, 10, 100])
+    ax.set_yticklabels(["0", "0.1", "1", "10", "100"])
+    ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.set_ylim(-0.02, 110)
+    ax.set_xlim(0, 63)
+    ax.set_xticks([1, 10, 20, 30, 40, 50, 62])
+    ax.set_xlabel("Regions of the main test, ordered for each panel by what it loses")
+    ax.set_ylabel("Changed pieces not\nspelled exactly (%)")
     ax.legend(ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
     letter(ax, "c", -0.046)
     save(fig, "figure-7")
+    total = {p: 100 - 100 * sum(m for _, m in by.values()) / sum(n for n, _ in by.values()) for p, by in lost.items()}
+    whole = {p: sum(100 * m / n <= 1 for n, m in by.values()) for p, by in lost.items()}
     span = {p: [min(kept[p, r] for r in d), max(kept[p, r] for r in d)] for p in names}
-    return {"span": span, "regions": list(d), "n": [d[r]["panels"]["mc"]["changed_pieces"]["all"] for r in d], "minutes": minutes,
+    return {"span": span, "regions": list(d), "n": [d[r]["panels"]["mc"]["changed_pieces"]["all"] for r in d], "total": total, "whole": whole, "main": len(main),
+            "built": len(lost["standard_keep"]), "worst": sorted((100 - 100 * m / n for n, m in lost["standard_keep"].values()))[:4],
             "mc": [d[r]["panels"]["mc"]["changed_pieces"] for r in d], "gap": max(abs(kept["standard_keep", r] - kept["standard", r]) for r in d)}
 
 
@@ -1177,11 +1182,11 @@ Data: `docs/results/region_screen.json`, `region_people_all.json`, `region_main_
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 
-## Figure 7. How faithful the first panels of the duplicated regions are
+## Figure 7. How faithful the panels of the duplicated regions are
 
 ![Figure 7](figure-7.png)
 
-Panels of the three development regions ({", ".join(r.replace("_", ":") for r in f7["regions"])}, GRCh38), built from 40 haplotypes of 20 people. No reads
+**a** and **b** show the panels of the three development regions ({", ".join(r.replace("_", ":") for r in f7["regions"])}, GRCh38), built from 40 haplotypes of 20 people. No reads
 are used here, so nothing says how well PanGenie genotypes with a panel. Each haplotype was cut into pieces of about 25
 bases and compared with what the panel says about it. "HPRC's route" is a Minigraph-Cactus graph of the same people with its own VCF. It is not HPRC's
 own panel, which holds other people. The other four come from one PGGB graph per region. **a**, Of the pieces in which the assembly
@@ -1190,10 +1195,12 @@ assembly does. HPRC's route keeps {f7["span"]["mc"][0]:.1f} to {f7["span"]["mc"]
 {f7["span"]["standard"][0]:.1f} to {f7["span"]["standard"][1]:.1f}%. On chr22 HPRC's route misses {f7["mc"][2]["all"] - f7["mc"][2]["recovered"]} pieces. Without the 10 kb limit the standard export changes by at most {f7["gap"]:.1f} points. **b**, All compared
 pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
 another sequence at some pieces, from two known faults in its records that `--exact` repairs. A rule
-written before the reads of the development people were opened picks `--exact` for the main test. **c**, Time for each region on a machine with 4 processors and 32 GB, the
-checks included.
-Data: `docs/results/region_panels_development.json`. Write-up:
-[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
+written before the reads of the development people were opened picks `--exact` for the main test. **c**, The same share as in **a** for the {f7["main"]} regions of the main test, built with the same 20 people
+before any test person had a genotype. The y axis is logarithmic above 0.1%. Over all regions path-walk with `--exact` keeps {f7["total"]["pathwalk_exact"]:.1f}% of the changed pieces, HPRC's route {f7["total"]["mc"]:.1f}%, the standard
+export {f7["total"]["standard"]:.1f}% and the export without its 10 kb limit {f7["total"]["standard_keep"]:.1f}% of those in the {f7["built"]} regions where it could be built. Path-walk loses at most 1% in {f7["whole"]["pathwalk_exact"]} regions and HPRC's route in {f7["whole"]["mc"]}. In four regions of the
+hardest group the export without the limit keeps only {f7["worst"][0]:.0f} to {f7["worst"][3]:.0f}%, a side effect of how it filters nested sites. A gain over it there should not be put down to the 10 kb limit alone.
+Data: `docs/results/region_panels_development.json`, `region_panels_main.json`. Write-up:
+[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test).
 
 ## Figure 8. SMN1 and SMN2 read with real long reads
 
