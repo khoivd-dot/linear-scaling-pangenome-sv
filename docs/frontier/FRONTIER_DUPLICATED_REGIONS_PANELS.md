@@ -38,6 +38,23 @@ Two places with a known answer are measured with the regions: 22q11.2 should com
 
 The check took 43 minutes on 4 processors with 32 GB for all 40 assemblies.
 
+### More regions, if the study grows
+
+Written on 25 December 2026, before any further region was looked at. [Khoa decides](FRONTIER_DUPLICATED_REGIONS_SCORING.md) between 30 random regions and 60 (15, 20 and 25 by group). So that the answer can be used at once, the rest of the draw is checked now, by the rule above and on the same 40 haplotypes.
+
+- **All drawn regions are looked at**, in place of the first 24 of each group: 9, 16 and 28 more. Most of the time goes into fetching and reading the assemblies, whatever the number of regions.
+- **The order of the draw decides, as before.** Each group's list holds the first regions that pass: 16, 21 and 26 with the one for development. A study of 30 uses the first eleven of each list, which are the regions already named. Looking at more regions cannot change them.
+- **Nothing fills a gap from another group.** If the hardest group runs out before 15, it keeps what it has.
+- The regions measured before are not measured again. No Release 3 assembly is opened, and no reads.
+
+### How the main regions are built
+
+Written on 25 December 2026, before any panel of a main region existed.
+
+- **Four panels:** `standard`, `standard_keep`, `pathwalk_exact` and `mc`. Path-walk's defaults were [not chosen](FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#result-so-far) and are not built.
+- **`standard_keep` gets one hour a region.** It took up to 6 minutes in the development regions, and its time grows with the size of the largest sites. If it does not end in time or in memory, the region goes on without it, and the results say for how many regions this happened.
+- **A region without its other three panels** is tried a second time. If that fails too, the next region of its group that passes takes its place, before any read of the new people is opened. Every such exchange is reported with its reason.
+
 ## Step 2: the panels
 
 | Panel | Graph | From graph to records |
@@ -98,7 +115,7 @@ Measured one region at a time on a machine with 4 processors and 32 GB:
 
 Lengths include the ends. Together with its setup the machine ran for 36 minutes.
 
-**The other 34 regions should cost about $3 to $5 to build, an estimate.** They hold 18.5 Mb. PGGB took about 3,000 to 3,300 processor seconds per Mb here, and 7,600 for Test 2's one region of 2.9 Mb, so 17 to 39 processor hours. With the other steps, and with processors that are not always busy, that is about 40 to 70 processor hours at $0.07, or 5 to 9 hours on 8 processors. The least certain step is `standard_keep`: vcfwave's time grows with the size of a site and not only of the region, and three of the regions are longer than 1 Mb. The script for the other regions has to give it a time limit and go on without this panel where the limit is reached. The present one would stop.
+**The other 34 regions should cost about $3 to $5 to build, an estimate.** They hold 18.5 Mb. PGGB took about 3,000 to 3,300 processor seconds per Mb here, and 7,600 for Test 2's one region of 2.9 Mb, so 17 to 39 processor hours. With the other steps, and with processors that are not always busy, that is about 40 to 70 processor hours at $0.07, or 5 to 9 hours on 8 processors. The least certain step is `standard_keep`: vcfwave's time grows with the size of a site and not only of the region, and three of the regions are longer than 1 Mb. The script for the other regions therefore gives it [a time limit](#how-the-main-regions-are-built).
 
 ## Running it
 

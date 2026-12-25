@@ -1,6 +1,6 @@
 # Duplicated regions: ten development people, five panels
 
-Status: **rules written on 24 December 2026, before any read of these regions was opened. The reads were genotyped the same day ([result](#result-so-far)). No panel is scored yet, because the spelling check fails narrowly and has to be repaired first.** This page belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). The [panels](FRONTIER_DUPLICATED_REGIONS_PANELS.md) of the three development regions exist. Here PanGenie reads them with real people for the first time.
+Status: **rules written on 24 December 2026, before any read of these regions was opened. The reads were genotyped the same day. The rule picks path-walk with `--exact` for the main test ([result](#result-so-far)).** This page belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). The [panels](FRONTIER_DUPLICATED_REGIONS_PANELS.md) of the three development regions exist. Here PanGenie reads them with real people for the first time.
 
 The run has three jobs. It decides which version of path-walk the main test uses. It tests the route from reads to score before that route is used on anyone new. And it measures what a person and a region cost. It is not a result about path-walk: the regions and people are for development, and three regions are too few.
 
@@ -55,19 +55,30 @@ Only totals are published, as in Test 2. Genotypes, sequences and results of sin
 
 ## Result so far
 
-**All 150 runs of PanGenie worked, and a person costs much less than feared. Which panel genotypes best is still open.** The scoring rules let no score be made before the spelling route passes its check, and it does not pass yet. Test 2's old score exists but is not shown here, so that the repair cannot be made with the outcome in view.
+**The main test uses path-walk with `--exact`.** The defaults are 1.4 points lower on average and lower in all three regions. They could only have stayed by being more than 0.5 points higher.
 
-| Check | Result |
+| F1 on duplicated bases, mean of ten people | Defaults | `--exact` | Defaults minus `--exact` |
+|---|---|---|---|
+| chr15 | 73.8 | 76.4 | -2.5 |
+| chr16 | 90.8 | 91.1 | -0.3 |
+| chr22 | 91.7 | 93.1 | -1.4 |
+| Mean | 85.5 | 86.9 | -1.4 |
+
+The other panels are on the [scoring page](FRONTIER_DUPLICATED_REGIONS_SCORING.md). These people and regions are for development, so the numbers set the design and are no evidence for a panel.
+
+**The scoring program had to be repaired first.** Before any score was made, its check gave 99.19 to 99.95 where 99.5 is needed, and on chr15 the panels were 0.69 apart where 0.5 is allowed. The matching tool could not use two overlapping changes on different chromosomes at the same time. With that option set, the check gives 100 for every panel and region. The genotypes are the same ones, and no read was opened again.
+
+**The scoring program was changed once more after the first scores had been made, but the change was decided before anyone who decided it had opened them** ([account](FRONTIER_DUPLICATED_REGIONS_SCORING.md#matching-one-spelling-for-all-arms)). It now compares spellings in small groups of changes. The first scores gave -1.6 points instead of -1.4, with the same sign in every region, so the choice does not depend on it.
+
+[Test 2's score](#truth-and-score), which decides nothing, agrees on average and not in every region: 72.9 and 74.8 on chr15, 90.1 and 89.8 on chr16, 90.3 and 91.0 on chr22 (defaults first).
+
+| Other checks | Result |
 |---|---|
-| Runs that failed | 0 of 150 |
+| Runs of PanGenie that failed | 0 of 150 |
 | Reads in each person's file | the same number as in Test 2, for all ten |
 | Genotypes that agree outside duplications, by panel (at least 95%) | 96.7 to 98.2%, passed |
-| Spelling check: F1 of the truth's own sequence on the same route (at least 99.5) | 99.19 to 99.95, **not passed** in any region |
-| Spelling check: largest distance between two panels (at most 0.5) | 0.69, 0.33 and 0.25, **not passed** on chr15 |
 
-The spelling route is repaired by the scoring program's owner. After that the same genotypes are scored, and the rule above picks the path-walk version. No read has to be opened again.
-
-One person has no published chain file, so their own windows could not be cut out. The rehearsal of the second truth has nine people. This does not touch the scores.
+One person has no published chain file, so their own windows could not be cut out. The second truth, made from the people's own sequence, was tried on nine people. This does not touch the scores.
 
 ### What it cost
 
@@ -88,9 +99,13 @@ Picking out reads is the largest step, and it hardly depends on the number of re
 
 **The main test should cost about $17 with 25 people and $31 with 50, an estimate.** It covers the other 34 regions (18.5 Mb) with four panels: 240 or 443 processor-hours that machines are held for, at $0.07. With 12 processors at once that is about 20 or 37 hours. Panels and indexes are 38 of these hours, whatever the number of people. The estimate lets the cost of a region grow with its length, which is probably too much for the scores and too little for `standard_keep`. Other tools, repeats and 22q11.2 are not in it.
 
+**60 random regions with 25 people should cost about $27, a rougher estimate.** Which regions they are is not known yet, so I took the mean length of the 34. That makes 388 processor-hours, or about 32 hours with 12 processors at once: 70 for the panels, 149 for reads and genotypes, and 169 for truth and score.
+
 All numbers: [`region_genotypes_development.json`](../results/region_genotypes_development.json), made with `region_genotypes.py summary` and `forecast`.
 
 ## Running it
+
+**The main test runs the same program in two jobs.** `READS_ONLY=1` stops at PanGenie's genotypes and opens no assembly. Truth and score come later, in a job of their own, so nobody can see a score while genotypes are still being made. `ARMS` leaves out path-walk's defaults, and a region [without `standard_keep`](FRONTIER_DUPLICATED_REGIONS_PANELS.md#how-the-main-regions-are-built) runs without it. On invented data both options together gave the same genotypes as the full run for `standard` and `pathwalk_exact`; `mc` had no earlier result to compare with.
 
 [`region_genotypes.sh`](../../pipeline/benchmark/frontier/region_screen/region_genotypes.sh) prepares the words and indexes once and then takes one person after the other, up to PanGenie's genotypes and Test 2's score. The scoring program takes it from there. `region_genotypes.py summary` gives the totals, and `choose` applies the rule above.
 

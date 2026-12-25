@@ -4,11 +4,16 @@
     region_people.py windows region_screen.json GRCh38.fa segdups.bed.gz windows.json
     region_people.py person windows.json GRCh38.fa HAPS.tsv ROW OUT_DIR --unique-words BINARY [--tmp DIR]
         one haplotype, the ROW-th (from 0) of HAPS.tsv (tier4/haps_heldout.tsv): OUT_DIR/ROW.json, and OUT_DIR/seq/REGION/ROW.fa
-        for every region it crosses
+        for every region it crosses. Regions that OUT_DIR/ROW.json already holds are not measured again
     region_people.py summary windows.json HAPS.tsv OUT_DIR totals.json
         counts over people, and which regions the study uses. Names nobody.
     region_people.py input windows.json GRCh38.fa HAPS.tsv OUT_DIR REGION IN.fa
         GRCh38 and both haplotypes of every person who crosses REGION, as the graph builders want them
+
+    region_people.py study totals.json N1 N2 N3 [--without REGION ...]
+        the main regions of a study with N1, N2 and N3 random regions (groups from the hardest), longest first, then the disease set's.
+        --without: regions whose panels could not be built; the next of the group takes their place.
+        The development regions, the first of each group, are not among them
 
 The rule was written before any assembly was opened (docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md):
   window   a region plus, on each side, the nearest END bases without a listed duplication and without N. A region that has
@@ -37,10 +42,11 @@ from region_screen import CUTOFF, merge  # noqa: E402
 
 END, FAR = 45_000, 500_000   # locus_pilot.END_BP: the same length placed 80 of 80 haplotypes at SMN and CYP2D6
 PEOPLE = 16                  # of 20
-CHECKED = 24                 # regions of a group that are looked at, in the order of the draw
+CHECKED = {"draw": None, "draw_disease": 24}   # regions of a group that are looked at, in the order of the draw. None: all
 AROUND = 500_000             # of the contig on each side of what the chains say
 MIN_DUPLICATION = 10_000     # as in the screen's list
-WANTED = {"draw": 11, "draw_disease": 2}   # regions of a group that the study uses; draw's first is for development
+# regions of a group that the study uses; draw's first is for development. A smaller study takes the first ones of each list
+WANTED = {"draw": {"20 to 40%": 16, "40 to 60%": 21, "60% or more": 26}, "draw_disease": 2}
 APART = 4                    # the disease set avoids the first four drawn of each group, the first set's size when both were drawn
 CONTROLS = {"22q11.2": ("chr22", 18_600_000, 21_500_000), "SMN": ("chr5", 69_400_000, 71_500_000)}
 CHAINS = "annotation/chains/minigraph-cactus/{}_vs_GRCh38.chain.gz"
@@ -80,7 +86,7 @@ def windows(screen, ref_fa, segdups_bed):
         for f in map(str.split, fh):
             if len(f) >= 3 and f[1].isdigit():
                 dups.setdefault(f[0], []).append((int(f[1]), int(f[2])))
-    lists = {f"{which}, {group}": order[:CHECKED] for which in WANTED for group, order in screen[which].items()}
+    lists = {f"{which}, {group}": order[:CHECKED[which]] for which in WANTED for group, order in screen[which].items()}
     out = {"lists": lists, "windows": {n: list(w) for n, w in CONTROLS.items()}}
     with pysam.FastaFile(ref_fa) as fa:
         for region in sorted({r for order in lists.values() for r in order}):
@@ -171,6 +177,13 @@ def person(win, ref_fa, rows, i, out_dir, binary, tmp):
     import pysam
     from gene_benchmark.locus_pilot import write_record
     from pathwalk_call import revcomp
+    done, bed = os.path.join(out_dir, f"{i}.json"), []
+    out = {}
+    if os.path.exists(done):
+        with open(done) as fh:
+            out = json.load(fh)
+    if all(r in out for r, w in win["windows"].items() if w):
+        return
     row, base = rows[i], rows[i]["url"].rsplit("/", 1)[0] + "/"
     asm, here = row["assembly"], os.path.join(tmp, f"row{i}")
     os.makedirs(here, exist_ok=True)
@@ -180,10 +193,9 @@ def person(win, ref_fa, rows, i, out_dir, binary, tmp):
             subprocess.run(["curl", "-sSf", "--retry", "5", "--retry-all-errors", "-o", path[k], url], check=True)
         else:
             os.symlink(os.path.abspath(url), path[k])
-    out, bed = {}, []
     with pysam.FastaFile(path["a.fa.gz"]) as fa, pysam.FastaFile(ref_fa) as ref:
         for region, window in win["windows"].items():
-            if not window:
+            if not window or region in out:
                 continue
             got = cut(fa, path["chain.gz"], ref, window, here)
             if isinstance(got, str):
@@ -214,8 +226,9 @@ def person(win, ref_fa, rows, i, out_dir, binary, tmp):
         covered = {c: merge(v) for c, v in covered.items()}
         for region, c, x, y in bed:
             out[region]["readable"] += sum(max(0, min(y, e) - max(x, s)) for s, e in covered.get(c, []))
-    with open(os.path.join(out_dir, f"{i}.json"), "w") as fh:
+    with open(done + ".tmp", "w") as fh:
         json.dump(out, fh)
+    os.replace(done + ".tmp", done)
     subprocess.run(["rm", "-rf", here], check=True)
 
 
@@ -245,12 +258,28 @@ def summary(win, rows, results):
     lists, use = win["lists"], {}
     apart = {r for name, order in lists.items() if name.startswith("draw,") for r in order[:APART]}
     for name, order in lists.items():
-        n = WANTED[name.split(",")[0]]
+        which, _, group = name.partition(", ")
+        n = WANTED[which] if isinstance(WANTED[which], int) else WANTED[which][group]
         got = [r for r in order if out[r]["passes"] and (name.startswith("draw,") or r not in apart)][:n]
-        use[name] = got + [None] * (n - len(got))   # None: look at more regions of this group
+        use[name] = got + [None] * (n - len(got) if CHECKED[which] else 0)   # None: look at more regions of this group
     return {"schema_version": "1", "rule": {"end": END, "far": FAR, "people": PEOPLE, "of": len(rows) // 2, "cutoff": CUTOFF,
                                             "min_duplication": MIN_DUPLICATION, "checked_per_group": CHECKED},
             "controls": {c: out.pop(c) for c in CONTROLS if c in out}, "regions": out, "use": use}
+
+
+def study(totals, sizes, without=()):
+    use, names = totals["use"], []
+    draws = [k for k in use if k.startswith("draw,")]
+    if len(sizes) != len(draws):
+        raise SystemExit(f"region_people: {len(draws)} groups need {len(draws)} sizes")
+    for k, n in zip(draws, sizes):
+        got = [r for r in use[k][1:] if r and r not in without][:n]
+        if len(got) < n:
+            print(f"{k}: only {len(got)} of {n} regions pass", file=sys.stderr)
+        names += got
+    names += [r for k, v in use.items() if k not in draws for r in v if r and r not in without]
+    span = lambda r: (lambda w: w[2] - w[1])(place(totals["regions"][r]["window"]))  # noqa: E731
+    return sorted(set(names), key=lambda r: (-span(r), r))
 
 
 def read_rows(path):
@@ -262,10 +291,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     for cmd, names in (("windows", "screen ref segdups out"), ("person", "windows ref haps row out_dir"),
-                       ("summary", "windows haps out_dir out"), ("input", "windows ref haps out_dir region out")):
+                       ("summary", "windows haps out_dir out"), ("input", "windows ref haps out_dir region out"), ("study", "totals")):
         p = sub.add_parser(cmd)
         for n in names.split():
             p.add_argument(n)
+        if cmd == "study":
+            p.add_argument("sizes", nargs="+", type=int); p.add_argument("--without", nargs="*", default=[])
         if cmd == "person":
             p.add_argument("--unique-words", required=True); p.add_argument("--tmp", default="/tmp")
     a = ap.parse_args(argv)
@@ -275,6 +306,10 @@ def main(argv=None):
         with open(a.out, "w") as fh:
             json.dump(got, fh, indent=1)
         print(f"{len(got['windows'])} windows, {sum(w is None for w in got['windows'].values())} without a clear end")
+        return
+    if a.cmd == "study":
+        with open(a.totals) as fh:
+            print("\n".join(study(json.load(fh), a.sizes, a.without)))
         return
     with open(a.windows) as fh:
         win = json.load(fh)

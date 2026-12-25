@@ -9,6 +9,9 @@
 # It then gets, per region: ref.fa, geno/SAMPLE_ARM.vcf (PanGenie's output; SAMPLE_ARM.failed after two failures),
 #   truth/r_SAMPLE_HAP.{vcf,bed} and score/. All of WORK is private. RESULTS gets the time and memory of every step (steps.sh)
 #   and counts of reads and words. Both hold sample names; region_genotypes.py summary leaves them out.
+# ARMS names the panels (all five by default); a region without one of them, because it could not be built, goes without it.
+# READS_ONLY=1 stops at PanGenie's genotypes and opens no assembly: neither truth nor score.
+# REALISTIC_TABLE is the table of people, in tier4/ or with its full path.
 # Needs samtools, bcftools' image of heldout.py, jellyfish, bbmap, pv, python with pysam ($PY), $RTG, $TRUVARI, and $PANGENIE, the
 # command in front of PanGenie and PanGenie-index. A finished step is not repeated.
 set -euo pipefail
@@ -20,10 +23,11 @@ IMG=quay.io/biocontainers/pangenie:4.2.1--h077b44d_0@sha256:db24bebb23958d0ecfe7
 PANGENIE=${PANGENIE:-docker run --rm -v $W:$W $IMG}
 SEAL=${SEAL:-/usr/share/bbmap/seal.sh}
 SHARDS=${SHARDS:-8}; AT_ONCE=$(( THREADS > 3 ? THREADS / 2 : 1 ))
-ARMS="standard standard_keep pathwalk pathwalk_exact mc"
-export W OUT H F PY PANGENIE REALISTIC_TABLE=${REALISTIC_TABLE:-haps_realistic2.tsv} BBDUK_MEMORY=${BBDUK_MEMORY:-8g}
+ARMS=${ARMS:-standard standard_keep pathwalk pathwalk_exact mc}; READS_ONLY=${READS_ONLY:-}
+export ARMS W OUT H F PY PANGENIE REALISTIC_TABLE=${REALISTIC_TABLE:-haps_realistic2.tsv} BBDUK_MEMORY=${BBDUK_MEMORY:-8g}
 . "$H/steps.sh"
 regions() { ls "$W/regions"; }
+arms() { for a in $ARMS; do [ ! -e "$W/regions/$1/panels/$a.vcf" ] || echo "$a"; done; }   # the panels that region $1 has
 each() { xargs -P "$1" -I{} bash -c "set -euo pipefail; $2" _ {}; }   # one job per line of input; $1 inside is the line
 
 # ---------------------------------------------------------------- once
@@ -46,7 +50,7 @@ pick_words() {   # each region by itself: what it recruits reads with, and which
 }
 index() {   # REGION: the window in a chromosome of N, and every word of it or its panels that occurs elsewhere
   local r=$W/regions/$1; mkdir -p "$r/idx" && cat "$r/ref.fa" "$W/words/$1.elsewhere" > "$r/masked.fa" && export r || return 1
-  tr ' ' '\n' <<< "$ARMS" | each "$AT_ONCE" '$PANGENIE PanGenie-index -v "$r/panels/$1.vcf" -r "$r/masked.fa" -t 2 -e 100000000 -o "$r/idx/$1"'
+  arms "$1" | each "$AT_ONCE" '$PANGENIE PanGenie-index -v "$r/panels/$1.vcf" -r "$r/masked.fa" -t 2 -e 100000000 -o "$r/idx/$1"'
 }
 
 # ---------------------------------------------------------------- one person
@@ -80,7 +84,7 @@ truth_url() {
 }
 genotype() {   # all panels of one region; a run that fails is repeated once
   export r=$W/regions/$1 reads=$P/region/$1.fq S; mkdir -p "$r/geno"
-  tr ' ' '\n' <<< "$ARMS" | each "$AT_ONCE" '
+  arms "$1" | each "$AT_ONCE" '
     o=$r/geno/${S}_$1
     for try in 1 2; do
       if $PANGENIE PanGenie -f "$r/idx/$1" -i "$reads" -s "$S" -j 2 -t 1 -e 100000000 -o "$o" > "$o.log" 2>&1 && mv "$o"_genotyping.vcf "$o.vcf"; then exit 0; fi
@@ -91,7 +95,7 @@ genotype() {   # all panels of one region; a run that fails is repeated once
 score() {   # as Test 2 scored: the panels' own records
   export r=$W/regions/$1 S chrom=${1%%_*}; mkdir -p "$r/score"
   [ -d "$r/sdf" ] || "$RTG" format -o "$r/sdf" "$r/ref.fa" || return 1
-  tr ' ' '\n' <<< "$ARMS" | each "$AT_ONCE" '
+  arms "$1" | each "$AT_ONCE" '
     x=$r/score/${S}_$1; [ -e "$r/geno/${S}_$1.vcf" ] || exit 0
     "$PY" "$F/heldout.py" primitives "$r/geno/${S}_$1.vcf" "$r/panels/$1.alleles.tsv" "$x.calls.vcf"
     "$PY" "$F/heldout.py" score "$x.calls.vcf" "$r/panels/$1.alleles.tsv" "$x.truvari.json" --sample "$S" --truth "$r/truth/r" --truth-sv "$r/truth/r" \
@@ -114,6 +118,7 @@ case $CMD in
     step "share.$S" share
     for n in $(regions); do
       step "genotype.$n.$S" genotype "$n"
+      [ -z "$READS_ONLY" ] || continue
       step "truth.$n.$S" truth "$n"
       step "score.$n.$S" score "$n"
     done
