@@ -4,7 +4,10 @@
     region_calls.py score WORK REGION SEGDUPS.bed OUT_DIR --rtg RTG [--truth truth/r] [--arms A,B]
         PanGenie's genotypes -> the two sequences they say the person has -> variants, all read off in one way -> rtg vcfeval.
         OUT_DIR/table.tsv: a row per person and arm for region_score.py. It names people and stays private.
-        OUT_DIR/score.json: totals, also by size of the change; from 50 bases up with a tolerant rule beside vcfeval. An arm without a genotype file counts as failed.
+        OUT_DIR/score.json: totals, also by size of the change; from 50 bases up with a tolerant rule beside vcfeval. An arm without a genotype file counts as failed,
+        unless --not-built names it: then the region has no such panel, and its rows say so.
+    region_calls.py people WORK REGION SEGDUPS.bed OUT.json --rtg RTG [--truth truth/r]
+        Before any call: how many people have enough truth records in the region, and how much of its duplicated sequence can be judged. Totals only.
     region_calls.py check WORK REGION SEGDUPS.bed OUT.json --rtg RTG [--truth truth/r] [--arms A,B] [--own truth/w]
         The same route with the truth's own sequence in every bubble that the arm's panel has, in place of PanGenie's choice.
         --own also scores a second truth, made with the truth command, against the first, for the people who have it. Totals only.
@@ -35,12 +38,14 @@ from collections import Counter, namedtuple
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tier3")]
 import realistic  # noqa: E402
+import region_score  # noqa: E402
 from gene_benchmark.match import SV_MIN, SV_RULE, one_to_one, similar  # noqa: E402
 from heldout import read_vcf, trim  # noqa: E402
 
 ARMS = ("standard", "standard_keep", "pathwalk", "pathwalk_exact", "mc")
 COUNTS = ("tp_base", "fn", "tp_call", "fp")
 LEAST_F1, MOST_APART = 99.5, 0.5   # the check's rule, written before any read was opened
+LEAST_JUDGED = 0.5   # a region needs this share of its duplicated bases judged, on average over the people who count
 Hit = namedtuple("Hit", "query_sequence reference_start reference_end cigartuples query_alignment_length mapping_quality")
 
 
@@ -318,15 +323,44 @@ def truth_of(d, person, prefix=None):
     return haps, realistic.intersect(realistic.intersect(*beds), [(d.chrom, d.start, d.start + len(d.R))])
 
 
-def score(d, region, arms, out_dir, rtg):
+def truth_records(d, person, rtg, tmp):
+    """(the person's truth records inside duplications, share of the window's duplicated bases that can be judged), without any call:
+    the truth is compared with itself, so that a stretch too complex for vcfeval is left out here as well."""
+    truth, bed = truth_of(d, person)
+    if not bed:
+        return 0, 0
+    c = compare(d, truth, {"truth": truth}, bed, d.sd, rtg, tmp)[0]["truth"][0]
+    window = realistic.intersect(d.sd, [(d.chrom, d.start, d.start + len(d.R))])
+    size = lambda spans: sum(e - s for _, s, e in spans)  # noqa: E731
+    return c["tp_base"] + c["fn"], size(realistic.intersect(window, bed)) / size(window)
+
+
+def people(d, region, rtg, tmp):
+    got = [truth_records(d, p, rtg, tmp) for p in d.people]
+    shutil.rmtree(tmp, ignore_errors=True)
+    count = [share for n, share in got if n >= region_score.MIN_TRUTH]
+    judged = round(sum(count) / len(count), 3) if count else 0
+    return {"region": region, "people_with_a_truth": len(got), "people_who_count": len(count), "judged_share_of_duplicated_bases": judged,
+            "rule": {"truth_records": region_score.MIN_TRUTH, "people": region_score.MIN_PEOPLE, "judged_share": LEAST_JUDGED},
+            "passes": len(count) >= region_score.MIN_PEOPLE and judged >= LEAST_JUDGED}
+
+
+def score(d, region, arms, out_dir, rtg, not_built=()):
+    for a in not_built:
+        if glob.glob(os.path.join(d.work, "geno", f"*_{a}.vcf")) or os.path.exists(os.path.join(d.work, "panels", a + ".vcf")):
+            raise SystemExit(f"FATAL: {a} is said to be not built, but {region} has files of it")
+    arms = [a for a in arms if a not in not_built]
     os.makedirs(out_dir, exist_ok=True)
     route, total, sizes, big = ({a: Counter() for a in arms} for _ in range(4))
     rows, hard = [], 0
     for person in d.people:
         truth, bed = truth_of(d, person)
+        if not bed:   # nothing can be judged, so this person cannot count here
+            continue
         geno = {a: os.path.join(d.work, "geno", f"{person}_{a}.vcf") for a in arms}
         calls = {a: [spell(d.R, x, route[a]) for x in chosen(p, d.start, route[a])] if os.path.exists(p) else (set(), set())
                  for a, p in geno.items()}
+        records, _ = truth_records(d, person, rtg, os.path.join(out_dir, "tmp"))
         got, dropped = compare(d, truth, calls, bed, d.sd, rtg, os.path.join(out_dir, "tmp"))
         hard += dropped
         zone = lambda x: (realistic.inside(d.chrom, d.start + x.start, d.sd)  # noqa: E731
@@ -335,11 +369,12 @@ def score(d, region, arms, out_dir, rtg):
             total[a] += c
             sizes[a] += by_size
             big[a] += large(d.R, truth, calls[a], zone)
-            rows.append((region, person, a, "called" if os.path.exists(geno[a]) else "failed", *(c[k] for k in COUNTS)))
+            rows.append((region, person, a, "called" if os.path.exists(geno[a]) else "failed", records, *(c[k] for k in COUNTS)))
+        rows += [(region, person, a, "not_built", records, 0, 0, 0, 0) for a in not_built]
     with open(os.path.join(out_dir, "table.tsv"), "w") as fh:
-        fh.write("region\tperson\tarm\tstatus\ttp_truth\tfn\ttp_call\tfp\n")
+        fh.write("region\tperson\tarm\tstatus\ttruth_records\ttp_truth\tfn\ttp_call\tfp\n")
         fh.writelines("\t".join(map(str, r)) + "\n" for r in rows)
-    out = {"region": region, "people": len(d.people), "bases_too_complex_for_vcfeval": hard,
+    out = {"region": region, "people": len(d.people), "not_built": sorted(not_built), "bases_too_complex_for_vcfeval": hard,
            "arms": {a: {"f1_of_the_pooled_counts": f1(total[a]), **total[a], "route": dict(route[a]),
                         "found_by_vcfeval": shares(sizes[a]), "tolerant_rule": shares(big[a]),
                         "failed": sum(r[2] == a and r[3] == "failed" for r in rows)} for a in arms}}
@@ -363,6 +398,8 @@ def check(d, region, arms, rtg, tmp, own=None):
                     break
             else:
                 mine = realistic.intersect(bed, realistic.merge([(d.chrom, d.start + s, d.start + e) for s, e in spans]))
+                if not mine:
+                    continue
                 got, _ = compare(d, [set(h.values()) for h in inside], {a: [spell(d.R, list(h), route[a]) for h in inside]}, mine, d.sd, rtg, tmp)
                 total[a] += got[a][0]
         if person in owners:
@@ -399,21 +436,32 @@ def make_truth(region_fa, prefix, paths):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for cmd in ("score", "check"):
+    for cmd in ("score", "people", "check"):
         p = sub.add_parser(cmd)
         for x in ("work", "region", "segdups", "out"):
             p.add_argument(x)
-        p.add_argument("--rtg", required=True); p.add_argument("--truth", default="truth/r"); p.add_argument("--arms", default=",".join(ARMS))
+        p.add_argument("--rtg", required=True); p.add_argument("--truth", default="truth/r")
+        if cmd != "people":
+            p.add_argument("--arms", default=",".join(ARMS))
         if cmd == "check":
             p.add_argument("--own")
+        if cmd == "score":
+            p.add_argument("--not-built", default="", help="arms without a panel here, as not_built in the panels' summary.json")
     p = sub.add_parser("truth")
     p.add_argument("region_fa"); p.add_argument("prefix"); p.add_argument("haps", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "truth":
         return make_truth(a.region_fa, a.prefix, a.haps)
-    d, arms = load(a.work, a.segdups, a.truth), a.arms.split(",")
+    d = load(a.work, a.segdups, a.truth)
+    if a.cmd == "people":
+        out = people(d, a.region, a.rtg, os.path.splitext(a.out)[0] + "_tmp")
+        with open(a.out, "w") as fh:
+            json.dump(out, fh, indent=1)
+        print(json.dumps(out))
+        return
+    arms = a.arms.split(",")
     if a.cmd == "score":
-        out = score(d, a.region, arms, a.out, a.rtg)
+        out = score(d, a.region, arms, a.out, a.rtg, [x for x in a.not_built.split(",") if x])
     else:
         out = check(d, a.region, arms, a.rtg, os.path.splitext(a.out)[0] + "_tmp", a.own)
         with open(a.out, "w") as fh:

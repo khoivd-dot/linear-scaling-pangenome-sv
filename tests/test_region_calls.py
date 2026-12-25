@@ -145,7 +145,7 @@ def world(tmp_path, seed=1):
 
 
 @pytest.mark.skipif(not RTG, reason="rtg is not installed")
-def test_right_genotypes_score_100_in_every_arm_whatever_the_size_of_its_bubbles(tmp_path):
+def test_right_genotypes_score_100_in_every_arm_whatever_the_size_of_its_bubbles(tmp_path, monkeypatch):
     pysam = pytest.importorskip("pysam"); pytest.importorskip("mappy")
     w = world(tmp_path)
     pysam.faidx(str(w / "ref.fa"))
@@ -157,14 +157,37 @@ def test_right_genotypes_score_100_in_every_arm_whatever_the_size_of_its_bubbles
     rc.main(["score", *base, str(tmp_path / "out"), "--rtg", RTG, "--arms", "standard,mc,pathwalk"])
     rows = [x.split("\t") for x in (tmp_path / "out/table.tsv").read_text().splitlines()[1:]]
     got = {r[2]: r[3:] for r in rows}
-    n = int(got["mc"][1])
-    assert n > 60 and got["mc"][2] == got["mc"][4] == "0" and got["standard"] == got["mc"]
+    n = int(got["mc"][2])
+    assert n > 60 and got["mc"][1] == str(n) and got["mc"][3] == got["mc"][5] == "0" and got["standard"] == got["mc"]
     arms = json.loads((tmp_path / "out/score.json").read_text())["arms"]
     for size in arms["mc"]["found_by_vcfeval"].values():
         assert size["all"] == size["matched"] > 0
     for side in arms["mc"]["tolerant_rule"].values():
         assert {k: v["all"] - v["matched"] for k, v in side["50 bases to 1 kb"].items()} == {"deletion": 0, "insertion": 0}
-    assert got["pathwalk"] == ["failed", "0", str(n), "0", "0"]     # no genotype file: no calls, and it is said
+    assert got["pathwalk"] == ["failed", str(n), "0", str(n), "0", "0"]     # no genotype file: no calls, and it is said
+    rc.main(["score", *base, str(tmp_path / "out2"), "--rtg", RTG, "--arms", "mc,standard_keep", "--not-built", "standard_keep"])
+    rows = [x.split("\t") for x in (tmp_path / "out2/table.tsv").read_text().splitlines()[1:]]
+    assert {r[2]: r[3:] for r in rows} == {"mc": got["mc"], "standard_keep": ["not_built", str(n), "0", "0", "0", "0"]}
+    with pytest.raises(SystemExit, match="has files of it"):
+        rc.main(["score", *base, str(tmp_path / "out2"), "--rtg", RTG, "--arms", "mc", "--not-built", "mc"])
+    def people():
+        rc.main(["people", *base, str(tmp_path / "people.json"), "--rtg", RTG])
+        return json.loads((tmp_path / "people.json").read_text())
+    alone = people()
+    assert alone["people_who_count"] == 1 and not alone["passes"] and '"P"' not in json.dumps(alone)       # 15 are needed
+    whole = alone["judged_share_of_duplicated_bases"]
+    bed = (w / "truth/r_P_1.bed").read_text()
+    (w / "truth/r_P_1.bed").write_text(f"chrT\t{START}\t{START + 58_000}\n")                              # 18 of the 40 kb in the two copies
+    monkeypatch.setattr(rc.region_score, "MIN_PEOPLE", 1)
+    less = people()
+    assert whole > 0.9 and 0.35 < less["judged_share_of_duplicated_bases"] <= 0.45
+    assert less["people_who_count"] == 1 and not less["passes"]
+    (w / "truth/r_P_1.bed").write_text("")
+    assert people()["people_who_count"] == 0
+    rc.main(["score", *base, str(tmp_path / "out3"), "--rtg", RTG, "--arms", "mc"])
+    assert len((tmp_path / "out3/table.tsv").read_text().splitlines()) == 1                                  # nobody to judge, no row
+    (w / "truth/r_P_1.bed").write_text(bed)
+    assert people()["passes"]
     rc.main(["check", *base, str(tmp_path / "check.json"), "--rtg", RTG, "--arms", "standard,mc", "--own", "truth/w"])
     out = json.loads((tmp_path / "check.json").read_text())
     assert out["passes"] and out["own_truth_against_the_published_alignment"]["f1"] == 100

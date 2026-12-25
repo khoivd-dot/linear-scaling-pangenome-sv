@@ -27,7 +27,7 @@ def test_t_distribution_against_printed_tables():
 
 def test_the_region_is_the_unit_and_not_the_person():
     gains = {"a1": (4, 4, 4), "a2": (6, 6, 6), "b1": (8, 8, 8), "b2": (10, 10, 10)}
-    c = [rs.contrast(table(gains, n), dict(a1="a", a2="a", b1="b", b2="b"), SIZES, "pathwalk", "standard") for n in (20, 2000)]
+    c = [rs.contrast(table(gains, n), dict(a1="a", a2="a", b1="b", b2="b"), SIZES, rs.FIRST, "standard") for n in (20, 2000)]
     assert c[0]["interval"] == c[1]["interval"]          # more people do not narrow it when the regions differ
     # variance 2 in both groups, weights 1/2, two regions each: se = sqrt(2 * (1/4/2 + 1/4/2)), t(2) = 4.303
     assert (c[0]["gain"], c[0]["interval"], c[0]["df"]) == (7, [round(7 - 4.303 * 0.5 ** 0.5, 2), round(7 + 4.303 * 0.5 ** 0.5, 2)], 2)
@@ -35,7 +35,7 @@ def test_the_region_is_the_unit_and_not_the_person():
 
 def test_a_group_counts_by_its_size_in_the_draw():
     gains = {"a1": (0, 0, 0), "a2": (0, 0, 0), "b1": (4, 4, 4), "b2": (4, 4, 4)}
-    assert rs.contrast(table(gains), dict(a1="a", a2="a", b1="b", b2="b"), {"a": 1, "b": 3}, "pathwalk", "standard")["gain"] == 3
+    assert rs.contrast(table(gains), dict(a1="a", a2="a", b1="b", b2="b"), {"a": 1, "b": 3}, rs.FIRST, "standard")["gain"] == 3
 
 
 def test_no_worse_than_hprcs_route_comes_first_and_testing_stops_at_the_first_step_not_shown():
@@ -90,8 +90,9 @@ def test_the_study_size_is_what_simulated_studies_give(between, within, gain):
     assert share == pytest.approx(chance, abs=0.06)
 
 
-def write(path, rows):
-    path.write_text("region\tperson\tarm\tstatus\ttp_truth\tfn\ttp_call\tfp\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
+def write(path, rows, records=100):
+    rows = [(*r[:4], records, *r[4:]) for r in rows]
+    path.write_text("region\tperson\tarm\tstatus\ttruth_records\ttp_truth\tfn\ttp_call\tfp\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
     return path
 
 
@@ -99,17 +100,62 @@ def test_a_failed_run_counts_as_no_calls_and_a_missing_one_stops(tmp_path):
     good = [("a1", "p", a, "called", 80, 20, 80, 20) for a in rs.ARMS[1:]]
     failed = ("a1", "p", "standard", "failed", 0, 100, 0, 0)
     assert rs.read_table(write(tmp_path / "t", [*good, failed]))["a1"]["p"] == {
-        "standard": 0, "standard_keep": pytest.approx(80), "pathwalk": pytest.approx(80), "mc": pytest.approx(80)}
+        "standard": 0, "standard_keep": pytest.approx(80), "pathwalk_exact": pytest.approx(80), "mc": pytest.approx(80)}
     for bad in ([], [("a1", "p", "standard", "called", 80, 10, 80, 20)], [failed, failed]):
         with pytest.raises(SystemExit):
             rs.read_table(write(tmp_path / "t", good + bad))
     few = [("a1", "p", a, "called", 10, 5, 10, 5) for a in rs.ARMS]
-    assert rs.read_table(write(tmp_path / "t", few))["a1"] == {}
+    assert rs.read_table(write(tmp_path / "t", few, 15))["a1"] == {}
+    # the count made without any call decides, also where vcfeval gave up on a stretch in one arm's calls
+    assert set(rs.read_table(write(tmp_path / "t", few, 20))["a1"]) == {"p"}
+
+
+def test_only_the_panel_without_the_limit_may_be_missing_and_only_for_a_whole_region(tmp_path):
+    def rows(person, lacks):
+        return [("a1", person, a, *(("not_built", 0, 0, 0, 0) if a == lacks else ("called", 80, 20, 80, 20))) for a in rs.ARMS]
+    got = rs.read_table(write(tmp_path / "t", rows("p", "standard_keep") + rows("q", "standard_keep")))["a1"]
+    assert {frozenset(x) for x in got.values()} == {frozenset({"standard", "pathwalk_exact", "mc"})}
+    for bad in (rows("p", "mc"), rows("p", "standard_keep") + rows("q", None), [*rows("p", None)[:-1], ("a1", "p", "standard_keep", "not_built", 0, 5, 0, 0)]):
+        with pytest.raises(SystemExit):
+            rs.read_table(write(tmp_path / "t", bad))
+
+
+def test_a_region_without_the_panel_leaves_that_comparison_alone():
+    def study(*lacking):
+        t = table({"a0": (3, 1, 3), "a1": (3, 2, 3), "a2": (3, 30, 3), "b0": (3, 2, 3), "b1": (3, 1, 3), "b2": (3, 2, 3)})
+        t["a0"] = {p: {**x, "standard": 47.0} for p, x in t["a0"].items()}   # 6 ahead there instead of 3
+        for r in lacking:
+            for x in t[r].values():
+                del x["standard_keep"]
+        return rs.score(t, SCREEN)
+    full, one, two = (study(*x)["steps"] for x in ((), ("a2",), ("a1", "a2")))
+    assert [s["regions"] for s in one] == [6, 6, 5, 6] and [one[i] == full[i] for i in (0, 1)] == [True, True]
+    assert one[2]["gain"] == pytest.approx((1.5 + 5 / 3) / 2, abs=0.01) and one[2]["regions_without_this_panel"] == 1
+    assert one[2]["against_standard_in_the_same_regions"]["gain"] == pytest.approx((4.5 + 3) / 2)
+    assert one[2]["tested"] and "regions_without_this_panel" not in full[2]
+    # one of group a's three regions is too few to speak for the group: the testing ends there
+    assert [s["tested"] for s in two] == [True, True, False, False] and "too few" in two[2]["why_not"] and two[3]["regions"] == 6
+
+
+def test_a_region_alone_gets_an_interval_over_its_people(tmp_path):
+    # 16 people, gains of 1 and 3 in turn over mc: mean 2, SD 1.0328, t(15) 2.1314, so 2 -+ 0.55
+    t = {"x": {p: {"standard": 50, "standard_keep": 50, "pathwalk_exact": 60, "mc": 57 + 2 * (p % 2)} for p in range(16)},
+         "y": {p: {"standard": 56, "pathwalk_exact": 60, "mc": 60} for p in range(16)}}
+    got = rs.alone(t)
+    assert got["regions"]["x"]["gain_over"]["mc"] == {"gain": 2, "interval": [1.45, 2.55]}
+    assert "standard_keep" not in got["regions"]["y"]["gain_over"] and got["mean_over_the_regions"]["standard_keep"] == {"gain": 10, "regions": 1}
+    assert got["mean_over_the_regions"]["standard"] == {"gain": 7, "regions": 2}
+    with pytest.raises(SystemExit, match="fewer than 15"):
+        rs.alone({"x": dict(list(t["x"].items())[:14])})
+    rows = [("x", f"p{i}", a, "called", 80, 20, 80, 20) for i in range(15) for a in rs.ARMS]
+    rs.main(["alone", str(write(tmp_path / "t", rows)), str(tmp_path / "o")])
+    out = (tmp_path / "o").read_text()
+    assert json.loads(out)["regions"]["x"]["people"] == 15 and "p3" not in out
 
 
 def test_too_few_people_in_a_region_stops_the_scoring():
-    with pytest.raises(SystemExit, match="fewer than 20"):
-        rs.score(table({r: (1, 1, 1) for r in ("a1", "a2", "b1", "b2")}, 19), SCREEN)
+    with pytest.raises(SystemExit, match="fewer than 15"):
+        rs.score(table({r: (1, 1, 1) for r in ("a1", "a2", "b1", "b2")}, 14), SCREEN)
 
 
 def test_the_committed_study_size_is_what_the_code_gives():

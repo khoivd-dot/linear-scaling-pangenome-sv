@@ -1,8 +1,8 @@
 # Duplicated regions: how the study is scored, and how large it has to be (B06, B09)
 
-Status: **draft of 24 December 2026, written before any graph, call or read of these regions existed. The main comparison was changed later that day, after the panels of the three development regions were built and before any read was opened** ([why](#why-the-main-comparison-changed)). The design is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). The cutoffs below are Claude's proposals. Khoa approves them with the design and its cost, before the main run.
+Status: **draft of 24 December 2026, written before any graph, call or read of these regions existed. The main comparison was changed later that day, after the panels of the three development regions were built and before any read was opened** ([why](#why-the-main-comparison-changed)). The design is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). **Khoa approved the study with 60 random regions and 25 people on 25 December 2026** ([final size](#the-final-size)). The decision card gave the size, the cost and the comparison with HPRC's route. The single cutoffs below are Claude's proposals and were not listed on it.
 
-**Nine random regions are too few. I first recommended 30, and 60 with half the people after the [development results](#what-ten-development-people-show).** Nine can show a gain of 5.9 points, the mean of Test 2, only if regions differ by 4 points or less (standard deviation). They can show 3 points only if regions hardly differ. Thirty can show 3 points up to a spread of 4.6. More people do not help: 25 and 50 give almost the same answer. The graphs of 30 regions are estimated at about $1.50 for the standard panel instead of $0.50, and each person's reads are read once whatever the number of regions.
+**The study has 60 random regions and 25 people.** Nine regions, the first plan, are too few. I first recommended 30 with 50 people, and 60 with 25 after the [development results](#what-ten-development-people-show). Nine can show a gain of 5.9 points, the mean of Test 2, only if regions differ by 4 points or less (standard deviation). They can show 3 points only if regions hardly differ. Thirty can show 3 points up to a spread of 4.6. More people do not help: 25 and 50 give almost the same answer. The graphs of 30 regions are estimated at about $1.50 for the standard panel instead of $0.50, and each person's reads are read once whatever the number of regions.
 
 **The main comparison is path-walk against HPRC's route, and the claim I expect is "no worse", not "better".** Both panels keep almost everything the assemblies say, so there is little left to win.
 
@@ -13,7 +13,7 @@ Status: **draft of 24 December 2026, written before any graph, call or read of t
 1. For each person and region, the F1 of each panel arm, scored as in [Test 2](FRONTIER_REALISTIC2.md): `rtg vcfeval`, genotypes have to match, only duplicated bases, only where both of the person's haplotypes can be judged.
 2. The gain is path-walk's F1 minus the other panel's, in points. The mean over people gives one gain per region.
 3. Regions of one readability group count equally. The three groups are weighted by the 35, 44 and 63 regions they were drawn from, so the result speaks for all 142.
-4. The 95% interval comes from the spread of the regions inside their groups (t distribution, 27 degrees of freedom with 30 regions). The spread of the people is added, because the same people are tested everywhere. This makes the interval a little too wide. In simulated studies without a true gain, at least 95% of the intervals held zero (400 studies for each of four settings).
+4. The 95% interval comes from the spread of the regions inside their groups (t distribution, 57 degrees of freedom with 60 regions). The spread of the people is added, because the same people are tested everywhere. This makes the interval a little too wide. In simulated studies without a true gain, at least 95% of the intervals held zero (400 studies for each of four settings).
 
 The interval gives one of five answers. A difference of 1 point is the smallest one that counts, in both directions:
 
@@ -54,12 +54,33 @@ Written on 24 December 2026, before any read was opened. These are guesses, put 
 
 ### Who is in it
 
-- **A person counts in a region with at least 20 truth records there.** An F1 from fewer is mostly noise. This depends on the assembly alone and is settled before any call.
-- **A region needs 20 such people.** Otherwise the next region of its group takes its place, also before any call. The program lists every region that was passed over, and each one needs a written reason.
+- **A person counts in a region with at least 20 truth records there.** An F1 from fewer is mostly noise. This depends on the assembly alone and is settled before any call, by comparing the truth with itself (`region_calls.py people`). A stretch that is left out later, because `vcfeval` gives up on it in one arm, does not change who counts.
+- **A region needs 15 such people.** Otherwise the next region of its group takes its place, also before any call. This was 20 until 25 December 2026, when 25 people were proposed instead of 50. In the regions drawn so far 16 to 20 of the 20 panel people cross with both haplotypes, so asking for 20 of 25 would throw out a few regions, and those that assemblies cross least often. The mean of a region is hardly less exact with 15 people than with 20: 0.6 points of error instead of 0.5, at the [2.2 points between people](#what-ten-development-people-show) measured in development. No assembly of a test person had been opened at these regions. The program lists every region that was passed over, and each one needs a written reason.
 - **A run that fails is repeated once.** If it fails again it counts as no calls, for that arm. Nobody is left out because of a bad result.
-- **Path-walk runs in one version**, its defaults or `--exact`. The choice is made on the development people by F1 against the truth, never by the gain over HPRC's route, and it is written down before any other region is read.
+- **A region may lack the panel without the 10 kb limit, and only this one.** Its building stops after one hour in a region, because larger sites can take very long. Such a region is left out of step 3 below and stays in all other comparisons. To count it as a run without calls would favour path-walk only because of our time limit.
+    - The result says how many regions this was, and gives the gain over the standard export in the regions that remain, so that steps 2 and 3 can be compared on the same regions.
+    - The table of genes says "no panel" for this arm in such a region, and never "missed".
+    - Step 3 then speaks only for regions where that panel can be built. The missing ones probably hold the largest sites, which is where the limit matters most.
+    - At least two thirds of the regions in each group need this panel. With fewer, step 3 is not tested, and the testing ends there.
+    - This rule was written on 25 December 2026, before any panel of a main region was built. The two thirds are Claude's proposal, like the other cutoffs.
+- **Path-walk runs in one version**, its defaults or `--exact`. It is [`--exact`](#what-ten-development-people-show). The choice is made on the development people by F1 against the truth, never by the gain over HPRC's route, and it is written down before any other region is read.
 - **All four arms are scored on the same truth records.** If `vcfeval` gives up on a stretch in one arm, the stretch is left out for all.
 - All regions and people are scored once, at the end. Nobody looks at gains before that, and the number of regions does not change after the first look.
+
+### The order of the main run
+
+Settled on 25 December 2026, before any assembly of a test person was opened at these regions. Khoa has [approved](#the-final-size) the study.
+
+1. **Truth** from the test people's assemblies. Only the number of people who count in each region and the share that can be judged are looked at.
+2. **The final list of regions.** Replacements are made here, so they cost no reads and nobody knows a call yet.
+3. **Panels, then genotypes.** If a panel other than the one without the 10 kb limit cannot be built, the next region of the group goes through step 1 first.
+4. **Check, scores and gene table** in one run. The [check](#matching-one-spelling-for-all-arms) runs in all regions first, and nothing is scored until every region has passed or has been left out as follows.
+    - If a region fails, the run stops. The cause is looked for in the check's own files, which hold the truth and the panels and none of PanGenie's choices.
+    - A fault in the program is repaired for all regions, and the check is run again in all of them.
+    - If there is no such fault, the region is left out of every comparison. The result names it, with its F1 in the check and the reason. It is not replaced, because the genotypes exist by then.
+    - If more than one region in ten of the random set would be left out, nothing is scored and Khoa hears first.
+
+**Stretches that HMM-Flagger marks as doubtful stay in the truth.** HPRC has its files for only [44 of the 137 people](FRONTIER_DUPLICATED_REGIONS_PEOPLE.md) so far. Taking marked stretches out for some people and not for others would give the regions different truths for no reason of their own. An error of the assembly counts against all four panels alike: it lowers F1 and is not expected to favour one of them. For the people who have the files, the four comparisons are repeated with the marked stretches left out, for every panel. That is described and not tested. If the sign of a tested gain changes there, the summary says so.
 
 ## Four steps, one after the other
 
@@ -108,7 +129,7 @@ With a spread of 8 points between people, "truly equal" falls to 83% (first give
 **The three development regions cannot settle it.** A standard deviation from three values is too rough: the true one can be from 0.6 to 4.4 times the measured one (90% interval). It also mixes the differences between the three groups into the spread. So:
 
 - The validity of the result does not depend on a guess. The interval uses the spread that the main regions show.
-- The number of regions is fixed now, at 30, and not after the development regions. (A larger number is recommended since later the same day, [with the reasons](#what-this-means-for-the-size).) These are the next ones in the [drawn order](FRONTIER_DUPLICATED_REGIONS.md#the-draw), ten for each group, so nothing new has to be drawn.
+- The number of regions is fixed now, at 30, and not after the development regions. (It is 60 since 25 December, [with the reasons](#what-this-means-for-the-size).) These are the next ones in the [drawn order](FRONTIER_DUPLICATED_REGIONS.md#the-draw), ten for each group, so nothing new has to be drawn.
 - The development regions show other things that the plan needs: the spread between people, the records per person, the share that can be judged, the cost, and whether the four panels can be built at all.
 - If their measured spread is above 5 points, Khoa hears before the main run that even 30 regions may show nothing smaller than 3 to 4 points.
 
@@ -172,14 +193,32 @@ With 2.2 points between people, 25 people are as good as 50, and more regions he
 | 45 | 100 / 87 / 55% | 1.2 / 1.4 / 1.6 |
 | 60 (15, 20 and 25 by group) | 100 / 96 / 70% | 1.2 / 1.3 / 1.5 |
 
-- **I now recommend 60 regions with 25 people instead of 30 with 50**, because both need the same number of genotyping runs. Khoa decides, and until then the number is open. The advice changed after the development scores were read. A larger number is still sound because those three regions are not part of the main result and no region of the main test has been read. The next regions come in the drawn order and by the same rule, the 30 already chosen stay in, and the number is final before the first main region is read.
+- **I recommended 60 regions with 25 people instead of 30 with 50**, because both need the same number of genotyping runs. The advice changed after the development scores were read. A larger number is still sound because those three regions are not part of the main result and no region of the main test has been read. The next regions come in the drawn order and by the same rule, the 30 already chosen stay in, and the number is final before the first main region is read.
 - **The hardest group cannot give 20.** It has 35 regions, 14 of the 26 checked have passed, and one is for development. So the split is 15, 20 and 25, which also follows the sizes of the groups. If the hardest group runs out before 15, it keeps what it has, and no other group fills the gap.
 - **If the true gain over the standard export is 1.0 points, the study calls it "better" only half the time**, with any number of regions, because the margin is 1 point. I do not lower the margin after seeing these results.
+
+**The table still holds if fewer than 25 people count in a region.** Some assemblies will not cross a region in one piece. With 60 regions, equal panels and a spread between regions of 1 / 2 / 3 points:
+
+| People who count in each region | "No worse", 2.2 points between people | "No worse", 3.7 points between people |
+|---|---|---|
+| 25 | 100 / 96 / 70% | 100 / 93 / 67% |
+| 20 | 100 / 95 / 70% | 100 / 92 / 66% |
+| 16 | 100 / 95 / 69% | 100 / 91 / 65% |
+
+The smallest gain called better changes by 0.02 points at most. The number of regions carries the result, and the people's noise is already small beside a spread of 1 point.
+
+### The final size
+
+Khoa chose it on 25 December 2026 at 00:41 UTC. No assembly and no read of a new person had been opened at these regions. **It does not change any more.**
+
+- **60 random regions:** 15 from the group with 20 to 40% readable, 20 with 40 to 60%, and 25 with 60% or more. They are the first ones in the drawn order that pass, after the one for development. If the hardest group has fewer than 15, the study has fewer regions.
+- **The six regions with a disease gene**, reported apart. Those that are also in the random set are run once.
+- **25 people**, one from each family, in the order drawn from the 137. Nobody is added later, and nobody is replaced because one region is not whole in their assemblies: they are then missing in that region only. A region needs [15 who count](#who-is-in-it).
 
 ## The set with disease genes
 
 - **It is reported apart and never averaged with the random set.** Its six regions answer another question: what happens at genes that matter to patients.
-- Each region gets its gain with an interval over people. That interval speaks for this region only. The mean over the six is printed without a test, because six regions in three groups cannot carry one.
+- Each region gets its gain with an interval over people (`region_score.py alone`). That interval speaks for this region only. The mean over the six is printed without a test, because six regions in three groups cannot carry one.
 - One region (*HYDIN*) is also the eighth in the drawn order of its group and so belongs to the 30. It is run once and appears in both reports.
 - **22q11.2 with new people is a repeat of Test 2, and outside both sets.** It counts as repeated if the interval over people lies above zero and the mean gain is at least 1 point.
 
@@ -261,7 +300,7 @@ I also propose one line for what laboratories have today: the public GATK calls 
 | When | Check | If it fails |
 |---|---|---|
 | Before any graph | both haplotypes cross the region in enough panel people, and the readable share holds in their copies ([next check](FRONTIER_DUPLICATED_REGIONS.md#a-second-set-regions-with-a-disease-gene)) | next region of the group |
-| Before any call | 20 people with 20 truth records, and at least half of the duplicated bases can be judged on average | next region of the group |
+| Before any read | 15 people with 20 truth records, and at least half of the duplicated bases can be judged on average | next region of the group |
 | Panels | the share of panel haplotypes left unknown differs by at most 5 points between path-walk and each other panel | the cause is written down before a call is made. The region stays if the cause is how the method works |
 | Development people | outside duplications at least 95% of genotypes agree, as in Test 2 | the read handling is repaired first |
 | Development people | the spelling test above passes | the route is repaired first |

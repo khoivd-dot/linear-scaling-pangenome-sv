@@ -2,8 +2,13 @@
 """Scoring and study size of the duplicated-regions study (docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 
     region_score.py score TABLE.tsv REGION_SCREEN.json OUT.json
-        TABLE.tsv has one row per region, person and arm: region, person, arm, status, tp_truth, fn, tp_call, fp.
-        status is "called" or "failed". A failed run counts as no calls. OUT.json holds totals and nobody's name.
+        TABLE.tsv has one row per region, person and arm: region, person, arm, status, truth_records, tp_truth, fn, tp_call, fp.
+        truth_records is counted without any call (region_calls.py people) and alone decides whether a person counts in a region.
+        status is "called", "failed" or "not_built". A failed run counts as no calls. "not_built" is for standard_keep alone: the region
+        has no such panel, and is left out of that comparison only. OUT.json holds totals and nobody's name.
+    region_score.py alone TABLE.tsv OUT.json
+        For regions outside the draw, such as those with a disease gene: each region's gains with an interval over its people, which speaks
+        for that region only, and the plain mean over the regions. Nothing is tested.
     region_score.py power OUT.json
         For several spreads between regions: the smallest mean gain that the study calls better with 90% power, and the chance of showing
         "no worse than HPRC's route" for several true differences.
@@ -16,14 +21,15 @@ import json
 import math
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 
-ARMS = ("standard", "standard_keep", "pathwalk", "mc")
-FIRST = "pathwalk"
+ARMS = ("standard", "standard_keep", "pathwalk_exact", "mc")
+FIRST = "pathwalk_exact"      # chosen on the development people
+MAY_LACK, LEAST_BUILT = "standard_keep", 2 / 3   # its panel has a time limit; the share of each group's regions that must have it for a test
 # tested in this order; the first one that is not shown ends the testing. mc, HPRC's route, is the main comparison
 STEPS = (("mc", "no worse"), ("standard", "better"), ("standard_keep", "better"), ("mc", "better"))
 ALPHA, MARGIN = 0.05, 1.0   # MARGIN points: the least mean gain called better, and the loss that "no worse" rules out
-MIN_TRUTH, MIN_PEOPLE = 20, 20
+MIN_TRUTH, MIN_PEOPLE = 20, 15   # truth records a person needs in a region, and such people a region needs
 
 
 def must(ok, why):
@@ -67,20 +73,27 @@ def f1(tp_truth, fn, tp_call, fp):
 
 def read_table(path):
     """{region: {person: {arm: F1 in points}}}; people with too few truth records in a region are left out of it."""
-    cells = defaultdict(lambda: defaultdict(dict))
+    cells, records = defaultdict(lambda: defaultdict(dict)), defaultdict(set)
     with open(path) as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             c = [int(r[k]) for k in ("tp_truth", "fn", "tp_call", "fp")]
-            must(r["arm"] in ARMS and r["status"] in ("called", "failed") and min(c) >= 0, f"bad row {r}")
+            must(r["arm"] in ARMS and r["status"] in ("called", "failed", "not_built") and min(c) >= 0, f"bad row {r}")
+            must(r["status"] != "not_built" or r["arm"] == MAY_LACK and not any(c), f"only {MAY_LACK} may be missing, and without counts: {r}")
             must(r["arm"] not in cells[r["region"]][r["person"]], f"two rows for {r['region']} {r['person']} {r['arm']}")
             must(r["status"] == "called" or c[0] == c[2] == c[3] == 0, f"a failed run with calls: {r}")
-            cells[r["region"]][r["person"]][r["arm"]] = (c[0] + c[1], f1(*c))
+            records[r["region"], r["person"]].add(int(r["truth_records"]))
+            cells[r["region"]][r["person"]][r["arm"]] = None if r["status"] == "not_built" else (c[0] + c[1], f1(*c))
     out = {}
     for region, people in cells.items():
         for person, arms in people.items():
             must(set(arms) == set(ARMS), f"{region} {person}: an arm is missing; a failed run needs a row")
-            must(len({n for n, _ in arms.values()}) == 1, f"{region} {person}: the arms were scored on different truth records")
-        out[region] = {p: {a: v for a, (_, v) in arms.items()} for p, arms in people.items() if arms[FIRST][0] >= MIN_TRUTH}
+        lacks = {arms[MAY_LACK] is None for arms in people.values()}
+        must(len(lacks) == 1, f"{region}: {MAY_LACK} is not built for some people only")
+        for person, arms in people.items():
+            if lacks == {True}:
+                del arms[MAY_LACK]
+            must(len(records[region, person]) == len({n for n, _ in arms.values()}) == 1, f"{region} {person}: the arms were scored on different truth records")
+        out[region] = {p: {a: v for a, (_, v) in arms.items()} for p, arms in people.items() if min(records[region, p]) >= MIN_TRUTH}
     return out
 
 
@@ -131,18 +144,46 @@ def score(table, screen):
     few = sorted(r for r, people in table.items() if len(people) < MIN_PEOPLE)
     must(not few, f"fewer than {MIN_PEOPLE} people: {few}. Take the group's next region before any call is made")
     steps, going = [], True
+    used = Counter(groups[r] for r in table)
     for other, claim in STEPS:
-        c = contrast(table, groups, sizes, FIRST, other)
+        has = {r: people for r, people in table.items() if all(other in arms for arms in people.values())}
+        built = Counter(groups[r] for r in has)
+        if len(has) < len(table) and any(built[g] < max(2, LEAST_BUILT * n) for g, n in used.items()):
+            going = False
+            steps.append({"against": other, "claim": claim, "tested": False, "shown": False, "regions": len(has),
+                          "regions_without_this_panel": len(table) - len(has), "why_not": "too few regions have this panel"})
+            continue
+        c = contrast(has, groups, sizes, FIRST, other)
+        if len(has) < len(table):
+            c["regions_without_this_panel"] = len(table) - len(has)
+            c["against_standard_in_the_same_regions"] = {k: v for k, v in contrast(has, groups, sizes, FIRST, "standard").items()
+                                                         if k in ("gain", "interval")}
         shows = c["verdict"] == "better" or claim == "no worse" and c["verdict"] in ("no worse", "same within the margin")
         c.update({"against": other, "claim": claim, "tested": going, "shown": going and shows})
         going = c["shown"]
         steps.append(c)
     rows = {r: {"people": len(p), "group": groups[r],
-                "f1": {a: round(statistics.mean(x[a] for x in p.values()), 2) for a in ARMS}} for r, p in sorted(table.items())}
+                "f1": {a: round(statistics.mean(x[a] for x in p.values()), 2) for a in ARMS if a in next(iter(p.values()))}} for r, p in sorted(table.items())}
     # drawn before a region that was used, and not used itself: the development regions, and any that needs a written reason
     passed_over = [r for rs in draw.values() for i, r in enumerate(rs) if r not in table and any(x in table for x in rs[i + 1:])]
     return {"unit": "F1 in points; totals over people, nobody is named", "steps": steps, "passed_over": passed_over,
             "regions": rows}
+
+
+def alone(table):
+    out, gains = {}, defaultdict(list)
+    for region, people in sorted(table.items()):
+        must(len(people) >= MIN_PEOPLE, f"fewer than {MIN_PEOPLE} people: {region}")
+        has = [a for a in ARMS if a in next(iter(people.values()))]
+        out[region] = {"people": len(people), "f1": {a: round(statistics.mean(x[a] for x in people.values()), 2) for a in has}, "gain_over": {}}
+        for a in has:
+            if a != FIRST:
+                d = [x[FIRST] - x[a] for x in people.values()]
+                mean, half = statistics.mean(d), t_quantile(1 - ALPHA / 2, len(d) - 1) * statistics.stdev(d) / math.sqrt(len(d))
+                out[region]["gain_over"][a] = {"gain": round(mean, 2), "interval": [round(mean - half, 2), round(mean + half, 2)]}
+                gains[a].append(mean)
+    return {"unit": "F1 in points; totals over people, nobody is named", "regions": out,
+            "mean_over_the_regions": {a: {"gain": round(statistics.mean(v), 2), "regions": len(v)} for a, v in gains.items()}}
 
 
 # ---------------------------------------------------------------- study size
@@ -181,9 +222,11 @@ def study_size(sizes):
 
 
 def main(argv):
-    must(argv and argv[0] in ("score", "power") and len(argv) == {"score": 4, "power": 2}[argv[0]], __doc__)
+    must(argv and argv[0] in ("score", "alone", "power") and len(argv) == {"score": 4, "alone": 3, "power": 2}[argv[0]], __doc__)
     if argv[0] == "score":
         out = score(read_table(argv[1]), json.load(open(argv[2])))
+    elif argv[0] == "alone":
+        out = alone(read_table(argv[1]))
     else:
         out = study_size([35, 44, 63])
     with open(argv[-1], "w") as fh:
