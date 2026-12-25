@@ -221,7 +221,7 @@ Khoa chose it on 25 December 2026 at 00:41 UTC. No assembly and no read of a new
 
 - **It is reported apart and never averaged with the random set.** Its six regions answer another question: what happens at genes that matter to patients.
 - Each region gets its gain with an interval over people (`region_score.py alone`). That interval speaks for this region only. The mean over the six is printed without a test, because six regions in three groups cannot carry one.
-- One region (*HYDIN*) is also the eighth in the drawn order of its group and so belongs to the 30. It is run once and appears in both reports.
+- Four of the six are also among the 60 random regions. They are run once and appear in both reports. The other two (`chr3:93808617-93932902` and `chr4:8941476-9800170`) stand further down in the drawn order, at places the study did not reach. They were taken for their disease gene and count in this set only. So 62 different regions are run.
 - **22q11.2 with new people is a repeat of Test 2, and outside both sets.** It counts as repeated if the interval over people lies above zero and the mean gain is at least 1 point.
 
 ## Matching: one spelling for all arms
@@ -273,6 +273,11 @@ The table covers every protein-coding gene that is at least half duplicated, in 
 - Whether the genotype is right as well is a separate column.
 - A wrong copy can be seen only if the similar copy lies in the same window. Otherwise the gene is marked "wrong copy cannot be seen". For these genes the class is empty and never zero.
 - The interval resamples people. A gene where fewer than 20 people carry a change gets counts without an interval.
+- **A gene counts if at least 90% of it lies inside its region's window**, with the part inside, and the table gives that share.
+    - On the final list these are 217 genes in 60 of the 62 regions. Three of them reach out of the window: *PROS1* (98% inside), *HYDIN* (96%) and *TLK2* (94%).
+    - *NOX4* (81%) and *ANAPC1* (18%) don't count. Each is the only gene of its region, so these two regions have no gene result, one of them from the set with disease genes. Their F1 is not affected.
+    - The other tools cover only genes that lie whole inside a window: 214 genes in 58 regions at most. They are compared with path-walk on those.
+    - The 90% was set on 25 December 2026, when the final list was known and before any genotype of a test person existed. Without it, two genes behind the choice of the disease set would have had no result.
 - **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. For PanGenie the limits to try are a genotype quality of 0, 10, 20, 30, 50, 100, 200, 500 and 1,000. They were fixed on 24 December 2026, before the development people were genotyped. Every other tool that gives a quality of this kind (-10 log10 of the chance of an error) gets the same list, so that nobody can fit a list to a tool. For Locityper this was settled on 25 December, before its answers were compared with any truth. It has one quality for a whole locus, so a limit silences a gene as a whole. The primary F1 uses no limit, as in Test 2.
 - Genes are not ranked, and no gene is called safe for clinical use.
 

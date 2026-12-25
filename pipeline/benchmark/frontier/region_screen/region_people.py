@@ -12,10 +12,11 @@
     region_people.py input windows.json GRCh38.fa HAPS.tsv OUT_DIR REGION IN.fa
         GRCh38 and both haplotypes of every person who crosses REGION, as the graph builders want them
 
-    region_people.py study totals.json N1 N2 N3 [--without REGION ...] [--judged people.json]
+    region_people.py study totals.json N1 N2 N3 [--without REGION ...] [--judged people.json] [--only-random]
         the main regions of a study with N1, N2 and N3 random regions (groups from the hardest), longest first, then the disease set's.
         --without: regions whose panels could not be built; the next of the group takes their place.
         --judged: a list of what region_calls.py people says. Regions that do not pass are replaced too, and none may be missing.
+        --only-random: without the disease set. One of its regions counts as random only if the drawn order got as far as it.
         The development regions, the first of each group, are not among them
 
 The rule was written before any assembly was opened (docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md):
@@ -294,7 +295,7 @@ def summary(win, rows, results):
             "controls": {c: out.pop(c) for c in CONTROLS if c in out}, "regions": out, "use": use}
 
 
-def study(totals, sizes, without=()):
+def study(totals, sizes, without=(), only_random=False):
     use, names = totals["use"], []
     draws = [k for k in use if k.startswith("draw,")]
     if len(sizes) != len(draws):
@@ -304,7 +305,7 @@ def study(totals, sizes, without=()):
         if len(got) < n:
             print(f"{k}: only {len(got)} of {n} regions pass", file=sys.stderr)
         names += got
-    names += [r for k, v in use.items() if k not in draws for r in v if r and r not in without]
+    names += [] if only_random else [r for k, v in use.items() if k not in draws for r in v if r and r not in without]
     span = lambda r: (lambda w: w[2] - w[1])(place(totals["regions"][r]["window"]))  # noqa: E731
     return sorted(set(names), key=lambda r: (-span(r), r))
 
@@ -323,7 +324,7 @@ def main(argv=None):
         for n in names.split():
             p.add_argument(n)
         if cmd == "study":
-            p.add_argument("sizes", nargs="+", type=int); p.add_argument("--without", nargs="*", default=[]); p.add_argument("--judged")
+            p.add_argument("sizes", nargs="+", type=int); p.add_argument("--without", nargs="*", default=[]); p.add_argument("--judged"); p.add_argument("--only-random", action="store_true")
         if cmd == "person":
             p.add_argument("--unique-words"); p.add_argument("--tmp", default="/tmp"); p.add_argument("--no-chains", action="store_true")
     a = ap.parse_args(argv)
@@ -342,7 +343,7 @@ def main(argv=None):
             with open(a.judged) as fh:
                 passes = {x["region"]: x["passes"] for x in json.load(fh)}
             a.without += [r for r, ok in passes.items() if not ok]
-        names = study(totals, a.sizes, a.without)
+        names = study(totals, a.sizes, a.without, a.only_random)
         if passes is not None and set(names) - set(passes):
             raise SystemExit(f"region_people: not judged yet: {sorted(set(names) - set(passes))}")
         print("\n".join(names))
