@@ -131,3 +131,37 @@ def test_right_genotypes_are_all_on_the_right_copy(tmp_path):
     assert twin["copies_in_the_window"] == 1 and twin["share_with_a_copy_in_the_window"] > 0.95
     assert x["changes"] == x["right copy"] == x["right copy and genotype"] > 30 and x["wrong copy"] == x["wrong findings"] == 0
     assert alone["copies_in_the_window"] == 0 and alone["arms"]["mc"]["wrong copy"] is None and '"P"' not in json.dumps(out)
+
+
+@pytest.mark.parametrize("differ", (0.01, 0.05))
+def test_a_copy_is_found_from_either_side(differ):
+    pytest.importorskip("mappy")
+    r = random.Random(5)
+    seq = lambda n: "".join(r.choice("ACGT") for _ in range(n))  # noqa: E731
+    gene = seq(20_000)
+    R = seq(5_000) + gene + seq(5_000) + "".join("CGTA"["ACGT".index(x)] if r.random() < differ else x for x in gene) + seq(5_000)
+    for a in (5_000, 30_000):
+        wins = rg.copies("c", 0, R, a, a + 20_000)
+        assert len(wins) == 2 and len(wins["copy1"].from_frame) > 18_000   # an alignment may end early
+
+
+def test_a_tool_with_a_line_for_each_copy(tmp_path):
+    d, wins = world()
+    v = [snv(d.R, 200 + x) for x in (50, 100, 150, 350, 400, 450, 500, 550)]
+    line = lambda x, gt: f"c\t{START + x[0] + 1}\t.\t{x[1]}\t{x[2]}\t.\t.\t.\tGT:GQ:PGT:PGQ\t{gt}\n"  # noqa: E731
+    pair = (v[7][0], d.R[v[7][0]:v[7][0] + 2], v[7][2] + snv(d.R, v[7][0] + 1)[2])     # two changed bases in one record
+    f = tmp_path / "g.vcf"
+    f.write_text("#h\n" + line(v[0], "1:40:0/0/1:40")          # one copy: right, and its genotype too
+                 + line(v[1], "0/1/1:40:0/0/1/1:40")           # three copies: right, not its genotype
+                 + line(v[2], "./.:.:0/0/0/1:40")              # the copy is open
+                 + line(v[3], "0/1:5:0/0/0/1:40")              # the same after the limit
+                 + line(v[4], "./.:.:./././.:.")               # no answer
+                 + line(v[5], "./.:.:0/0/0/0:40")              # no copy has it: missed
+                 + line(moved(d.R, v[6], 1), "0/1:40:0/0/0/1:40") + line(v[6], "0/0:40:0/0/0/1:40")
+                 + line(pair, "0/1:40:0/0/0/1:40"))
+    said, silent = rg.by_copy(str(f), START, 10)
+    truth = [{*v, snv(d.R, v[7][0] + 1)}, set()]
+    n = rg.tally(d, wins, rg.rows(d, truth, wins, "unit_key", lambda s, n: "t"), rg.rows_by_copy(d, said, wins), [("c", START, START + len(d.R))], silent, set())
+    assert {k: n[k] for k in rg.CLASSES} == {"right copy": 4, "wrong copy": 1, "missed": 1, "cannot tell": 3} and n["changes"] == 9
+    assert n["right copy and genotype"] == 3 and n["found on any copy"] == 7 and (n["findings"], n["wrong findings"]) == (4, 0)
+    assert len(rg.by_copy(str(f), START, 0)[1]) == 1
