@@ -6,15 +6,16 @@
         one haplotype, the ROW-th (from 0) of HAPS.tsv (tier4/haps_heldout.tsv): OUT_DIR/ROW.json, and OUT_DIR/seq/REGION/ROW.fa
         for every region it crosses. Regions that OUT_DIR/ROW.json already holds are not measured again.
         --no-chains: for assemblies without HPRC's chains and duplication lists, such as Release 3. minimap2 looks for the ends in
-        the whole assembly (about 12 GB of memory), and the share of readable bases is not measured
+        the whole assembly (about 6 GB of memory), and the share of readable bases is not measured
     region_people.py summary windows.json HAPS.tsv OUT_DIR totals.json
         counts over people, and which regions the study uses. Names nobody.
     region_people.py input windows.json GRCh38.fa HAPS.tsv OUT_DIR REGION IN.fa
         GRCh38 and both haplotypes of every person who crosses REGION, as the graph builders want them
 
-    region_people.py study totals.json N1 N2 N3 [--without REGION ...]
+    region_people.py study totals.json N1 N2 N3 [--without REGION ...] [--judged people.json]
         the main regions of a study with N1, N2 and N3 random regions (groups from the hardest), longest first, then the disease set's.
         --without: regions whose panels could not be built; the next of the group takes their place.
+        --judged: a list of what region_calls.py people says. Regions that do not pass are replaced too, and none may be missing.
         The development regions, the first of each group, are not among them
 
 The rule was written before any assembly was opened (docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md):
@@ -139,7 +140,7 @@ def in_assembly(assembly, ref, windows, tmp):
             for side, x in enumerate((a, b - END)):
                 write_record(fh, f"{side}|{region}", ref.fetch(chrom, x, x + END).upper())
     with open(query + ".paf", "w") as fh:
-        subprocess.run(["minimap2", "-x", "asm5", "--secondary=no", "-t", "2", assembly, query], stdout=fh, check=True, stderr=subprocess.DEVNULL)
+        subprocess.run(["minimap2", "-x", "asm5", "--secondary=no", "-I", "1G", "-t", "2", assembly, query], stdout=fh, check=True, stderr=subprocess.DEVNULL)
     with open(query + ".paf") as fh:
         for f in (line.split("\t") for line in fh):
             side, _, region = f[0].partition("|")
@@ -322,7 +323,7 @@ def main(argv=None):
         for n in names.split():
             p.add_argument(n)
         if cmd == "study":
-            p.add_argument("sizes", nargs="+", type=int); p.add_argument("--without", nargs="*", default=[])
+            p.add_argument("sizes", nargs="+", type=int); p.add_argument("--without", nargs="*", default=[]); p.add_argument("--judged")
         if cmd == "person":
             p.add_argument("--unique-words"); p.add_argument("--tmp", default="/tmp"); p.add_argument("--no-chains", action="store_true")
     a = ap.parse_args(argv)
@@ -335,7 +336,16 @@ def main(argv=None):
         return
     if a.cmd == "study":
         with open(a.totals) as fh:
-            print("\n".join(study(json.load(fh), a.sizes, a.without)))
+            totals = json.load(fh)
+        passes = None
+        if a.judged:
+            with open(a.judged) as fh:
+                passes = {x["region"]: x["passes"] for x in json.load(fh)}
+            a.without += [r for r, ok in passes.items() if not ok]
+        names = study(totals, a.sizes, a.without)
+        if passes is not None and set(names) - set(passes):
+            raise SystemExit(f"region_people: not judged yet: {sorted(set(names) - set(passes))}")
+        print("\n".join(names))
         return
     with open(a.windows) as fh:
         win = json.load(fh)

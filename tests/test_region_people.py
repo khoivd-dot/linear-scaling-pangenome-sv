@@ -166,7 +166,7 @@ def test_a_larger_study_keeps_the_regions_of_the_first_and_goes_on_in_the_drawn_
     assert rp.WANTED["draw"] is None and rp.CHECKED["draw"] is None   # all that pass are listed, so none is left out in between
 
 
-def test_the_study_takes_the_first_of_each_group_without_the_development_region(capsys):
+def test_the_study_takes_the_first_of_each_group_without_the_development_region(capsys, tmp_path):
     windows = {r: f"chr1:0-{n}" for r, n in zip("abcdefgh", (9, 5, 7, 6, 9, 8, 3, 4))}
     totals = {"regions": {f"chr1:{r}": {"window": w} for r, w in windows.items()},
               "use": {"draw, x": ["chr1:a", "chr1:b", "chr1:c"], "draw, y": ["chr1:e", "chr1:f"], "draw_disease, x": ["chr1:c", "chr1:g"],
@@ -176,3 +176,10 @@ def test_the_study_takes_the_first_of_each_group_without_the_development_region(
     assert rp.study(totals, [1, 1], ["chr1:b"]) == ["chr1:f", "chr1:c", "chr1:h", "chr1:g"]   # the next of the group takes its place
     with pytest.raises(SystemExit):
         rp.study(totals, [1])
+    (tmp_path / "t.json").write_text(json.dumps(totals))
+    judged = [{"region": f"chr1:{r}", "passes": r != "b"} for r in "bcfgh"]
+    run = lambda x: ((tmp_path / "j.json").write_text(json.dumps(x)), rp.main(["study", str(tmp_path / "t.json"), "1", "1", "--judged", str(tmp_path / "j.json")]))  # noqa: E731
+    run(judged)
+    assert capsys.readouterr().out.split() == ["chr1:f", "chr1:c", "chr1:h", "chr1:g"]
+    with pytest.raises(SystemExit, match="chr1:c"):
+        run(judged[:1] + judged[2:])   # c would take b's place and was never judged
