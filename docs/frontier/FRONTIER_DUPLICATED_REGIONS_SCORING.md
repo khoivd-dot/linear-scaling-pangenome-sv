@@ -152,19 +152,19 @@ Read on 24 December 2026, after the [check of the scoring route](#matching-one-s
 - **`--exact` minus the standard export: +0.7, +0.2 and +2.0, mean +1.0.** This is the lower end of [what I expected](#what-i-expect).
 - Neither warning above is reached: the regions differ by 1.2 points against HPRC's route (limit 2), and the spread is far below 5.
 
-> **Correction, 25 December 2026. The gene numbers below are being made again.** The program looked for a gene's other copies with a filter that drops a copy scoring under about 80% of the gene itself. Eight of the ten genes were therefore treated as having no copy in the window, *ACSM2A* and *ACSM2B* among them. For such a gene, a change reported on both copies counted as "right copy" and one reported only on the wrong copy as "missed". The share on the right copy may therefore be too high for every panel. The F1 results above do not use this step and stay as they are. The main regions had not been scored.
+> **Correction, 25 December 2026.** The gene numbers below were made again. The program had looked for a gene's other copies with a filter that drops a copy scoring under about 80% of the gene itself, so for seven of the ten genes it overlooked the copy in the window. A change reported on both copies then counted as "right copy". Hardly anything changed: the largest difference is *CATSPER2* with 91.2% instead of 91.5% for path-walk's defaults, and the quality limits are the same. The F1 results don't use this step and came out the same. The main regions had not been scored.
 
 **In the ten genes, the gain over the standard export is nearly gone once every panel has its quality limit.** They hold 5,852 changes, counted once for each person:
 
 | | Standard | Path-walk `--exact` | HPRC's route |
 |---|---|---|---|
-| Found, no limit | 85.0% | 89.0% | 89.3% |
+| Found, no limit | 85.0% | 89.0% | 89.2% |
 | Findings that are wrong, no limit | 3.9% | 5.4% | 5.4% |
 | Limit that the rule sets | 0 | 10 | 10 |
 | Found, with the limit | 85.0% | 85.6% | 85.9% |
 | Findings that are wrong, with the limit | 3.9% | 3.8% | 3.1% |
 
-Path-walk finds more because its panel lacks fewer of these changes: 377 are missing from it and 700 from the standard export. It also reports more that is wrong. These counts say nearly nothing about placing a change on the right copy. Only *STRC* and *CKMT1A* have a similar copy inside their window, with 239 changes together. There path-walk and HPRC's route put 3 on the wrong copy, and the standard export none.
+Path-walk finds more because its panel lacks fewer of these changes: 376 of the missed ones are not in it, against 691 for the standard export. It also reports more that is wrong. **Few changes are put on the wrong copy.** Nine of the ten genes have a similar copy inside their window, with 5,456 changes together. Of these, path-walk puts 7 on the wrong copy, HPRC's route 5 and the standard export 2. *DRICH1* has no such copy.
 
 Each gene without a limit: the share of changes found on the right copy, and in brackets how many findings are wrong.
 
@@ -173,7 +173,7 @@ Each gene without a limit: the share of changes found on the right copy, and in 
 | *CKMT1B* | 157 | 83% (20 of 150) | 92% (3 of 147) | 94% (12 of 159) |
 | *STRC* | 158 | 80% (19 of 146) | 78% (14 of 140) | 79% (14 of 141) |
 | *CKMT1A* | 81 | 77% (2 of 64) | 78% (0 of 63) | 78% (0 of 63) |
-| *CATSPER2* | 749 | 88% (20 of 682) | 93% (40 of 733) | 91% (30 of 682) |
+| *CATSPER2* | 749 | 88% (20 of 682) | 92% (40 of 733) | 91% (30 of 682) |
 | *PPIP5K1* | 794 | 75% (29 of 625) | 87% (81 of 776) | 87% (84 of 775) |
 | *ACSM5* | 1,052 | 88% (44 of 965) | 93% (56 of 1,031) | 93% (56 of 1,032) |
 | *ACSM2A* | 1,215 | 90% (22 of 1,111) | 91% (38 of 1,149) | 92% (39 of 1,152) |

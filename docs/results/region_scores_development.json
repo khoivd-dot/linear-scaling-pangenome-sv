@@ -2,6 +2,7 @@
  "schema_version": "1",
  "status": "Development results: ten people of Test 2 in three regions. They set the design and are no evidence for or against a panel.",
  "f1": "mean over people, changes up to 1 kb, quality limit not used",
+ "genes_corrected": "25 December 2026: the gene numbers were made again, because the program had overlooked copies of a gene that differ by about 3% or more. The F1 results are the same. The first set of scores keeps its F1 only.",
  "spelling_in_small_groups": {
   "regions": {
    "chr15_43558938-43749512": {
@@ -218,56 +219,56 @@
    "0": {
     "standard": {
      "changes": 5852,
-     "right copy": 4973,
-     "wrong copy": 0,
-     "missed": 877,
-     "cannot tell": 2,
+     "right copy": 4972,
+     "wrong copy": 2,
+     "missed": 868,
+     "cannot tell": 10,
      "missed, in the panel": 177,
-     "missed, not in the panel": 700,
+     "missed, not in the panel": 691,
      "findings": 5175,
      "wrong findings": 202
     },
     "standard_keep": {
      "changes": 5852,
-     "right copy": 4951,
-     "wrong copy": 0,
-     "missed": 886,
-     "cannot tell": 15,
+     "right copy": 4950,
+     "wrong copy": 2,
+     "missed": 877,
+     "cannot tell": 23,
      "missed, in the panel": 212,
-     "missed, not in the panel": 674,
+     "missed, not in the panel": 665,
      "findings": 5166,
      "wrong findings": 216
     },
     "pathwalk": {
      "changes": 5852,
-     "right copy": 5041,
-     "wrong copy": 3,
-     "missed": 804,
-     "cannot tell": 4,
-     "missed, in the panel": 343,
-     "missed, not in the panel": 461,
+     "right copy": 5038,
+     "wrong copy": 8,
+     "missed": 801,
+     "cannot tell": 5,
+     "missed, in the panel": 342,
+     "missed, not in the panel": 459,
      "findings": 5386,
      "wrong findings": 348
     },
     "pathwalk_exact": {
      "changes": 5852,
-     "right copy": 5209,
-     "wrong copy": 3,
-     "missed": 636,
+     "right copy": 5206,
+     "wrong copy": 7,
+     "missed": 635,
      "cannot tell": 4,
      "missed, in the panel": 259,
-     "missed, not in the panel": 377,
+     "missed, not in the panel": 376,
      "findings": 5507,
      "wrong findings": 295
     },
     "mc": {
      "changes": 5852,
-     "right copy": 5223,
-     "wrong copy": 3,
-     "missed": 622,
+     "right copy": 5222,
+     "wrong copy": 5,
+     "missed": 621,
      "cannot tell": 4,
      "missed, in the panel": 260,
-     "missed, not in the panel": 362,
+     "missed, not in the panel": 361,
      "findings": 5492,
      "wrong findings": 294
     }
@@ -277,10 +278,10 @@
      "changes": 5852,
      "right copy": 4843,
      "wrong copy": 0,
-     "missed": 821,
-     "cannot tell": 188,
+     "missed": 813,
+     "cannot tell": 196,
      "missed, in the panel": 136,
-     "missed, not in the panel": 685,
+     "missed, not in the panel": 677,
      "findings": 4974,
      "wrong findings": 131
     },
@@ -288,17 +289,17 @@
      "changes": 5852,
      "right copy": 4782,
      "wrong copy": 0,
-     "missed": 819,
-     "cannot tell": 251,
+     "missed": 811,
+     "cannot tell": 259,
      "missed, in the panel": 163,
-     "missed, not in the panel": 656,
+     "missed, not in the panel": 648,
      "findings": 4922,
      "wrong findings": 141
     },
     "pathwalk": {
      "changes": 5852,
-     "right copy": 4862,
-     "wrong copy": 3,
+     "right copy": 4860,
+     "wrong copy": 5,
      "missed": 643,
      "cannot tell": 344,
      "missed, in the panel": 241,
@@ -308,8 +309,8 @@
     },
     "pathwalk_exact": {
      "changes": 5852,
-     "right copy": 5009,
-     "wrong copy": 3,
+     "right copy": 5007,
+     "wrong copy": 5,
      "missed": 527,
      "cannot tell": 313,
      "missed, in the panel": 174,
@@ -319,8 +320,8 @@
     },
     "mc": {
      "changes": 5852,
-     "right copy": 5026,
-     "wrong copy": 2,
+     "right copy": 5025,
+     "wrong copy": 3,
      "missed": 507,
      "cannot tell": 317,
      "missed, in the panel": 170,
@@ -334,10 +335,10 @@
      "changes": 5852,
      "right copy": 4738,
      "wrong copy": 0,
-     "missed": 795,
-     "cannot tell": 319,
+     "missed": 787,
+     "cannot tell": 327,
      "missed, in the panel": 114,
-     "missed, not in the panel": 681,
+     "missed, not in the panel": 673,
      "findings": 4850,
      "wrong findings": 112
     },
@@ -345,17 +346,17 @@
      "changes": 5852,
      "right copy": 4675,
      "wrong copy": 0,
-     "missed": 796,
-     "cannot tell": 381,
+     "missed": 788,
+     "cannot tell": 389,
      "missed, in the panel": 144,
-     "missed, not in the panel": 652,
+     "missed, not in the panel": 644,
      "findings": 4793,
      "wrong findings": 118
     },
     "pathwalk": {
      "changes": 5852,
-     "right copy": 4749,
-     "wrong copy": 3,
+     "right copy": 4747,
+     "wrong copy": 5,
      "missed": 595,
      "cannot tell": 505,
      "missed, in the panel": 214,
@@ -365,8 +366,8 @@
     },
     "pathwalk_exact": {
      "changes": 5852,
-     "right copy": 4904,
-     "wrong copy": 3,
+     "right copy": 4902,
+     "wrong copy": 5,
      "missed": 494,
      "cannot tell": 451,
      "missed, in the panel": 147,
@@ -391,10 +392,10 @@
      "changes": 5852,
      "right copy": 4685,
      "wrong copy": 0,
-     "missed": 774,
-     "cannot tell": 393,
+     "missed": 766,
+     "cannot tell": 401,
      "missed, in the panel": 98,
-     "missed, not in the panel": 676,
+     "missed, not in the panel": 668,
      "findings": 4782,
      "wrong findings": 97
     },
@@ -402,17 +403,17 @@
      "changes": 5852,
      "right copy": 4623,
      "wrong copy": 0,
-     "missed": 776,
-     "cannot tell": 453,
+     "missed": 768,
+     "cannot tell": 461,
      "missed, in the panel": 128,
-     "missed, not in the panel": 648,
+     "missed, not in the panel": 640,
      "findings": 4730,
      "wrong findings": 107
     },
     "pathwalk": {
      "changes": 5852,
-     "right copy": 4675,
-     "wrong copy": 2,
+     "right copy": 4674,
+     "wrong copy": 3,
      "missed": 519,
      "cannot tell": 656,
      "missed, in the panel": 146,
@@ -422,8 +423,8 @@
     },
     "pathwalk_exact": {
      "changes": 5852,
-     "right copy": 4804,
-     "wrong copy": 2,
+     "right copy": 4803,
+     "wrong copy": 3,
      "missed": 468,
      "cannot tell": 578,
      "missed, in the panel": 127,
@@ -448,10 +449,10 @@
      "changes": 5852,
      "right copy": 4603,
      "wrong copy": 0,
-     "missed": 766,
-     "cannot tell": 483,
+     "missed": 761,
+     "cannot tell": 488,
      "missed, in the panel": 91,
-     "missed, not in the panel": 675,
+     "missed, not in the panel": 670,
      "findings": 4692,
      "wrong findings": 89
     },
@@ -459,19 +460,19 @@
      "changes": 5852,
      "right copy": 4533,
      "wrong copy": 0,
-     "missed": 761,
-     "cannot tell": 558,
+     "missed": 756,
+     "cannot tell": 563,
      "missed, in the panel": 116,
-     "missed, not in the panel": 645,
+     "missed, not in the panel": 640,
      "findings": 4627,
      "wrong findings": 94
     },
     "pathwalk": {
      "changes": 5852,
      "right copy": 4537,
-     "wrong copy": 2,
+     "wrong copy": 3,
      "missed": 489,
-     "cannot tell": 824,
+     "cannot tell": 823,
      "missed, in the panel": 124,
      "missed, not in the panel": 365,
      "findings": 4647,
@@ -505,10 +506,10 @@
      "changes": 5852,
      "right copy": 4267,
      "wrong copy": 0,
-     "missed": 698,
-     "cannot tell": 887,
+     "missed": 695,
+     "cannot tell": 890,
      "missed, in the panel": 37,
-     "missed, not in the panel": 661,
+     "missed, not in the panel": 658,
      "findings": 4305,
      "wrong findings": 38
     },
@@ -516,10 +517,10 @@
      "changes": 5852,
      "right copy": 4189,
      "wrong copy": 0,
-     "missed": 698,
-     "cannot tell": 965,
+     "missed": 695,
+     "cannot tell": 968,
      "missed, in the panel": 69,
-     "missed, not in the panel": 629,
+     "missed, not in the panel": 626,
      "findings": 4226,
      "wrong findings": 37
     },
@@ -562,10 +563,10 @@
      "changes": 5852,
      "right copy": 3432,
      "wrong copy": 0,
-     "missed": 664,
-     "cannot tell": 1756,
+     "missed": 663,
+     "cannot tell": 1757,
      "missed, in the panel": 13,
-     "missed, not in the panel": 651,
+     "missed, not in the panel": 650,
      "findings": 3435,
      "wrong findings": 3
     },
@@ -573,10 +574,10 @@
      "changes": 5852,
      "right copy": 3285,
      "wrong copy": 0,
-     "missed": 692,
-     "cannot tell": 1875,
+     "missed": 691,
+     "cannot tell": 1876,
      "missed, in the panel": 72,
-     "missed, not in the panel": 620,
+     "missed, not in the panel": 619,
      "findings": 3288,
      "wrong findings": 3
     },
@@ -619,10 +620,10 @@
      "changes": 5852,
      "right copy": 3432,
      "wrong copy": 0,
-     "missed": 664,
-     "cannot tell": 1756,
+     "missed": 663,
+     "cannot tell": 1757,
      "missed, in the panel": 13,
-     "missed, not in the panel": 651,
+     "missed, not in the panel": 650,
      "findings": 3435,
      "wrong findings": 3
     },
@@ -630,10 +631,10 @@
      "changes": 5852,
      "right copy": 3285,
      "wrong copy": 0,
-     "missed": 692,
-     "cannot tell": 1875,
+     "missed": 691,
+     "cannot tell": 1876,
      "missed, in the panel": 72,
-     "missed, not in the panel": 620,
+     "missed, not in the panel": 619,
      "findings": 3288,
      "wrong findings": 3
     },
@@ -676,10 +677,10 @@
      "changes": 5852,
      "right copy": 3432,
      "wrong copy": 0,
-     "missed": 664,
-     "cannot tell": 1756,
+     "missed": 663,
+     "cannot tell": 1757,
      "missed, in the panel": 13,
-     "missed, not in the panel": 651,
+     "missed, not in the panel": 650,
      "findings": 3435,
      "wrong findings": 3
     },
@@ -687,10 +688,10 @@
      "changes": 5852,
      "right copy": 3285,
      "wrong copy": 0,
-     "missed": 692,
-     "cannot tell": 1875,
+     "missed": 691,
+     "cannot tell": 1876,
      "missed, in the panel": 72,
-     "missed, not in the panel": 620,
+     "missed, not in the panel": 619,
      "findings": 3288,
      "wrong findings": 3
     },
@@ -731,12 +732,12 @@
   },
   "genes_without_a_limit": {
    "CKMT1B": {
-    "share_with_a_copy_in_the_window": 0.0,
+    "share_with_a_copy_in_the_window": 0.968,
     "changes": 157,
     "arms": {
      "standard": {
       "right copy": 130,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 27,
       "cannot tell": 0,
       "findings": 150,
@@ -744,7 +745,7 @@
      },
      "standard_keep": {
       "right copy": 130,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 27,
       "cannot tell": 0,
       "findings": 150,
@@ -752,7 +753,7 @@
      },
      "pathwalk": {
       "right copy": 91,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 66,
       "cannot tell": 0,
       "findings": 93,
@@ -760,7 +761,7 @@
      },
      "pathwalk_exact": {
       "right copy": 144,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 13,
       "cannot tell": 0,
       "findings": 147,
@@ -768,7 +769,7 @@
      },
      "mc": {
       "right copy": 147,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 10,
       "cannot tell": 0,
       "findings": 159,
@@ -869,44 +870,44 @@
     }
    },
    "CATSPER2": {
-    "share_with_a_copy_in_the_window": 0.0,
+    "share_with_a_copy_in_the_window": 0.772,
     "changes": 749,
     "arms": {
      "standard": {
-      "right copy": 662,
-      "wrong copy": null,
+      "right copy": 661,
+      "wrong copy": 1,
       "missed": 87,
       "cannot tell": 0,
       "findings": 682,
       "wrong findings": 20
      },
      "standard_keep": {
-      "right copy": 662,
-      "wrong copy": null,
+      "right copy": 661,
+      "wrong copy": 1,
       "missed": 87,
       "cannot tell": 0,
       "findings": 682,
       "wrong findings": 20
      },
      "pathwalk": {
-      "right copy": 685,
-      "wrong copy": null,
-      "missed": 64,
+      "right copy": 683,
+      "wrong copy": 3,
+      "missed": 63,
       "cannot tell": 0,
       "findings": 726,
       "wrong findings": 41
      },
      "pathwalk_exact": {
-      "right copy": 693,
-      "wrong copy": null,
+      "right copy": 691,
+      "wrong copy": 2,
       "missed": 56,
       "cannot tell": 0,
       "findings": 733,
       "wrong findings": 40
      },
      "mc": {
-      "right copy": 681,
-      "wrong copy": null,
+      "right copy": 680,
+      "wrong copy": 1,
       "missed": 68,
       "cannot tell": 0,
       "findings": 682,
@@ -915,36 +916,36 @@
     }
    },
    "PPIP5K1": {
-    "share_with_a_copy_in_the_window": 0.0,
+    "share_with_a_copy_in_the_window": 0.191,
     "changes": 794,
     "arms": {
      "standard": {
       "right copy": 596,
-      "wrong copy": null,
-      "missed": 198,
-      "cannot tell": 0,
+      "wrong copy": 0,
+      "missed": 190,
+      "cannot tell": 8,
       "findings": 625,
       "wrong findings": 29
      },
      "standard_keep": {
       "right copy": 596,
-      "wrong copy": null,
-      "missed": 198,
-      "cannot tell": 0,
+      "wrong copy": 0,
+      "missed": 190,
+      "cannot tell": 8,
       "findings": 625,
       "wrong findings": 29
      },
      "pathwalk": {
-      "right copy": 651,
-      "wrong copy": null,
-      "missed": 143,
-      "cannot tell": 0,
+      "right copy": 650,
+      "wrong copy": 1,
+      "missed": 142,
+      "cannot tell": 1,
       "findings": 764,
       "wrong findings": 116
      },
      "pathwalk_exact": {
-      "right copy": 693,
-      "wrong copy": null,
+      "right copy": 692,
+      "wrong copy": 1,
       "missed": 99,
       "cannot tell": 2,
       "findings": 776,
@@ -952,7 +953,7 @@
      },
      "mc": {
       "right copy": 689,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 103,
       "cannot tell": 2,
       "findings": 775,
@@ -961,45 +962,45 @@
     }
    },
    "ACSM5": {
-    "share_with_a_copy_in_the_window": 0.0,
+    "share_with_a_copy_in_the_window": 0.654,
     "changes": 1052,
     "arms": {
      "standard": {
       "right copy": 921,
-      "wrong copy": null,
-      "missed": 131,
+      "wrong copy": 1,
+      "missed": 130,
       "cannot tell": 0,
       "findings": 965,
       "wrong findings": 44
      },
      "standard_keep": {
       "right copy": 921,
-      "wrong copy": null,
-      "missed": 131,
+      "wrong copy": 1,
+      "missed": 130,
       "cannot tell": 0,
       "findings": 965,
       "wrong findings": 44
      },
      "pathwalk": {
       "right copy": 944,
-      "wrong copy": null,
-      "missed": 108,
+      "wrong copy": 1,
+      "missed": 107,
       "cannot tell": 0,
       "findings": 998,
       "wrong findings": 54
      },
      "pathwalk_exact": {
       "right copy": 975,
-      "wrong copy": null,
-      "missed": 77,
+      "wrong copy": 1,
+      "missed": 76,
       "cannot tell": 0,
       "findings": 1031,
       "wrong findings": 56
      },
      "mc": {
       "right copy": 976,
-      "wrong copy": null,
-      "missed": 76,
+      "wrong copy": 1,
+      "missed": 75,
       "cannot tell": 0,
       "findings": 1032,
       "wrong findings": 56
@@ -1007,12 +1008,12 @@
     }
    },
    "ACSM2A": {
-    "share_with_a_copy_in_the_window": 0.0,
+    "share_with_a_copy_in_the_window": 0.992,
     "changes": 1215,
     "arms": {
      "standard": {
       "right copy": 1089,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 126,
       "cannot tell": 0,
       "findings": 1111,
@@ -1020,7 +1021,7 @@
      },
      "standard_keep": {
       "right copy": 1075,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 131,
       "cannot tell": 9,
       "findings": 1100,
@@ -1028,7 +1029,7 @@
      },
      "pathwalk": {
       "right copy": 1107,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 108,
       "cannot tell": 0,
       "findings": 1148,
@@ -1036,7 +1037,7 @@
      },
      "pathwalk_exact": {
       "right copy": 1111,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 104,
       "cannot tell": 0,
       "findings": 1149,
@@ -1044,7 +1045,7 @@
      },
      "mc": {
       "right copy": 1113,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 102,
       "cannot tell": 0,
       "findings": 1152,
@@ -1053,12 +1054,12 @@
     }
    },
    "ACSM2B": {
-    "share_with_a_copy_in_the_window": 0.0,
+    "share_with_a_copy_in_the_window": 0.895,
     "changes": 1082,
     "arms": {
      "standard": {
       "right copy": 940,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 140,
       "cannot tell": 2,
       "findings": 964,
@@ -1066,7 +1067,7 @@
      },
      "standard_keep": {
       "right copy": 925,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 151,
       "cannot tell": 6,
       "findings": 954,
@@ -1074,7 +1075,7 @@
      },
      "pathwalk": {
       "right copy": 931,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 147,
       "cannot tell": 4,
       "findings": 976,
@@ -1082,7 +1083,7 @@
      },
      "pathwalk_exact": {
       "right copy": 944,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 136,
       "cannot tell": 2,
       "findings": 985,
@@ -1090,7 +1091,7 @@
      },
      "mc": {
       "right copy": 945,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 135,
       "cannot tell": 2,
       "findings": 984,
@@ -1099,12 +1100,12 @@
     }
    },
    "IGLL1": {
-    "share_with_a_copy_in_the_window": 0.0,
+    "share_with_a_copy_in_the_window": 0.434,
     "changes": 168,
     "arms": {
      "standard": {
       "right copy": 105,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 63,
       "cannot tell": 0,
       "findings": 117,
@@ -1112,7 +1113,7 @@
      },
      "standard_keep": {
       "right copy": 138,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 30,
       "cannot tell": 0,
       "findings": 156,
@@ -1120,7 +1121,7 @@
      },
      "pathwalk": {
       "right copy": 144,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 24,
       "cannot tell": 0,
       "findings": 156,
@@ -1128,7 +1129,7 @@
      },
      "pathwalk_exact": {
       "right copy": 144,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 24,
       "cannot tell": 0,
       "findings": 156,
@@ -1136,7 +1137,7 @@
      },
      "mc": {
       "right copy": 146,
-      "wrong copy": null,
+      "wrong copy": 0,
       "missed": 22,
       "cannot tell": 0,
       "findings": 157,
@@ -1396,990 +1397,6 @@
   "version_of_path_walk": {
    "arm": "pathwalk_exact",
    "defaults_minus_exact": -1.613
-  },
-  "quality_limit": {
-   "standard": 0.0,
-   "standard_keep": 0.0,
-   "pathwalk": 10.0,
-   "pathwalk_exact": 10.0,
-   "mc": 10.0
-  },
-  "ten_genes_together_by_quality_limit": {
-   "0": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 4973,
-     "wrong copy": 0,
-     "missed": 877,
-     "cannot tell": 2,
-     "missed, in the panel": 177,
-     "missed, not in the panel": 700,
-     "findings": 5175,
-     "wrong findings": 202
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 4943,
-     "wrong copy": 0,
-     "missed": 894,
-     "cannot tell": 15,
-     "missed, in the panel": 220,
-     "missed, not in the panel": 674,
-     "findings": 5162,
-     "wrong findings": 219
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 5024,
-     "wrong copy": 3,
-     "missed": 821,
-     "cannot tell": 4,
-     "missed, in the panel": 365,
-     "missed, not in the panel": 456,
-     "findings": 5377,
-     "wrong findings": 350
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 5200,
-     "wrong copy": 3,
-     "missed": 645,
-     "cannot tell": 4,
-     "missed, in the panel": 268,
-     "missed, not in the panel": 377,
-     "findings": 5502,
-     "wrong findings": 298
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 5223,
-     "wrong copy": 3,
-     "missed": 622,
-     "cannot tell": 4,
-     "missed, in the panel": 260,
-     "missed, not in the panel": 362,
-     "findings": 5492,
-     "wrong findings": 294
-    }
-   },
-   "10": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 4843,
-     "wrong copy": 0,
-     "missed": 821,
-     "cannot tell": 188,
-     "missed, in the panel": 136,
-     "missed, not in the panel": 685,
-     "findings": 4974,
-     "wrong findings": 131
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 4775,
-     "wrong copy": 0,
-     "missed": 826,
-     "cannot tell": 251,
-     "missed, in the panel": 170,
-     "missed, not in the panel": 656,
-     "findings": 4920,
-     "wrong findings": 145
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 4855,
-     "wrong copy": 3,
-     "missed": 652,
-     "cannot tell": 342,
-     "missed, in the panel": 253,
-     "missed, not in the panel": 399,
-     "findings": 5049,
-     "wrong findings": 191
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 5002,
-     "wrong copy": 3,
-     "missed": 536,
-     "cannot tell": 311,
-     "missed, in the panel": 183,
-     "missed, not in the panel": 353,
-     "findings": 5207,
-     "wrong findings": 201
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 5026,
-     "wrong copy": 2,
-     "missed": 507,
-     "cannot tell": 317,
-     "missed, in the panel": 170,
-     "missed, not in the panel": 337,
-     "findings": 5165,
-     "wrong findings": 162
-    }
-   },
-   "20": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 4738,
-     "wrong copy": 0,
-     "missed": 795,
-     "cannot tell": 319,
-     "missed, in the panel": 114,
-     "missed, not in the panel": 681,
-     "findings": 4850,
-     "wrong findings": 112
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 4675,
-     "wrong copy": 0,
-     "missed": 796,
-     "cannot tell": 381,
-     "missed, in the panel": 144,
-     "missed, not in the panel": 652,
-     "findings": 4793,
-     "wrong findings": 118
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 4749,
-     "wrong copy": 3,
-     "missed": 595,
-     "cannot tell": 505,
-     "missed, in the panel": 214,
-     "missed, not in the panel": 381,
-     "findings": 4901,
-     "wrong findings": 150
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 4897,
-     "wrong copy": 3,
-     "missed": 503,
-     "cannot tell": 449,
-     "missed, in the panel": 156,
-     "missed, not in the panel": 347,
-     "findings": 5073,
-     "wrong findings": 172
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 4936,
-     "wrong copy": 2,
-     "missed": 489,
-     "cannot tell": 425,
-     "missed, in the panel": 155,
-     "missed, not in the panel": 334,
-     "findings": 5052,
-     "wrong findings": 140
-    }
-   },
-   "30": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 4685,
-     "wrong copy": 0,
-     "missed": 774,
-     "cannot tell": 393,
-     "missed, in the panel": 98,
-     "missed, not in the panel": 676,
-     "findings": 4782,
-     "wrong findings": 97
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 4623,
-     "wrong copy": 0,
-     "missed": 776,
-     "cannot tell": 453,
-     "missed, in the panel": 128,
-     "missed, not in the panel": 648,
-     "findings": 4730,
-     "wrong findings": 107
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 4675,
-     "wrong copy": 2,
-     "missed": 519,
-     "cannot tell": 656,
-     "missed, in the panel": 146,
-     "missed, not in the panel": 373,
-     "findings": 4816,
-     "wrong findings": 139
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 4804,
-     "wrong copy": 2,
-     "missed": 468,
-     "cannot tell": 578,
-     "missed, in the panel": 127,
-     "missed, not in the panel": 341,
-     "findings": 4956,
-     "wrong findings": 148
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 4849,
-     "wrong copy": 2,
-     "missed": 446,
-     "cannot tell": 555,
-     "missed, in the panel": 119,
-     "missed, not in the panel": 327,
-     "findings": 4980,
-     "wrong findings": 127
-    }
-   },
-   "50": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 4603,
-     "wrong copy": 0,
-     "missed": 766,
-     "cannot tell": 483,
-     "missed, in the panel": 91,
-     "missed, not in the panel": 675,
-     "findings": 4692,
-     "wrong findings": 89
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 4533,
-     "wrong copy": 0,
-     "missed": 761,
-     "cannot tell": 558,
-     "missed, in the panel": 116,
-     "missed, not in the panel": 645,
-     "findings": 4627,
-     "wrong findings": 94
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 4537,
-     "wrong copy": 2,
-     "missed": 489,
-     "cannot tell": 824,
-     "missed, in the panel": 124,
-     "missed, not in the panel": 365,
-     "findings": 4647,
-     "wrong findings": 108
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 4664,
-     "wrong copy": 2,
-     "missed": 442,
-     "cannot tell": 744,
-     "missed, in the panel": 104,
-     "missed, not in the panel": 338,
-     "findings": 4789,
-     "wrong findings": 121
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 4756,
-     "wrong copy": 2,
-     "missed": 427,
-     "cannot tell": 667,
-     "missed, in the panel": 104,
-     "missed, not in the panel": 323,
-     "findings": 4866,
-     "wrong findings": 107
-    }
-   },
-   "100": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 4267,
-     "wrong copy": 0,
-     "missed": 698,
-     "cannot tell": 887,
-     "missed, in the panel": 37,
-     "missed, not in the panel": 661,
-     "findings": 4305,
-     "wrong findings": 38
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 4189,
-     "wrong copy": 0,
-     "missed": 698,
-     "cannot tell": 965,
-     "missed, in the panel": 69,
-     "missed, not in the panel": 629,
-     "findings": 4226,
-     "wrong findings": 37
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 4130,
-     "wrong copy": 0,
-     "missed": 411,
-     "cannot tell": 1311,
-     "missed, in the panel": 64,
-     "missed, not in the panel": 347,
-     "findings": 4168,
-     "wrong findings": 38
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 4186,
-     "wrong copy": 0,
-     "missed": 377,
-     "cannot tell": 1289,
-     "missed, in the panel": 49,
-     "missed, not in the panel": 328,
-     "findings": 4227,
-     "wrong findings": 41
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 4324,
-     "wrong copy": 0,
-     "missed": 360,
-     "cannot tell": 1168,
-     "missed, in the panel": 49,
-     "missed, not in the panel": 311,
-     "findings": 4368,
-     "wrong findings": 43
-    }
-   },
-   "200": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 3417,
-     "wrong copy": 0,
-     "missed": 679,
-     "cannot tell": 1756,
-     "missed, in the panel": 28,
-     "missed, not in the panel": 651,
-     "findings": 3397,
-     "wrong findings": 1
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 3270,
-     "wrong copy": 0,
-     "missed": 707,
-     "cannot tell": 1875,
-     "missed, in the panel": 87,
-     "missed, not in the panel": 620,
-     "findings": 3250,
-     "wrong findings": 1
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 3114,
-     "wrong copy": 0,
-     "missed": 345,
-     "cannot tell": 2393,
-     "missed, in the panel": 16,
-     "missed, not in the panel": 329,
-     "findings": 3117,
-     "wrong findings": 3
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 3196,
-     "wrong copy": 0,
-     "missed": 334,
-     "cannot tell": 2322,
-     "missed, in the panel": 14,
-     "missed, not in the panel": 320,
-     "findings": 3200,
-     "wrong findings": 4
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 3388,
-     "wrong copy": 0,
-     "missed": 322,
-     "cannot tell": 2142,
-     "missed, in the panel": 17,
-     "missed, not in the panel": 305,
-     "findings": 3391,
-     "wrong findings": 3
-    }
-   },
-   "500": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 3417,
-     "wrong copy": 0,
-     "missed": 679,
-     "cannot tell": 1756,
-     "missed, in the panel": 28,
-     "missed, not in the panel": 651,
-     "findings": 3397,
-     "wrong findings": 1
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 3270,
-     "wrong copy": 0,
-     "missed": 707,
-     "cannot tell": 1875,
-     "missed, in the panel": 87,
-     "missed, not in the panel": 620,
-     "findings": 3250,
-     "wrong findings": 1
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 3114,
-     "wrong copy": 0,
-     "missed": 345,
-     "cannot tell": 2393,
-     "missed, in the panel": 16,
-     "missed, not in the panel": 329,
-     "findings": 3117,
-     "wrong findings": 3
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 3196,
-     "wrong copy": 0,
-     "missed": 334,
-     "cannot tell": 2322,
-     "missed, in the panel": 14,
-     "missed, not in the panel": 320,
-     "findings": 3200,
-     "wrong findings": 4
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 3388,
-     "wrong copy": 0,
-     "missed": 322,
-     "cannot tell": 2142,
-     "missed, in the panel": 17,
-     "missed, not in the panel": 305,
-     "findings": 3391,
-     "wrong findings": 3
-    }
-   },
-   "1000": {
-    "standard": {
-     "changes": 5852,
-     "right copy": 3417,
-     "wrong copy": 0,
-     "missed": 679,
-     "cannot tell": 1756,
-     "missed, in the panel": 28,
-     "missed, not in the panel": 651,
-     "findings": 3397,
-     "wrong findings": 1
-    },
-    "standard_keep": {
-     "changes": 5852,
-     "right copy": 3270,
-     "wrong copy": 0,
-     "missed": 707,
-     "cannot tell": 1875,
-     "missed, in the panel": 87,
-     "missed, not in the panel": 620,
-     "findings": 3250,
-     "wrong findings": 1
-    },
-    "pathwalk": {
-     "changes": 5852,
-     "right copy": 3114,
-     "wrong copy": 0,
-     "missed": 345,
-     "cannot tell": 2393,
-     "missed, in the panel": 16,
-     "missed, not in the panel": 329,
-     "findings": 3117,
-     "wrong findings": 3
-    },
-    "pathwalk_exact": {
-     "changes": 5852,
-     "right copy": 3196,
-     "wrong copy": 0,
-     "missed": 334,
-     "cannot tell": 2322,
-     "missed, in the panel": 14,
-     "missed, not in the panel": 320,
-     "findings": 3200,
-     "wrong findings": 4
-    },
-    "mc": {
-     "changes": 5852,
-     "right copy": 3388,
-     "wrong copy": 0,
-     "missed": 322,
-     "cannot tell": 2142,
-     "missed, in the panel": 17,
-     "missed, not in the panel": 305,
-     "findings": 3391,
-     "wrong findings": 3
-    }
-   }
-  },
-  "genes_without_a_limit": {
-   "CKMT1B": {
-    "share_with_a_copy_in_the_window": 0.0,
-    "changes": 157,
-    "arms": {
-     "standard": {
-      "right copy": 130,
-      "wrong copy": null,
-      "missed": 27,
-      "cannot tell": 0,
-      "findings": 150,
-      "wrong findings": 20
-     },
-     "standard_keep": {
-      "right copy": 130,
-      "wrong copy": null,
-      "missed": 27,
-      "cannot tell": 0,
-      "findings": 150,
-      "wrong findings": 20
-     },
-     "pathwalk": {
-      "right copy": 91,
-      "wrong copy": null,
-      "missed": 66,
-      "cannot tell": 0,
-      "findings": 93,
-      "wrong findings": 2
-     },
-     "pathwalk_exact": {
-      "right copy": 144,
-      "wrong copy": null,
-      "missed": 13,
-      "cannot tell": 0,
-      "findings": 147,
-      "wrong findings": 3
-     },
-     "mc": {
-      "right copy": 147,
-      "wrong copy": null,
-      "missed": 10,
-      "cannot tell": 0,
-      "findings": 159,
-      "wrong findings": 12
-     }
-    }
-   },
-   "STRC": {
-    "share_with_a_copy_in_the_window": 0.98,
-    "changes": 158,
-    "arms": {
-     "standard": {
-      "right copy": 127,
-      "wrong copy": 0,
-      "missed": 31,
-      "cannot tell": 0,
-      "findings": 146,
-      "wrong findings": 19
-     },
-     "standard_keep": {
-      "right copy": 127,
-      "wrong copy": 0,
-      "missed": 31,
-      "cannot tell": 0,
-      "findings": 146,
-      "wrong findings": 19
-     },
-     "pathwalk": {
-      "right copy": 123,
-      "wrong copy": 3,
-      "missed": 32,
-      "cannot tell": 0,
-      "findings": 150,
-      "wrong findings": 26
-     },
-     "pathwalk_exact": {
-      "right copy": 124,
-      "wrong copy": 3,
-      "missed": 31,
-      "cannot tell": 0,
-      "findings": 140,
-      "wrong findings": 14
-     },
-     "mc": {
-      "right copy": 125,
-      "wrong copy": 3,
-      "missed": 30,
-      "cannot tell": 0,
-      "findings": 141,
-      "wrong findings": 14
-     }
-    }
-   },
-   "CKMT1A": {
-    "share_with_a_copy_in_the_window": 1.0,
-    "changes": 81,
-    "arms": {
-     "standard": {
-      "right copy": 62,
-      "wrong copy": 0,
-      "missed": 19,
-      "cannot tell": 0,
-      "findings": 64,
-      "wrong findings": 2
-     },
-     "standard_keep": {
-      "right copy": 62,
-      "wrong copy": 0,
-      "missed": 19,
-      "cannot tell": 0,
-      "findings": 64,
-      "wrong findings": 2
-     },
-     "pathwalk": {
-      "right copy": 46,
-      "wrong copy": 0,
-      "missed": 35,
-      "cannot tell": 0,
-      "findings": 47,
-      "wrong findings": 1
-     },
-     "pathwalk_exact": {
-      "right copy": 63,
-      "wrong copy": 0,
-      "missed": 18,
-      "cannot tell": 0,
-      "findings": 63,
-      "wrong findings": 0
-     },
-     "mc": {
-      "right copy": 63,
-      "wrong copy": 0,
-      "missed": 18,
-      "cannot tell": 0,
-      "findings": 63,
-      "wrong findings": 0
-     }
-    }
-   },
-   "CATSPER2": {
-    "share_with_a_copy_in_the_window": 0.0,
-    "changes": 749,
-    "arms": {
-     "standard": {
-      "right copy": 662,
-      "wrong copy": null,
-      "missed": 87,
-      "cannot tell": 0,
-      "findings": 682,
-      "wrong findings": 20
-     },
-     "standard_keep": {
-      "right copy": 662,
-      "wrong copy": null,
-      "missed": 87,
-      "cannot tell": 0,
-      "findings": 682,
-      "wrong findings": 20
-     },
-     "pathwalk": {
-      "right copy": 685,
-      "wrong copy": null,
-      "missed": 64,
-      "cannot tell": 0,
-      "findings": 727,
-      "wrong findings": 42
-     },
-     "pathwalk_exact": {
-      "right copy": 693,
-      "wrong copy": null,
-      "missed": 56,
-      "cannot tell": 0,
-      "findings": 733,
-      "wrong findings": 40
-     },
-     "mc": {
-      "right copy": 681,
-      "wrong copy": null,
-      "missed": 68,
-      "cannot tell": 0,
-      "findings": 682,
-      "wrong findings": 30
-     }
-    }
-   },
-   "PPIP5K1": {
-    "share_with_a_copy_in_the_window": 0.0,
-    "changes": 794,
-    "arms": {
-     "standard": {
-      "right copy": 596,
-      "wrong copy": null,
-      "missed": 198,
-      "cannot tell": 0,
-      "findings": 625,
-      "wrong findings": 29
-     },
-     "standard_keep": {
-      "right copy": 596,
-      "wrong copy": null,
-      "missed": 198,
-      "cannot tell": 0,
-      "findings": 625,
-      "wrong findings": 29
-     },
-     "pathwalk": {
-      "right copy": 644,
-      "wrong copy": null,
-      "missed": 150,
-      "cannot tell": 0,
-      "findings": 760,
-      "wrong findings": 114
-     },
-     "pathwalk_exact": {
-      "right copy": 693,
-      "wrong copy": null,
-      "missed": 99,
-      "cannot tell": 2,
-      "findings": 776,
-      "wrong findings": 81
-     },
-     "mc": {
-      "right copy": 689,
-      "wrong copy": null,
-      "missed": 103,
-      "cannot tell": 2,
-      "findings": 775,
-      "wrong findings": 84
-     }
-    }
-   },
-   "ACSM5": {
-    "share_with_a_copy_in_the_window": 0.0,
-    "changes": 1052,
-    "arms": {
-     "standard": {
-      "right copy": 921,
-      "wrong copy": null,
-      "missed": 131,
-      "cannot tell": 0,
-      "findings": 965,
-      "wrong findings": 44
-     },
-     "standard_keep": {
-      "right copy": 921,
-      "wrong copy": null,
-      "missed": 131,
-      "cannot tell": 0,
-      "findings": 965,
-      "wrong findings": 44
-     },
-     "pathwalk": {
-      "right copy": 944,
-      "wrong copy": null,
-      "missed": 108,
-      "cannot tell": 0,
-      "findings": 998,
-      "wrong findings": 54
-     },
-     "pathwalk_exact": {
-      "right copy": 975,
-      "wrong copy": null,
-      "missed": 77,
-      "cannot tell": 0,
-      "findings": 1031,
-      "wrong findings": 56
-     },
-     "mc": {
-      "right copy": 976,
-      "wrong copy": null,
-      "missed": 76,
-      "cannot tell": 0,
-      "findings": 1032,
-      "wrong findings": 56
-     }
-    }
-   },
-   "ACSM2A": {
-    "share_with_a_copy_in_the_window": 0.0,
-    "changes": 1215,
-    "arms": {
-     "standard": {
-      "right copy": 1089,
-      "wrong copy": null,
-      "missed": 126,
-      "cannot tell": 0,
-      "findings": 1111,
-      "wrong findings": 22
-     },
-     "standard_keep": {
-      "right copy": 1075,
-      "wrong copy": null,
-      "missed": 131,
-      "cannot tell": 9,
-      "findings": 1100,
-      "wrong findings": 25
-     },
-     "pathwalk": {
-      "right copy": 1107,
-      "wrong copy": null,
-      "missed": 108,
-      "cannot tell": 0,
-      "findings": 1148,
-      "wrong findings": 41
-     },
-     "pathwalk_exact": {
-      "right copy": 1111,
-      "wrong copy": null,
-      "missed": 104,
-      "cannot tell": 0,
-      "findings": 1149,
-      "wrong findings": 38
-     },
-     "mc": {
-      "right copy": 1113,
-      "wrong copy": null,
-      "missed": 102,
-      "cannot tell": 0,
-      "findings": 1152,
-      "wrong findings": 39
-     }
-    }
-   },
-   "ACSM2B": {
-    "share_with_a_copy_in_the_window": 0.0,
-    "changes": 1082,
-    "arms": {
-     "standard": {
-      "right copy": 940,
-      "wrong copy": null,
-      "missed": 140,
-      "cannot tell": 2,
-      "findings": 964,
-      "wrong findings": 24
-     },
-     "standard_keep": {
-      "right copy": 925,
-      "wrong copy": null,
-      "missed": 151,
-      "cannot tell": 6,
-      "findings": 954,
-      "wrong findings": 29
-     },
-     "pathwalk": {
-      "right copy": 931,
-      "wrong copy": null,
-      "missed": 147,
-      "cannot tell": 4,
-      "findings": 976,
-      "wrong findings": 45
-     },
-     "pathwalk_exact": {
-      "right copy": 944,
-      "wrong copy": null,
-      "missed": 136,
-      "cannot tell": 2,
-      "findings": 985,
-      "wrong findings": 41
-     },
-     "mc": {
-      "right copy": 945,
-      "wrong copy": null,
-      "missed": 135,
-      "cannot tell": 2,
-      "findings": 984,
-      "wrong findings": 39
-     }
-    }
-   },
-   "IGLL1": {
-    "share_with_a_copy_in_the_window": 0.0,
-    "changes": 168,
-    "arms": {
-     "standard": {
-      "right copy": 105,
-      "wrong copy": null,
-      "missed": 63,
-      "cannot tell": 0,
-      "findings": 117,
-      "wrong findings": 12
-     },
-     "standard_keep": {
-      "right copy": 131,
-      "wrong copy": null,
-      "missed": 37,
-      "cannot tell": 0,
-      "findings": 152,
-      "wrong findings": 21
-     },
-     "pathwalk": {
-      "right copy": 137,
-      "wrong copy": null,
-      "missed": 31,
-      "cannot tell": 0,
-      "findings": 152,
-      "wrong findings": 15
-     },
-     "pathwalk_exact": {
-      "right copy": 137,
-      "wrong copy": null,
-      "missed": 31,
-      "cannot tell": 0,
-      "findings": 152,
-      "wrong findings": 15
-     },
-     "mc": {
-      "right copy": 146,
-      "wrong copy": null,
-      "missed": 22,
-      "cannot tell": 0,
-      "findings": 157,
-      "wrong findings": 11
-     }
-    }
-   },
-   "DRICH1": {
-    "share_with_a_copy_in_the_window": 0.0,
-    "changes": 396,
-    "arms": {
-     "standard": {
-      "right copy": 341,
-      "wrong copy": null,
-      "missed": 55,
-      "cannot tell": 0,
-      "findings": 351,
-      "wrong findings": 10
-     },
-     "standard_keep": {
-      "right copy": 314,
-      "wrong copy": null,
-      "missed": 82,
-      "cannot tell": 0,
-      "findings": 324,
-      "wrong findings": 10
-     },
-     "pathwalk": {
-      "right copy": 316,
-      "wrong copy": null,
-      "missed": 80,
-      "cannot tell": 0,
-      "findings": 326,
-      "wrong findings": 10
-     },
-     "pathwalk_exact": {
-      "right copy": 316,
-      "wrong copy": null,
-      "missed": 80,
-      "cannot tell": 0,
-      "findings": 326,
-      "wrong findings": 10
-     },
-     "mc": {
-      "right copy": 338,
-      "wrong copy": null,
-      "missed": 58,
-      "cannot tell": 0,
-      "findings": 347,
-      "wrong findings": 9
-     }
-    }
-   }
   }
  },
  "study_size_with_this_spread_between_people": {
