@@ -170,7 +170,10 @@ def summary(res_dir):
         x = read(p); x.pop("samples", None)
         d["panels"][os.path.basename(p)[6:-5]] = {"converter": x}
     letters = {v: k for k, v in LETTERS.items()}
+    d["not_built"] = sorted(os.path.basename(p)[9:] for p in glob.glob(os.path.join(res_dir, "no_panel_*")))
     for name in ("reconstruct", "reconstruct_keep"):
+        if name == "reconstruct_keep" and not os.path.exists(os.path.join(res_dir, name + ".json")):
+            continue
         x = read(os.path.join(res_dir, name + ".json"))
         for arm, got in x["arms"].items():
             panel = "standard_keep" if name.endswith("keep") else letters[arm]

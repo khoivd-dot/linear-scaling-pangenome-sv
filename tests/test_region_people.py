@@ -151,3 +151,15 @@ def test_a_larger_study_keeps_the_regions_of_the_first_and_goes_on_in_the_drawn_
         first = [r for r in order[:24] if had["regions"][r]["passes"]][:11]
         assert had["use"][f"draw, {group}"][:11] == first
         assert rp.WANTED["draw"][group] > 11 and len(order) >= rp.WANTED["draw"][group]
+
+
+def test_the_study_takes_the_first_of_each_group_without_the_development_region(capsys):
+    windows = {r: f"chr1:0-{n}" for r, n in zip("abcdefgh", (9, 5, 7, 6, 9, 8, 3, 4))}
+    totals = {"regions": {f"chr1:{r}": {"window": w} for r, w in windows.items()},
+              "use": {"draw, x": ["chr1:a", "chr1:b", "chr1:c"], "draw, y": ["chr1:e", "chr1:f"], "draw_disease, x": ["chr1:c", "chr1:g"],
+                      "draw_disease, y": [None, "chr1:h"]}}
+    assert rp.study(totals, [1, 1]) == ["chr1:f", "chr1:c", "chr1:b", "chr1:h", "chr1:g"]   # longest first, c once
+    assert rp.study(totals, [2, 2]) == rp.study(totals, [1, 1]) and "draw, y: only 1 of 2" in capsys.readouterr().err
+    assert rp.study(totals, [1, 1], ["chr1:b"]) == ["chr1:f", "chr1:c", "chr1:h", "chr1:g"]   # the next of the group takes its place
+    with pytest.raises(SystemExit):
+        rp.study(totals, [1])

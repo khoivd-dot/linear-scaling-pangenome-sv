@@ -82,9 +82,11 @@ def test_the_forecast_adds_up():
     assert x["processor_hours"]["person_and_regions"] == {"held": 0.8, "busy": 0.2}
     assert x["processor_hours"]["regions"] == {"held": 10.8, "busy": 5.1}
     assert x["people"]["10"]["held"] == 100
+    people["use"]["draw, a"].append("chr3:0-9"); people["regions"]["chr3:0-9"] = {"window": "chr3:0-10000000"}
+    assert rg.forecast(got, panels, people, random=[1])["regions"] == 1 and rg.forecast(got, panels, people, random=[2])["regions"] == 2
 
 
-def test_words_come_from_the_window_and_every_panel(tmp_path):
+def test_words_come_from_the_window_and_every_panel(tmp_path, monkeypatch):
     pysam = pytest.importorskip("pysam")
     window = "ACGTTGCATCGGATTACAGATTTACCGATCATAGGCTTACGG"
     here = tmp_path / "regions" / "chr7_100-142"
@@ -100,3 +102,7 @@ def test_words_come_from_the_window_and_every_panel(tmp_path):
     assert got[1] == window and len(got) == 2 + 2 * len(rg.ARMS)
     assert got[-1] == "N" * 20 + window[:10] + "GATTTT" + window[11:41]
     assert (tmp_path / "words" / "chr1_5-50.window.fa").read_text() == ">region\n" + ("ACGGT" * 20)[5:50] + "\n"
+    monkeypatch.setenv("ARMS", "standard standard_keep mc")   # the version of path-walk not chosen, and a panel that could not be built
+    (here / "panels" / "standard_keep.vcf").unlink()
+    rg.candidates(str(tmp_path))
+    assert len((tmp_path / "words" / "chr7_100-142.cand.fa").read_text().split()) == 2 + 2 * 2
