@@ -68,7 +68,7 @@ The other panels are on the [scoring page](FRONTIER_DUPLICATED_REGIONS_SCORING.m
 
 **The scoring program had to be repaired first.** Before any score was made, its check gave 99.19 to 99.95 where 99.5 is needed, and on chr15 the panels were 0.69 apart where 0.5 is allowed. The matching tool could not use two overlapping changes on different chromosomes at the same time. With that option set, the check gives 100 for every panel and region. The genotypes are the same ones, and no read was opened again.
 
-**The scoring program was changed once more after the first scores were read.** It now compares spellings in small groups of changes. The first scores gave -1.6 points instead of -1.4, with the same sign in every region, so the choice does not depend on it.
+**The scoring program was changed once more after the first scores had been made, but the change was decided before anyone who decided it had opened them** ([account](FRONTIER_DUPLICATED_REGIONS_SCORING.md#matching-one-spelling-for-all-arms)). It now compares spellings in small groups of changes. The first scores gave -1.6 points instead of -1.4, with the same sign in every region, so the choice does not depend on it.
 
 [Test 2's score](#truth-and-score), which decides nothing, agrees on average and not in every region: 72.9 and 74.8 on chr15, 90.1 and 89.8 on chr16, 90.3 and 91.0 on chr22 (defaults first).
 
