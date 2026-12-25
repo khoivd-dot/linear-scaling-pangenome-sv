@@ -38,6 +38,15 @@ Two places with a known answer are measured with the regions: 22q11.2 should com
 
 The check took 43 minutes on 4 processors with 32 GB for all 40 assemblies.
 
+### More regions, if the study grows
+
+Written on 25 December 2026, before any further region was looked at. [Khoa decides](FRONTIER_DUPLICATED_REGIONS_SCORING.md) between 30 random regions and 60 (15, 20 and 25 by group). So that the answer can be used at once, the rest of the draw is checked now, by the rule above and on the same 40 haplotypes.
+
+- **All drawn regions are looked at**, in place of the first 24 of each group: 9, 16 and 28 more. Most of the time goes into fetching and reading the assemblies, whatever the number of regions.
+- **The order of the draw decides, as before.** Each group's list holds the first regions that pass: 16, 21 and 26 with the one for development. A study of 30 uses the first eleven of each list, which are the regions already named. Looking at more regions cannot change them.
+- **Nothing fills a gap from another group.** If the hardest group runs out before 15, it keeps what it has.
+- The regions measured before are not measured again. No Release 3 assembly is opened, and no reads.
+
 ## Step 2: the panels
 
 | Panel | Graph | From graph to records |

@@ -100,6 +100,21 @@ def test_people_who_cross_and_their_share(tmp_path, monkeypatch):
     for g in got[:2]:
         assert g["duplicated"] == 60_000 and g["length"] == b - a + 90_000
         assert g["readable"] / g["duplicated"] == pytest.approx(0.61, abs=0.01)
+    # a second list of regions: what is measured stays, and nothing is fetched when nothing is new
+    kept = json.loads((t / "out/0.json").read_text())
+    kept[region]["length"] = -1
+    (t / "out/0.json").write_text(json.dumps(kept))
+    inner = f"chr1:{a}-{a + 30_000}"
+    (t / "w2.json").write_text(json.dumps({**win, "windows": {**win["windows"], inner: ["chr1", a - 45_000, b + 45_000]}}))
+    run("person", t / "w2.json", t / "ref.fa", t / "haps.tsv", 0, t / "out", "--unique-words", t / "uw", "--tmp", t)
+    more = json.loads((t / "out/0.json").read_text())
+    assert more[region] == kept[region] and more[inner] == got[0]
+    monkeypatch.setattr(rp.subprocess, "run", lambda *x, **k: pytest.fail("nothing is new"))
+    run("person", t / "w2.json", t / "ref.fa", t / "haps.tsv", 0, t / "out", "--unique-words", t / "uw", "--tmp", t)
+    monkeypatch.undo()
+    monkeypatch.setattr(rp, "CONTROLS", {})
+    monkeypatch.setattr(rp, "WANTED", {"draw": 11, "draw_disease": 2})
+    (t / "out/0.json").write_text(json.dumps({region: got[0]}))
     run("input", t / "w.json", t / "ref.fa", t / "haps.tsv", t / "out", region, t / "in.fa")
     seqs = (t / "in.fa").read_text().split(">")[1:]
     assert [s.split("\n")[0].split(":")[0] for s in seqs] == ["GRCh38#0#chr1", "P#1#u", "P#2#u_rc"]
@@ -120,8 +135,19 @@ def test_the_disease_set_avoids_the_first_four_drawn_and_not_later_ones(monkeypa
     names = list("abcdefg")
     cross = {"why": None, "length": 9, "in_grch38": 9, "duplicated": 10}
     results = [{**{n: {**cross, "readable": 5} for n in names}, "a": {**cross, "readable": 1}} for _ in range(2)]
+    monkeypatch.setattr(rp, "WANTED", {"draw": 11, "draw_disease": 2})
     monkeypatch.setattr(rp, "PEOPLE", 1)
     win = {"windows": {n: ["chr1", 0, 9] for n in names}, "lists": {"draw, g": names, "draw_disease, g": ["b", "f", "g"]}}
     use = rp.summary(win, [{"sample": "P", "hap": h} for h in "12"], results)["use"]
-    assert use["draw, g"][:5] == ["b", "c", "d", "e", "f"] and use["draw, g"][6:] == [None] * 5   # a fails and is replaced
+    assert use["draw, g"] == ["b", "c", "d", "e", "f", "g"]   # a fails and is replaced; all are looked at, so the group stays short
     assert use["draw_disease, g"] == ["f", "g"]                                                    # f is in both sets
+
+
+def test_a_larger_study_keeps_the_regions_of_the_first_and_goes_on_in_the_drawn_order():
+    """On the published counts: the first eleven of each group are those of the study with ten a group."""
+    results = HERE.parents[3] / "docs/results"
+    screen, had = (json.loads((results / f"region_{x}.json").read_text()) for x in ("screen", "people"))
+    for group, order in screen["draw"].items():
+        first = [r for r in order[:24] if had["regions"][r]["passes"]][:11]
+        assert had["use"][f"draw, {group}"][:11] == first
+        assert rp.WANTED["draw"][group] > 11 and len(order) >= rp.WANTED["draw"][group]
