@@ -174,6 +174,8 @@ def test_the_study_takes_the_first_of_each_group_without_the_development_region(
     assert rp.study(totals, [1, 1]) == ["chr1:f", "chr1:c", "chr1:b", "chr1:h", "chr1:g"]   # longest first, c once
     assert rp.study(totals, [2, 2]) == rp.study(totals, [1, 1]) and "draw, y: only 1 of 2" in capsys.readouterr().err
     assert rp.study(totals, [1, 1], ["chr1:b"]) == ["chr1:f", "chr1:c", "chr1:h", "chr1:g"]   # the next of the group takes its place
+    assert rp.study(totals, [1, 1], only_random=True) == ["chr1:f", "chr1:b"]                  # c is third in the order and here for its gene
+    assert rp.study(totals, [1, 1], ["chr1:b"], True) == ["chr1:f", "chr1:c"]                  # and random once b is out
     with pytest.raises(SystemExit):
         rp.study(totals, [1])
     (tmp_path / "t.json").write_text(json.dumps(totals))
