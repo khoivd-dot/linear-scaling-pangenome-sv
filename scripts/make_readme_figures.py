@@ -776,7 +776,7 @@ def figure6():
     for n, col in ((9, "#bbbbbb"), (18, C["windows"]), (30, C["pathwalk"]), (45, C["windows0"])):
         xs = sorted(sd for m, sd in power if m == n)
         ax.plot(xs, [power[n, sd] for sd in xs], color=col, marker="o", ms=2.8, lw=1.4 if n == 30 else 0.8,
-                label=f"{n} regions" + (" (proposed)" if n == 30 else ""))
+                label=f"{n} regions" + (" (first plan)" if n == 30 else ""))
     ax.set_xlim(-0.2, 10.3)
     ax.set_ylim(0, 14.5)
     ax.set_xlabel("Spread of the gain between regions\n(SD, F1 points; unknown)")
@@ -929,7 +929,78 @@ def figure8():
     return d
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8):
+def figure9():
+    d = load("region_scores_development.json")["spelling_in_small_groups"]
+    names = {"standard": ("standard export", C["mono"]), "standard_keep": ("without its 10 kb limit", C["monox"]),
+             "pathwalk": ("path-walk, defaults", C["pathwalk"]), "pathwalk_exact": ("path-walk, --exact", C["pathwalk"]),
+             "mc": ("HPRC's route", C["mc"])}
+    regions = list(d["regions"])
+    chrom = [r.split("_")[0] for r in regions]
+    assert all(v["people"] == 10 and set(v["mean_f1"]) == set(names) for v in d["regions"].values())
+    write_csv("fig9a_mean_f1.csv", ["region_grch38", "panel", "mean_f1_pct"],
+              [[r, p, v["mean_f1"][p]] for r, v in d["regions"].items() for p in names])
+    against = [("standard", "standard\nexport"), ("standard_keep", "without its\n10 kb limit"), ("mc", "HPRC's\nroute")]
+    gains = {o: d["differences"][f"pathwalk_exact minus {o}"] for o, _ in against}
+    write_csv("fig9b_exact_minus_others.csv", ["compared_with"] + regions + ["mean", "sd_between_people", "sd_between_regions"],
+              [[o] + g["by_region"] + [g["mean"], g["sd_between_people"], g["sd_between_regions"]] for o, g in gains.items()])
+    genes, limits = d["ten_genes_together_by_quality_limit"], ["0", "10", "20", "30", "50", "100"]
+    curve = {p: [(100 * genes[q][p]["wrong findings"] / genes[q][p]["findings"], 100 * genes[q][p]["right copy"] / genes[q][p]["changes"])
+                 for q in limits] for p in names}
+    write_csv("fig9c_ten_genes.csv", ["panel", "quality_limit", "chosen_by_the_rule", "findings_wrong_pct", "changes_found_pct"],
+              [[p, q, "yes" if float(q) == d["quality_limit"][p] else "no", round(x, 2), round(y, 2)]
+               for p in names for q, (x, y) in zip(limits, curve[p])])
+
+    fig = plt.figure(figsize=(WIDTH, 66 * MM))
+    gs = fig.add_gridspec(1, 3, left=0.055, right=0.985, top=0.80, bottom=0.17, wspace=0.42, width_ratios=[1.2, 1, 1.1])
+    ax = fig.add_subplot(gs[0])
+    for j, (p, (lab, col)) in enumerate(names.items()):
+        face = "white" if p == "pathwalk" else col
+        ax.scatter([i + (j - 2) * 0.15 for i in range(len(regions))], [v["mean_f1"][p] for v in d["regions"].values()], s=20,
+                   facecolor=face, edgecolor=col, linewidth=0.9, label=lab, zorder=3)
+    ax.set_xticks(range(len(regions)))
+    ax.set_xticklabels(chrom)
+    ax.set_xlim(-0.5, len(regions) - 0.5)
+    for x in (0.5, 1.5):
+        ax.axvline(x, color="#dddddd", lw=0.5, zorder=1)
+    ax.set_ylim(70, 96)
+    ax.set_ylabel("Mean F1 over ten people (%)")
+    fig.legend(*ax.get_legend_handles_labels(), ncol=5, loc="upper left", bbox_to_anchor=(0.045, 0.995), columnspacing=1.6)
+    letter(ax, "a", -0.15)
+
+    ax = fig.add_subplot(gs[1])
+    ax.axhline(0, color="#bbbbbb", lw=0.5, zorder=1)
+    for x, (o, lab) in enumerate(against):
+        by = gains[o]["by_region"]
+        ax.scatter([x] * 3, by, s=16, color=names[o][1], zorder=3)
+        ax.hlines(gains[o]["mean"], x - 0.27, x - 0.09, color="#333333", lw=1)
+        ax.text(x - 0.29, gains[o]["mean"], f"{gains[o]['mean']:+.1f}".replace("-", "\u2212"), ha="right", va="center", fontsize=5.5)
+        for c, v in zip(chrom, by):
+            ax.text(x + 0.09, v, c, va="center", fontsize=5, color="#555555")
+    ax.set_xticks(range(3))
+    ax.set_xticklabels([lab for _, lab in against], fontsize=5)
+    ax.set_xlim(-0.65, 2.6)
+    ax.set_ylabel("F1 of path-walk --exact minus\nthe other panel (points)")
+    letter(ax, "b", -0.22)
+
+    ax = fig.add_subplot(gs[2])
+    for p in ("standard", "pathwalk_exact", "mc"):
+        xs, ys = zip(*curve[p])
+        ax.plot(xs, ys, color=names[p][1], marker="o", ms=2.8, mfc="white", mew=0.7, zorder=2)
+        at = [float(q) for q in limits].index(d["quality_limit"][p])
+        ax.scatter(xs[at], ys[at], s=26, color=names[p][1], zorder=3)
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=5, color="#555555", label="limit that the rule sets")], loc="lower right")
+    ax.set_xlim(0, 6)
+    ax.set_ylim(70, 92)
+    ax.set_yticks(range(70, 91, 5))
+    ax.set_xlabel("Findings that are wrong (%)")
+    ax.set_ylabel("Changes found in ten genes (%)")
+    letter(ax, "c", -0.18)
+    save(fig, "figure-9")
+    return {"regions": regions, "f1": d["regions"], "gains": gains, "curve": curve, "limits": limits, "chosen": d["quality_limit"],
+            "changes": genes["0"]["mc"]["changes"], "defaults": d["version_of_path_walk"]["defaults_minus_exact"]}
+
+
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1070,8 +1141,8 @@ with {f6["people"]} people and an assumed spread of {f6["sd_people"]:.0f} points
 spread is 4 points, 9 regions can show a gain of {f6["power"][9, 4]:.1f} points and 30 a gain of {f6["power"][30, 4]:.1f}. **e**, The study's first step since 24
 December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
 showing it with 30 regions, {f6["people"]} people and Test 2's spread of {f6["no_worse_sd"]} points between people, for four true differences. If the two are truly equal it is
-{f6["chance"][0.0, 1]:.0f}% at a spread of 1 point between regions and {f6["chance"][0.0, 2]:.0f}% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. The study is a
-draft and not approved. Passing is necessary and not
+{f6["chance"][0.0, 1]:.0f}% at a spread of 1 point between regions and {f6["chance"][0.0, 2]:.0f}% at 2. At 1 point behind, the edge of the margin, it is at most 2.5% by design. **c** to **e** show the first plan of 30 regions
+and 50 people. The approved study has 60 random regions, these 30 among them, and 25 people; the write-up gives its numbers. Passing is necessary and not
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
@@ -1113,6 +1184,21 @@ The mask covers {100 * f8["share_of_the_bases_of_both_genes_inside_the_mask"]["s
 only {f8["insertions_and_deletions_among_the_checked"]} of those checked are insertions or deletions.
 Data: `docs/results/gene_benchmark/smn_long_reads_development.json`. Write-up:
 [FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#what-came-out).
+
+## Figure 9. First scores of the panels in duplicated regions
+
+![Figure 9](figure-9.png)
+
+**Development results.** Ten people of Test 2 in three regions ({", ".join(r.replace("_", ":") for r in f9["regions"])}, GRCh38), genotyped with PanGenie from ordinary 30x
+reads. They set the design of the study and are no evidence for or against a panel. All panels hold the same 20 other people. **a**, Mean F1 over the ten people for changes of
+up to 1 kb on duplicated bases, without a quality limit. The axis starts at 70%. The filled green points are path-walk with `--exact`, the open ones its
+defaults, which are {-f9["defaults"]:.1f} points lower on average. The rule written beforehand therefore picks `--exact`. **b**, `--exact` minus each of three other panels, by region (points) and as a mean
+(line). Against HPRC's route the mean is {f9["gains"]["mc"]["mean"]:.1f}, and people differ by {f9["gains"]["mc"]["sd_between_people"]:.1f} points (SD) inside a region. **c**, The {f9["changes"]:,} changes
+in the ten genes of these regions, counted once for each person: how many are found on the right copy, and how many of the reported ones are wrong, when only genotypes above a
+quality of {", ".join(f9["limits"][:-1])} or {f9["limits"][-1]} count (right to left). At the limits that the rule sets, path-walk finds {f9["curve"]["pathwalk_exact"][1][1]:.1f}%, HPRC's route {f9["curve"]["mc"][1][1]:.1f}% and the standard
+export {f9["curve"]["standard"][0][1]:.1f}%. At stricter limits path-walk finds less than both others for the same share of wrong findings. Only two of the ten genes have a similar copy inside their window, so these counts say nearly nothing about placing a change on the right copy.
+Data: `docs/results/region_scores_development.json`. Write-up:
+[FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show).
 """
 
 
@@ -1121,7 +1207,7 @@ def main():
     SRC.mkdir(parents=True, exist_ok=True)
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 
