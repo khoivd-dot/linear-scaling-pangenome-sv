@@ -2,7 +2,7 @@
 
 Status: **draft of 24 December 2026, written before any graph, call or read of these regions existed. The main comparison was changed later that day, after the panels of the three development regions were built and before any read was opened** ([why](#why-the-main-comparison-changed)). The design is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). The cutoffs below are Claude's proposals. Khoa approves them with the design and its cost, before the main run.
 
-**Nine random regions are too few. I recommend 30.** Nine can show a gain of 5.9 points, the mean of Test 2, only if regions differ by 4 points or less (standard deviation). They can show 3 points only if regions hardly differ. Thirty can show 3 points up to a spread of 4.6. More people do not help: 25 and 50 give almost the same answer. The graphs of 30 regions are estimated at about $1.50 for the standard panel instead of $0.50, and each person's reads are read once whatever the number of regions.
+**Nine random regions are too few. I first recommended 30, and 60 with half the people after the [development results](#what-ten-development-people-show).** Nine can show a gain of 5.9 points, the mean of Test 2, only if regions differ by 4 points or less (standard deviation). They can show 3 points only if regions hardly differ. Thirty can show 3 points up to a spread of 4.6. More people do not help: 25 and 50 give almost the same answer. The graphs of 30 regions are estimated at about $1.50 for the standard panel instead of $0.50, and each person's reads are read once whatever the number of regions.
 
 **The main comparison is path-walk against HPRC's route, and the claim I expect is "no worse", not "better".** Both panels keep almost everything the assemblies say, so there is little left to win.
 
@@ -108,11 +108,73 @@ With a spread of 8 points between people, "truly equal" falls to 83% (first give
 **The three development regions cannot settle it.** A standard deviation from three values is too rough: the true one can be from 0.6 to 4.4 times the measured one (90% interval). It also mixes the differences between the three groups into the spread. So:
 
 - The validity of the result does not depend on a guess. The interval uses the spread that the main regions show.
-- The number of regions is fixed now, at 30, and not after the development regions. These are the next ones in the [drawn order](FRONTIER_DUPLICATED_REGIONS.md#the-draw), ten for each group, so nothing new has to be drawn.
+- The number of regions is fixed now, at 30, and not after the development regions. (A larger number is recommended since later the same day, [with the reasons](#what-this-means-for-the-size).) These are the next ones in the [drawn order](FRONTIER_DUPLICATED_REGIONS.md#the-draw), ten for each group, so nothing new has to be drawn.
 - The development regions show other things that the plan needs: the spread between people, the records per person, the share that can be judged, the cost, and whether the four panels can be built at all.
 - If their measured spread is above 5 points, Khoa hears before the main run that even 30 regions may show nothing smaller than 3 to 4 points.
 
 **If the budget is short, cut people before regions.** Going from 50 people to 25 changes the figures for 30 regions by at most 0.5 points. That holds for the gain over the standard export. "No worse than HPRC's route" loses more if people differ much: with a spread of 8 points between people and of 1 between regions, its chance falls from 83% to 57% when the two are truly equal. With 3.7 points between people it falls from 99% to 97%. The per-gene results below also gain from 50. If a region costs far more than expected, 18 is the lowest number I would run as a test. With nine I would call the study descriptive from the start.
+
+## What ten development people show
+
+Read on 24 December 2026, after the [check of the scoring route](#matching-one-spelling-for-all-arms) had passed with F1 100 for all five panels in all three regions. **These are development results.** They come from Test 2's ten people and one region per group, they set the design, and they are no evidence for or against a panel.
+
+**Path-walk with `--exact` and HPRC's route come out level, and both are about 1 point ahead of the standard export.** Mean F1 over the ten people:
+
+| Region | Standard | Standard without the 10 kb limit | Path-walk, defaults | Path-walk `--exact` | HPRC's route |
+|---|---|---|---|---|---|
+| chr15, 20 to 40% readable | 75.6 | 75.6 | 73.8 | 76.4 | 77.1 |
+| chr16, 40 to 60% | 90.9 | 86.8 | 90.8 | 91.1 | 90.6 |
+| chr22, 60% or more | 91.1 | 90.8 | 91.7 | 93.1 | 93.2 |
+
+- **The rule picks `--exact`.** The defaults are 1.4 points lower on average, and lower in every region.
+- **`--exact` minus HPRC's route: -0.7, +0.5 and -0.1 points, mean -0.1.** People differ by 2.2 points (SD) inside a region and regions by 0.6. The people's noise alone would give that much. Three regions say little about the true spread: its 95% range is 0.3 to 3.8.
+- **`--exact` minus the standard export: +0.7, +0.2 and +2.0, mean +1.0.** This is the lower end of [what I expected](#what-i-expect).
+- Neither warning above is reached: the regions differ by 1.2 points against HPRC's route (limit 2), and the spread is far below 5.
+
+**In the ten genes, the gain over the standard export is nearly gone once every panel has its quality limit.** They hold 5,852 changes, counted once for each person:
+
+| | Standard | Path-walk `--exact` | HPRC's route |
+|---|---|---|---|
+| Found, no limit | 85.0% | 89.0% | 89.3% |
+| Findings that are wrong, no limit | 3.9% | 5.4% | 5.4% |
+| Limit that the rule sets | 0 | 10 | 10 |
+| Found, with the limit | 85.0% | 85.6% | 85.9% |
+| Findings that are wrong, with the limit | 3.9% | 3.8% | 3.1% |
+
+Path-walk finds more because its panel lacks fewer of these changes: 377 are missing from it and 700 from the standard export. It also reports more that is wrong. These counts say nearly nothing about placing a change on the right copy. Only *STRC* and *CKMT1A* have a similar copy inside their window, with 239 changes together. There path-walk and HPRC's route put 3 on the wrong copy, and the standard export none.
+
+Each gene without a limit: the share of changes found on the right copy, and in brackets how many findings are wrong.
+
+| Gene | Changes | Standard | Path-walk `--exact` | HPRC's route |
+|---|---|---|---|---|
+| *CKMT1B* | 157 | 83% (20 of 150) | 92% (3 of 147) | 94% (12 of 159) |
+| *STRC* | 158 | 80% (19 of 146) | 78% (14 of 140) | 79% (14 of 141) |
+| *CKMT1A* | 81 | 77% (2 of 64) | 78% (0 of 63) | 78% (0 of 63) |
+| *CATSPER2* | 749 | 88% (20 of 682) | 93% (40 of 733) | 91% (30 of 682) |
+| *PPIP5K1* | 794 | 75% (29 of 625) | 87% (81 of 776) | 87% (84 of 775) |
+| *ACSM5* | 1,052 | 88% (44 of 965) | 93% (56 of 1,031) | 93% (56 of 1,032) |
+| *ACSM2A* | 1,215 | 90% (22 of 1,111) | 91% (38 of 1,149) | 92% (39 of 1,152) |
+| *ACSM2B* | 1,082 | 87% (24 of 964) | 87% (41 of 985) | 87% (39 of 984) |
+| *IGLL1* | 168 | 62% (12 of 117) | 86% (13 of 156) | 87% (11 of 157) |
+| *DRICH1* | 396 | 86% (10 of 351) | 80% (9 of 327) | 85% (9 of 347) |
+
+The defaults of path-walk find 58% in *CKMT1B* and 57% in *CKMT1A*, where `--exact` finds 92% and 78%. Ten people are too few to compare single genes. All classes, at every limit for the ten together, are in the result file.
+
+**What still limits these numbers.** HPRC's route has more changes in its own spelling than the others: 135 of 8,392 on chr16, where path-walk has 7 of 8,901. The check passes with them, but it uses the truth's sequence and not PanGenie's choices, so a small loss for HPRC's route there is possible. The scores made before the spelling was compared in small groups are nearly the same: `--exact` minus HPRC's route is -0.2 instead of -0.1, and minus the standard export 0.9 instead of 1.0. Both sets are in [`region_scores_development.json`](../results/region_scores_development.json).
+
+### What this means for the size
+
+With 2.2 points between people, 25 people are as good as 50, and more regions help. With 25 people:
+
+| Regions | "No worse than HPRC's route" if both are equal, at a spread between regions of 1 / 2 / 3 points | Smallest gain called better with 90% power, same spreads |
+|---|---|---|
+| 30 | 100 / 69 / 39% | 1.3 / 1.5 / 1.9 |
+| 45 | 100 / 87 / 55% | 1.2 / 1.4 / 1.6 |
+| 60 (15, 20 and 25 by group) | 100 / 96 / 70% | 1.2 / 1.3 / 1.5 |
+
+- **I now recommend 60 regions with 25 people instead of 30 with 50**, because both need the same number of genotyping runs. Khoa decides, and until then the number is open. The advice changed after the development scores were read. A larger number is still sound because those three regions are not part of the main result and no region of the main test has been read. The next regions come in the drawn order and by the same rule, the 30 already chosen stay in, and the number is final before the first main region is read.
+- **The hardest group cannot give 20.** It has 35 regions, 14 of the 26 checked have passed, and one is for development. So the split is 15, 20 and 25, which also follows the sizes of the groups. If the hardest group runs out before 15, it keeps what it has, and no other group fills the gap.
+- **If the true gain over the standard export is 1.0 points, the study calls it "better" only half the time**, with any number of regions, because the margin is 1 point. I do not lower the margin after seeing these results.
 
 ## The set with disease genes
 

@@ -885,7 +885,51 @@ def figure7():
             "mc": [d[r]["panels"]["mc"]["changed_pieces"] for r in d], "gap": max(abs(kept["standard_keep", r] - kept["standard", r]) for r in d)}
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7):
+def figure8():
+    d = load("gene_benchmark/smn_long_reads_development.json")
+    ways = [("named", "Molecules named first,\nall reads"), ("named_thinned_to_30x", "The same, thinned to 30x"),
+            ("named_thinned_to_15x", "The same, thinned to 15x"), ("ordinary_mapping_without_names", "Ordinary mapping,\nno names")]
+    ends = [("right_gene", "right gene", C["nopanel"], "white"), ("wrong_gene", "wrong gene", C["limit"], "white"),
+            ("gene_unknown", "found, gene unknown", "#bbbbbb", "#222222"), ("missed", "missed", "#666666", "white")]
+    n, res = d["changes_that_can_be_checked"], d["by_the_rules_written_before"]
+    assert set(res) == {k for k, _ in ways} and all(sum(r[e[0]] for e in ends) == n for r in res.values())
+    write_csv("fig8_smn_long_reads.csv", ["reading", "changes_checked"] + [e[0] for e in ends] + ["false_calls"],
+              [[k, n] + [res[k][e[0]] for e in ends] + [res[k]["false_calls"]] for k, _ in ways])
+
+    fig = plt.figure(figsize=(WIDTH, 50 * MM))
+    gs = fig.add_gridspec(1, 2, left=0.145, right=0.985, top=0.83, bottom=0.19, wspace=0.12, width_ratios=[2.6, 1])
+    ax = fig.add_subplot(gs[0])
+    for y, (k, _) in enumerate(ways):
+        left = 0
+        for key, lab, col, ink in ends:
+            v = res[k][key]
+            ax.barh(y, 100 * v / n, 0.62, left=100 * left / n, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
+            if v:
+                ax.text(100 * (left + v / 2) / n, y, str(v), ha="center", va="center", fontsize=5, color=ink)
+            left += v
+    ax.set_yticks(range(len(ways)))
+    ax.set_yticklabels([lab for _, lab in ways])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 100)
+    ax.set_xlabel(f"Share of the {n} changes that can be checked (%)")
+    ax.legend(ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
+    letter(ax, "a", -0.2)
+
+    ax = fig.add_subplot(gs[1])
+    for y, (k, _) in enumerate(ways):
+        v = res[k]["false_calls"]
+        ax.barh(y, v, 0.62, color=C["limit"])
+        ax.text(v + 1, y, str(v), va="center", fontsize=5.5)
+    ax.set_yticks([])
+    ax.invert_yaxis()
+    ax.set_xlim(0, 75)
+    ax.set_xlabel("False calls")
+    letter(ax, "b", -0.06)
+    save(fig, "figure-8")
+    return d
+
+
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1053,6 +1097,22 @@ two versions the main test uses is decided on development people, by a rule writ
 checks included.
 Data: `docs/results/region_panels_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
+
+## Figure 8. SMN1 and SMN2 read with real long reads
+
+![Figure 8](figure-8.png)
+
+Totals over {f8["people_counted"]} development people, read with public nanopore reads (HPRC, R10.4.1) and compared with their assemblies, by the rules
+written before the reads were opened and before any repair. An eighth person was read but has no complete reference mask and is not counted. **a**, What became of
+the {f8["changes_that_can_be_checked"]} changes from GRCh38 that can be checked; they are {f8["different_changes"]} different ones. In the first three rows each molecule is
+first named SMN1 or SMN2, and changes are then called gene by gene. "Gene unknown" means that only molecules without a name show the change. The last row
+maps the same reads in the ordinary way. As a mean over people, the first row finds {100 * f8["by_the_rules_written_before"]["named"]["mean_over_people"]:.1f}% on the right gene ({100 * f8["by_the_rules_written_before"]["named"]["interval_people_resampled"][0]:.0f} to {100 * f8["by_the_rules_written_before"]["named"]["interval_people_resampled"][1]:.0f}% when
+people are resampled, which is rough with so few). **b**, Changes that were called and are not in the assemblies. The 15 changes of the first row without a gene
+or missed had one cause, which has been repaired. The repaired steps have to pass on people they have not seen, so there is no error rate for them yet.
+The mask covers {100 * f8["share_of_the_bases_of_both_genes_inside_the_mask"]["seven_people"]:.0f}% of the bases of both genes. Of {f8["small_differences_in_the_assemblies"]} small differences, {f8["of_these_in_repeats_and_not_counted"]} lie in repeats and are not counted, and
+only {f8["insertions_and_deletions_among_the_checked"]} of those checked are insertions or deletions.
+Data: `docs/results/gene_benchmark/smn_long_reads_development.json`. Write-up:
+[FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#what-came-out).
 """
 
 
@@ -1061,7 +1121,7 @@ def main():
     SRC.mkdir(parents=True, exist_ok=True)
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

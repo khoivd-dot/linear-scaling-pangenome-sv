@@ -13,7 +13,7 @@ The study describes one method. It tests no hypothesis and has no winner. Long r
 - **About 33 people**: the SMN candidates with HPRC's new R10.4.1 reads, if B02 confirms them. These reads did not help build the Release 2 assemblies that serve as the reference ([data](FRONTIER_GENE_LONG_READS_DATA.md)).
 - **Uncorrected reads only.** Correction could change the bases that tell the genes apart.
 - **The method** is [step 1, 2, 4 and 5 of B07's description](FRONTIER_GENE_LONG_READS_ARMS.md#how-each-arm-would-work), without a panel. A molecule gets its gene from the 10 kb after the gene.
-- **Development people come first**: one to measure cost, then the [thresholds people and the test people](FRONTIER_GENE_LONG_READS_SCORING.md#who-takes-part) of the old pilot, by the same rules. They are not among the 33.
+- **Development people come first**: one to measure cost, then eight more, then [twelve people](FRONTIER_SMN_LONG_READS.md#twelve-people-the-repair-has-not-seen) whom the finished steps have not seen. None of them is among the 33.
 
 I propose one more line on the same reads, because it costs almost nothing: the same caller after ordinary mapping, without the naming step. It shows what a laboratory gets that does nothing special at SMN. It is described beside the method and not tested against it.
 
@@ -47,7 +47,10 @@ The interval resamples people. Its half-width depends on how much people differ:
 |---|---|---|---|
 | 3 | 1.4 | 1.2 | 1.1 |
 | 5 | 2.3 | 2.1 | 1.8 |
+| 7.5 | 3.5 | 3.1 | 2.7 |
 | 10 | 4.7 | 4.1 | 3.5 |
+
+In the eight development people the spread was about 7.5 points, before the repair that B02 made afterwards.
 
 If a kind of error is seen in none of 33 people, up to 11% of people could still have it (exact 95% interval; 14% with 25 people and 17% with 20). So the study can say that an error is not common, and never that it does not happen. This sentence belongs in every summary.
 
@@ -61,10 +64,11 @@ With a median of [36.5 usable changes](../results/gene_benchmark/smn_variant_cou
 | Before a read is opened | someone has read HPRC's terms for these reads, whose paper is not out | nothing is published. Khoa decides whether to compute |
 | One development person | cost of reading about 137 GB, times the number of people | above the ceiling: Khoa decides |
 | Each run | it matches the person's known genotypes away from SMN and CYP2D6 | the run is left out |
-| Thresholds people | the [rule for settings](FRONTIER_GENE_LONG_READS_SCORING.md#the-readout-rule): at least 60 judged claims, at most 5% wrong | back to development. The main people are not read |
-| Test people | at most 10% of judged claims wrong, at least 80% of the changes found on the right gene, an answer for everyone | back to development. The main people are not read |
+| Twelve people the steps have not seen | [B02's gate](FRONTIER_SMN_LONG_READS.md#twelve-people-the-repair-has-not-seen): at least 60 judged claims, at most 5% wrong, at least 80% of the changes found on the right gene as a mean over people, an answer for everyone | back to development. The main people are not read |
 | Before the main run | at least 20 confirmed people | the result is called a pilot |
 | Main run | none on results. A failed run is repeated once, then counts as "cannot tell" | |
+
+This one gate replaces two, on 24 December 2026 and before these people's reads were opened. The thresholds and test people of the old pilot were planned for it, but too few of them have the new R10.4.1 runs. Eight development people were read before, and the settings come from them.
 
 The 80% is new. The old gate asked for 50%, because short reads were expected to place only a part. In B07's count reads of this length place 99.98% of the changes, so a method that finds fewer than 80% has a fault that should be repaired first.
 
