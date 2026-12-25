@@ -9,6 +9,9 @@
     region_score.py alone TABLE.tsv OUT.json
         For regions outside the draw, such as those with a disease gene: each region's gains with an interval over its people, which speaks
         for that region only, and the plain mean over the regions. Nothing is tested.
+    region_score.py repeat FLAGGED.tsv SAME_PEOPLE.tsv REGION_SCREEN.json OUT.json
+        The comparisons in the regions of the draw with the stretches that Flagger marks left out of the truth, beside the same people
+        and regions with them. Described, not tested. Only regions with at least FEWEST people in both tables.
     region_score.py power OUT.json
         For several spreads between regions: the smallest mean gain that the study calls better with 90% power, and the chance of showing
         "no worse than HPRC's route" for several true differences.
@@ -29,6 +32,7 @@ MAY_LACK, LEAST_BUILT = "standard_keep", 2 / 3   # its panel has a time limit; t
 # tested in this order; the first one that is not shown ends the testing. mc, HPRC's route, is the main comparison
 STEPS = (("mc", "no worse"), ("standard", "better"), ("standard_keep", "better"), ("mc", "better"))
 ALPHA, MARGIN = 0.05, 1.0   # MARGIN points: the least mean gain called better, and the loss that "no worse" rules out
+FEWEST = 5   # people behind any number that repeat gives, so that no number is about one or a few of them
 MIN_TRUTH, MIN_PEOPLE = 20, 15   # truth records a person needs in a region, and such people a region needs
 
 
@@ -186,6 +190,25 @@ def alone(table):
             "mean_over_the_regions": {a: {"gain": round(statistics.mean(v), 2), "regions": len(v)} for a, v in gains.items()}}
 
 
+def repeat(flagged, same, screen):
+    groups = {r: g for g, rs in screen["draw"].items() for r in rs}
+    sizes = {g: len(rs) for g, rs in screen["draw"].items()}
+    both = {r: set(flagged[r]) & set(same[r]) for r in set(flagged) & set(same) & set(groups)}
+    both = {r: people for r, people in both.items() if len(people) >= FEWEST}
+    out = {}
+    for other in dict.fromkeys(a for a, _ in STEPS):
+        cut = [{r: {p: t[r][p] for p in people} for r, people in both.items() if all(other in t[r][p] for t in (flagged, same) for p in people)}
+               for t in (flagged, same)]
+        if {g: sum(groups[r] == g for r in cut[0]) >= 2 for g in sizes} != dict.fromkeys(sizes, True):
+            out[other] = {"why_not": f"a group has fewer than two regions with {FEWEST} people", "regions": len(cut[0])}
+            continue
+        a, b = (contrast(t, groups, sizes, FIRST, other) for t in cut)
+        out[other] = {"regions": a["regions"], "people": a["people"], "people_in_a_region": [f(map(len, cut[0].values())) for f in (min, max)],
+                      "without_marked_stretches": {k: a[k] for k in ("gain", "interval")},
+                      "with_them": {k: b[k] for k in ("gain", "interval")}, "sign_changes": a["gain"] * b["gain"] < 0}
+    return {"unit": "F1 in points; totals over people, nobody is named", "tested": False, "against": out}
+
+
 # ---------------------------------------------------------------- study size
 def expected_error(regions, people, between, within, sizes):
     """(standard error of the mean gain, t for the interval, degrees of freedom, what the people's spread adds to the interval's
@@ -222,11 +245,13 @@ def study_size(sizes):
 
 
 def main(argv):
-    must(argv and argv[0] in ("score", "alone", "power") and len(argv) == {"score": 4, "alone": 3, "power": 2}[argv[0]], __doc__)
+    must(argv and argv[0] in ("score", "alone", "repeat", "power") and len(argv) == {"score": 4, "alone": 3, "repeat": 5, "power": 2}[argv[0]], __doc__)
     if argv[0] == "score":
         out = score(read_table(argv[1]), json.load(open(argv[2])))
     elif argv[0] == "alone":
         out = alone(read_table(argv[1]))
+    elif argv[0] == "repeat":
+        out = repeat(read_table(argv[1]), read_table(argv[2]), json.load(open(argv[3])))
     else:
         out = study_size([35, 44, 63])
     with open(argv[-1], "w") as fh:

@@ -153,6 +153,20 @@ def test_a_region_alone_gets_an_interval_over_its_people(tmp_path):
     assert json.loads(out)["regions"]["x"]["people"] == 15 and "p3" not in out
 
 
+def test_the_repeat_without_marked_stretches_takes_the_same_people_and_regions():
+    gains = {"a1": (3, 3, 1), "a2": (3, 3, 1), "b1": (3, 3, 1), "b2": (3, 3, 1)}
+    same, flagged = table(gains, 8), table({r: (3, 3, -2) for r in gains}, 7)            # one person is missing in the second truth
+    same["b0"], flagged["b0"] = table({"b0": (50, 50, 50)}, 8)["b0"], table({"b0": (50, 50, 50)}, 4)["b0"]   # too few people: left out
+    same["not drawn"] = flagged["not drawn"] = same["b0"]
+    got = rs.repeat(flagged, same, SCREEN)["against"]
+    assert got["mc"] == {"regions": 4, "people": 7, "people_in_a_region": [7, 7], "without_marked_stretches": {"gain": -2, "interval": [-2, -2]},
+                         "with_them": {"gain": 1, "interval": [1, 1]}, "sign_changes": True}
+    assert got["standard"]["without_marked_stretches"]["gain"] == 3 and not got["standard"]["sign_changes"]
+    for x in flagged["a1"].values():
+        del x["standard_keep"]
+    assert rs.repeat(flagged, same, SCREEN)["against"]["standard_keep"]["regions"] == 3 and "why_not" in rs.repeat(flagged, same, SCREEN)["against"]["standard_keep"]
+
+
 def test_too_few_people_in_a_region_stops_the_scoring():
     with pytest.raises(SystemExit, match="fewer than 15"):
         rs.score(table({r: (1, 1, 1) for r in ("a1", "a2", "b1", "b2")}, 14), SCREEN)
