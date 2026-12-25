@@ -41,7 +41,7 @@ Nearly all changes now get the [spelling that all arms share](FRONTIER_DUPLICATE
 ### What the first run showed, and the repair
 
 1. **Panel haplotypes were lost on chr15.** A locus is cut where a haplotype has a 31-base word exactly once. Between the similar genes there, such words are rare, and only 19 to 28 of 40 haplotypes could be cut out. Locityper would have chosen from fewer haplotypes than PanGenie. Now a locus that keeps fewer than 90% is joined with its nearer neighbour, as long as both together stay within 300 kb. **In the second run and the rehearsal every locus kept 39 or 40 of 40.** The four loci on chr15 became two. Longer loci have a price: two whole haplotypes have to fit a longer stretch.
-2. **Five genes reach beyond their region's window**: *HYDIN*, *ANAPC1*, *PROS1*, *NOX4* and *TLK2*. The first four are the only gene of their region, so neither Locityper nor the gene table says anything about those four regions. The program stopped at such a gene. It now leaves it out and names it, as the gene table does. The three development regions have no such gene, so only a test on invented sequence covers this.
+2. **Five genes reach beyond their region's window**: *HYDIN*, *ANAPC1*, *PROS1*, *NOX4* and *TLK2*. The first four are the only gene of their region, so Locityper has no result for those four regions. The program stopped at such a gene. It now leaves it out and names it. For the panels, a gene still counts if [at least 90% of it](FRONTIER_DUPLICATED_REGIONS_SCORING.md) lies inside the window; Locityper is compared on whole genes only. The three development regions have no such gene, so only a test on invented sequence covers this.
 
 Both limits, 90% and 300 kb, were set on 24 December 2026 without looking at any score.
 
