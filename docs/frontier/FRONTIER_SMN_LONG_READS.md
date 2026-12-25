@@ -124,17 +124,17 @@ Written before their reads are opened:
 
 The reads were opened once, on 24 and 25 December ([data](../results/gene_benchmark/smn_long_reads_check.json)). Every person was read without a failure.
 
-| | Limit | Nine people |
-|---|---|---|
-| Usable people | at least 8 | **9** |
-| Judged claims | at least 60 | **314** |
-| Wrong claims | at most 5% | **0.3%** (0 to 1.0%) |
-| Found on the right gene, mean over people | at least 80% | **99.1%** (98.0 to 100%) |
-| An answer for everyone | yes | **yes** |
+| | Limit | **Rule as written: nine people** | All twelve |
+|---|---|---|---|
+| Usable people | at least 8 | **9** | 12 |
+| Judged claims | at least 60 | **314** | 433 |
+| Wrong claims | at most 5% | **0.3%** (0 to 1.0%) | 0.2% (0 to 0.8%) |
+| Found on the right gene, mean over people | at least 80% | **99.1%** (98.0 to 100%) | 99.4% (98.5 to 100%) |
+| An answer for everyone | yes | **yes** | yes |
 
-**Three of the twelve people are left out by the rule on genotypes.** In 4 of the 30 runs somebody else's published genotypes fit slightly better than the person's own, by 0.024 at most. The machine had already pooled each person's runs, so I could not take single runs out again and left these three people out whole. With all twelve the check also passes: 433 judged claims, 0.2% wrong, 99.4% found.
+**Three of the twelve people are left out by the rule on genotypes.** In 4 of the 30 runs somebody else's published genotypes fit slightly better than the person's own, by 0.024 at most. The machine had already pooled each person's runs, so I could not take single runs out again. I left these three people out whole, after the calls had been made.
 
-Five of the nine have three or more copies of one gene. These are the people the repair was made for.
+The nine people are the result. Five of them have three or more copies of one gene. These are the people the repair was made for.
 
 | Reading | Right gene | Wrong gene | Gene unknown | Missed | False calls |
 |---|---|---|---|---|---|
@@ -159,12 +159,13 @@ Written on 25 December, before any read of these people is opened.
 
 ### Each run has to belong to its person
 
-The first rule asked that nobody else fits a run better. It is too strict here. The comparison uses 277 places beside SMN, where people share long stretches, so a stranger can be as near as the person, and a few wrong bases then decide. The main run uses this rule instead:
+**This changes a written rule, on 25 December 2026, after the twelve people were seen and before any read of the 32 was opened.** The first rule asked that nobody else fits a run better. It is too strict here. The comparison uses 277 places beside SMN, where people share long stretches, so a stranger can be as near as the person, and a few wrong bases then decide. The main run uses this rule instead:
 
 - A run is used if at least 50 places can be compared and nobody's published genotypes are closer than the person's own by more than 0.03. The distance is the mean difference between the share of the second base in the reads and in the genotype.
-- **Runs that fail are taken out before anything is called.** A person without a usable run is left out, and the number of such people is reported.
+- **Runs that fail are taken out before anything is called.**
+- **The result says how many runs and how many people were taken out.** A person without a usable run has no reads that are known to be theirs, so the main numbers leave this person out. Beside them stands the share found if all changes of such people count as "cannot tell". A person whose reading fails twice stays in, and all their changes count as "cannot tell".
 
-Of 20,000 random pairs of the 3,202 people, 0.8% are within 0.03 of each other, so the rule still catches about 99 of 100 mix-ups between strangers. Of the 54 development runs it keeps 53. The other one had only 35 places.
+Of 20,000 random pairs of the 3,202 people, 0.8% are within 0.03 of each other, so the rule still catches about 99 of 100 mix-ups between strangers. Of the 54 development runs it keeps 53. The other one had only 35 places. All 30 runs of the twelve people stay in, so the last column of the [result](#result-pass) is also the check under the new rule. It passes with the old rule and with the new one.
 
 ## Cost
 
