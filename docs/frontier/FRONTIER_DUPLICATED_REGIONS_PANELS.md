@@ -60,7 +60,16 @@ Written on 25 December 2026, before any further region was looked at. Khoa decid
 - Four of the six disease regions now lie in the random set as well, so the study has 62 different regions, 30.4 Mb of GRCh38 with their ends. They hold 16 to 20 of the 20 people, and 40 of them all 20.
 - 22q11.2 was measured with the same unsuitable window as before, so it is still a check that was not made. *SMN* came out at 8% again.
 
-Every region's counts are in [`region_people_all.json`](../results/region_people_all.json). The list for the study is not final before [the new people's assemblies](#how-the-main-regions-are-built) have been looked at.
+Every region's counts are in [`region_people_all.json`](../results/region_people_all.json).
+
+**The final list has 15, 20 and 25 random regions, as planned.** The truth of the 25 new people was made on 25 December 2026, before any panel was built for these regions and before any of their short reads were opened. 74 regions were judged by [the rule](FRONTIER_DUPLICATED_REGIONS_SCORING.md): at least 15 people who count, and half of the duplicated bases judged.
+
+- **One region failed and was replaced.** In `chr1:248420939-248670880` only 47% of the duplicated bases can be judged. The next of its group (40 to 60%), `chr7:76433861-77179654`, took its place.
+- In the 62 regions of the study, 20 to 25 of the 25 people count, and all 25 in 46 of them. At least 54.6% of the duplicated bases are judged in each. With the replacement they come to 30.9 Mb.
+- Two of the disease regions, `chr4:8941476-9800170` and `chr3:93808617-93932902`, are not among the 60 random ones.
+- HMM-Flagger's files exist for 6 of the 25 people. In their truth, marked stretches occur in only 3 of the 74 regions and cover at most 1.3% of a region's truth. The repeat without them can therefore say little about the other 19 people.
+
+The list and the counts: [`region_main_regions.json`](../results/region_main_regions.json).
 
 ### How the main regions are built
 
