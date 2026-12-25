@@ -186,9 +186,7 @@ Data: `docs/results/gene_benchmark/smn_long_reads_development.json`. Write-up:
 reads. They set the design of the study and are no evidence for or against a panel. All panels hold the same 20 other people. **a**, Mean F1 over the ten people for changes of
 up to 1 kb on duplicated bases, without a quality limit. The axis starts at 70%. The filled green points are path-walk with `--exact`, the open ones its
 defaults, which are 1.4 points lower on average. The rule written beforehand therefore picks `--exact`. **b**, `--exact` minus each of three other panels, by region (points) and as a mean
-(line). Against HPRC's route the mean is -0.1, and people differ by 2.2 points (SD) inside a region. **c**, The 5,852 changes
-in the ten genes of these regions, counted once for each person: how many are found on the right copy, and how many of the reported ones are wrong, when only genotypes above a
-quality of 0, 10, 20, 30, 50 or 100 count (right to left). At the limits that the rule sets, path-walk finds 85.6%, HPRC's route 85.9% and the standard
-export 85.0%. At stricter limits path-walk finds less than both others for the same share of wrong findings. Only two of the ten genes have a similar copy inside their window, so these counts say nearly nothing about placing a change on the right copy.
+(line). Against HPRC's route the mean is -0.1, and people differ by 2.2 points (SD) inside a region.
+The counts by gene in the same file are left out here, because they are being made again ([why](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)). The F1 values do not depend on them.
 Data: `docs/results/region_scores_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show).
