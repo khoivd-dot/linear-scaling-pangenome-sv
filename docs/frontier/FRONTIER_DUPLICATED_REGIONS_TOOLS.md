@@ -34,7 +34,7 @@ Locityper names two haplotypes per locus. Its command `paf-vcf` lists how each d
 
 - **It can report only what a panel haplotype has.** That is how the method works, and the gene table shows such changes apart.
 - **It answers only at its loci.** It never puts a change into a similar copy outside its loci, such as a pseudogene. Its wrong copies are undercounted there.
-- **Its quality is not PanGenie's.** Values went from 3 to 369, one for a whole locus. The limit is set by the same rule on the ten development people, which has not been done yet.
+- **Its quality is not PanGenie's.** Values went from 3 to 369, one for a whole locus. The limit is set by the same rule, on the ten development people of the rehearsal. No value on the list brings Locityper's wrong findings down to 5%, so [it gets no limit](FRONTIER_DUPLICATED_REGIONS_SCORING.md#locityper-on-the-same-people).
 
 Nearly all changes now get the [spelling that all arms share](FRONTIER_DUPLICATED_REGIONS_SCORING.md#matching-one-spelling-for-all-arms): 255 of 13,181 kept Locityper's own in the rehearsal, 200 of them on chr15. In the first run it was 1,004 of 4,086, in the second 60 of 4,292. The step that checks the spelling was changed in between. On chr16 the loci and the 2,649 changes were the same in these two runs, and there the number fell from 468 to 17.
 
