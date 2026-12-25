@@ -54,8 +54,8 @@ Written on 24 December 2026, before any read was opened. These are guesses, put 
 
 ### Who is in it
 
-- **A person counts in a region with at least 20 truth records there.** An F1 from fewer is mostly noise. This depends on the assembly alone and is settled before any call.
-- **A region needs 20 such people.** Otherwise the next region of its group takes its place, also before any call. The program lists every region that was passed over, and each one needs a written reason.
+- **A person counts in a region with at least 20 truth records there.** An F1 from fewer is mostly noise. This depends on the assembly alone and is settled before any call, by comparing the truth with itself (`region_calls.py people`). A stretch that is left out later, because `vcfeval` gives up on it in one arm, does not change who counts.
+- **A region needs 15 such people.** Otherwise the next region of its group takes its place, also before any call. This was 20 until 25 December 2026, when 25 people were proposed instead of 50. In the regions drawn so far 16 to 20 of the 20 panel people cross with both haplotypes, so asking for 20 of 25 would throw out a few regions, and those that assemblies cross least often. The mean of a region is hardly less exact with 15 people than with 20: 0.6 points of error instead of 0.5, at the [2.2 points between people](#what-ten-development-people-show) measured in development. No assembly of a test person had been opened at these regions. The program lists every region that was passed over, and each one needs a written reason.
 - **A run that fails is repeated once.** If it fails again it counts as no calls, for that arm. Nobody is left out because of a bad result.
 - **A region may lack the panel without the 10 kb limit, and only this one.** Its building stops after one hour in a region, because larger sites can take very long. Such a region is left out of step 3 below and stays in all other comparisons. To count it as a run without calls would favour path-walk only because of our time limit.
     - The result says how many regions this was, and gives the gain over the standard export in the regions that remain, so that steps 2 and 3 can be compared on the same regions.
@@ -66,6 +66,17 @@ Written on 24 December 2026, before any read was opened. These are guesses, put 
 - **Path-walk runs in one version**, its defaults or `--exact`. It is [`--exact`](#what-ten-development-people-show). The choice is made on the development people by F1 against the truth, never by the gain over HPRC's route, and it is written down before any other region is read.
 - **All four arms are scored on the same truth records.** If `vcfeval` gives up on a stretch in one arm, the stretch is left out for all.
 - All regions and people are scored once, at the end. Nobody looks at gains before that, and the number of regions does not change after the first look.
+
+### The order of the main run
+
+Settled on 25 December 2026, before any assembly of a test person was opened at these regions. It starts after Khoa has approved the design.
+
+1. **Truth** from the test people's assemblies. Only the number of people who count in each region and the share that can be judged are looked at.
+2. **The final list of regions.** Replacements are made here, so they cost no reads and nobody knows a call yet.
+3. **Panels, then genotypes.** If a panel other than the one without the 10 kb limit cannot be built, the next region of the group goes through step 1 first.
+4. **Check, scores and gene table** in one run. The program stops before any score if the [check](#matching-one-spelling-for-all-arms) does not pass.
+
+**Stretches that HMM-Flagger marks as doubtful stay in the truth.** HPRC has its files for only [44 of the 137 people](FRONTIER_DUPLICATED_REGIONS_PEOPLE.md) so far. Taking marked stretches out for some people and not for others would give the regions different truths for no reason of their own. An error of the assembly counts against all four panels alike: it lowers F1 and is not expected to favour one of them. For the people who have the files, the four comparisons are repeated with the marked stretches left out, for every panel. That is described and not tested. If the sign of a tested gain changes there, the summary says so.
 
 ## Four steps, one after the other
 
@@ -267,7 +278,7 @@ I also propose one line for what laboratories have today: the public GATK calls 
 | When | Check | If it fails |
 |---|---|---|
 | Before any graph | both haplotypes cross the region in enough panel people, and the readable share holds in their copies ([next check](FRONTIER_DUPLICATED_REGIONS.md#a-second-set-regions-with-a-disease-gene)) | next region of the group |
-| Before any call | 20 people with 20 truth records, and at least half of the duplicated bases can be judged on average | next region of the group |
+| Before any read | 15 people with 20 truth records, and at least half of the duplicated bases can be judged on average | next region of the group |
 | Panels | the share of panel haplotypes left unknown differs by at most 5 points between path-walk and each other panel | the cause is written down before a call is made. The region stays if the cause is how the method works |
 | Development people | outside duplications at least 95% of genotypes agree, as in Test 2 | the read handling is repaired first |
 | Development people | the spelling test above passes | the route is repaired first |

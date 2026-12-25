@@ -90,8 +90,9 @@ def test_the_study_size_is_what_simulated_studies_give(between, within, gain):
     assert share == pytest.approx(chance, abs=0.06)
 
 
-def write(path, rows):
-    path.write_text("region\tperson\tarm\tstatus\ttp_truth\tfn\ttp_call\tfp\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
+def write(path, rows, records=100):
+    rows = [(*r[:4], records, *r[4:]) for r in rows]
+    path.write_text("region\tperson\tarm\tstatus\ttruth_records\ttp_truth\tfn\ttp_call\tfp\n" + "".join("\t".join(map(str, r)) + "\n" for r in rows))
     return path
 
 
@@ -104,7 +105,9 @@ def test_a_failed_run_counts_as_no_calls_and_a_missing_one_stops(tmp_path):
         with pytest.raises(SystemExit):
             rs.read_table(write(tmp_path / "t", good + bad))
     few = [("a1", "p", a, "called", 10, 5, 10, 5) for a in rs.ARMS]
-    assert rs.read_table(write(tmp_path / "t", few))["a1"] == {}
+    assert rs.read_table(write(tmp_path / "t", few, 15))["a1"] == {}
+    # the count made without any call decides, also where vcfeval gave up on a stretch in one arm's calls
+    assert set(rs.read_table(write(tmp_path / "t", few, 20))["a1"]) == {"p"}
 
 
 def test_only_the_panel_without_the_limit_may_be_missing_and_only_for_a_whole_region(tmp_path):
@@ -135,8 +138,8 @@ def test_a_region_without_the_panel_leaves_that_comparison_alone():
 
 
 def test_too_few_people_in_a_region_stops_the_scoring():
-    with pytest.raises(SystemExit, match="fewer than 20"):
-        rs.score(table({r: (1, 1, 1) for r in ("a1", "a2", "b1", "b2")}, 19), SCREEN)
+    with pytest.raises(SystemExit, match="fewer than 15"):
+        rs.score(table({r: (1, 1, 1) for r in ("a1", "a2", "b1", "b2")}, 14), SCREEN)
 
 
 def test_the_committed_study_size_is_what_the_code_gives():

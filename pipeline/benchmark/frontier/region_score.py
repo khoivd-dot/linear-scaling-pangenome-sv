@@ -2,7 +2,8 @@
 """Scoring and study size of the duplicated-regions study (docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 
     region_score.py score TABLE.tsv REGION_SCREEN.json OUT.json
-        TABLE.tsv has one row per region, person and arm: region, person, arm, status, tp_truth, fn, tp_call, fp.
+        TABLE.tsv has one row per region, person and arm: region, person, arm, status, truth_records, tp_truth, fn, tp_call, fp.
+        truth_records is counted without any call (region_calls.py people) and alone decides whether a person counts in a region.
         status is "called", "failed" or "not_built". A failed run counts as no calls. "not_built" is for standard_keep alone: the region
         has no such panel, and is left out of that comparison only. OUT.json holds totals and nobody's name.
     region_score.py power OUT.json
@@ -25,7 +26,7 @@ MAY_LACK, LEAST_BUILT = "standard_keep", 2 / 3   # its panel has a time limit; t
 # tested in this order; the first one that is not shown ends the testing. mc, HPRC's route, is the main comparison
 STEPS = (("mc", "no worse"), ("standard", "better"), ("standard_keep", "better"), ("mc", "better"))
 ALPHA, MARGIN = 0.05, 1.0   # MARGIN points: the least mean gain called better, and the loss that "no worse" rules out
-MIN_TRUTH, MIN_PEOPLE = 20, 20
+MIN_TRUTH, MIN_PEOPLE = 20, 15   # truth records a person needs in a region, and such people a region needs
 
 
 def must(ok, why):
@@ -69,7 +70,7 @@ def f1(tp_truth, fn, tp_call, fp):
 
 def read_table(path):
     """{region: {person: {arm: F1 in points}}}; people with too few truth records in a region are left out of it."""
-    cells = defaultdict(lambda: defaultdict(dict))
+    cells, records = defaultdict(lambda: defaultdict(dict)), defaultdict(set)
     with open(path) as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             c = [int(r[k]) for k in ("tp_truth", "fn", "tp_call", "fp")]
@@ -77,6 +78,7 @@ def read_table(path):
             must(r["status"] != "not_built" or r["arm"] == MAY_LACK and not any(c), f"only {MAY_LACK} may be missing, and without counts: {r}")
             must(r["arm"] not in cells[r["region"]][r["person"]], f"two rows for {r['region']} {r['person']} {r['arm']}")
             must(r["status"] == "called" or c[0] == c[2] == c[3] == 0, f"a failed run with calls: {r}")
+            records[r["region"], r["person"]].add(int(r["truth_records"]))
             cells[r["region"]][r["person"]][r["arm"]] = None if r["status"] == "not_built" else (c[0] + c[1], f1(*c))
     out = {}
     for region, people in cells.items():
@@ -87,8 +89,8 @@ def read_table(path):
         for person, arms in people.items():
             if lacks == {True}:
                 del arms[MAY_LACK]
-            must(len({n for n, _ in arms.values()}) == 1, f"{region} {person}: the arms were scored on different truth records")
-        out[region] = {p: {a: v for a, (_, v) in arms.items()} for p, arms in people.items() if arms[FIRST][0] >= MIN_TRUTH}
+            must(len(records[region, person]) == len({n for n, _ in arms.values()}) == 1, f"{region} {person}: the arms were scored on different truth records")
+        out[region] = {p: {a: v for a, (_, v) in arms.items()} for p, arms in people.items() if min(records[region, p]) >= MIN_TRUTH}
     return out
 
 
