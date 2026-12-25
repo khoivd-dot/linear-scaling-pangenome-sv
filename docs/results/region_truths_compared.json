@@ -1,0 +1,121 @@
+{
+ "schema_version": 1,
+ "old": "HPRC's published alignments",
+ "new": "our alignment of each person's own sequence of the window",
+ "regions": {
+  "chr15_43558938-43749512": {
+   "people": 10,
+   "same_counts_in_every_arm": 2,
+   "of_these_truths_differ": 1,
+   "judged_bases": {
+    "old": 2552566,
+    "new": 2710354,
+    "both": 2552566
+   },
+   "variants_where_both_judge": {
+    "same": 4610,
+    "only_old": 16,
+    "only_new": 27
+   },
+   "other_counts_although_the_truths_agree": 0,
+   "f1": {
+    "mc": {
+     "old": 77.06,
+     "new": 75.79,
+     "largest_move_of_one_person": 18.79
+    },
+    "pathwalk_exact": {
+     "old": 76.36,
+     "new": 75.15,
+     "largest_move_of_one_person": 17.42
+    },
+    "standard": {
+     "old": 75.61,
+     "new": 73.68,
+     "largest_move_of_one_person": 17.99
+    },
+    "standard_keep": {
+     "old": 75.61,
+     "new": 73.68,
+     "largest_move_of_one_person": 17.99
+    }
+   }
+  },
+  "chr16_20411068-20607534": {
+   "people": 10,
+   "same_counts_in_every_arm": 7,
+   "of_these_truths_differ": 4,
+   "judged_bases": {
+    "old": 2725610,
+    "new": 2692242,
+    "both": 2691973
+   },
+   "variants_where_both_judge": {
+    "same": 11233,
+    "only_old": 8,
+    "only_new": 11
+   },
+   "other_counts_although_the_truths_agree": 0,
+   "f1": {
+    "mc": {
+     "old": 90.59,
+     "new": 90.9,
+     "largest_move_of_one_person": 3.68
+    },
+    "pathwalk_exact": {
+     "old": 91.11,
+     "new": 91.49,
+     "largest_move_of_one_person": 4.37
+    },
+    "standard": {
+     "old": 90.89,
+     "new": 91.18,
+     "largest_move_of_one_person": 3.43
+    },
+    "standard_keep": {
+     "old": 86.75,
+     "new": 87.08,
+     "largest_move_of_one_person": 3.86
+    }
+   }
+  },
+  "chr22_23306926-23644932": {
+   "people": 10,
+   "same_counts_in_every_arm": 4,
+   "of_these_truths_differ": 4,
+   "judged_bases": {
+    "old": 5048740,
+    "new": 5051630,
+    "both": 5048740
+   },
+   "variants_where_both_judge": {
+    "same": 17954,
+    "only_old": 24,
+    "only_new": 38
+   },
+   "other_counts_although_the_truths_agree": 0,
+   "f1": {
+    "mc": {
+     "old": 93.21,
+     "new": 93.27,
+     "largest_move_of_one_person": 0.31
+    },
+    "pathwalk_exact": {
+     "old": 93.12,
+     "new": 93.03,
+     "largest_move_of_one_person": 1.44
+    },
+    "standard": {
+     "old": 91.11,
+     "new": 90.83,
+     "largest_move_of_one_person": 1.52
+    },
+    "standard_keep": {
+     "old": 90.81,
+     "new": 90.53,
+     "largest_move_of_one_person": 1.52
+    }
+   }
+  }
+ }
+}
