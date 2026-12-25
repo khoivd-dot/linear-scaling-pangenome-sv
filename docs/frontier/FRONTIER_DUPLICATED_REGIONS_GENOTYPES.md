@@ -99,9 +99,13 @@ Picking out reads is the largest step, and it hardly depends on the number of re
 
 **The main test should cost about $17 with 25 people and $31 with 50, an estimate.** It covers the other 34 regions (18.5 Mb) with four panels: 240 or 443 processor-hours that machines are held for, at $0.07. With 12 processors at once that is about 20 or 37 hours. Panels and indexes are 38 of these hours, whatever the number of people. The estimate lets the cost of a region grow with its length, which is probably too much for the scores and too little for `standard_keep`. Other tools, repeats and 22q11.2 are not in it.
 
+**60 random regions with 25 people should cost about $27, a rougher estimate.** Which regions they are is not known yet, so I took the mean length of the 34. That makes 388 processor-hours, or about 32 hours with 12 processors at once: 70 for the panels, 149 for reads and genotypes, and 169 for truth and score.
+
 All numbers: [`region_genotypes_development.json`](../results/region_genotypes_development.json), made with `region_genotypes.py summary` and `forecast`.
 
 ## Running it
+
+**The main test runs the same program in two jobs.** `READS_ONLY=1` stops at PanGenie's genotypes and opens no assembly. Truth and score come later, in a job of their own, so nobody can see a score while genotypes are still being made. `ARMS` leaves out path-walk's defaults, and a region [without `standard_keep`](FRONTIER_DUPLICATED_REGIONS_PANELS.md#how-the-main-regions-are-built) runs without it. On invented data both options together gave the same genotypes as the full run for `standard` and `pathwalk_exact`; `mc` had no earlier result to compare with.
 
 [`region_genotypes.sh`](../../pipeline/benchmark/frontier/region_screen/region_genotypes.sh) prepares the words and indexes once and then takes one person after the other, up to PanGenie's genotypes and Test 2's score. The scoring program takes it from there. `region_genotypes.py summary` gives the totals, and `choose` applies the rule above.
 

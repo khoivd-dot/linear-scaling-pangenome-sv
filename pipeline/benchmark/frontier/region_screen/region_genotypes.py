@@ -10,9 +10,9 @@
         The rule of docs/frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md: --exact becomes the path-walk arm, unless the defaults
         are more than MARGIN points better on average and better in at least MOST regions. The tables are those of region_calls.py score, one
         for each region.
-    region_genotypes.py forecast OUT.json SUMMARY.json PANELS.json REGIONS.json
+    region_genotypes.py forecast OUT.json SUMMARY.json PANELS.json REGIONS.json [--random N1 N2 N3]
         What the main test needs: SUMMARY from `summary`, PANELS and REGIONS are docs/results/region_panels_development.json and
-        region_people.json. An estimate: what a region costs is taken to grow with its length.
+        region_people.json. --random: random regions of each group, in place of all that REGIONS names. An estimate: what a region costs is taken to grow with its length.
 """
 import argparse
 import csv
@@ -24,8 +24,9 @@ import sys
 from collections import defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-sys.path[:0] = [os.path.join(HERE, "..")]
+sys.path[:0] = [HERE, os.path.join(HERE, "..")]
 import realistic  # noqa: E402
+from region_people import study  # noqa: E402
 from region_score import MIN_TRUTH, f1  # noqa: E402
 
 ARMS = ("standard", "standard_keep", "pathwalk", "pathwalk_exact", "mc")
@@ -46,7 +47,8 @@ def candidates(work):
         a, b = map(int, span.split("-"))
         realistic.FLANKED = (chrom, a, b)
         realistic.candidates(os.path.join(here, "ref.fa"), os.path.join(words, r + ".cand.fa"),
-                             [os.path.join(here, "panels", arm + ".vcf") for arm in ARMS])
+                             [p for arm in os.environ.get("ARMS", " ".join(ARMS)).split() for p in [os.path.join(here, "panels", arm + ".vcf")]
+                              if os.path.exists(p)])
         with pysam.FastaFile(os.path.join(here, "ref.fa")) as fa, open(os.path.join(words, r + ".window.fa"), "w") as out:
             out.write(f">region\n{fa.fetch(chrom, a, b)}\n")
     with pysam.FastaFile(os.path.join(work, "genome.fa")) as fa, open(os.path.join(work, "others.bed")) as fh:
@@ -145,9 +147,11 @@ def choose(*tables):
             "f1": {r: {a: round(v, 2) for a, v in x.items()} for r, x in mean.items()}, "people": people}
 
 
-def forecast(got, panels, people, sizes=(25, 50)):
+def forecast(got, panels, people, sizes=(25, 50), random=None):
     """Processor-hours that machines have to be held for, busy or not, and dollars; busy hours beside them."""
     used = {r for v in people["use"].values() for r in v if r}
+    if random:
+        used = {r for r in used if r.replace(":", "_") in panels} | set(study(people, random))
     length = {}
     for r in used:
         a, b = map(int, people["regions"][r]["window"].split(":")[1].split("-"))
@@ -182,6 +186,8 @@ def main(argv=None):
             p.add_argument(n)
         if cmd in ("choose", "forecast"):
             p.add_argument("tables", nargs="+")
+        if cmd == "forecast":
+            p.add_argument("--random", nargs="+", type=int)
     a = ap.parse_args(argv)
     if a.cmd == "candidates":
         candidates(a.work)
@@ -189,7 +195,7 @@ def main(argv=None):
     if a.cmd == "summary":
         got = summary(a.work, a.results)
     else:
-        got = choose(*a.tables) if a.cmd == "choose" else forecast(*map(load, a.tables))
+        got = choose(*a.tables) if a.cmd == "choose" else forecast(*map(load, a.tables), random=a.random)
     with open(a.out, "w") as fh:
         json.dump(got, fh, indent=1)
     if a.cmd != "summary":

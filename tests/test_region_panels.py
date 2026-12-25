@@ -80,3 +80,7 @@ def test_the_summary_names_panels_and_nobody(tmp_path):
     assert set(got["panels"]) == {"standard", "standard_keep", "pathwalk", "pathwalk_exact", "mc"}
     assert got["panels"]["mc"]["changed_pieces"] == {"all": 4, "recovered": 3}
     assert "S1" not in json.dumps(got)
+    assert got["not_built"] == []
+    (tmp_path / "reconstruct_keep.json").unlink(); (tmp_path / "no_panel_standard_keep").write_text("x")
+    got = rp.summary(str(tmp_path))
+    assert got["not_built"] == ["standard_keep"] and "standard_keep" not in got["panels"] and "mc" in got["panels"]

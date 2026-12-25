@@ -10,6 +10,11 @@
     region_people.py input windows.json GRCh38.fa HAPS.tsv OUT_DIR REGION IN.fa
         GRCh38 and both haplotypes of every person who crosses REGION, as the graph builders want them
 
+    region_people.py study totals.json N1 N2 N3 [--without REGION ...]
+        the main regions of a study with N1, N2 and N3 random regions (groups from the hardest), longest first, then the disease set's.
+        --without: regions whose panels could not be built; the next of the group takes their place.
+        The development regions, the first of each group, are not among them
+
 The rule was written before any assembly was opened (docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md):
   window   a region plus, on each side, the nearest END bases without a listed duplication and without N. A region that has
            no such stretch within FAR cannot be placed on an assembly and fails.
@@ -262,6 +267,21 @@ def summary(win, rows, results):
             "controls": {c: out.pop(c) for c in CONTROLS if c in out}, "regions": out, "use": use}
 
 
+def study(totals, sizes, without=()):
+    use, names = totals["use"], []
+    draws = [k for k in use if k.startswith("draw,")]
+    if len(sizes) != len(draws):
+        raise SystemExit(f"region_people: {len(draws)} groups need {len(draws)} sizes")
+    for k, n in zip(draws, sizes):
+        got = [r for r in use[k][1:] if r and r not in without][:n]
+        if len(got) < n:
+            print(f"{k}: only {len(got)} of {n} regions pass", file=sys.stderr)
+        names += got
+    names += [r for k, v in use.items() if k not in draws for r in v if r and r not in without]
+    span = lambda r: (lambda w: w[2] - w[1])(place(totals["regions"][r]["window"]))  # noqa: E731
+    return sorted(set(names), key=lambda r: (-span(r), r))
+
+
 def read_rows(path):
     with open(path, newline="") as fh:
         return list(csv.DictReader(fh, delimiter="\t"))
@@ -271,10 +291,12 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
     for cmd, names in (("windows", "screen ref segdups out"), ("person", "windows ref haps row out_dir"),
-                       ("summary", "windows haps out_dir out"), ("input", "windows ref haps out_dir region out")):
+                       ("summary", "windows haps out_dir out"), ("input", "windows ref haps out_dir region out"), ("study", "totals")):
         p = sub.add_parser(cmd)
         for n in names.split():
             p.add_argument(n)
+        if cmd == "study":
+            p.add_argument("sizes", nargs="+", type=int); p.add_argument("--without", nargs="*", default=[])
         if cmd == "person":
             p.add_argument("--unique-words", required=True); p.add_argument("--tmp", default="/tmp")
     a = ap.parse_args(argv)
@@ -284,6 +306,10 @@ def main(argv=None):
         with open(a.out, "w") as fh:
             json.dump(got, fh, indent=1)
         print(f"{len(got['windows'])} windows, {sum(w is None for w in got['windows'].values())} without a clear end")
+        return
+    if a.cmd == "study":
+        with open(a.totals) as fh:
+            print("\n".join(study(json.load(fh), a.sizes, a.without)))
         return
     with open(a.windows) as fh:
         win = json.load(fh)
