@@ -34,18 +34,20 @@ from gene_benchmark import match  # noqa: E402
 from heldout import read_vcf, trim  # noqa: E402
 
 COPY_LEAST = 1_000                       # bases of a gene that have to align for a place to be called a copy
+ALL_CHAINS = 0x800000                    # minimap2 -P: without it a copy that scores under 80% of the gene itself is dropped
 WRONG_MOST, ANSWERS_LEAST = 0.05, 60     # the rule for the quality limit
 PEOPLE_LEAST, DRAWS, SEED = 20, 2_000, 42
 CLASSES = ("right copy", "wrong copy", "missed", "cannot tell")   # they add up to the changes
 BESIDE = ("right copy and genotype", "missed, in the panel", "missed, not in the panel", "missed, too crowded to compare",
           "found on any copy", "findings", "wrong findings")
+BY_COPY = {"parascopy"}   # tools with one line for each copy: GT and GQ for the copy, PGT and PGQ for all copies together
 COUNTS = ("changes", *CLASSES, *BESIDE)
 KEYS = ("region", "gene", "arm", "least", "person")
 
 
 def align_all(R, seq):
     import mappy
-    return [h for h in mappy.Aligner(seq=R, preset="asm20", best_n=50).map(seq) if h.mlen >= COPY_LEAST]
+    return [h for h in mappy.Aligner(seq=R, preset="asm20", extra_flags=ALL_CHAINS).map(seq) if h.mlen >= COPY_LEAST]
 
 
 def copies(chrom, start, R, a, b, aligner=align_all):
@@ -94,6 +96,41 @@ def answers(path, start, least):
                 if k:
                     hap.append((s, e, f[4].split(",")[k - 1].upper()))
     return haps, silent, spans
+
+
+def by_copy(path, start, least):
+    """(changes as (REF and ALT edit, copies with it or None where the copy is open, line), stretches without an answer) of a tool
+    with a line for each copy. A person can have one or three copies, so GT holds any number of alleles."""
+    said, silent = [], []
+    with open(path) as fh:
+        for n, f in enumerate(line.rstrip("\n").split("\t") for line in fh if line[0] != "#"):
+            s, ref, alts = int(f[1]) - 1 - start, f[3].upper(), f[4].upper().split(",")
+            x = dict(zip(f[8].split(":"), f[9].split(":")))
+            for gt, gq in ("GT", "GQ"), ("PGT", "PGQ"):
+                g, q = x.get(gt, ".").replace("|", "/").split("/"), x.get(gq, ".")
+                if "." not in g and (not least or q != "." and float(q) >= least):
+                    for k in {int(k) for k in g} - {0}:
+                        alt, many = alts[k - 1], g.count(str(k)) if gt == "GT" else None
+                        # neighbouring changed bases in one record are single changes, as in the truth
+                        parts = [(s + i, a, b) for i, (a, b) in enumerate(zip(ref, alt)) if a != b] if len(ref) == len(alt) else [(s, ref, alt)]
+                        said += [(v, many, f"line{n}.{k}") for v in parts]
+                    break
+            else:
+                silent.append((s, s + len(ref)))
+    return said, silent
+
+
+def rows_by_copy(d, said, wins):
+    """by_copy's changes as rows for match.py. Nothing is known about phase between lines."""
+    out = []
+    for (at, ref, alt), many, line in said:
+        s, e, b = trim(at, ref, alt)
+        v = {"contig": d.chrom, "start": d.start + s, "end": d.start + e, "ref": d.R[s:e], "alt": b}
+        copy = match.locate(v, wins)
+        if copy and max(e - s, len(b)) < match.SV_MIN:
+            out.append({"prediction_key": f"prediction_key{len(out)}", "endpoint": "small", "resolution": "resolved", "value": "present",
+                        "status": "called", "variant": v, "copy_key": copy if many else None, "dose": many, "haplotypes": ["1"], "phase_set": line})
+    return out
 
 
 def rows(d, haps, wins, key, phase):
@@ -177,12 +214,17 @@ def table(d, region, genes, arms, least=0, each=None):
             path = os.path.join(d.work, "geno", f"{person}_{arm}.vcf")
             called[arm] += os.path.exists(path)
             # a failed run answers nothing anywhere
-            edits, silent, spans = answers(path, d.start, least) if os.path.exists(path) else (([], []), [(0, len(d.R))], [])
-            said = [rc.spell(d.R, x, Counter()) for x in edits]
+            said, silent, spans = ([], []), [(0, len(d.R))], []
+            if os.path.exists(path):
+                if arm in BY_COPY:
+                    lines, silent = by_copy(path, d.start, least)
+                else:
+                    edits, silent, spans = answers(path, d.start, least)
+                    said = [rc.spell(d.R, x, Counter()) for x in edits]
             bubble = lambda s, n: next((f"b{a}" for a, b in spans if a <= s < b), f"alone{n}")  # noqa: E731, B023
             for g, w in wins.items():
-                count[g, arm].append(tally(d, w, rows(d, truth, w, "unit_key", lambda s, n: "t"),
-                                           rows(d, said, w, "prediction_key", bubble), bed, silent, panel))
+                calls = rows_by_copy(d, lines, w) if arm in BY_COPY and os.path.exists(path) else rows(d, said, w, "prediction_key", bubble)
+                count[g, arm].append(tally(d, w, rows(d, truth, w, "unit_key", lambda s, n: "t"), calls, bed, silent, panel))
                 if each is not None:
                     each.append((region, g, arm, least, person, *(count[g, arm][-1][k] for k in COUNTS)))
     out = {}

@@ -152,6 +152,8 @@ Read on 24 December 2026, after the [check of the scoring route](#matching-one-s
 - **`--exact` minus the standard export: +0.7, +0.2 and +2.0, mean +1.0.** This is the lower end of [what I expected](#what-i-expect).
 - Neither warning above is reached: the regions differ by 1.2 points against HPRC's route (limit 2), and the spread is far below 5.
 
+> **Correction, 25 December 2026. The gene numbers below are being made again.** The program looked for a gene's other copies with a filter that drops a copy scoring under about 80% of the gene itself. Eight of the ten genes were therefore treated as having no copy in the window, *ACSM2A* and *ACSM2B* among them. For such a gene, a change reported on both copies counted as "right copy" and one reported only on the wrong copy as "missed". The share on the right copy may therefore be too high for every panel. The F1 results above do not use this step and stay as they are. The main regions had not been scored.
+
 **In the ten genes, the gain over the standard export is nearly gone once every panel has its quality limit.** They hold 5,852 changes, counted once for each person:
 
 | | Standard | Path-walk `--exact` | HPRC's route |
@@ -290,6 +292,11 @@ Three rules keep this fair:
 - **"Found on any copy" is printed for every method.** It is right copy, wrong copy and copy left open together. A tool that finds the change and honestly leaves the copy open is then not treated like one that saw nothing.
 - **Each method is judged on the genes it covers**, and all methods once more on the genes that all of them cover. A gene outside a tool's list is "not covered" and not "missed".
 - **A tool that looks only at its own loci cannot report a change on a similar copy outside them.** Its share of wrong copies is then too low, and the text beside the table says so. The share on the right copy does not suffer from this.
+- **Parascopy has a line for each copy, and it is read line by line.** This was settled on 25 December 2026, before its answers were compared with any truth:
+    - An allele in the genotype of a copy is a change on that copy, however many alleles the genotype has. A person can have one or three copies.
+    - If the copy has no genotype, or one below the quality limit, the genotype of all copies together is read, with its own quality and the same limit. A change in it is "cannot tell", and also "found on any copy". If it says that no copy has a change, a change there is "missed".
+    - Where neither exists, or Parascopy did not analyse the place, the answer is "cannot tell".
+    - Its quality limit comes from the same list as for all others.
 - **Two haplotype tools use a panel.** With their own databases they may know more people than our panels do, or the test people themselves. A tool runs with a database that holds none of the test people, and the size of the panel is given. Where it can be built from our panel people, that version is the main one.
 
 I also propose one line for what laboratories have today: the public GATK calls of the same 1000 Genomes 30x reads, if they can be had for these people. I have not checked that. It would show whether any of these methods improves on ordinary calling.
