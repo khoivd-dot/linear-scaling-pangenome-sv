@@ -1,7 +1,7 @@
 {
  "schema_version": "1",
  "people": 10,
- "status": "No arm is scored: the spelling check does not pass yet, so no path-walk version is chosen.",
+ "status": "The spelling check passes since its repair, and the rule picks pathwalk_exact. F1 of all panels: region_scores_development.json.",
  "genotypes_agree_outside_duplications": {
   "standard": 0.9815,
   "standard_keep": 0.9764,
@@ -10,7 +10,7 @@
   "mc": 0.9673
  },
  "failed_runs": 0,
- "spelling_check": {
+ "spelling_check_before_the_repair": {
   "chr15_43558938-43749512": {
    "rule": {
     "least_f1": 99.5,
@@ -202,6 +202,97 @@
      }
     }
    }
+  }
+ },
+ "spelling_check": {
+  "chr15_43558938-43749512": {
+   "standard": 100.0,
+   "standard_keep": 100.0,
+   "pathwalk": 100.0,
+   "pathwalk_exact": 100.0,
+   "mc": 100.0
+  },
+  "chr16_20411068-20607534": {
+   "standard": 100.0,
+   "standard_keep": 100.0,
+   "pathwalk": 100.0,
+   "pathwalk_exact": 100.0,
+   "mc": 100.0
+  },
+  "chr22_23306926-23644932": {
+   "standard": 100.0,
+   "standard_keep": 100.0,
+   "pathwalk": 100.0,
+   "pathwalk_exact": 100.0,
+   "mc": 100.0
+  }
+ },
+ "choice": {
+  "arm": "pathwalk_exact",
+  "defaults_minus_exact": -1.4,
+  "by_region": {
+   "chr15_43558938-43749512": -2.52,
+   "chr16_20411068-20607534": -0.27,
+   "chr22_23306926-23644932": -1.4
+  },
+  "f1": {
+   "chr15_43558938-43749512": {
+    "pathwalk": 73.84,
+    "pathwalk_exact": 76.36
+   },
+   "chr16_20411068-20607534": {
+    "pathwalk": 90.84,
+    "pathwalk_exact": 91.11
+   },
+   "chr22_23306926-23644932": {
+    "pathwalk": 91.72,
+    "pathwalk_exact": 93.12
+   }
+  },
+  "first_scores": {
+   "defaults_minus_exact": -1.613,
+   "by_region": {
+    "chr15_43558938-43749512": -3.166,
+    "chr16_20411068-20607534": -0.268,
+    "chr22_23306926-23644932": -1.405
+   },
+   "f1": {
+    "chr15_43558938-43749512": {
+     "pathwalk": 73.19,
+     "pathwalk_exact": 76.36
+    },
+    "chr16_20411068-20607534": {
+     "pathwalk": 90.84,
+     "pathwalk_exact": 91.11
+    },
+    "chr22_23306926-23644932": {
+     "pathwalk": 91.48,
+     "pathwalk_exact": 92.89
+    }
+   }
+  }
+ },
+ "f1_by_test_2s_score": {
+  "chr15_43558938-43749512": {
+   "standard": 75.41,
+   "standard_keep": 75.41,
+   "pathwalk": 72.86,
+   "pathwalk_exact": 74.81,
+   "mc": 75.8
+  },
+  "chr16_20411068-20607534": {
+   "standard": 90.25,
+   "standard_keep": 86.06,
+   "pathwalk": 90.05,
+   "pathwalk_exact": 89.77,
+   "mc": 89.46
+  },
+  "chr22_23306926-23644932": {
+   "standard": 89.94,
+   "standard_keep": 89.67,
+   "pathwalk": 90.29,
+   "pathwalk_exact": 91.0,
+   "mc": 91.26
   }
  },
  "reads": {
