@@ -1,0 +1,2830 @@
+{
+ "schema_version": "1",
+ "status": "Development results: ten people of Test 2 in three regions. They set the design and are no evidence for or against a panel.",
+ "f1": "mean over people, changes up to 1 kb, quality limit not used",
+ "spelling_in_small_groups": {
+  "regions": {
+   "chr15_43558938-43749512": {
+    "people": 10,
+    "check_f1": {
+     "standard": 100.0,
+     "standard_keep": 100.0,
+     "pathwalk": 100.0,
+     "pathwalk_exact": 100.0,
+     "mc": 100.0
+    },
+    "own_truth_against_published": {
+     "people": 9,
+     "f1": 99.98,
+     "tp_base": 2525,
+     "tp_call": 2525,
+     "fp": 1
+    },
+    "mean_f1": {
+     "standard": 75.61,
+     "standard_keep": 75.61,
+     "pathwalk": 73.84,
+     "pathwalk_exact": 76.36,
+     "mc": 77.06
+    },
+    "changes_in_own_spelling": {
+     "standard": [
+      61,
+      3582
+     ],
+     "standard_keep": [
+      61,
+      3582
+     ],
+     "pathwalk": [
+      85,
+      4022
+     ],
+     "pathwalk_exact": [
+      62,
+      4028
+     ],
+     "mc": [
+      103,
+      4029
+     ]
+    }
+   },
+   "chr16_20411068-20607534": {
+    "people": 10,
+    "check_f1": {
+     "standard": 100.0,
+     "standard_keep": 100.0,
+     "pathwalk": 100.0,
+     "pathwalk_exact": 100.0,
+     "mc": 100.0
+    },
+    "own_truth_against_published": {
+     "people": 9,
+     "f1": 100.0,
+     "tp_base": 5571,
+     "tp_call": 5571
+    },
+    "mean_f1": {
+     "standard": 90.89,
+     "standard_keep": 86.75,
+     "pathwalk": 90.84,
+     "pathwalk_exact": 91.11,
+     "mc": 90.59
+    },
+    "changes_in_own_spelling": {
+     "standard": [
+      0,
+      8665
+     ],
+     "standard_keep": [
+      5,
+      7061
+     ],
+     "pathwalk": [
+      1,
+      8869
+     ],
+     "pathwalk_exact": [
+      7,
+      8901
+     ],
+     "mc": [
+      135,
+      8392
+     ]
+    }
+   },
+   "chr22_23306926-23644932": {
+    "people": 10,
+    "check_f1": {
+     "standard": 100.0,
+     "standard_keep": 100.0,
+     "pathwalk": 100.0,
+     "pathwalk_exact": 100.0,
+     "mc": 100.0
+    },
+    "own_truth_against_published": {
+     "people": 9,
+     "f1": 100.0,
+     "tp_base": 8441,
+     "tp_call": 8441
+    },
+    "mean_f1": {
+     "standard": 91.11,
+     "standard_keep": 90.81,
+     "pathwalk": 91.72,
+     "pathwalk_exact": 93.12,
+     "mc": 93.21
+    },
+    "changes_in_own_spelling": {
+     "standard": [
+      1,
+      13682
+     ],
+     "standard_keep": [
+      51,
+      13739
+     ],
+     "pathwalk": [
+      54,
+      13908
+     ],
+     "pathwalk_exact": [
+      51,
+      13921
+     ],
+     "mc": [
+      1,
+      13980
+     ]
+    }
+   }
+  },
+  "differences": {
+   "pathwalk_exact minus mc": {
+    "by_region": [
+     -0.7,
+     0.52,
+     -0.09
+    ],
+    "mean": -0.09,
+    "sd_between_people": 2.22,
+    "sd_between_regions": 0.61
+   },
+   "pathwalk_exact minus standard": {
+    "by_region": [
+     0.74,
+     0.22,
+     2.02
+    ],
+    "mean": 0.99,
+    "sd_between_people": 2.59,
+    "sd_between_regions": 0.92
+   },
+   "pathwalk_exact minus standard_keep": {
+    "by_region": [
+     0.74,
+     4.36,
+     2.32
+    ],
+    "mean": 2.47,
+    "sd_between_people": 3.3,
+    "sd_between_regions": 1.81
+   },
+   "pathwalk minus mc": {
+    "by_region": [
+     -3.22,
+     0.25,
+     -1.49
+    ],
+    "mean": -1.49,
+    "sd_between_people": 2.76,
+    "sd_between_regions": 1.74
+   },
+   "pathwalk minus standard": {
+    "by_region": [
+     -1.77,
+     -0.05,
+     0.61
+    ],
+    "mean": -0.4,
+    "sd_between_people": 2.98,
+    "sd_between_regions": 1.23
+   },
+   "mc minus standard": {
+    "by_region": [
+     1.44,
+     -0.3,
+     2.11
+    ],
+    "mean": 1.08,
+    "sd_between_people": 2.37,
+    "sd_between_regions": 1.24
+   }
+  },
+  "version_of_path_walk": {
+   "arm": "pathwalk_exact",
+   "defaults_minus_exact": -1.396
+  },
+  "quality_limit": {
+   "standard": 0.0,
+   "standard_keep": 0.0,
+   "pathwalk": 10.0,
+   "pathwalk_exact": 10.0,
+   "mc": 10.0
+  },
+  "ten_genes_together_by_quality_limit": {
+   "0": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4973,
+     "wrong copy": 0,
+     "missed": 877,
+     "cannot tell": 2,
+     "missed, in the panel": 177,
+     "missed, not in the panel": 700,
+     "findings": 5175,
+     "wrong findings": 202
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4951,
+     "wrong copy": 0,
+     "missed": 886,
+     "cannot tell": 15,
+     "missed, in the panel": 212,
+     "missed, not in the panel": 674,
+     "findings": 5166,
+     "wrong findings": 216
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 5041,
+     "wrong copy": 3,
+     "missed": 804,
+     "cannot tell": 4,
+     "missed, in the panel": 343,
+     "missed, not in the panel": 461,
+     "findings": 5386,
+     "wrong findings": 348
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 5209,
+     "wrong copy": 3,
+     "missed": 636,
+     "cannot tell": 4,
+     "missed, in the panel": 259,
+     "missed, not in the panel": 377,
+     "findings": 5507,
+     "wrong findings": 295
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 5223,
+     "wrong copy": 3,
+     "missed": 622,
+     "cannot tell": 4,
+     "missed, in the panel": 260,
+     "missed, not in the panel": 362,
+     "findings": 5492,
+     "wrong findings": 294
+    }
+   },
+   "10": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4843,
+     "wrong copy": 0,
+     "missed": 821,
+     "cannot tell": 188,
+     "missed, in the panel": 136,
+     "missed, not in the panel": 685,
+     "findings": 4974,
+     "wrong findings": 131
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4782,
+     "wrong copy": 0,
+     "missed": 819,
+     "cannot tell": 251,
+     "missed, in the panel": 163,
+     "missed, not in the panel": 656,
+     "findings": 4922,
+     "wrong findings": 141
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4862,
+     "wrong copy": 3,
+     "missed": 643,
+     "cannot tell": 344,
+     "missed, in the panel": 241,
+     "missed, not in the panel": 402,
+     "findings": 5051,
+     "wrong findings": 187
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 5009,
+     "wrong copy": 3,
+     "missed": 527,
+     "cannot tell": 313,
+     "missed, in the panel": 174,
+     "missed, not in the panel": 353,
+     "findings": 5209,
+     "wrong findings": 197
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 5026,
+     "wrong copy": 2,
+     "missed": 507,
+     "cannot tell": 317,
+     "missed, in the panel": 170,
+     "missed, not in the panel": 337,
+     "findings": 5165,
+     "wrong findings": 162
+    }
+   },
+   "20": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4738,
+     "wrong copy": 0,
+     "missed": 795,
+     "cannot tell": 319,
+     "missed, in the panel": 114,
+     "missed, not in the panel": 681,
+     "findings": 4850,
+     "wrong findings": 112
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4675,
+     "wrong copy": 0,
+     "missed": 796,
+     "cannot tell": 381,
+     "missed, in the panel": 144,
+     "missed, not in the panel": 652,
+     "findings": 4793,
+     "wrong findings": 118
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4749,
+     "wrong copy": 3,
+     "missed": 595,
+     "cannot tell": 505,
+     "missed, in the panel": 214,
+     "missed, not in the panel": 381,
+     "findings": 4901,
+     "wrong findings": 150
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 4904,
+     "wrong copy": 3,
+     "missed": 494,
+     "cannot tell": 451,
+     "missed, in the panel": 147,
+     "missed, not in the panel": 347,
+     "findings": 5075,
+     "wrong findings": 168
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 4936,
+     "wrong copy": 2,
+     "missed": 489,
+     "cannot tell": 425,
+     "missed, in the panel": 155,
+     "missed, not in the panel": 334,
+     "findings": 5052,
+     "wrong findings": 140
+    }
+   },
+   "30": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4685,
+     "wrong copy": 0,
+     "missed": 774,
+     "cannot tell": 393,
+     "missed, in the panel": 98,
+     "missed, not in the panel": 676,
+     "findings": 4782,
+     "wrong findings": 97
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4623,
+     "wrong copy": 0,
+     "missed": 776,
+     "cannot tell": 453,
+     "missed, in the panel": 128,
+     "missed, not in the panel": 648,
+     "findings": 4730,
+     "wrong findings": 107
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4675,
+     "wrong copy": 2,
+     "missed": 519,
+     "cannot tell": 656,
+     "missed, in the panel": 146,
+     "missed, not in the panel": 373,
+     "findings": 4816,
+     "wrong findings": 139
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 4804,
+     "wrong copy": 2,
+     "missed": 468,
+     "cannot tell": 578,
+     "missed, in the panel": 127,
+     "missed, not in the panel": 341,
+     "findings": 4956,
+     "wrong findings": 148
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 4849,
+     "wrong copy": 2,
+     "missed": 446,
+     "cannot tell": 555,
+     "missed, in the panel": 119,
+     "missed, not in the panel": 327,
+     "findings": 4980,
+     "wrong findings": 127
+    }
+   },
+   "50": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4603,
+     "wrong copy": 0,
+     "missed": 766,
+     "cannot tell": 483,
+     "missed, in the panel": 91,
+     "missed, not in the panel": 675,
+     "findings": 4692,
+     "wrong findings": 89
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4533,
+     "wrong copy": 0,
+     "missed": 761,
+     "cannot tell": 558,
+     "missed, in the panel": 116,
+     "missed, not in the panel": 645,
+     "findings": 4627,
+     "wrong findings": 94
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4537,
+     "wrong copy": 2,
+     "missed": 489,
+     "cannot tell": 824,
+     "missed, in the panel": 124,
+     "missed, not in the panel": 365,
+     "findings": 4647,
+     "wrong findings": 108
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 4664,
+     "wrong copy": 2,
+     "missed": 442,
+     "cannot tell": 744,
+     "missed, in the panel": 104,
+     "missed, not in the panel": 338,
+     "findings": 4789,
+     "wrong findings": 121
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 4756,
+     "wrong copy": 2,
+     "missed": 427,
+     "cannot tell": 667,
+     "missed, in the panel": 104,
+     "missed, not in the panel": 323,
+     "findings": 4866,
+     "wrong findings": 107
+    }
+   },
+   "100": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4267,
+     "wrong copy": 0,
+     "missed": 698,
+     "cannot tell": 887,
+     "missed, in the panel": 37,
+     "missed, not in the panel": 661,
+     "findings": 4305,
+     "wrong findings": 38
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4189,
+     "wrong copy": 0,
+     "missed": 698,
+     "cannot tell": 965,
+     "missed, in the panel": 69,
+     "missed, not in the panel": 629,
+     "findings": 4226,
+     "wrong findings": 37
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4130,
+     "wrong copy": 0,
+     "missed": 411,
+     "cannot tell": 1311,
+     "missed, in the panel": 64,
+     "missed, not in the panel": 347,
+     "findings": 4168,
+     "wrong findings": 38
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 4186,
+     "wrong copy": 0,
+     "missed": 377,
+     "cannot tell": 1289,
+     "missed, in the panel": 49,
+     "missed, not in the panel": 328,
+     "findings": 4227,
+     "wrong findings": 41
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 4324,
+     "wrong copy": 0,
+     "missed": 360,
+     "cannot tell": 1168,
+     "missed, in the panel": 49,
+     "missed, not in the panel": 311,
+     "findings": 4368,
+     "wrong findings": 43
+    }
+   },
+   "200": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 3432,
+     "wrong copy": 0,
+     "missed": 664,
+     "cannot tell": 1756,
+     "missed, in the panel": 13,
+     "missed, not in the panel": 651,
+     "findings": 3435,
+     "wrong findings": 3
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 3285,
+     "wrong copy": 0,
+     "missed": 692,
+     "cannot tell": 1875,
+     "missed, in the panel": 72,
+     "missed, not in the panel": 620,
+     "findings": 3288,
+     "wrong findings": 3
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 3114,
+     "wrong copy": 0,
+     "missed": 345,
+     "cannot tell": 2393,
+     "missed, in the panel": 16,
+     "missed, not in the panel": 329,
+     "findings": 3117,
+     "wrong findings": 3
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 3196,
+     "wrong copy": 0,
+     "missed": 334,
+     "cannot tell": 2322,
+     "missed, in the panel": 14,
+     "missed, not in the panel": 320,
+     "findings": 3200,
+     "wrong findings": 4
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 3388,
+     "wrong copy": 0,
+     "missed": 322,
+     "cannot tell": 2142,
+     "missed, in the panel": 17,
+     "missed, not in the panel": 305,
+     "findings": 3391,
+     "wrong findings": 3
+    }
+   },
+   "500": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 3432,
+     "wrong copy": 0,
+     "missed": 664,
+     "cannot tell": 1756,
+     "missed, in the panel": 13,
+     "missed, not in the panel": 651,
+     "findings": 3435,
+     "wrong findings": 3
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 3285,
+     "wrong copy": 0,
+     "missed": 692,
+     "cannot tell": 1875,
+     "missed, in the panel": 72,
+     "missed, not in the panel": 620,
+     "findings": 3288,
+     "wrong findings": 3
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 3114,
+     "wrong copy": 0,
+     "missed": 345,
+     "cannot tell": 2393,
+     "missed, in the panel": 16,
+     "missed, not in the panel": 329,
+     "findings": 3117,
+     "wrong findings": 3
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 3196,
+     "wrong copy": 0,
+     "missed": 334,
+     "cannot tell": 2322,
+     "missed, in the panel": 14,
+     "missed, not in the panel": 320,
+     "findings": 3200,
+     "wrong findings": 4
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 3388,
+     "wrong copy": 0,
+     "missed": 322,
+     "cannot tell": 2142,
+     "missed, in the panel": 17,
+     "missed, not in the panel": 305,
+     "findings": 3391,
+     "wrong findings": 3
+    }
+   },
+   "1000": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 3432,
+     "wrong copy": 0,
+     "missed": 664,
+     "cannot tell": 1756,
+     "missed, in the panel": 13,
+     "missed, not in the panel": 651,
+     "findings": 3435,
+     "wrong findings": 3
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 3285,
+     "wrong copy": 0,
+     "missed": 692,
+     "cannot tell": 1875,
+     "missed, in the panel": 72,
+     "missed, not in the panel": 620,
+     "findings": 3288,
+     "wrong findings": 3
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 3114,
+     "wrong copy": 0,
+     "missed": 345,
+     "cannot tell": 2393,
+     "missed, in the panel": 16,
+     "missed, not in the panel": 329,
+     "findings": 3117,
+     "wrong findings": 3
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 3196,
+     "wrong copy": 0,
+     "missed": 334,
+     "cannot tell": 2322,
+     "missed, in the panel": 14,
+     "missed, not in the panel": 320,
+     "findings": 3200,
+     "wrong findings": 4
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 3388,
+     "wrong copy": 0,
+     "missed": 322,
+     "cannot tell": 2142,
+     "missed, in the panel": 17,
+     "missed, not in the panel": 305,
+     "findings": 3391,
+     "wrong findings": 3
+    }
+   }
+  },
+  "genes_without_a_limit": {
+   "CKMT1B": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 157,
+    "arms": {
+     "standard": {
+      "right copy": 130,
+      "wrong copy": null,
+      "missed": 27,
+      "cannot tell": 0,
+      "findings": 150,
+      "wrong findings": 20
+     },
+     "standard_keep": {
+      "right copy": 130,
+      "wrong copy": null,
+      "missed": 27,
+      "cannot tell": 0,
+      "findings": 150,
+      "wrong findings": 20
+     },
+     "pathwalk": {
+      "right copy": 91,
+      "wrong copy": null,
+      "missed": 66,
+      "cannot tell": 0,
+      "findings": 93,
+      "wrong findings": 2
+     },
+     "pathwalk_exact": {
+      "right copy": 144,
+      "wrong copy": null,
+      "missed": 13,
+      "cannot tell": 0,
+      "findings": 147,
+      "wrong findings": 3
+     },
+     "mc": {
+      "right copy": 147,
+      "wrong copy": null,
+      "missed": 10,
+      "cannot tell": 0,
+      "findings": 159,
+      "wrong findings": 12
+     }
+    }
+   },
+   "STRC": {
+    "share_with_a_copy_in_the_window": 0.98,
+    "changes": 158,
+    "arms": {
+     "standard": {
+      "right copy": 127,
+      "wrong copy": 0,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 146,
+      "wrong findings": 19
+     },
+     "standard_keep": {
+      "right copy": 127,
+      "wrong copy": 0,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 146,
+      "wrong findings": 19
+     },
+     "pathwalk": {
+      "right copy": 124,
+      "wrong copy": 3,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 151,
+      "wrong findings": 26
+     },
+     "pathwalk_exact": {
+      "right copy": 124,
+      "wrong copy": 3,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 140,
+      "wrong findings": 14
+     },
+     "mc": {
+      "right copy": 125,
+      "wrong copy": 3,
+      "missed": 30,
+      "cannot tell": 0,
+      "findings": 141,
+      "wrong findings": 14
+     }
+    }
+   },
+   "CKMT1A": {
+    "share_with_a_copy_in_the_window": 1.0,
+    "changes": 81,
+    "arms": {
+     "standard": {
+      "right copy": 62,
+      "wrong copy": 0,
+      "missed": 19,
+      "cannot tell": 0,
+      "findings": 64,
+      "wrong findings": 2
+     },
+     "standard_keep": {
+      "right copy": 62,
+      "wrong copy": 0,
+      "missed": 19,
+      "cannot tell": 0,
+      "findings": 64,
+      "wrong findings": 2
+     },
+     "pathwalk": {
+      "right copy": 46,
+      "wrong copy": 0,
+      "missed": 35,
+      "cannot tell": 0,
+      "findings": 47,
+      "wrong findings": 1
+     },
+     "pathwalk_exact": {
+      "right copy": 63,
+      "wrong copy": 0,
+      "missed": 18,
+      "cannot tell": 0,
+      "findings": 63,
+      "wrong findings": 0
+     },
+     "mc": {
+      "right copy": 63,
+      "wrong copy": 0,
+      "missed": 18,
+      "cannot tell": 0,
+      "findings": 63,
+      "wrong findings": 0
+     }
+    }
+   },
+   "CATSPER2": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 749,
+    "arms": {
+     "standard": {
+      "right copy": 662,
+      "wrong copy": null,
+      "missed": 87,
+      "cannot tell": 0,
+      "findings": 682,
+      "wrong findings": 20
+     },
+     "standard_keep": {
+      "right copy": 662,
+      "wrong copy": null,
+      "missed": 87,
+      "cannot tell": 0,
+      "findings": 682,
+      "wrong findings": 20
+     },
+     "pathwalk": {
+      "right copy": 685,
+      "wrong copy": null,
+      "missed": 64,
+      "cannot tell": 0,
+      "findings": 726,
+      "wrong findings": 41
+     },
+     "pathwalk_exact": {
+      "right copy": 693,
+      "wrong copy": null,
+      "missed": 56,
+      "cannot tell": 0,
+      "findings": 733,
+      "wrong findings": 40
+     },
+     "mc": {
+      "right copy": 681,
+      "wrong copy": null,
+      "missed": 68,
+      "cannot tell": 0,
+      "findings": 682,
+      "wrong findings": 30
+     }
+    }
+   },
+   "PPIP5K1": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 794,
+    "arms": {
+     "standard": {
+      "right copy": 596,
+      "wrong copy": null,
+      "missed": 198,
+      "cannot tell": 0,
+      "findings": 625,
+      "wrong findings": 29
+     },
+     "standard_keep": {
+      "right copy": 596,
+      "wrong copy": null,
+      "missed": 198,
+      "cannot tell": 0,
+      "findings": 625,
+      "wrong findings": 29
+     },
+     "pathwalk": {
+      "right copy": 651,
+      "wrong copy": null,
+      "missed": 143,
+      "cannot tell": 0,
+      "findings": 764,
+      "wrong findings": 116
+     },
+     "pathwalk_exact": {
+      "right copy": 693,
+      "wrong copy": null,
+      "missed": 99,
+      "cannot tell": 2,
+      "findings": 776,
+      "wrong findings": 81
+     },
+     "mc": {
+      "right copy": 689,
+      "wrong copy": null,
+      "missed": 103,
+      "cannot tell": 2,
+      "findings": 775,
+      "wrong findings": 84
+     }
+    }
+   },
+   "ACSM5": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 1052,
+    "arms": {
+     "standard": {
+      "right copy": 921,
+      "wrong copy": null,
+      "missed": 131,
+      "cannot tell": 0,
+      "findings": 965,
+      "wrong findings": 44
+     },
+     "standard_keep": {
+      "right copy": 921,
+      "wrong copy": null,
+      "missed": 131,
+      "cannot tell": 0,
+      "findings": 965,
+      "wrong findings": 44
+     },
+     "pathwalk": {
+      "right copy": 944,
+      "wrong copy": null,
+      "missed": 108,
+      "cannot tell": 0,
+      "findings": 998,
+      "wrong findings": 54
+     },
+     "pathwalk_exact": {
+      "right copy": 975,
+      "wrong copy": null,
+      "missed": 77,
+      "cannot tell": 0,
+      "findings": 1031,
+      "wrong findings": 56
+     },
+     "mc": {
+      "right copy": 976,
+      "wrong copy": null,
+      "missed": 76,
+      "cannot tell": 0,
+      "findings": 1032,
+      "wrong findings": 56
+     }
+    }
+   },
+   "ACSM2A": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 1215,
+    "arms": {
+     "standard": {
+      "right copy": 1089,
+      "wrong copy": null,
+      "missed": 126,
+      "cannot tell": 0,
+      "findings": 1111,
+      "wrong findings": 22
+     },
+     "standard_keep": {
+      "right copy": 1075,
+      "wrong copy": null,
+      "missed": 131,
+      "cannot tell": 9,
+      "findings": 1100,
+      "wrong findings": 25
+     },
+     "pathwalk": {
+      "right copy": 1107,
+      "wrong copy": null,
+      "missed": 108,
+      "cannot tell": 0,
+      "findings": 1148,
+      "wrong findings": 41
+     },
+     "pathwalk_exact": {
+      "right copy": 1111,
+      "wrong copy": null,
+      "missed": 104,
+      "cannot tell": 0,
+      "findings": 1149,
+      "wrong findings": 38
+     },
+     "mc": {
+      "right copy": 1113,
+      "wrong copy": null,
+      "missed": 102,
+      "cannot tell": 0,
+      "findings": 1152,
+      "wrong findings": 39
+     }
+    }
+   },
+   "ACSM2B": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 1082,
+    "arms": {
+     "standard": {
+      "right copy": 940,
+      "wrong copy": null,
+      "missed": 140,
+      "cannot tell": 2,
+      "findings": 964,
+      "wrong findings": 24
+     },
+     "standard_keep": {
+      "right copy": 925,
+      "wrong copy": null,
+      "missed": 151,
+      "cannot tell": 6,
+      "findings": 954,
+      "wrong findings": 29
+     },
+     "pathwalk": {
+      "right copy": 931,
+      "wrong copy": null,
+      "missed": 147,
+      "cannot tell": 4,
+      "findings": 976,
+      "wrong findings": 45
+     },
+     "pathwalk_exact": {
+      "right copy": 944,
+      "wrong copy": null,
+      "missed": 136,
+      "cannot tell": 2,
+      "findings": 985,
+      "wrong findings": 41
+     },
+     "mc": {
+      "right copy": 945,
+      "wrong copy": null,
+      "missed": 135,
+      "cannot tell": 2,
+      "findings": 984,
+      "wrong findings": 39
+     }
+    }
+   },
+   "IGLL1": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 168,
+    "arms": {
+     "standard": {
+      "right copy": 105,
+      "wrong copy": null,
+      "missed": 63,
+      "cannot tell": 0,
+      "findings": 117,
+      "wrong findings": 12
+     },
+     "standard_keep": {
+      "right copy": 138,
+      "wrong copy": null,
+      "missed": 30,
+      "cannot tell": 0,
+      "findings": 156,
+      "wrong findings": 19
+     },
+     "pathwalk": {
+      "right copy": 144,
+      "wrong copy": null,
+      "missed": 24,
+      "cannot tell": 0,
+      "findings": 156,
+      "wrong findings": 13
+     },
+     "pathwalk_exact": {
+      "right copy": 144,
+      "wrong copy": null,
+      "missed": 24,
+      "cannot tell": 0,
+      "findings": 156,
+      "wrong findings": 13
+     },
+     "mc": {
+      "right copy": 146,
+      "wrong copy": null,
+      "missed": 22,
+      "cannot tell": 0,
+      "findings": 157,
+      "wrong findings": 11
+     }
+    }
+   },
+   "DRICH1": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 396,
+    "arms": {
+     "standard": {
+      "right copy": 341,
+      "wrong copy": null,
+      "missed": 55,
+      "cannot tell": 0,
+      "findings": 351,
+      "wrong findings": 10
+     },
+     "standard_keep": {
+      "right copy": 315,
+      "wrong copy": null,
+      "missed": 81,
+      "cannot tell": 0,
+      "findings": 324,
+      "wrong findings": 9
+     },
+     "pathwalk": {
+      "right copy": 318,
+      "wrong copy": null,
+      "missed": 78,
+      "cannot tell": 0,
+      "findings": 327,
+      "wrong findings": 9
+     },
+     "pathwalk_exact": {
+      "right copy": 318,
+      "wrong copy": null,
+      "missed": 78,
+      "cannot tell": 0,
+      "findings": 327,
+      "wrong findings": 9
+     },
+     "mc": {
+      "right copy": 338,
+      "wrong copy": null,
+      "missed": 58,
+      "cannot tell": 0,
+      "findings": 347,
+      "wrong findings": 9
+     }
+    }
+   }
+  }
+ },
+ "spelling_in_whole_stretches": {
+  "regions": {
+   "chr15_43558938-43749512": {
+    "people": 10,
+    "check_f1": {
+     "standard": 100.0,
+     "standard_keep": 100.0,
+     "pathwalk": 100.0,
+     "pathwalk_exact": 100.0,
+     "mc": 100.0
+    },
+    "own_truth_against_published": {
+     "people": 9,
+     "f1": 99.98,
+     "tp_base": 2525,
+     "tp_call": 2525,
+     "fp": 1
+    },
+    "mean_f1": {
+     "standard": 75.61,
+     "standard_keep": 75.61,
+     "pathwalk": 73.19,
+     "pathwalk_exact": 76.36,
+     "mc": 77.06
+    },
+    "changes_in_own_spelling": {
+     "standard": [
+      99,
+      3582
+     ],
+     "standard_keep": [
+      99,
+      3582
+     ],
+     "pathwalk": [
+      101,
+      4022
+     ],
+     "pathwalk_exact": [
+      99,
+      4028
+     ],
+     "mc": [
+      140,
+      4029
+     ]
+    }
+   },
+   "chr16_20411068-20607534": {
+    "people": 10,
+    "check_f1": {
+     "standard": 100.0,
+     "standard_keep": 100.0,
+     "pathwalk": 100.0,
+     "pathwalk_exact": 100.0,
+     "mc": 100.0
+    },
+    "own_truth_against_published": {
+     "people": 9,
+     "f1": 100.0,
+     "tp_base": 5571,
+     "tp_call": 5571
+    },
+    "mean_f1": {
+     "standard": 90.89,
+     "standard_keep": 86.75,
+     "pathwalk": 90.84,
+     "pathwalk_exact": 91.11,
+     "mc": 90.59
+    },
+    "changes_in_own_spelling": {
+     "standard": [
+      0,
+      8665
+     ],
+     "standard_keep": [
+      5,
+      7061
+     ],
+     "pathwalk": [
+      1,
+      8869
+     ],
+     "pathwalk_exact": [
+      7,
+      8901
+     ],
+     "mc": [
+      135,
+      8392
+     ]
+    }
+   },
+   "chr22_23306926-23644932": {
+    "people": 10,
+    "check_f1": {
+     "standard": 100.0,
+     "standard_keep": 100.0,
+     "pathwalk": 100.0,
+     "pathwalk_exact": 100.0,
+     "mc": 100.0
+    },
+    "own_truth_against_published": {
+     "people": 9,
+     "f1": 100.0,
+     "tp_base": 8441,
+     "tp_call": 8441
+    },
+    "mean_f1": {
+     "standard": 91.11,
+     "standard_keep": 90.62,
+     "pathwalk": 91.48,
+     "pathwalk_exact": 92.89,
+     "mc": 93.21
+    },
+    "changes_in_own_spelling": {
+     "standard": [
+      1,
+      13682
+     ],
+     "standard_keep": [
+      1,
+      13739
+     ],
+     "pathwalk": [
+      5,
+      13908
+     ],
+     "pathwalk_exact": [
+      1,
+      13921
+     ],
+     "mc": [
+      1,
+      13980
+     ]
+    }
+   }
+  },
+  "differences": {
+   "pathwalk_exact minus mc": {
+    "by_region": [
+     -0.7,
+     0.52,
+     -0.33
+    ],
+    "mean": -0.17,
+    "sd_between_people": 2.28,
+    "sd_between_regions": 0.63
+   },
+   "pathwalk_exact minus standard": {
+    "by_region": [
+     0.74,
+     0.22,
+     1.78
+    ],
+    "mean": 0.92,
+    "sd_between_people": 2.66,
+    "sd_between_regions": 0.79
+   },
+   "pathwalk_exact minus standard_keep": {
+    "by_region": [
+     0.74,
+     4.36,
+     2.26
+    ],
+    "mean": 2.46,
+    "sd_between_people": 3.3,
+    "sd_between_regions": 1.81
+   },
+   "pathwalk minus mc": {
+    "by_region": [
+     -3.87,
+     0.25,
+     -1.73
+    ],
+    "mean": -1.78,
+    "sd_between_people": 2.65,
+    "sd_between_regions": 2.06
+   },
+   "pathwalk minus standard": {
+    "by_region": [
+     -2.42,
+     -0.05,
+     0.37
+    ],
+    "mean": -0.7,
+    "sd_between_people": 2.86,
+    "sd_between_regions": 1.51
+   },
+   "mc minus standard": {
+    "by_region": [
+     1.44,
+     -0.3,
+     2.11
+    ],
+    "mean": 1.08,
+    "sd_between_people": 2.37,
+    "sd_between_regions": 1.24
+   }
+  },
+  "version_of_path_walk": {
+   "arm": "pathwalk_exact",
+   "defaults_minus_exact": -1.613
+  },
+  "quality_limit": {
+   "standard": 0.0,
+   "standard_keep": 0.0,
+   "pathwalk": 10.0,
+   "pathwalk_exact": 10.0,
+   "mc": 10.0
+  },
+  "ten_genes_together_by_quality_limit": {
+   "0": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4973,
+     "wrong copy": 0,
+     "missed": 877,
+     "cannot tell": 2,
+     "missed, in the panel": 177,
+     "missed, not in the panel": 700,
+     "findings": 5175,
+     "wrong findings": 202
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4943,
+     "wrong copy": 0,
+     "missed": 894,
+     "cannot tell": 15,
+     "missed, in the panel": 220,
+     "missed, not in the panel": 674,
+     "findings": 5162,
+     "wrong findings": 219
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 5024,
+     "wrong copy": 3,
+     "missed": 821,
+     "cannot tell": 4,
+     "missed, in the panel": 365,
+     "missed, not in the panel": 456,
+     "findings": 5377,
+     "wrong findings": 350
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 5200,
+     "wrong copy": 3,
+     "missed": 645,
+     "cannot tell": 4,
+     "missed, in the panel": 268,
+     "missed, not in the panel": 377,
+     "findings": 5502,
+     "wrong findings": 298
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 5223,
+     "wrong copy": 3,
+     "missed": 622,
+     "cannot tell": 4,
+     "missed, in the panel": 260,
+     "missed, not in the panel": 362,
+     "findings": 5492,
+     "wrong findings": 294
+    }
+   },
+   "10": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4843,
+     "wrong copy": 0,
+     "missed": 821,
+     "cannot tell": 188,
+     "missed, in the panel": 136,
+     "missed, not in the panel": 685,
+     "findings": 4974,
+     "wrong findings": 131
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4775,
+     "wrong copy": 0,
+     "missed": 826,
+     "cannot tell": 251,
+     "missed, in the panel": 170,
+     "missed, not in the panel": 656,
+     "findings": 4920,
+     "wrong findings": 145
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4855,
+     "wrong copy": 3,
+     "missed": 652,
+     "cannot tell": 342,
+     "missed, in the panel": 253,
+     "missed, not in the panel": 399,
+     "findings": 5049,
+     "wrong findings": 191
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 5002,
+     "wrong copy": 3,
+     "missed": 536,
+     "cannot tell": 311,
+     "missed, in the panel": 183,
+     "missed, not in the panel": 353,
+     "findings": 5207,
+     "wrong findings": 201
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 5026,
+     "wrong copy": 2,
+     "missed": 507,
+     "cannot tell": 317,
+     "missed, in the panel": 170,
+     "missed, not in the panel": 337,
+     "findings": 5165,
+     "wrong findings": 162
+    }
+   },
+   "20": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4738,
+     "wrong copy": 0,
+     "missed": 795,
+     "cannot tell": 319,
+     "missed, in the panel": 114,
+     "missed, not in the panel": 681,
+     "findings": 4850,
+     "wrong findings": 112
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4675,
+     "wrong copy": 0,
+     "missed": 796,
+     "cannot tell": 381,
+     "missed, in the panel": 144,
+     "missed, not in the panel": 652,
+     "findings": 4793,
+     "wrong findings": 118
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4749,
+     "wrong copy": 3,
+     "missed": 595,
+     "cannot tell": 505,
+     "missed, in the panel": 214,
+     "missed, not in the panel": 381,
+     "findings": 4901,
+     "wrong findings": 150
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 4897,
+     "wrong copy": 3,
+     "missed": 503,
+     "cannot tell": 449,
+     "missed, in the panel": 156,
+     "missed, not in the panel": 347,
+     "findings": 5073,
+     "wrong findings": 172
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 4936,
+     "wrong copy": 2,
+     "missed": 489,
+     "cannot tell": 425,
+     "missed, in the panel": 155,
+     "missed, not in the panel": 334,
+     "findings": 5052,
+     "wrong findings": 140
+    }
+   },
+   "30": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4685,
+     "wrong copy": 0,
+     "missed": 774,
+     "cannot tell": 393,
+     "missed, in the panel": 98,
+     "missed, not in the panel": 676,
+     "findings": 4782,
+     "wrong findings": 97
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4623,
+     "wrong copy": 0,
+     "missed": 776,
+     "cannot tell": 453,
+     "missed, in the panel": 128,
+     "missed, not in the panel": 648,
+     "findings": 4730,
+     "wrong findings": 107
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4675,
+     "wrong copy": 2,
+     "missed": 519,
+     "cannot tell": 656,
+     "missed, in the panel": 146,
+     "missed, not in the panel": 373,
+     "findings": 4816,
+     "wrong findings": 139
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 4804,
+     "wrong copy": 2,
+     "missed": 468,
+     "cannot tell": 578,
+     "missed, in the panel": 127,
+     "missed, not in the panel": 341,
+     "findings": 4956,
+     "wrong findings": 148
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 4849,
+     "wrong copy": 2,
+     "missed": 446,
+     "cannot tell": 555,
+     "missed, in the panel": 119,
+     "missed, not in the panel": 327,
+     "findings": 4980,
+     "wrong findings": 127
+    }
+   },
+   "50": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4603,
+     "wrong copy": 0,
+     "missed": 766,
+     "cannot tell": 483,
+     "missed, in the panel": 91,
+     "missed, not in the panel": 675,
+     "findings": 4692,
+     "wrong findings": 89
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4533,
+     "wrong copy": 0,
+     "missed": 761,
+     "cannot tell": 558,
+     "missed, in the panel": 116,
+     "missed, not in the panel": 645,
+     "findings": 4627,
+     "wrong findings": 94
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4537,
+     "wrong copy": 2,
+     "missed": 489,
+     "cannot tell": 824,
+     "missed, in the panel": 124,
+     "missed, not in the panel": 365,
+     "findings": 4647,
+     "wrong findings": 108
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 4664,
+     "wrong copy": 2,
+     "missed": 442,
+     "cannot tell": 744,
+     "missed, in the panel": 104,
+     "missed, not in the panel": 338,
+     "findings": 4789,
+     "wrong findings": 121
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 4756,
+     "wrong copy": 2,
+     "missed": 427,
+     "cannot tell": 667,
+     "missed, in the panel": 104,
+     "missed, not in the panel": 323,
+     "findings": 4866,
+     "wrong findings": 107
+    }
+   },
+   "100": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 4267,
+     "wrong copy": 0,
+     "missed": 698,
+     "cannot tell": 887,
+     "missed, in the panel": 37,
+     "missed, not in the panel": 661,
+     "findings": 4305,
+     "wrong findings": 38
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 4189,
+     "wrong copy": 0,
+     "missed": 698,
+     "cannot tell": 965,
+     "missed, in the panel": 69,
+     "missed, not in the panel": 629,
+     "findings": 4226,
+     "wrong findings": 37
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 4130,
+     "wrong copy": 0,
+     "missed": 411,
+     "cannot tell": 1311,
+     "missed, in the panel": 64,
+     "missed, not in the panel": 347,
+     "findings": 4168,
+     "wrong findings": 38
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 4186,
+     "wrong copy": 0,
+     "missed": 377,
+     "cannot tell": 1289,
+     "missed, in the panel": 49,
+     "missed, not in the panel": 328,
+     "findings": 4227,
+     "wrong findings": 41
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 4324,
+     "wrong copy": 0,
+     "missed": 360,
+     "cannot tell": 1168,
+     "missed, in the panel": 49,
+     "missed, not in the panel": 311,
+     "findings": 4368,
+     "wrong findings": 43
+    }
+   },
+   "200": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 3417,
+     "wrong copy": 0,
+     "missed": 679,
+     "cannot tell": 1756,
+     "missed, in the panel": 28,
+     "missed, not in the panel": 651,
+     "findings": 3397,
+     "wrong findings": 1
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 3270,
+     "wrong copy": 0,
+     "missed": 707,
+     "cannot tell": 1875,
+     "missed, in the panel": 87,
+     "missed, not in the panel": 620,
+     "findings": 3250,
+     "wrong findings": 1
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 3114,
+     "wrong copy": 0,
+     "missed": 345,
+     "cannot tell": 2393,
+     "missed, in the panel": 16,
+     "missed, not in the panel": 329,
+     "findings": 3117,
+     "wrong findings": 3
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 3196,
+     "wrong copy": 0,
+     "missed": 334,
+     "cannot tell": 2322,
+     "missed, in the panel": 14,
+     "missed, not in the panel": 320,
+     "findings": 3200,
+     "wrong findings": 4
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 3388,
+     "wrong copy": 0,
+     "missed": 322,
+     "cannot tell": 2142,
+     "missed, in the panel": 17,
+     "missed, not in the panel": 305,
+     "findings": 3391,
+     "wrong findings": 3
+    }
+   },
+   "500": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 3417,
+     "wrong copy": 0,
+     "missed": 679,
+     "cannot tell": 1756,
+     "missed, in the panel": 28,
+     "missed, not in the panel": 651,
+     "findings": 3397,
+     "wrong findings": 1
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 3270,
+     "wrong copy": 0,
+     "missed": 707,
+     "cannot tell": 1875,
+     "missed, in the panel": 87,
+     "missed, not in the panel": 620,
+     "findings": 3250,
+     "wrong findings": 1
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 3114,
+     "wrong copy": 0,
+     "missed": 345,
+     "cannot tell": 2393,
+     "missed, in the panel": 16,
+     "missed, not in the panel": 329,
+     "findings": 3117,
+     "wrong findings": 3
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 3196,
+     "wrong copy": 0,
+     "missed": 334,
+     "cannot tell": 2322,
+     "missed, in the panel": 14,
+     "missed, not in the panel": 320,
+     "findings": 3200,
+     "wrong findings": 4
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 3388,
+     "wrong copy": 0,
+     "missed": 322,
+     "cannot tell": 2142,
+     "missed, in the panel": 17,
+     "missed, not in the panel": 305,
+     "findings": 3391,
+     "wrong findings": 3
+    }
+   },
+   "1000": {
+    "standard": {
+     "changes": 5852,
+     "right copy": 3417,
+     "wrong copy": 0,
+     "missed": 679,
+     "cannot tell": 1756,
+     "missed, in the panel": 28,
+     "missed, not in the panel": 651,
+     "findings": 3397,
+     "wrong findings": 1
+    },
+    "standard_keep": {
+     "changes": 5852,
+     "right copy": 3270,
+     "wrong copy": 0,
+     "missed": 707,
+     "cannot tell": 1875,
+     "missed, in the panel": 87,
+     "missed, not in the panel": 620,
+     "findings": 3250,
+     "wrong findings": 1
+    },
+    "pathwalk": {
+     "changes": 5852,
+     "right copy": 3114,
+     "wrong copy": 0,
+     "missed": 345,
+     "cannot tell": 2393,
+     "missed, in the panel": 16,
+     "missed, not in the panel": 329,
+     "findings": 3117,
+     "wrong findings": 3
+    },
+    "pathwalk_exact": {
+     "changes": 5852,
+     "right copy": 3196,
+     "wrong copy": 0,
+     "missed": 334,
+     "cannot tell": 2322,
+     "missed, in the panel": 14,
+     "missed, not in the panel": 320,
+     "findings": 3200,
+     "wrong findings": 4
+    },
+    "mc": {
+     "changes": 5852,
+     "right copy": 3388,
+     "wrong copy": 0,
+     "missed": 322,
+     "cannot tell": 2142,
+     "missed, in the panel": 17,
+     "missed, not in the panel": 305,
+     "findings": 3391,
+     "wrong findings": 3
+    }
+   }
+  },
+  "genes_without_a_limit": {
+   "CKMT1B": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 157,
+    "arms": {
+     "standard": {
+      "right copy": 130,
+      "wrong copy": null,
+      "missed": 27,
+      "cannot tell": 0,
+      "findings": 150,
+      "wrong findings": 20
+     },
+     "standard_keep": {
+      "right copy": 130,
+      "wrong copy": null,
+      "missed": 27,
+      "cannot tell": 0,
+      "findings": 150,
+      "wrong findings": 20
+     },
+     "pathwalk": {
+      "right copy": 91,
+      "wrong copy": null,
+      "missed": 66,
+      "cannot tell": 0,
+      "findings": 93,
+      "wrong findings": 2
+     },
+     "pathwalk_exact": {
+      "right copy": 144,
+      "wrong copy": null,
+      "missed": 13,
+      "cannot tell": 0,
+      "findings": 147,
+      "wrong findings": 3
+     },
+     "mc": {
+      "right copy": 147,
+      "wrong copy": null,
+      "missed": 10,
+      "cannot tell": 0,
+      "findings": 159,
+      "wrong findings": 12
+     }
+    }
+   },
+   "STRC": {
+    "share_with_a_copy_in_the_window": 0.98,
+    "changes": 158,
+    "arms": {
+     "standard": {
+      "right copy": 127,
+      "wrong copy": 0,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 146,
+      "wrong findings": 19
+     },
+     "standard_keep": {
+      "right copy": 127,
+      "wrong copy": 0,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 146,
+      "wrong findings": 19
+     },
+     "pathwalk": {
+      "right copy": 123,
+      "wrong copy": 3,
+      "missed": 32,
+      "cannot tell": 0,
+      "findings": 150,
+      "wrong findings": 26
+     },
+     "pathwalk_exact": {
+      "right copy": 124,
+      "wrong copy": 3,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 140,
+      "wrong findings": 14
+     },
+     "mc": {
+      "right copy": 125,
+      "wrong copy": 3,
+      "missed": 30,
+      "cannot tell": 0,
+      "findings": 141,
+      "wrong findings": 14
+     }
+    }
+   },
+   "CKMT1A": {
+    "share_with_a_copy_in_the_window": 1.0,
+    "changes": 81,
+    "arms": {
+     "standard": {
+      "right copy": 62,
+      "wrong copy": 0,
+      "missed": 19,
+      "cannot tell": 0,
+      "findings": 64,
+      "wrong findings": 2
+     },
+     "standard_keep": {
+      "right copy": 62,
+      "wrong copy": 0,
+      "missed": 19,
+      "cannot tell": 0,
+      "findings": 64,
+      "wrong findings": 2
+     },
+     "pathwalk": {
+      "right copy": 46,
+      "wrong copy": 0,
+      "missed": 35,
+      "cannot tell": 0,
+      "findings": 47,
+      "wrong findings": 1
+     },
+     "pathwalk_exact": {
+      "right copy": 63,
+      "wrong copy": 0,
+      "missed": 18,
+      "cannot tell": 0,
+      "findings": 63,
+      "wrong findings": 0
+     },
+     "mc": {
+      "right copy": 63,
+      "wrong copy": 0,
+      "missed": 18,
+      "cannot tell": 0,
+      "findings": 63,
+      "wrong findings": 0
+     }
+    }
+   },
+   "CATSPER2": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 749,
+    "arms": {
+     "standard": {
+      "right copy": 662,
+      "wrong copy": null,
+      "missed": 87,
+      "cannot tell": 0,
+      "findings": 682,
+      "wrong findings": 20
+     },
+     "standard_keep": {
+      "right copy": 662,
+      "wrong copy": null,
+      "missed": 87,
+      "cannot tell": 0,
+      "findings": 682,
+      "wrong findings": 20
+     },
+     "pathwalk": {
+      "right copy": 685,
+      "wrong copy": null,
+      "missed": 64,
+      "cannot tell": 0,
+      "findings": 727,
+      "wrong findings": 42
+     },
+     "pathwalk_exact": {
+      "right copy": 693,
+      "wrong copy": null,
+      "missed": 56,
+      "cannot tell": 0,
+      "findings": 733,
+      "wrong findings": 40
+     },
+     "mc": {
+      "right copy": 681,
+      "wrong copy": null,
+      "missed": 68,
+      "cannot tell": 0,
+      "findings": 682,
+      "wrong findings": 30
+     }
+    }
+   },
+   "PPIP5K1": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 794,
+    "arms": {
+     "standard": {
+      "right copy": 596,
+      "wrong copy": null,
+      "missed": 198,
+      "cannot tell": 0,
+      "findings": 625,
+      "wrong findings": 29
+     },
+     "standard_keep": {
+      "right copy": 596,
+      "wrong copy": null,
+      "missed": 198,
+      "cannot tell": 0,
+      "findings": 625,
+      "wrong findings": 29
+     },
+     "pathwalk": {
+      "right copy": 644,
+      "wrong copy": null,
+      "missed": 150,
+      "cannot tell": 0,
+      "findings": 760,
+      "wrong findings": 114
+     },
+     "pathwalk_exact": {
+      "right copy": 693,
+      "wrong copy": null,
+      "missed": 99,
+      "cannot tell": 2,
+      "findings": 776,
+      "wrong findings": 81
+     },
+     "mc": {
+      "right copy": 689,
+      "wrong copy": null,
+      "missed": 103,
+      "cannot tell": 2,
+      "findings": 775,
+      "wrong findings": 84
+     }
+    }
+   },
+   "ACSM5": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 1052,
+    "arms": {
+     "standard": {
+      "right copy": 921,
+      "wrong copy": null,
+      "missed": 131,
+      "cannot tell": 0,
+      "findings": 965,
+      "wrong findings": 44
+     },
+     "standard_keep": {
+      "right copy": 921,
+      "wrong copy": null,
+      "missed": 131,
+      "cannot tell": 0,
+      "findings": 965,
+      "wrong findings": 44
+     },
+     "pathwalk": {
+      "right copy": 944,
+      "wrong copy": null,
+      "missed": 108,
+      "cannot tell": 0,
+      "findings": 998,
+      "wrong findings": 54
+     },
+     "pathwalk_exact": {
+      "right copy": 975,
+      "wrong copy": null,
+      "missed": 77,
+      "cannot tell": 0,
+      "findings": 1031,
+      "wrong findings": 56
+     },
+     "mc": {
+      "right copy": 976,
+      "wrong copy": null,
+      "missed": 76,
+      "cannot tell": 0,
+      "findings": 1032,
+      "wrong findings": 56
+     }
+    }
+   },
+   "ACSM2A": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 1215,
+    "arms": {
+     "standard": {
+      "right copy": 1089,
+      "wrong copy": null,
+      "missed": 126,
+      "cannot tell": 0,
+      "findings": 1111,
+      "wrong findings": 22
+     },
+     "standard_keep": {
+      "right copy": 1075,
+      "wrong copy": null,
+      "missed": 131,
+      "cannot tell": 9,
+      "findings": 1100,
+      "wrong findings": 25
+     },
+     "pathwalk": {
+      "right copy": 1107,
+      "wrong copy": null,
+      "missed": 108,
+      "cannot tell": 0,
+      "findings": 1148,
+      "wrong findings": 41
+     },
+     "pathwalk_exact": {
+      "right copy": 1111,
+      "wrong copy": null,
+      "missed": 104,
+      "cannot tell": 0,
+      "findings": 1149,
+      "wrong findings": 38
+     },
+     "mc": {
+      "right copy": 1113,
+      "wrong copy": null,
+      "missed": 102,
+      "cannot tell": 0,
+      "findings": 1152,
+      "wrong findings": 39
+     }
+    }
+   },
+   "ACSM2B": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 1082,
+    "arms": {
+     "standard": {
+      "right copy": 940,
+      "wrong copy": null,
+      "missed": 140,
+      "cannot tell": 2,
+      "findings": 964,
+      "wrong findings": 24
+     },
+     "standard_keep": {
+      "right copy": 925,
+      "wrong copy": null,
+      "missed": 151,
+      "cannot tell": 6,
+      "findings": 954,
+      "wrong findings": 29
+     },
+     "pathwalk": {
+      "right copy": 931,
+      "wrong copy": null,
+      "missed": 147,
+      "cannot tell": 4,
+      "findings": 976,
+      "wrong findings": 45
+     },
+     "pathwalk_exact": {
+      "right copy": 944,
+      "wrong copy": null,
+      "missed": 136,
+      "cannot tell": 2,
+      "findings": 985,
+      "wrong findings": 41
+     },
+     "mc": {
+      "right copy": 945,
+      "wrong copy": null,
+      "missed": 135,
+      "cannot tell": 2,
+      "findings": 984,
+      "wrong findings": 39
+     }
+    }
+   },
+   "IGLL1": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 168,
+    "arms": {
+     "standard": {
+      "right copy": 105,
+      "wrong copy": null,
+      "missed": 63,
+      "cannot tell": 0,
+      "findings": 117,
+      "wrong findings": 12
+     },
+     "standard_keep": {
+      "right copy": 131,
+      "wrong copy": null,
+      "missed": 37,
+      "cannot tell": 0,
+      "findings": 152,
+      "wrong findings": 21
+     },
+     "pathwalk": {
+      "right copy": 137,
+      "wrong copy": null,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 152,
+      "wrong findings": 15
+     },
+     "pathwalk_exact": {
+      "right copy": 137,
+      "wrong copy": null,
+      "missed": 31,
+      "cannot tell": 0,
+      "findings": 152,
+      "wrong findings": 15
+     },
+     "mc": {
+      "right copy": 146,
+      "wrong copy": null,
+      "missed": 22,
+      "cannot tell": 0,
+      "findings": 157,
+      "wrong findings": 11
+     }
+    }
+   },
+   "DRICH1": {
+    "share_with_a_copy_in_the_window": 0.0,
+    "changes": 396,
+    "arms": {
+     "standard": {
+      "right copy": 341,
+      "wrong copy": null,
+      "missed": 55,
+      "cannot tell": 0,
+      "findings": 351,
+      "wrong findings": 10
+     },
+     "standard_keep": {
+      "right copy": 314,
+      "wrong copy": null,
+      "missed": 82,
+      "cannot tell": 0,
+      "findings": 324,
+      "wrong findings": 10
+     },
+     "pathwalk": {
+      "right copy": 316,
+      "wrong copy": null,
+      "missed": 80,
+      "cannot tell": 0,
+      "findings": 326,
+      "wrong findings": 10
+     },
+     "pathwalk_exact": {
+      "right copy": 316,
+      "wrong copy": null,
+      "missed": 80,
+      "cannot tell": 0,
+      "findings": 326,
+      "wrong findings": 10
+     },
+     "mc": {
+      "right copy": 338,
+      "wrong copy": null,
+      "missed": 58,
+      "cannot tell": 0,
+      "findings": 347,
+      "wrong findings": 9
+     }
+    }
+   }
+  }
+ },
+ "study_size_with_this_spread_between_people": {
+  "what": "2.2 points between people. Chance of showing no worse than HPRC's route if both are equal, and the smallest true gain called better with 90% power",
+  "table": [
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 25,
+    "sd_between_regions": 0.6,
+    "no_worse": 1.0,
+    "smallest_gain": 1.2
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 25,
+    "sd_between_regions": 1,
+    "no_worse": 0.995,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 25,
+    "sd_between_regions": 1.5,
+    "no_worse": 0.894,
+    "smallest_gain": 1.4
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 25,
+    "sd_between_regions": 2,
+    "no_worse": 0.692,
+    "smallest_gain": 1.5
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 25,
+    "sd_between_regions": 3,
+    "no_worse": 0.386,
+    "smallest_gain": 1.9
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 50,
+    "sd_between_regions": 0.6,
+    "no_worse": 1.0,
+    "smallest_gain": 1.2
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 50,
+    "sd_between_regions": 1,
+    "no_worse": 0.998,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 50,
+    "sd_between_regions": 1.5,
+    "no_worse": 0.911,
+    "smallest_gain": 1.4
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 50,
+    "sd_between_regions": 2,
+    "no_worse": 0.709,
+    "smallest_gain": 1.5
+   },
+   {
+    "regions_by_group": [
+     10,
+     10,
+     10
+    ],
+    "people": 50,
+    "sd_between_regions": 3,
+    "no_worse": 0.394,
+    "smallest_gain": 1.9
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 25,
+    "sd_between_regions": 0.6,
+    "no_worse": 1.0,
+    "smallest_gain": 1.1
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 25,
+    "sd_between_regions": 1,
+    "no_worse": 1.0,
+    "smallest_gain": 1.2
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 25,
+    "sd_between_regions": 1.5,
+    "no_worse": 0.979,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 25,
+    "sd_between_regions": 2,
+    "no_worse": 0.865,
+    "smallest_gain": 1.4
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 25,
+    "sd_between_regions": 3,
+    "no_worse": 0.547,
+    "smallest_gain": 1.6
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 50,
+    "sd_between_regions": 0.6,
+    "no_worse": 1.0,
+    "smallest_gain": 1.1
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 50,
+    "sd_between_regions": 1,
+    "no_worse": 1.0,
+    "smallest_gain": 1.2
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 50,
+    "sd_between_regions": 1.5,
+    "no_worse": 0.984,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 50,
+    "sd_between_regions": 2,
+    "no_worse": 0.877,
+    "smallest_gain": 1.4
+   },
+   {
+    "regions_by_group": [
+     15,
+     15,
+     15
+    ],
+    "people": 50,
+    "sd_between_regions": 3,
+    "no_worse": 0.556,
+    "smallest_gain": 1.6
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 25,
+    "sd_between_regions": 0.6,
+    "no_worse": 1.0,
+    "smallest_gain": 1.1
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 25,
+    "sd_between_regions": 1,
+    "no_worse": 1.0,
+    "smallest_gain": 1.2
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 25,
+    "sd_between_regions": 1.5,
+    "no_worse": 0.997,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 25,
+    "sd_between_regions": 2,
+    "no_worse": 0.946,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 25,
+    "sd_between_regions": 3,
+    "no_worse": 0.677,
+    "smallest_gain": 1.5
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 50,
+    "sd_between_regions": 0.6,
+    "no_worse": 1.0,
+    "smallest_gain": 1.1
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 50,
+    "sd_between_regions": 1,
+    "no_worse": 1.0,
+    "smallest_gain": 1.2
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 50,
+    "sd_between_regions": 1.5,
+    "no_worse": 0.998,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 50,
+    "sd_between_regions": 2,
+    "no_worse": 0.953,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     20,
+     20,
+     20
+    ],
+    "people": 50,
+    "sd_between_regions": 3,
+    "no_worse": 0.685,
+    "smallest_gain": 1.5
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 25,
+    "sd_between_regions": 0.6,
+    "no_worse": 1.0,
+    "smallest_gain": 1.1
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 25,
+    "sd_between_regions": 1,
+    "no_worse": 1.0,
+    "smallest_gain": 1.2
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 25,
+    "sd_between_regions": 1.5,
+    "no_worse": 0.998,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 25,
+    "sd_between_regions": 2,
+    "no_worse": 0.956,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 25,
+    "sd_between_regions": 3,
+    "no_worse": 0.701,
+    "smallest_gain": 1.5
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 50,
+    "sd_between_regions": 0.6,
+    "no_worse": 1.0,
+    "smallest_gain": 1.1
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 50,
+    "sd_between_regions": 1,
+    "no_worse": 1.0,
+    "smallest_gain": 1.2
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 50,
+    "sd_between_regions": 1.5,
+    "no_worse": 0.998,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 50,
+    "sd_between_regions": 2,
+    "no_worse": 0.962,
+    "smallest_gain": 1.3
+   },
+   {
+    "regions_by_group": [
+     15,
+     20,
+     25
+    ],
+    "people": 50,
+    "sd_between_regions": 3,
+    "no_worse": 0.709,
+    "smallest_gain": 1.5
+   }
+  ]
+ }
+}
