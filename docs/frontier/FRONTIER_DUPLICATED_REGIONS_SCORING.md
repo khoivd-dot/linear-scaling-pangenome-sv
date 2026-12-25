@@ -74,7 +74,11 @@ Settled on 25 December 2026, before any assembly of a test person was opened at 
 1. **Truth** from the test people's assemblies. Only the number of people who count in each region and the share that can be judged are looked at.
 2. **The final list of regions.** Replacements are made here, so they cost no reads and nobody knows a call yet.
 3. **Panels, then genotypes.** If a panel other than the one without the 10 kb limit cannot be built, the next region of the group goes through step 1 first.
-4. **Check, scores and gene table** in one run. The program stops before any score if the [check](#matching-one-spelling-for-all-arms) does not pass.
+4. **Check, scores and gene table** in one run. The [check](#matching-one-spelling-for-all-arms) runs in all regions first, and nothing is scored until every region has passed or has been left out as follows.
+    - If a region fails, the run stops. The cause is looked for in the check's own files, which hold the truth and the panels and none of PanGenie's choices.
+    - A fault in the program is repaired for all regions, and the check is run again in all of them.
+    - If there is no such fault, the region is left out of every comparison. The result names it, with its F1 in the check and the reason. It is not replaced, because the genotypes exist by then.
+    - If more than one region in ten of the random set would be left out, nothing is scored and Khoa hears first.
 
 **Stretches that HMM-Flagger marks as doubtful stay in the truth.** HPRC has its files for only [44 of the 137 people](FRONTIER_DUPLICATED_REGIONS_PEOPLE.md) so far. Taking marked stretches out for some people and not for others would give the regions different truths for no reason of their own. An error of the assembly counts against all four panels alike: it lowers F1 and is not expected to favour one of them. For the people who have the files, the four comparisons are repeated with the marked stretches left out, for every panel. That is described and not tested. If the sign of a tested gain changes there, the summary says so.
 
@@ -196,7 +200,7 @@ With 2.2 points between people, 25 people are as good as 50, and more regions he
 ## The set with disease genes
 
 - **It is reported apart and never averaged with the random set.** Its six regions answer another question: what happens at genes that matter to patients.
-- Each region gets its gain with an interval over people. That interval speaks for this region only. The mean over the six is printed without a test, because six regions in three groups cannot carry one.
+- Each region gets its gain with an interval over people (`region_score.py alone`). That interval speaks for this region only. The mean over the six is printed without a test, because six regions in three groups cannot carry one.
 - One region (*HYDIN*) is also the eighth in the drawn order of its group and so belongs to the 30. It is run once and appears in both reports.
 - **22q11.2 with new people is a repeat of Test 2, and outside both sets.** It counts as repeated if the interval over people lies above zero and the mean gain is at least 1 point.
 

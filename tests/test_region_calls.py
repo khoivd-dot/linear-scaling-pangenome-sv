@@ -182,6 +182,10 @@ def test_right_genotypes_score_100_in_every_arm_whatever_the_size_of_its_bubbles
     less = people()
     assert whole > 0.9 and 0.35 < less["judged_share_of_duplicated_bases"] <= 0.45
     assert less["people_who_count"] == 1 and not less["passes"]
+    (w / "truth/r_P_1.bed").write_text("")
+    assert people()["people_who_count"] == 0
+    rc.main(["score", *base, str(tmp_path / "out3"), "--rtg", RTG, "--arms", "mc"])
+    assert len((tmp_path / "out3/table.tsv").read_text().splitlines()) == 1                                  # nobody to judge, no row
     (w / "truth/r_P_1.bed").write_text(bed)
     assert people()["passes"]
     rc.main(["check", *base, str(tmp_path / "check.json"), "--rtg", RTG, "--arms", "standard,mc", "--own", "truth/w"])

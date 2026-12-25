@@ -355,6 +355,8 @@ def score(d, region, arms, out_dir, rtg, not_built=()):
     rows, hard = [], 0
     for person in d.people:
         truth, bed = truth_of(d, person)
+        if not bed:   # nothing can be judged, so this person cannot count here
+            continue
         geno = {a: os.path.join(d.work, "geno", f"{person}_{a}.vcf") for a in arms}
         calls = {a: [spell(d.R, x, route[a]) for x in chosen(p, d.start, route[a])] if os.path.exists(p) else (set(), set())
                  for a, p in geno.items()}
@@ -396,6 +398,8 @@ def check(d, region, arms, rtg, tmp, own=None):
                     break
             else:
                 mine = realistic.intersect(bed, realistic.merge([(d.chrom, d.start + s, d.start + e) for s, e in spans]))
+                if not mine:
+                    continue
                 got, _ = compare(d, [set(h.values()) for h in inside], {a: [spell(d.R, list(h), route[a]) for h in inside]}, mine, d.sd, rtg, tmp)
                 total[a] += got[a][0]
         if person in owners:

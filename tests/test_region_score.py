@@ -137,6 +137,22 @@ def test_a_region_without_the_panel_leaves_that_comparison_alone():
     assert [s["tested"] for s in two] == [True, True, False, False] and "too few" in two[2]["why_not"] and two[3]["regions"] == 6
 
 
+def test_a_region_alone_gets_an_interval_over_its_people(tmp_path):
+    # 16 people, gains of 1 and 3 in turn over mc: mean 2, SD 1.0328, t(15) 2.1314, so 2 -+ 0.55
+    t = {"x": {p: {"standard": 50, "standard_keep": 50, "pathwalk_exact": 60, "mc": 57 + 2 * (p % 2)} for p in range(16)},
+         "y": {p: {"standard": 56, "pathwalk_exact": 60, "mc": 60} for p in range(16)}}
+    got = rs.alone(t)
+    assert got["regions"]["x"]["gain_over"]["mc"] == {"gain": 2, "interval": [1.45, 2.55]}
+    assert "standard_keep" not in got["regions"]["y"]["gain_over"] and got["mean_over_the_regions"]["standard_keep"] == {"gain": 10, "regions": 1}
+    assert got["mean_over_the_regions"]["standard"] == {"gain": 7, "regions": 2}
+    with pytest.raises(SystemExit, match="fewer than 15"):
+        rs.alone({"x": dict(list(t["x"].items())[:14])})
+    rows = [("x", f"p{i}", a, "called", 80, 20, 80, 20) for i in range(15) for a in rs.ARMS]
+    rs.main(["alone", str(write(tmp_path / "t", rows)), str(tmp_path / "o")])
+    out = (tmp_path / "o").read_text()
+    assert json.loads(out)["regions"]["x"]["people"] == 15 and "p3" not in out
+
+
 def test_too_few_people_in_a_region_stops_the_scoring():
     with pytest.raises(SystemExit, match="fewer than 15"):
         rs.score(table({r: (1, 1, 1) for r in ("a1", "a2", "b1", "b2")}, 14), SCREEN)

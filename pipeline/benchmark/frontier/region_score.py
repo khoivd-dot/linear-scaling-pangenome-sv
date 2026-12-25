@@ -6,6 +6,9 @@
         truth_records is counted without any call (region_calls.py people) and alone decides whether a person counts in a region.
         status is "called", "failed" or "not_built". A failed run counts as no calls. "not_built" is for standard_keep alone: the region
         has no such panel, and is left out of that comparison only. OUT.json holds totals and nobody's name.
+    region_score.py alone TABLE.tsv OUT.json
+        For regions outside the draw, such as those with a disease gene: each region's gains with an interval over its people, which speaks
+        for that region only, and the plain mean over the regions. Nothing is tested.
     region_score.py power OUT.json
         For several spreads between regions: the smallest mean gain that the study calls better with 90% power, and the chance of showing
         "no worse than HPRC's route" for several true differences.
@@ -167,6 +170,22 @@ def score(table, screen):
             "regions": rows}
 
 
+def alone(table):
+    out, gains = {}, defaultdict(list)
+    for region, people in sorted(table.items()):
+        must(len(people) >= MIN_PEOPLE, f"fewer than {MIN_PEOPLE} people: {region}")
+        has = [a for a in ARMS if a in next(iter(people.values()))]
+        out[region] = {"people": len(people), "f1": {a: round(statistics.mean(x[a] for x in people.values()), 2) for a in has}, "gain_over": {}}
+        for a in has:
+            if a != FIRST:
+                d = [x[FIRST] - x[a] for x in people.values()]
+                mean, half = statistics.mean(d), t_quantile(1 - ALPHA / 2, len(d) - 1) * statistics.stdev(d) / math.sqrt(len(d))
+                out[region]["gain_over"][a] = {"gain": round(mean, 2), "interval": [round(mean - half, 2), round(mean + half, 2)]}
+                gains[a].append(mean)
+    return {"unit": "F1 in points; totals over people, nobody is named", "regions": out,
+            "mean_over_the_regions": {a: {"gain": round(statistics.mean(v), 2), "regions": len(v)} for a, v in gains.items()}}
+
+
 # ---------------------------------------------------------------- study size
 def expected_error(regions, people, between, within, sizes):
     """(standard error of the mean gain, t for the interval, degrees of freedom, what the people's spread adds to the interval's
@@ -203,9 +222,11 @@ def study_size(sizes):
 
 
 def main(argv):
-    must(argv and argv[0] in ("score", "power") and len(argv) == {"score": 4, "power": 2}[argv[0]], __doc__)
+    must(argv and argv[0] in ("score", "alone", "power") and len(argv) == {"score": 4, "alone": 3, "power": 2}[argv[0]], __doc__)
     if argv[0] == "score":
         out = score(read_table(argv[1]), json.load(open(argv[2])))
+    elif argv[0] == "alone":
+        out = alone(read_table(argv[1]))
     else:
         out = study_size([35, 44, 63])
     with open(argv[-1], "w") as fh:
