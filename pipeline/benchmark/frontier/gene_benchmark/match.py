@@ -440,12 +440,14 @@ def match_window(wins, reference, predictions, masks, status="called", sv=False,
     # 2. copies, one to one inside each change
     kinds, late = [], {}   # late: calls on a copy too many and their class, joined with their neighbours in step 3
     for t in truth:
-        k = next((k for k in kinds if same(k[0], t)), None)
+        here = [u for u in truth if u["copy"] == t["copy"] is not None and u is not t]
+        must(not any(u["coords"] == t["coords"] and u["image"][u["coords"]] == t["image"][t["coords"]] for u in here),
+             f"{t['key']}: repeats a change on one copy; give its dose instead")
+        # two changes of one copy can look the same on another copy, where the base between them is missing; they stay two changes
+        k = next((k for k in kinds if same(k[0], t) and not any(u is x for u in k for x in here)), None)
         if k is None:
             kinds.append([t])
         else:
-            must(t["copy"] is None or t["copy"] not in [u["copy"] for u in k],
-                 f"{t['key']}: repeats a change on one copy; give its dose instead")
             k.append(t)
     for k in kinds:
         at = {t["copy"]: t for t in k if t["copy"]}
