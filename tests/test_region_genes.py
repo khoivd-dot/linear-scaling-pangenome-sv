@@ -97,7 +97,8 @@ def test_a_tool_is_compared_with_path_walk_on_the_genes_that_both_cover():
             rows += [person("r1", "G", "pathwalk_exact", least, i, 10, 9 - least // 10), person("r2", "H", "pathwalk_exact", least, i, 10, 0)]
         rows += [person("r1", "G", "tool", 0, i, 10, 4 + 2 * (i % 2)), person("d", "D", "tool", 0, i, 5, 5), person("d", "D", "pathwalk_exact", 0, i, 5, 5),
                  person("d", "D", "pathwalk_exact", 10, i, 5, 5)]
-    limits, sets = {"pathwalk_exact": 10, "tool": None}, {"random": {"r1", "r2"}, "disease": {"d"}}
+    rows += [person("left out", "L", "tool", 0, i, 10, 10) for i in range(24)]
+    limits, sets = {"pathwalk_exact": 10, "tool": None}, {"random": {"r1", "r2", "left out"}, "disease": {"d"}}
     out = rg.compare(rows, limits, sets, 3)
     free, own = out["random"]["without a limit"], out["random"]["with each method's own limit"]
     x = free["arms"]["tool"]
@@ -126,6 +127,8 @@ def test_right_genotypes_are_all_on_the_right_copy(tmp_path):
     out = rg.table(d, "R", {"twin": (92_000, 108_000), "alone": (10_000, 20_000)}, ["mc"], each=each)
     assert [r[:5] for r in each] == [("R", g, "mc", 0, "P") for g in ("twin", "alone")]
     assert dict(zip((*rg.KEYS, *rg.COUNTS), each[0]))["changes"] == out["genes"]["twin"]["arms"]["mc"]["changes"]
+    half = rg.table(d, "R", {"twin": (92_000, 108_000)}, ["mc"], within=[(d.chrom, d.start + 92_000, d.start + 100_000)])["genes"]["twin"]["arms"]["mc"]
+    assert 0 < half["changes"] == half["right copy"] < out["genes"]["twin"]["arms"]["mc"]["changes"]
     twin, alone = (out["genes"][g] for g in ("twin", "alone"))
     x = twin["arms"]["mc"]
     assert twin["copies_in_the_window"] == 1 and twin["share_with_a_copy_in_the_window"] > 0.95
@@ -165,6 +168,8 @@ def test_a_tool_with_a_line_for_each_copy(tmp_path):
     assert {k: n[k] for k in rg.CLASSES} == {"right copy": 4, "wrong copy": 1, "missed": 1, "cannot tell": 3} and n["changes"] == 9
     assert n["right copy and genotype"] == 3 and n["found on any copy"] == 7 and (n["findings"], n["wrong findings"]) == (4, 0)
     assert len(rg.by_copy(str(f), START, 0)[1]) == 1
+    f.write_text(line(v[0], "0/1:0:0/0/0/1:0"))                   # rejected by the tool's own filter
+    assert rg.by_copy(str(f), START, 0) == ([], [(v[0][0], v[0][0] + 1)])
 
 
 def test_one_allele_and_alleles_whose_copy_is_open(tmp_path):
