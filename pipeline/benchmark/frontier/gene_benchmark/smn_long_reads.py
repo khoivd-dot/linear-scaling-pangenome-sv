@@ -41,6 +41,7 @@ SMN = v.LOCI["SMN"]
 SHARED, IDENTITY = 5000, 0.95       # bases of a molecule that must match a gene window, and how well
 SHARE, SUPPORT = 0.15, 5           # least share (one copy in four is 25%) and least number of molecules with a change
 PEOPLE, JUDGED, WRONG, FOUND = 8, 60, 0.05, 0.8  # the check: least people, least judged claims, most wrong, least found
+CLOSER, PLACES = 0.03, 50           # how much closer another person may be to a run, and the least places compared
 STRAND = 0.05                       # least probability of the split over the two strands
 PART = 64 << 20
 
@@ -255,8 +256,13 @@ def closest(counts, genotypes):
     return {who: sum(x) / len(x) for who, x in off.items()}
 
 
+def belongs(off, person, places):
+    """Is this run the person's? off: closest(). Nobody else may fit it better by more than CLOSER."""
+    return places >= PLACES and person in off and off[person] <= min(off.values()) + CLOSER
+
+
 def do_identity(a):
-    """For each run, how far it is from the person's published genotypes and how many of all people are closer."""
+    """For each run, how far it is from the person's published genotypes, how many people are closer, and if it is used."""
     lines = csv.reader(open(a.genotypes), delimiter="\t")
     people, site = next(lines)[3:], {}
     for pos, one, two, *g in lines:
@@ -273,8 +279,8 @@ def do_identity(a):
                     if b in site[at + s][:2]:
                         counts[at + s][b == site[at + s][1]] += 1
         off = closest(counts, {at: g for at, (_, _, g) in site.items()})
-        own = off.get(a.person)
-        out[Path(path).name] = {"places": sum(sum(c) >= 5 for c in counts.values()), "distance": own,
+        own, places = off.get(a.person), sum(sum(c) >= 5 for c in counts.values())
+        out[Path(path).name] = {"usable": belongs(off, a.person, places), "places": places, "distance": own,
                                 "people_closer": own is not None and sum(d < own for d in off.values()),
                                 "next_distance": min((d for w, d in off.items() if w != a.person), default=None)}
     a.out.write_text(json.dumps(out, indent=1))

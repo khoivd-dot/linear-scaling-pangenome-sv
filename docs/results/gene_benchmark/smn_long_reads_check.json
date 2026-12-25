@@ -1,0 +1,115 @@
+{
+ "date": "2026-12-25",
+ "what": "Check of the repaired SMN steps on twelve people they had not seen, by the rules merged before their reads were opened (PR 128). Totals over people only.",
+ "commit_of_the_run": "fae1a0af5357f1a41d8f5b9168b7a4cf3cf9a202",
+ "people_read": 12,
+ "runs": 30,
+ "left_out": {
+  "people": 3,
+  "why": "4 runs in 3 people fit somebody else's published genotypes slightly better (by 0.024 at most). The machine had pooled each person's runs, so these people are left out whole."
+ },
+ "check": {
+  "result": "pass",
+  "people": 9,
+  "judged_claims": 314,
+  "wrong": 0.0032,
+  "wrong_interval": [
+   0.0,
+   0.0101
+  ],
+  "found": 0.9915,
+  "found_interval": [
+   0.9799,
+   1.0
+  ],
+  "people_with_three_copies_of_a_gene": 5
+ },
+ "changes_that_can_be_checked": 316,
+ "different_changes": 122,
+ "insertions_and_deletions_among_them": 25,
+ "small_differences_in_the_assemblies": 614,
+ "of_these_in_repeats_and_not_counted": 264,
+ "share_of_the_bases_of_both_genes_inside_the_mask": 0.81,
+ "molecules_named_for_a_gene_the_person_lacks": {
+  "wrong": 0,
+  "named": 318
+ },
+ "readings": {
+  "named": {
+   "right_gene": 313,
+   "wrong_gene": 0,
+   "gene_unknown": 1,
+   "missed": 2,
+   "false_calls": 1,
+   "mean_over_people": 0.991,
+   "interval_people_resampled": [
+    0.98,
+    1.0
+   ]
+  },
+  "named_thinned_to_30x": {
+   "right_gene": 313,
+   "wrong_gene": 0,
+   "gene_unknown": 1,
+   "missed": 2,
+   "false_calls": 9,
+   "mean_over_people": 0.991,
+   "interval_people_resampled": [
+    0.98,
+    1.0
+   ]
+  },
+  "named_thinned_to_15x": {
+   "right_gene": 265,
+   "wrong_gene": 0,
+   "gene_unknown": 21,
+   "missed": 30,
+   "false_calls": 10,
+   "mean_over_people": 0.854,
+   "interval_people_resampled": [
+    0.756,
+    0.955
+   ]
+  },
+  "ordinary_mapping_without_names": {
+   "right_gene": 238,
+   "wrong_gene": 23,
+   "gene_unknown": 0,
+   "missed": 55,
+   "false_calls": 29,
+   "mean_over_people": 0.761,
+   "interval_people_resampled": [
+    0.575,
+    0.93
+   ]
+  }
+ },
+ "all_twelve_people": {
+  "check": {
+   "result": "pass",
+   "judged_claims": 433,
+   "wrong": 0.0023,
+   "wrong_interval": [
+    0.0,
+    0.0077
+   ],
+   "found": 0.9938,
+   "found_interval": [
+    0.9848,
+    1.0
+   ]
+  },
+  "named": {
+   "right_gene": 432,
+   "wrong_gene": 0,
+   "gene_unknown": 1,
+   "missed": 2,
+   "false_calls": 1
+  }
+ },
+ "cost": {
+  "machine": "c2d-standard-8 in us-west1",
+  "minutes_per_100_gb": 21.4,
+  "terabytes": 1.6
+ }
+}

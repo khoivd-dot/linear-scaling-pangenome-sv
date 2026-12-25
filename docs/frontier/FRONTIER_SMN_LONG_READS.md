@@ -1,6 +1,6 @@
 # SMN with long reads alone (B02)
 
-Status: **nine development people have been read (24 December 2026). In the seven of the last eight who could be checked, 254 of 269 changes were found on the right gene, 11 without a gene, 4 were missed and none was put on the wrong gene.** The 15 failures had one cause, which has been repaired. The repaired steps still have to pass on people they have not seen. Reading all 33 candidates would cost about $6. Khoa chose this direction on 24 December, next to the study of [duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). No candidate's reads may be opened before Khoa has seen the cost and the rules are fixed.
+Status: **the repaired steps have passed their check on people they had not seen (25 December 2026). Of 316 changes in nine people, 313 were found on the right gene, none on the wrong one, 1 without a gene, and 2 were missed. There was one false call.** Khoa approved the main run on 25 December on the condition that this check passes. It reads [32 people](#the-main-run) once, for about $6. This direction was chosen on 24 December, next to the study of [duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md).
 
 ## The question
 
@@ -58,7 +58,7 @@ Two limits are known already. longcallD expects two copies of a sequence, and a 
 ### Checks
 
 - **Invented reads.** On 30x of invented molecules with 1% errors from GRCh38's SMN block, with 48 planted changes on four gene copies, the steps found all 48 on the right gene and nothing else inside the genes.
-- **Right person.** At common single-base sites beside SMN the bases of each run are compared with the published genotypes of all 3,202 people of the 1000 Genomes high-coverage set. The person's own genotypes have to be the closest, or as close as those of people who are the same there. Otherwise the run is left out.
+- **Right person.** At common single-base sites beside SMN the bases of each run are compared with the published genotypes of all 3,202 people of the 1000 Genomes high-coverage set. The person's own genotypes have to be the closest, or as close as those of people who are the same there. Otherwise the run is left out. For the main run this rule has a [margin](#each-run-has-to-belong-to-its-person).
 - **Against the person's assembly.** This tests the program, on a person whose reference is known to us. The settings may change afterwards. They are then fixed, and this person is never counted in a result.
 
 ## The first person
@@ -72,7 +72,7 @@ Read twice on 24 December with the commit `445a0df`, once with each of minimap2'
 
 ## Eight more development people
 
-One person can't show what goes wrong. The rule above allows nine people, and the other eight are read next, with the same steps and the faster setting. They are not among the 33, and none of them is a thresholds or test person of the pilot. Written before their reads are opened:
+One person can't show what goes wrong. The rule above allows nine people, and the other eight are read next, with the same steps and the faster setting. They are not among the main people, and none of them is a thresholds or test person of the pilot. Written before their reads are opened:
 
 - `smn_long_reads.py compare` matches the calls with each person's assembly by the [rules of the gene benchmark](FRONTIER_GENE_SCORING.md) (`match.py`). It counts changes found on the right gene, on the wrong gene, without a gene, and missed, and false calls inside the mask. Single bases are counted apart from insertions and deletions. A change on unnamed molecules counts only if no named molecule shows it and both genes have the same base there.
 - Some of the eight lack one of the two genes in their assembly. Any molecule named for the missing gene is a naming error. This shows how often real reads get the 10 kb wrong. It does not show that the 10 kb rule itself is right, because the assembly's copies are named by it too.
@@ -120,15 +120,59 @@ Written before their reads are opened:
 - The readings at 30x, at 15x and with ordinary mapping are repeated and only described.
 - If the steps pass, they stay as they are for the candidates. If they fail, or the result is open, no candidate is read, and these 12 become development people. `smn_long_reads.py compare` works out the result.
 
-Their files have 1.6 TB: about 5.6 hours and $2 with 8 processors, or 11 hours with 4 at the same price.
+### Result: pass
+
+The reads were opened once, on 24 and 25 December ([data](../results/gene_benchmark/smn_long_reads_check.json)). Every person was read without a failure.
+
+| | Limit | Nine people |
+|---|---|---|
+| Usable people | at least 8 | **9** |
+| Judged claims | at least 60 | **314** |
+| Wrong claims | at most 5% | **0.3%** (0 to 1.0%) |
+| Found on the right gene, mean over people | at least 80% | **99.1%** (98.0 to 100%) |
+| An answer for everyone | yes | **yes** |
+
+**Three of the twelve people are left out by the rule on genotypes.** In 4 of the 30 runs somebody else's published genotypes fit slightly better than the person's own, by 0.024 at most. The machine had already pooled each person's runs, so I could not take single runs out again and left these three people out whole. With all twelve the check also passes: 433 judged claims, 0.2% wrong, 99.4% found.
+
+Five of the nine have three or more copies of one gene. These are the people the repair was made for.
+
+| Reading | Right gene | Wrong gene | Gene unknown | Missed | False calls |
+|---|---|---|---|---|---|
+| **Molecules named first** | **313 of 316** | **0** | 1 | 2 | 1 |
+| The same, thinned to 30x | 313 | 0 | 1 | 2 | 9 |
+| The same, thinned to 15x | 265 | 0 | 21 | 30 | 10 |
+| Ordinary mapping, no names | 238 | 23 | 0 | 55 | 29 |
+
+- **The remaining errors are all deletions of one or two bases**, in the named reading. Every changed base was found on the right gene.
+- **30x finds as much, but with more false calls** (9 instead of 1). 15x loses one change in six.
+- None of the 318 molecules named in people who lack one gene was named for it.
+- The 316 changes are 122 different ones, and one of the nine people has none that can be checked. Only 25 of the 316 are insertions or deletions. Of the 614 small differences from GRCh38 in these assemblies, 264 lie in repeats and are not counted.
+- These people were chosen for the old pilot's panel, so they are not a random sample. The method and the reference name a gene by the same 10 kb ([what that means](FRONTIER_SMN_LONG_READS_ALONE.md#what-is-counted)).
+
+## The main run
+
+Written on 25 December, before any read of these people is opened.
+
+**Who.** 32 people: both haplotypes anchored at SMN with 20 kb, new R10.4.1 runs that did not build their Release 2 assembly, and never used in this project. The count was 33 until the lists were built. One of the 33 occurs in an earlier test of this project on another chromosome and is left out. The keyed checksum of the list of people and files is `9eaec2d05a1b550b37cf61d6468f5b454fa16e6502a439a5cd7a92da29d84101`.
+
+**How.** The steps, programs and settings are those of the check. A person whose run fails is read once more. Everyone is compared once, after the last person has been read, and the settings don't change afterwards. What is reported is written on [B06's page](FRONTIER_SMN_LONG_READS_ALONE.md#what-is-counted).
+
+### Each run has to belong to its person
+
+The first rule asked that nobody else fits a run better. It is too strict here. The comparison uses 277 places beside SMN, where people share long stretches, so a stranger can be as near as the person, and a few wrong bases then decide. The main run uses this rule instead:
+
+- A run is used if at least 50 places can be compared and nobody's published genotypes are closer than the person's own by more than 0.03. The distance is the mean difference between the share of the second base in the reads and in the genotype.
+- **Runs that fail are taken out before anything is called.** A person without a usable run is left out, and the number of such people is reported.
+
+Of 20,000 random pairs of the 3,202 people, 0.8% are within 0.03 of each other, so the rule still catches about 99 of 100 mix-ups between strangers. Of the 54 development runs it keeps 53. The other one had only 35 places.
 
 ## Cost
 
-| Setting of step 1 | Minutes per 100 GB | Cost per 100 GB | 33 people, 4.5 TB |
+| Setting of step 1 | Minutes per 100 GB | Cost per 100 GB | 32 people, 4.5 TB |
 |---|---|---|---|
 | `map-ont` | 82 | $0.49 | 62 hours, $22 |
 | `lr:hq` | 21 | $0.13 | **16 hours, $6** |
 
-This is one machine with 8 processors in Oregon, where the files are, at about $0.36 an hour ([data](../results/gene_benchmark/smn_long_reads_cost.json)). Both settings kept exactly the same molecules, gave them the same names and led to the same calls, so `lr:hq` is used from now on. The later steps take seconds, and no program needed more than 1.3 GB of memory. Starting the machine adds a few minutes. With 4 processors 100 GB took 41 minutes, at half the price per hour, so the cost is the same.
+This is one machine with 8 processors in Oregon, where the files are, at about $0.36 an hour ([data](../results/gene_benchmark/smn_long_reads_cost.json)). Both settings kept exactly the same molecules, gave them the same names and led to the same calls, so `lr:hq` is used from now on. The later steps take seconds, and no program needed more than 1.3 GB of memory. Starting the machine adds a few minutes. With 4 processors 100 GB took 41 minutes, at half the price per hour, so the cost is the same. The twelve people confirmed the first figure: 21 minutes per 100 GB with 8 processors.
 
 On invented reads `lr:hq` had also kept the same molecules at 1% and 3% errors, and lost 13 of 383 at 5%. Sizes and times of single people stay private, because file sizes are public and would give away who it is.

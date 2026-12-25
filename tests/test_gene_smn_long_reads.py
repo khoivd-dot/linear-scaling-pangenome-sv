@@ -198,3 +198,10 @@ def test_the_check_needs_enough_people_and_few_wrong_claims():
     assert s.gate([(good[-9:], two)] * 8)["result"] == "open"                                  # 56 judged claims
     assert s.gate([(good + ["false_call"] * 2, two)] * 8)["result"] == "fail"                  # 2 of 21 wrong
     assert s.gate([(good + ["missed.no_record"] * 5, two)] * 8)["result"] == "fail"            # 19 of 25 found
+
+
+def test_a_run_is_used_if_nobody_else_fits_it_clearly_better():
+    off = {"own": 0.05, "neighbour": 0.03, "other": 0.3}
+    assert s.belongs(off, "own", 50) and s.belongs(off, "neighbour", 50)
+    assert not s.belongs(off, "own", 49) and not s.belongs(off, "other", 200) and not s.belongs(off, "missing", 200)
+    assert not s.belongs({**off, "neighbour": 0.01}, "own", 200)
