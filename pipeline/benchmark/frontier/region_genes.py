@@ -81,21 +81,27 @@ def leftmost(R, variants):
 
 
 def answers(path, start, least):
-    """(two sequences' edits with the bubble each lies in, bubbles without an answer), as region_calls.chosen."""
-    haps, silent, spans = ([], []), [], []
+    """(two sequences' edits, stretches without an answer, all stretches, sequences whose copy is open). 1/. reports its one allele, and what
+    that lacks has no answer. Without a genotype, PGT and PGQ can name any number of sequences that lie on some copy (ctyper)."""
+    haps, silent, spans, loose = ([], []), [], [], defaultdict(list)
     with open(path) as fh:
         for f in (line.rstrip("\n").split("\t") for line in fh if line[0] != "#"):
             s, e = int(f[1]) - 1 - start, int(f[1]) - 1 - start + len(f[3])
             spans.append((s, e))
             x = dict(zip(f[8].split(":"), f[9].split(":")))
-            g = x["GT"].replace("|", "/").split("/")
-            if len(g) != 2 or "." in g or least and float(x["GQ"]) < least:
+            g, into = x["GT"].replace("|", "/").split("/"), haps
+            if len(g) != 2 or g == [".", "."] or least and float(x["GQ"]) < least:
+                g = x.get("PGT", ".").replace("|", "/").split("/")
+                if "." in g or least and float(x["PGQ"]) < least:
+                    silent.append((s, e))
+                    continue
+                into = [loose[i] for i in range(len(g))]
+            if "." in g:
                 silent.append((s, e))
-                continue
-            for hap, k in zip(haps, map(int, g)):
-                if k:
-                    hap.append((s, e, f[4].split(",")[k - 1].upper()))
-    return haps, silent, spans
+            for hap, k in zip(into, g):
+                if k not in "0.":
+                    hap.append((s, e, f[4].split(",")[int(k) - 1].upper()))
+    return haps, silent, spans, list(loose.values())
 
 
 def by_copy(path, start, least):
@@ -137,14 +143,14 @@ def rows(d, haps, wins, key, phase):
     """The changes under 50 bases of two sequences that lie in one of the windows, as rows for match.py. One change written at
     two equivalent places is one row."""
     found = defaultdict(set)
-    for h, hap in zip("12", haps):
+    for h, hap in enumerate(haps, 1):
         for r in hap:
             s, e, b = trim(*r)
             v = {"contig": d.chrom, "start": d.start + s, "end": d.start + e, "ref": d.R[s:e], "alt": b}
             copy = match.locate(v, wins)
             if copy and max(e - s, len(b)) < match.SV_MIN:
                 w = wins[copy]
-                found[copy, match.shifts(w.seq, match.trim(w, v))[0]].add(h)
+                found[copy, match.shifts(w.seq, match.trim(w, v))[0]].add(str(h))
     out = []
     for n, ((copy, (s, ref, alt)), on) in enumerate(sorted(found.items())):
         s += wins[copy].start
@@ -214,16 +220,17 @@ def table(d, region, genes, arms, least=0, each=None):
             path = os.path.join(d.work, "geno", f"{person}_{arm}.vcf")
             called[arm] += os.path.exists(path)
             # a failed run answers nothing anywhere
-            said, silent, spans = ([], []), [(0, len(d.R))], []
+            said, silent, spans, loose = ([], []), [(0, len(d.R))], [], []
             if os.path.exists(path):
                 if arm in BY_COPY:
                     lines, silent = by_copy(path, d.start, least)
                 else:
-                    edits, silent, spans = answers(path, d.start, least)
-                    said = [rc.spell(d.R, x, Counter()) for x in edits]
+                    edits, silent, spans, loose = answers(path, d.start, least)
+                    said, loose = ([rc.spell(d.R, x, Counter()) for x in y] for y in (edits, loose))
             bubble = lambda s, n: next((f"b{a}" for a, b in spans if a <= s < b), f"alone{n}")  # noqa: E731, B023
             for g, w in wins.items():
                 calls = rows_by_copy(d, lines, w) if arm in BY_COPY and os.path.exists(path) else rows(d, said, w, "prediction_key", bubble)
+                calls += [x | {"prediction_key": "open" + x["prediction_key"], "copy_key": None, "dose": None} for x in rows(d, loose, w, "prediction_key", bubble)]
                 count[g, arm].append(tally(d, w, rows(d, truth, w, "unit_key", lambda s, n: "t"), calls, bed, silent, panel))
                 if each is not None:
                     each.append((region, g, arm, least, person, *(count[g, arm][-1][k] for k in COUNTS)))

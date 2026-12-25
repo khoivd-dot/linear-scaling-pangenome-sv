@@ -292,12 +292,22 @@ Three rules keep this fair:
 - **"Found on any copy" is printed for every method.** It is right copy, wrong copy and copy left open together. A tool that finds the change and honestly leaves the copy open is then not treated like one that saw nothing.
 - **Each method is judged on the genes it covers**, and all methods once more on the genes that all of them cover. A gene outside a tool's list is "not covered" and not "missed".
 - **A tool that looks only at its own loci cannot report a change on a similar copy outside them.** Its share of wrong copies is then too low, and the text beside the table says so. The share on the right copy does not suffer from this.
+- **If a method knows one of the two alleles at a place, that one counts.** What it lacks there is "cannot tell". Locityper has such places where a panel haplotype has a gap.
 - **Parascopy has a line for each copy, and it is read line by line.** This was settled on 25 December 2026, before its answers were compared with any truth:
     - An allele in the genotype of a copy is a change on that copy, however many alleles the genotype has. A person can have one or three copies.
     - If the copy has no genotype, or one below the quality limit, the genotype of all copies together is read, with its own quality and the same limit. A change in it is "cannot tell", and also "found on any copy". If it says that no copy has a change, a change there is "missed".
     - Where neither exists, or Parascopy did not analyse the place, the answer is "cannot tell".
     - Its quality limit comes from the same list as for all others.
+- **ctyper names whole alleles, and their changes against GRCh38 come from its published allele table.** This too was settled on 25 December 2026, before any comparison with a truth:
+    - Two alleles at a place are read as the person's two sequences there.
+    - With one allele, its changes count as reported. A change it lacks is "cannot tell", because the second copy may be gone or lie elsewhere.
+    - With three or more alleles, nothing says which of them lie at this place. A change on one of them is "cannot tell" and "found on any copy". A change on none of them is "missed".
+    - Where several of its gene groups cover a place, the one with the longest GRCh38 allele answers.
+    - A gene of which its database holds less than half is "not covered". In the other genes, stretches outside the database are "cannot tell".
+    - Its quality is the share of an allele's words that agree with the reads, in percent, and the poorer allele counts. The common list does not fit such a number. The limits to try are 0, 90, 95, 98, 99, 99.5, 99.8 and 99.9.
 - **Two haplotype tools use a panel.** With their own databases they may know more people than our panels do, or the test people themselves. A tool runs with a database that holds none of the test people, and the size of the panel is given. Where it can be built from our panel people, that version is the main one.
+
+**Copy numbers are not compared yet.** ctyper and Parascopy give them, but no truth for the number of copies has been made for these regions. Until there is one, their copy numbers are kept and not judged.
 
 I also propose one line for what laboratories have today: the public GATK calls of the same 1000 Genomes 30x reads, if they can be had for these people. I have not checked that. It would show whether any of these methods improves on ordinary calling.
 

@@ -88,8 +88,8 @@ def answers(tmp_path, person, **res):
 
 def test_the_chosen_haplotypes_become_genotypes_that_the_gene_table_reads(tmp_path):
     here = answers(tmp_path, "X", genotype="P1.1,P1.2", quality=33.33)
-    edits, silent, _ = rg.answers(str(here / "geno/X_locityper.vcf"), 100, 0)
-    assert edits == ([(10, 11, "G")], [(10, 11, "C")]) and silent == [(20, 21)]
+    edits, silent, *_ = rg.answers(str(here / "geno/X_locityper.vcf"), 100, 0)
+    assert edits == ([(10, 11, "G")], [(10, 11, "C"), (20, 21, "AT")]) and silent == [(20, 21)]   # the known allele counts
     assert rg.answers(str(here / "geno/X_locityper.vcf"), 100, 40)[1] == [(10, 11), (20, 21)]
     assert [x.split("\t")[9] for x in (here / "panels/locityper.vcf").read_text().splitlines()[2:]] == ["2|1", ".|1"]
 
