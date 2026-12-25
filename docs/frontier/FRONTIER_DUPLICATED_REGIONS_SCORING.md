@@ -73,6 +73,7 @@ Settled on 25 December 2026, before any assembly of a test person was opened at 
 
 1. **Truth** from the test people's assemblies. Only the number of people who count in each region and the share that can be judged are looked at.
 2. **The final list of regions.** Replacements are made here, so they cost no reads and nobody knows a call yet.
+    - On 25 December 2026, at 05:17 UTC, the Claude thread that wrote the scoring opened this list. It also opened the numbers for each region behind it: people with a truth, people who count, and the share that can be judged. The scoring rehearsal was still running, and the list was meant to stay closed until it had ended. No variant of a test person was opened, and no genotype existed. If the truth has to be made again, the first list had been seen.
 3. **Panels, then genotypes.** If a panel other than the one without the 10 kb limit cannot be built, the next region of the group goes through step 1 first.
 4. **Check, scores and gene table** in one run. The [check](#matching-one-spelling-for-all-arms) runs in all regions first, and nothing is scored until every region has passed or has been left out as follows.
     - If a region fails, the run stops. The cause is looked for in the check's own files, which hold the truth and the panels and none of PanGenie's choices.
@@ -277,7 +278,8 @@ The table covers every protein-coding gene that is at least half duplicated, in 
     - On the final list these are 217 genes in 60 of the 62 regions. Three of them reach out of the window: *PROS1* (98% inside), *HYDIN* (96%) and *TLK2* (94%).
     - *NOX4* (81%) and *ANAPC1* (18%) don't count. Each is the only gene of its region, so these two regions have no gene result, one of them from the set with disease genes. Their F1 is not affected.
     - The other tools cover only genes that lie whole inside a window: 214 genes in 58 regions at most. They are compared with path-walk on those.
-    - The 90% was set on 25 December 2026, when the final list was known and before any genotype of a test person existed. Without it, two genes behind the choice of the disease set would have had no result.
+    - The 90% was set on 25 December 2026, when the final list was known and before any genotype of a test person existed. It was chosen by looking at which genes were cut and how much of each lay inside, and at no score. Without it, two genes behind the choice of the disease set would have had no result.
+    - The totals over genes are given a second time with whole genes only, so that a reader can see what the rule changes.
 - **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. For PanGenie the limits to try are a genotype quality of 0, 10, 20, 30, 50, 100, 200, 500 and 1,000. They were fixed on 24 December 2026, before the development people were genotyped. Every other tool that gives a quality of this kind (-10 log10 of the chance of an error) gets the same list, so that nobody can fit a list to a tool. For Locityper this was settled on 25 December, before its answers were compared with any truth. It has one quality for a whole locus, so a limit silences a gene as a whole. The primary F1 uses no limit, as in Test 2.
 - Genes are not ranked, and no gene is called safe for clinical use.
 
