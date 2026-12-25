@@ -8,6 +8,7 @@
 # Needs locityper, jellyfish, strobealign, minimap2 and samtools on the path, and python with mappy ($PY). A finished step is not repeated.
 # Locityper runs with its defaults, except for one: reads are also fetched from the copies of a gene elsewhere in GRCh38 (--recr-bed),
 # because an aligner puts part of a gene's reads there. DEFAULT=1 runs a person once more without it, to see what it costs.
+# A person with a locus that Locityper could not do has failed. SOME=1 lets it pass if nine of ten loci are done; the summary counts the others.
 set -euo pipefail
 CMD=$1; shift
 if [ "$CMD" = person ]; then S=$1; shift; fi
@@ -25,7 +26,7 @@ augment() {
   locityper augment -d "$W/db" -n GRCh38 -@ "$THREADS" || return 1
   for l in "$W"/db/loci/*; do locityper paf-vcf -i "$l" -r GRCh38 || return 1; done
 }
-all() { local n; n=$(find "$1/loci" -name "$2" | wc -l); [ "$n" = "$3" ] || { echo "$n of $3 loci are done"; return 1; }; }   # Locityper ends well when loci fail
+all() { local n; n=$(find "$1/loci" -name "$2" | wc -l); [ "$n" = "$3" ] || { [ -n "${SOME:-}" ] && (( n * 10 >= $3 * 9 )); } || { echo "$n of $3 loci are done"; return 1; }; }   # Locityper ends well when loci fail
 
 fetch() {   # eight parts at once
   local url n step i pids=(); mkdir -p "$P"
@@ -50,6 +51,7 @@ genotype() {   # OUTPUT ARGUMENT...
 
 case $CMD in
   prepare)
+    SOME=   # the database has to be whole
     step count_words count_words
     step loci loci
     step copies copies

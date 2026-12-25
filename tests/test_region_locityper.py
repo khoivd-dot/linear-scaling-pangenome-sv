@@ -104,6 +104,19 @@ def test_no_choice_is_no_answer(tmp_path):
     assert rg.answers(str(here / "geno/X_locityper.vcf"), 100, 0)[:2] == (([], []), [(10, 11), (20, 21)])
 
 
+def test_a_locus_that_failed_is_no_answer_and_is_counted(tmp_path):
+    here = answers(tmp_path, "X", genotype="P1.1,P1.2", quality=33)
+    (tmp_path / "geno/X/loci/A/res.json.gz").unlink()
+    rl.calls(*(str(tmp_path / x) for x in ("panels", "loci", "db", "geno", "work")))
+    assert rg.answers(str(here / "geno/X_locityper.vcf"), 100, 0)[:2] == (([], []), [(10, 11), (20, 21)])
+    (tmp_path / "loci/left_out.json").write_text("{}")
+    (tmp_path / "loci/copies.bed").write_text("c\t105\t190\n")
+    (tmp_path / "steps.tsv").write_text("loci\t1\t1\t1\n")
+    rl.summary(*(str(tmp_path / x) for x in ("loci", "work", "geno", "steps.tsv", "s.json")))
+    x = json.loads((tmp_path / "s.json").read_text())["loci"]["A"]
+    assert (x["people"], x["answered"], x["failed"], x["quality"]) == (1, 0, 1, None)
+
+
 def test_a_person_of_the_panel_stops_the_run(tmp_path):
     with pytest.raises(SystemExit, match="in the panel"):
         answers(tmp_path, "P1", genotype="P1.1,P1.2", quality=1)

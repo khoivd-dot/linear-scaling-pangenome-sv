@@ -240,6 +240,215 @@
   "dollars_per_hour": 0.4,
   "dollars_for_25_people": 1.67,
   "dollars_for_50_people": 3.25,
-  "hours_for_50_people": 8.1
+  "hours_for_50_people": 8.1,
+  "replaced_by": "estimate_main_test"
+ },
+ "second_run": {
+  "date": "2026-12-25",
+  "commit": "fcc4507bd572b3c5f93cda75d1625b06c1788d72",
+  "machine": "c2d-highmem-4 (4 processors, 32 GB)",
+  "people": 3,
+  "job_seconds": 1364,
+  "loci": {
+   "PPIP5K1-CKMT1B-STRC": {
+    "region": "chr15:43558938-43749512",
+    "genes": [
+     "PPIP5K1",
+     "CKMT1B",
+     "STRC"
+    ],
+    "bases": 100190,
+    "haplotypes": 39,
+    "of": 40,
+    "left_out": {
+     "an end is missing or there twice": 1
+    },
+    "people": 3,
+    "answered": 3
+   },
+   "CATSPER2-CKMT1A": {
+    "region": "chr15:43558938-43749512",
+    "genes": [
+     "CATSPER2",
+     "CKMT1A"
+    ],
+    "bases": 76815,
+    "haplotypes": 39,
+    "of": 40,
+    "left_out": {
+     "an end is missing or there twice": 1
+    },
+    "people": 3,
+    "answered": 3
+   },
+   "ACSM5": {
+    "region": "chr16:20411068-20607534",
+    "genes": [
+     "ACSM5"
+    ],
+    "bases": 46865,
+    "haplotypes": 40,
+    "of": 40,
+    "left_out": {},
+    "people": 3,
+    "answered": 3
+   },
+   "ACSM2A": {
+    "region": "chr16:20411068-20607534",
+    "genes": [
+     "ACSM2A"
+    ],
+    "bases": 51284,
+    "haplotypes": 40,
+    "of": 40,
+    "left_out": {},
+    "people": 3,
+    "answered": 3
+   },
+   "ACSM2B": {
+    "region": "chr16:20411068-20607534",
+    "genes": [
+     "ACSM2B"
+    ],
+    "bases": 60217,
+    "haplotypes": 40,
+    "of": 40,
+    "left_out": {},
+    "people": 3,
+    "answered": 3
+   },
+   "IGLL1": {
+    "region": "chr22:23306926-23644932",
+    "genes": [
+     "IGLL1"
+    ],
+    "bases": 19187,
+    "haplotypes": 40,
+    "of": 40,
+    "left_out": {},
+    "people": 3,
+    "answered": 3
+   },
+   "DRICH1": {
+    "region": "chr22:23306926-23644932",
+    "genes": [
+     "DRICH1"
+    ],
+    "bases": 43952,
+    "haplotypes": 39,
+    "of": 40,
+    "left_out": {
+     "under half or over twice as long as GRCh38": 1
+    },
+    "people": 3,
+    "answered": 3
+   }
+  },
+  "same_choice_with_default_read_places": {
+   "people": 1,
+   "loci": 7,
+   "same": 7
+  },
+  "genes_without_a_locus": {},
+  "fetched_from": {
+   "places": 6,
+   "bases": 402334
+  },
+  "changes_on_grch38": {
+   "chr15_43558938-43749512": {
+    "bubbles": 3135,
+    "edits": 1120,
+    "edits_in_own_spelling": 43
+   },
+   "chr16_20411068-20607534": {
+    "bubbles": 4863,
+    "edits": 2649,
+    "edits_in_own_spelling": 17
+   },
+   "chr22_23306926-23644932": {
+    "bubbles": 1503,
+    "edits": 523,
+    "edits_in_own_spelling": 0
+   }
+  },
+  "cost": {
+   "count_words": {
+    "runs": 1,
+    "seconds": 314,
+    "processor_seconds": 1245,
+    "most_mb": 17364
+   },
+   "loci": {
+    "runs": 1,
+    "seconds": 16,
+    "processor_seconds": 17,
+    "most_mb": 712
+   },
+   "copies": {
+    "runs": 1,
+    "seconds": 48,
+    "processor_seconds": 94,
+    "most_mb": 13452
+   },
+   "target": {
+    "runs": 1,
+    "seconds": 14,
+    "processor_seconds": 15,
+    "most_mb": 111
+   },
+   "augment": {
+    "runs": 1,
+    "seconds": 9,
+    "processor_seconds": 30,
+    "most_mb": 798
+   },
+   "fetch": {
+    "runs": 3,
+    "seconds": 94,
+    "processor_seconds": 57,
+    "most_mb": 130
+   },
+   "background": {
+    "runs": 3,
+    "seconds": 6,
+    "processor_seconds": 7,
+    "most_mb": 320
+   },
+   "genotype": {
+    "runs": 3,
+    "seconds": 137,
+    "processor_seconds": 227,
+    "most_mb": 802
+   },
+   "genotype_default": {
+    "runs": 1,
+    "seconds": 126,
+    "processor_seconds": 209,
+    "most_mb": 696
+   }
+  },
+  "genotype_step": {
+   "reading_seconds": 99.6,
+   "loci_seconds": 36.5,
+   "seconds_per_100kb_of_locus": 9.2
+  }
+ },
+ "estimate_main_test": {
+  "what": "60 random regions and those with a disease gene, 25 people, one machine of 4 processors. The list of regions is not final: 10 Mb of loci if none is joined, 16 Mb if all loci of a region are.",
+  "dollars_per_hour": 0.35,
+  "loci_as_they_are_cut": {
+   "locus_megabases": 10.2,
+   "minutes_per_person": 18.9,
+   "minutes_once": 27,
+   "hours_for_25_people": 8.3,
+   "dollars_for_25_people": 2.91
+  },
+  "every_locus_joined": {
+   "locus_megabases": 15.8,
+   "minutes_per_person": 27.4,
+   "minutes_once": 32,
+   "hours_for_25_people": 12.0,
+   "dollars_for_25_people": 4.19
+  }
  }
 }

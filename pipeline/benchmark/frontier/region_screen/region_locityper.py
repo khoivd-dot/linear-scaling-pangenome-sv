@@ -136,6 +136,8 @@ def loci(panels, gtf, screen, out, regions):
                     why.update({g: "no panel haplotype could be cut out" for g in names})
                     continue
                 name = "-".join(names) if len(names) < 6 else f"{names[0]}-to-{names[-1]}"   # it becomes a folder's name
+                if name in table:
+                    raise SystemExit(f"FATAL: two loci are called {name}")
                 with open(os.path.join(out, "seqs", name + ".fa"), "w") as fh:
                     fh.write(f">{REF}\n{R[s:e]}\n" + "".join(f">{n}\n{x}\n" for n, x in got.items()))
                 bed.write(f"{chrom}\t{start + s}\t{start + e}\t{name}\tseqs/{name}.fa\n")
@@ -175,7 +177,11 @@ def copies(out, paf):
 
 
 def result(geno, person, locus):
-    with gzip.open(os.path.join(geno, person, "loci", locus, "res.json.gz"), "rt") as fh:
+    """Locityper's answer, or {} where it failed (region_locityper.sh lets that pass only with SOME=1)."""
+    path = os.path.join(geno, person, "loci", locus, "res.json.gz")
+    if not os.path.exists(path):
+        return {}
+    with gzip.open(path, "rt") as fh:
         return json.load(fh)
 
 
@@ -236,7 +242,7 @@ def summary(out, work, geno, steps, path, other=None):
     people = sorted(os.listdir(geno))
     for locus, x in table.items():
         got = [result(geno, p, locus) for p in people]
-        x["people"] = len(got)
+        x["people"], x["failed"] = len(got), got.count({})
         x["answered"] = sum(answered(g) is not None for g in got)
         x["read_pairs"] = spread([g["total_reads"] for g in got if g.get("total_reads") is not None])
         x["quality"] = spread([g["quality"] for g in got if g.get("quality") is not None])
