@@ -188,6 +188,23 @@ The defaults of path-walk find 58% in *CKMT1B* and 57% in *CKMT1A*, where `--exa
 
 **What still limits these numbers.** HPRC's route has more changes in its own spelling than the others: 135 of 8,392 on chr16, where path-walk has 7 of 8,901. The check passes with them, but it uses the truth's sequence and not PanGenie's choices, so a small loss for HPRC's route there is possible. The scores made before the spelling was compared in small groups are nearly the same: `--exact` minus HPRC's route is -0.2 instead of -0.1, and minus the standard export 0.9 instead of 1.0. Both sets are in [`region_scores_development.json`](../results/region_scores_development.json).
 
+### Locityper on the same people
+
+**Locityper finds about as many changes as the panels, and twice as many of its findings are wrong.** No quality limit on the list brings them to 5%, so by the rule it runs without one. This is the ten development people in the same ten genes, with 5,889 changes in the truth made as in the main test:
+
+| | Locityper | Path-walk `--exact` | HPRC's route |
+|---|---|---|---|
+| Found, no limit | 88.3% | 89.5% | 89.8% |
+| Findings that are wrong, no limit | 10.3% | 5.3% | 5.3% |
+| Limit that the rule sets | none | 10 | 10 |
+| Found, with the limit | 88.3% | 85.8% | 86.0% |
+| Findings that are wrong, with the limit | 10.3% | 3.8% | 3.0% |
+
+- **A limit does not help it.** Its quality is one value for a whole locus. At a limit of 100 it finds 16% of the changes, and 7.5% of its findings are still wrong. From 500 on it reports nothing.
+- **The result is no reading error.** For all 70 pairs of person and locus, the file that is scored holds the two haplotypes that Locityper named. A second, simpler count gives the same shares: 88.4% found and 10.3% wrong.
+- **More than half of it probably comes from the panel.** Locityper picks two whole haplotypes out of about 40, and none of them belongs to these ten people. Even the closest pair, picked with the truth, has 6.5% wrong findings and finds 88.0% in the simpler count. PanGenie chooses anew at each bubble, so it can put a person together from pieces of several haplotypes. A larger panel would help Locityper, and this study does not test that.
+- **"Found" and "wrong" have to be read together.** With each method's own limit, Locityper finds 2.5 points more than path-walk in this trial, because only path-walk gives up answers to its limit. Without any limit it finds 1.2 points less. The main result therefore gives both comparisons, each with the wrong findings beside it.
+
 ### What this means for the size
 
 With 2.2 points between people, 25 people are as good as 50, and more regions help. With 25 people:

@@ -1843,5 +1843,202 @@
     "smallest_gain": 1.5
    }
   ]
+ },
+ "locityper": {
+  "what": "the same ten people and ten genes against the truth made as in the main test; totals over people. The panels are given for the same truth, without a limit and with their own",
+  "quality_limit": null,
+  "by_quality_limit": {
+   "0": {
+    "changes": 5889,
+    "right copy": 5198,
+    "right copy and genotype": 4919,
+    "wrong copy": 15,
+    "missed": 674,
+    "cannot tell": 2,
+    "found on any copy": 5215,
+    "findings": 5802,
+    "wrong findings": 595
+   },
+   "10": {
+    "changes": 5889,
+    "right copy": 3543,
+    "right copy and genotype": 3353,
+    "wrong copy": 10,
+    "missed": 571,
+    "cannot tell": 1765,
+    "found on any copy": 3561,
+    "findings": 3973,
+    "wrong findings": 425
+   },
+   "20": {
+    "changes": 5889,
+    "right copy": 2678,
+    "right copy and genotype": 2537,
+    "wrong copy": 8,
+    "missed": 529,
+    "cannot tell": 2674,
+    "found on any copy": 2693,
+    "findings": 2965,
+    "wrong findings": 283
+   },
+   "30": {
+    "changes": 5889,
+    "right copy": 2553,
+    "right copy and genotype": 2429,
+    "wrong copy": 5,
+    "missed": 515,
+    "cannot tell": 2816,
+    "found on any copy": 2565,
+    "findings": 2813,
+    "wrong findings": 259
+   },
+   "50": {
+    "changes": 5889,
+    "right copy": 1841,
+    "right copy and genotype": 1743,
+    "wrong copy": 3,
+    "missed": 450,
+    "cannot tell": 3595,
+    "found on any copy": 1844,
+    "findings": 2014,
+    "wrong findings": 173
+   },
+   "100": {
+    "changes": 5889,
+    "right copy": 970,
+    "right copy and genotype": 907,
+    "wrong copy": 1,
+    "missed": 380,
+    "cannot tell": 4538,
+    "found on any copy": 971,
+    "findings": 1050,
+    "wrong findings": 79
+   },
+   "200": {
+    "changes": 5889,
+    "right copy": 323,
+    "right copy and genotype": 299,
+    "wrong copy": 1,
+    "missed": 345,
+    "cannot tell": 5220,
+    "found on any copy": 324,
+    "findings": 356,
+    "wrong findings": 32
+   },
+   "500": {
+    "changes": 5889,
+    "right copy": 0,
+    "right copy and genotype": 0,
+    "wrong copy": 0,
+    "missed": 329,
+    "cannot tell": 5560,
+    "found on any copy": 0,
+    "findings": 0,
+    "wrong findings": 0
+   },
+   "1000": {
+    "changes": 5889,
+    "right copy": 0,
+    "right copy and genotype": 0,
+    "wrong copy": 0,
+    "missed": 329,
+    "cannot tell": 5560,
+    "found on any copy": 0,
+    "findings": 0,
+    "wrong findings": 0
+   }
+  },
+  "panels": {
+   "standard": {
+    "0": {
+     "changes": 5889,
+     "right copy": 4999,
+     "right copy and genotype": 4895,
+     "wrong copy": 3,
+     "missed": 876,
+     "cannot tell": 11,
+     "found on any copy": 5011,
+     "findings": 5200,
+     "wrong findings": 199
+    }
+   },
+   "standard_keep": {
+    "0": {
+     "changes": 5889,
+     "right copy": 4978,
+     "right copy and genotype": 4860,
+     "wrong copy": 3,
+     "missed": 884,
+     "cannot tell": 24,
+     "found on any copy": 4990,
+     "findings": 5192,
+     "wrong findings": 213
+    }
+   },
+   "pathwalk_exact": {
+    "0": {
+     "changes": 5889,
+     "right copy": 5270,
+     "right copy and genotype": 5107,
+     "wrong copy": 8,
+     "missed": 606,
+     "cannot tell": 5,
+     "found on any copy": 5279,
+     "findings": 5570,
+     "wrong findings": 295
+    },
+    "10": {
+     "changes": 5889,
+     "right copy": 5052,
+     "right copy and genotype": 4929,
+     "wrong copy": 6,
+     "missed": 501,
+     "cannot tell": 330,
+     "found on any copy": 5058,
+     "findings": 5253,
+     "wrong findings": 197
+    }
+   },
+   "mc": {
+    "0": {
+     "changes": 5889,
+     "right copy": 5286,
+     "right copy and genotype": 5124,
+     "wrong copy": 6,
+     "missed": 592,
+     "cannot tell": 5,
+     "found on any copy": 5293,
+     "findings": 5556,
+     "wrong findings": 295
+    },
+    "10": {
+     "changes": 5889,
+     "right copy": 5067,
+     "right copy and genotype": 4936,
+     "wrong copy": 4,
+     "missed": 485,
+     "cannot tell": 333,
+     "found on any copy": 5071,
+     "findings": 5202,
+     "wrong findings": 158
+    }
+   }
+  },
+  "closest_pair_of_panel_haplotypes": {
+   "what": "the pair that differs least from the person, picked with the truth; a simpler count that compares sets of changes locus by locus",
+   "closest": {
+    "changes": 5835,
+    "found": 5137,
+    "findings": 5495,
+    "wrong findings": 358
+   },
+   "chosen_by_locityper": {
+    "changes": 5835,
+    "found": 5158,
+    "findings": 5752,
+    "wrong findings": 594
+   },
+   "locityper_chose_a_closest_pair": "21 of 70 pairs of person and locus"
+  }
  }
 }
