@@ -99,7 +99,7 @@ Picking out reads is the largest step, and it hardly depends on the number of re
 
 **The main test should cost about $17 with 25 people and $31 with 50, an estimate.** It covers the other 34 regions (18.5 Mb) with four panels: 240 or 443 processor-hours that machines are held for, at $0.07. With 12 processors at once that is about 20 or 37 hours. Panels and indexes are 38 of these hours, whatever the number of people. The estimate lets the cost of a region grow with its length, which is probably too much for the scores and too little for `standard_keep`. Other tools, repeats and 22q11.2 are not in it.
 
-**60 random regions with 25 people should cost about $27, a rougher estimate.** Which regions they are is not known yet, so I took the mean length of the 34. That makes 388 processor-hours, or about 32 hours with 12 processors at once: 70 for the panels, 149 for reads and genotypes, and 169 for truth and score.
+**The study as chosen, 60 random regions with 25 people, should cost about $24 by the same estimate.** With the disease set these are [62 different regions](FRONTIER_DUPLICATED_REGIONS_PANELS.md#more-regions-if-the-study-grows), 30.4 Mb. That makes 346 processor-hours, or about 29 hours with 12 processors at once. Truth and score are still counted at the price of Test 2's program. The new program is cheaper, so this part is probably too high.
 
 All numbers: [`region_genotypes_development.json`](../results/region_genotypes_development.json), made with `region_genotypes.py summary` and `forecast`.
 
