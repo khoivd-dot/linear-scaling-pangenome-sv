@@ -161,3 +161,19 @@ two versions the main test uses is decided on development people, by a rule writ
 checks included.
 Data: `docs/results/region_panels_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
+
+## Figure 8. SMN1 and SMN2 read with real long reads
+
+![Figure 8](figure-8.png)
+
+Totals over 7 development people, read with public nanopore reads (HPRC, R10.4.1) and compared with their assemblies, by the rules
+written before the reads were opened and before any repair. An eighth person was read but has no complete reference mask and is not counted. **a**, What became of
+the 269 changes from GRCh38 that can be checked; they are 114 different ones. In the first three rows each molecule is
+first named SMN1 or SMN2, and changes are then called gene by gene. "Gene unknown" means that only molecules without a name show the change. The last row
+maps the same reads in the ordinary way. As a mean over people, the first row finds 95.6% on the right gene (91 to 100% when
+people are resampled, which is rough with so few). **b**, Changes that were called and are not in the assemblies. The 15 changes of the first row without a gene
+or missed had one cause, which has been repaired. The repaired steps have to pass on people they have not seen, so there is no error rate for them yet.
+The mask covers 78% of the bases of both genes. Of 475 small differences, 203 lie in repeats and are not counted, and
+only 20 of those checked are insertions or deletions.
+Data: `docs/results/gene_benchmark/smn_long_reads_development.json`. Write-up:
+[FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#what-came-out).
