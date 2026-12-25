@@ -2,7 +2,7 @@
 
 Status: **count of 24 December 2026, from file names, file sizes and ID lists.** No Release 3 assembly was opened, in the target regions or elsewhere. The design they are for is in [FRONTIER_DUPLICATED_REGIONS.md](FRONTIER_DUPLICATED_REGIONS.md). Counts: [`release3_people.json`](../results/gene_benchmark/release3_people.json).
 
-**137 people from 134 families can take part. The plan needs about 50.**
+**137 people from 134 families can take part. 25 of them are [drawn](#how-the-25-are-drawn).**
 
 | Step | People left |
 |---|---|
@@ -34,11 +34,21 @@ The papers were found through PubMed. The ctyper row relies on the paper and the
 3. **The tools' authors have already published results for these people.** ctyper was run on the 2,504 (135 of the 137) and Locityper on all 3,202 (all 137). These results may not be looked at before the rules are fixed.
 4. **For some genes measured copy numbers are public**, collected in Parascopy's Table 1. Two of them lie in the drawn regions: *HYDIN* (2 of the 137) and *FCGR3A/B* (5). That is too few for a result, but useful as an independent check.
 
+## How the 25 are drawn
+
+Khoa chose 25 people and 60 regions on 25 December 2026. This rule was written before any quality value of the 137 was read and before any assembly was opened.
+
+1. **Both haplotypes must be good over the whole genome:** at least 2.8 billion bases and a quality value (QV) of at least 50, which is one error in 100,000 bases. The value is the adjusted QV of [yak](https://github.com/lh3/yak), which HPRC publishes beside each assembly. I set the limits after looking at 217 people of the same folder who can't take part: their median is 58, and the lowest of 434 haplotypes has 49.9. So the limit only removes assemblies that are clearly worse than the rest.
+2. **One person per family, in the order of a keyed digest.** Only the custodian can work out the order. No population or continental group plays a part.
+3. **The first 25 are the test people.** Nobody is replaced later. If a person's assembly does not cross a region, that person doesn't count there, by the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#who-is-in-it).
+4. **Parascopy is fitted on other people.** It needs the short reads of more than 50. They are drawn the same way from the 2,504 unrelated people of the 1000 Genomes Project, without anyone in HPRC's Release 2 or 3, anyone this project has used, and all their relatives. So no future test person is spent on this.
+
+QV says little about a duplicated region itself, because yak judges by short words, and an error that copies the other gene leaves only known words behind. HMM-Flagger's list, which looks at read depth, exists for some people only.
+
 ## Still open
 
 - **How good the new assemblies are.** HPRC's files with HMM-Flagger's list of doubtful stretches exist for 44 of the 137 so far. Without such a list a person needs another check of the target regions.
 - **Whether both haplotypes cross each region.** This can only be seen by opening the assemblies, so it comes after the rules are fixed.
-- **Choosing the 50.** One person per family, in the order of a keyed digest, replaced by the next one if a region is not whole. No population or continental group plays a part. The list of the 137 stays with the custodian.
 
 **Terms of use.** HPRC's pages were read on 24 December ([summary](FRONTIER_LITERATURE.md#hprcs-rules-for-its-data)). Use is open, no waiting period was found, and Release 3 is not named. A paper has to credit HPRC and appear as a preprint, and nobody may try to find out who a person is.
 
