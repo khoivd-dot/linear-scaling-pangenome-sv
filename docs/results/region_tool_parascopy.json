@@ -192,5 +192,33 @@
     }
    }
   }
+ },
+ "estimate_main_test": {
+  "date": "2026-12-25",
+  "replaces": "estimate_all_37_regions",
+  "regions": 64,
+  "bases": 27016424,
+  "people": 25,
+  "people_of_the_fit": 60,
+  "scale_from_three_regions": {
+   "duplicated bases with at most ten copies": 40.3,
+   "length": 37.3
+  },
+  "scale_of_the_slices": 3.94,
+  "slower_when_all_processors_are_busy": 1.26,
+  "processor_hours": {
+   "reads": 12.6,
+   "depth": 6.7,
+   "fit": 115.6,
+   "copy_numbers": 27.2,
+   "calls": 124.4,
+   "all": 286.6
+  },
+  "dollars_per_processor_hour": 0.05,
+  "dollars": 14.3,
+  "dollars_scaled_by_length": 13.3,
+  "settings": {
+   "--min-samples": 30
+  }
  }
 }
