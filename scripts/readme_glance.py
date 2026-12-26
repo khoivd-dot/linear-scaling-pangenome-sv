@@ -104,12 +104,14 @@ def rows():
     d = load("gene_benchmark/smn_long_reads_check.json")
     named, plain = (d["readings"][k] for k in ("named", "ordinary_mapping_without_names"))
     n = d["changes_that_can_be_checked"]
+    wider = load("gene_benchmark/gene_pairs_count.json")["assemblies"]["SMN"]
     assert d["check"]["result"] == "pass" and named["wrong_gene"] == 0 < plain["wrong_gene"]  # the answer below
     yield ("Do real long reads put SMN variants on the right gene, without a graph? Limits fixed before the reads were opened",
            "Yes, in a check on people the steps had not seen",
            f"{named['right_gene']} of {n} checkable changes on the right gene and {named['wrong_gene']} on the wrong one in {d['check']['people']} people; "
            f"ordinary mapping of the same reads: {plain['right_gene']} and {plain['wrong_gene']}. Changes in repeats are not counted, and the "
-           "people are not a random sample. The main run on 32 others has no result yet", "[8](#figure-8)",
+           f"people are not a random sample. In {wider['named_by_the_next_40_kb_too'] - wider['same_name_there']} of {wider['named_by_the_next_40_kb_too']} assembled copies the wider "
+           "surroundings name the other gene, an uncertainty that this error rate leaves out. The main run on 32 others has no result yet", "[8](#figure-8)",
            "[SMN long reads](docs/frontier/FRONTIER_SMN_LONG_READS.md#result-pass)")
 
     d = load("region_screen.json")
@@ -141,6 +143,16 @@ def rows():
            f"Mean F1 difference over ten people: {gain['mc']['mean']:+.1f} points against HPRC's route and {gain['standard']['mean']:+.1f} "
            "against the standard export. The main test, 60 regions and 25 new people, has no result yet", "[9](#figure-9)",
            "[Region scoring](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)")
+
+    d = load("gene_benchmark/gene_pairs_count.json")["assemblies"]
+    chosen = [g for g in d if d[g]["read"]]
+    left = [g for g in d if g != "SMN" and g not in chosen]
+    assert left == ["HBA2", "NCF1"] and not d["HBA2"]["meets"]["changes"] and not d["NCF1"]["meets"]["confirmed"]  # the reasons below
+    yield ("At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count",
+           f"{len(chosen)} of {len(chosen) + len(left)}, judged by assemblies alone",
+           f"{', '.join(f'*{g}*' for g in chosen[:-1])} and *{chosen[-1]}*. *HBA2* has only {d['HBA2']['their_changes']} changes to check, and at *NCF1* the "
+           "surroundings disagree about the gene's name. No read has been opened for these genes, so this does not show how well the method works there",
+           "[10](#figure-10)", "[Gene pairs](docs/frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count)")
 
 
 def table():

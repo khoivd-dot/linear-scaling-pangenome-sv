@@ -197,3 +197,16 @@ it finds 88.3% and 10.3% of its findings are wrong. More than half of that proba
 ([comparison](../frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#how-much-a-score-depends-on-the-truth)).
 Data: `docs/results/region_scores_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show).
+
+## Figure 10. Other disease genes with a near-identical copy
+
+![Figure 10](figure-10.png)
+
+**A count on assemblies, without any read.** It decides at which genes the long-read method of SMN is tried next, and says nothing about how well it works
+there. Copies were found in the assemblies of 20 people used before (40 haplotypes) and named by the 10 kb beside them, the rule of SMN. Each row is one group of genes, labelled with its disease gene.
+**a**, How often the 40 kb beyond those 10 kb give a copy the same name, for copies where they give one. The limit written beforehand is 95%, for all copies and for the disease gene. *NCF1* fails, and it is
+not known which of the two stretches is right. SMN misses the limit too, with 64 of 69. It is read in any case, as the control. In copies where the two disagree, the reads and the reference
+could name the same wrong gene, and no comparison between them would show it. **b**, Named copies that hold another copy's base at three or more distinguishing places in a row.
+**c**, Differences from GRCh38 outside repeats in the twelve of the 20 people whose reads can be used. At least 60 are needed (filled points), and *HBA2* has 5. The other limits, on complete assemblies and named copies, are met by all eleven.
+Twenty people are few, and none is known to have a disease of these genes.
+Data: `docs/results/gene_benchmark/gene_pairs_count.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count).
