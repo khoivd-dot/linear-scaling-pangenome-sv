@@ -49,10 +49,11 @@ This is a reading of the pages, not legal advice.
 
 ## Added after 24 December
 
-**26 December 2026.** Covers records that entered PubMed, Europe PMC, bioRxiv, medRxiv or Crossref up to that day. Ten of them bear on this project, and only their abstracts were read: bioRxiv turned down requests for the full texts. **None is a reason to change the main test of the duplicated regions, which is already being scored.**
+**26 December 2026.** Covers records that entered PubMed, Europe PMC, bioRxiv, medRxiv or Crossref up to that day. Eleven of them bear on this project, and only their abstracts were read: the full texts on bioRxiv and medRxiv could not be opened. **None is a reason to change the main test of the duplicated regions, which is already being scored.**
 
 | Source | DOI | Status | Why it matters here |
 |---|---|---|---|
+| Fu et al. 2026, genomic disorder regions | 10.64898/2026.12.22.26371297 | medRxiv preprint | The closest to our own regions. A pangenome graph method from the Asian Pan-Genome Project and HPRC, applied to 132 genomic disorder regions. At 2q13, 3q29 and 22q11.2 it describes the haplotypes that make such a rearrangement more likely. Cite it as prior work for the structure of 22q11.2, which this project uses in several of its tests. The abstract reports no genotyping from short reads |
 | Chai et al. 2026, Pan4NGS | 10.64898/2026.12.21.775863 | bioRxiv preprint | A short-read pipeline of the Chinese Pangenome Consortium that joins existing tools. It picks panel haplotypes for each person from that person's reads, then runs PanGenie on them. F1 for structural variants is 74.8%, against 53.6% for GraphTyper2, but the authors say that assemblies, panels and sequencing runs differed between the workflows |
 | Hu et al. 2026, SVTP | 10.64898/2026.12.14.773774 | bioRxiv preprint | Genotypes structural variants from long reads with a pangenome, reported at least 10% better than existing methods, also in 273 medically relevant genes. Long reads only, so not a rival in the short-read test |
 | Pyo and Geraghty 2026, five immune regions | 10.64898/2026.12.21.775791 | bioRxiv preprint | HiFi reads alone, 69 people. In four of the five regions, *FCGR* among them, there is no population panel to help with phase, and "duplicated sequence defeated the approach". *FCGR* is one of our disease regions, and the 1000 Genomes PacBio assemblies in the table above are HiFi only. Check phase there before using them as a reference |
