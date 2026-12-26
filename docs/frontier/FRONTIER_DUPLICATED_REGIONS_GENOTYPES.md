@@ -99,12 +99,12 @@ Picking out reads is the largest step, and it hardly depends on the number of re
 
 **The main test should cost about $17 with 25 people and $31 with 50, an estimate.** It covers the other 34 regions (18.5 Mb) with four panels: 240 or 443 processor-hours that machines are held for, at $0.07. With 12 processors at once that is about 20 or 37 hours. Panels and indexes are 38 of these hours, whatever the number of people. The estimate lets the cost of a region grow with its length, which is probably too much for the scores and too little for `standard_keep`. Other tools, repeats and 22q11.2 are not in it.
 
-**The study as chosen, 60 random regions with 25 people, should cost about $19.** With the disease set these are [62 different regions](FRONTIER_DUPLICATED_REGIONS_PANELS.md#more-regions-if-the-study-grows), 30.4 Mb before one was replaced (30.9 Mb after).
+**The study as chosen, 60 random regions with 25 people, should cost about $20.** With the disease set these are [62 different regions](FRONTIER_DUPLICATED_REGIONS_PANELS.md#more-regions-if-the-study-grows), 30.4 Mb before one was replaced (30.9 Mb after).
 
 | Part | Processor-hours | Cost | Where the number comes from |
 |---|---|---|---|
 | Panels | 76 | $6.60 | done on 25 December 2026, in 18.9 machine hours |
-| Reads, indexes and genotypes | 142 | $10.00 | the estimate above |
+| Reads, indexes and genotypes | 122 | $10.70 | done on 26 December 2026, in 30.6 machine hours |
 | Truth | 7 | $0.50 | done on 25 December 2026, in 1.9 hours |
 | Check and scores | 24 | about $2.10 | a trial of the scoring job on the ten development people, by length of region and number of people |
 
@@ -130,6 +130,23 @@ All numbers: [`region_genotypes_development.json`](../results/region_genotypes_d
 So F1 values of the main test should not be set beside the development values above. Differences between arms in the same run move much less.
 
 All numbers: [`region_truths_compared.json`](../results/region_truths_compared.json), made with [`region_truths.py`](../../pipeline/benchmark/frontier/region_screen/region_truths.py).
+
+## The main test: are the genotypes complete?
+
+**All 6,125 genotype files of the 25 new people are there, and no run failed.** That is 62 regions with four panels each, less the three regions [without `standard_keep`](FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test). This was checked and written down on 26 December 2026, before any of these genotypes was compared with the truth.
+
+- **No file is cut short, and each panel has the same number of sites for everybody.** On average 0.01% to 0.02% of the genotypes are missing, and 0.4% in the worst file.
+- **All panels of a region got the same reads.** No region is without reads for anyone. Measured against all the reads of a person, a region gets between 0.91 and 1.17 times what the median person has there.
+
+**One site is missing from path-walk's genotypes, for everybody.** PanGenie dropped it in `chr1:12780115-13393767`, one of the hardest group. The site covers 109 kb (`chr1:12947163-13056087`), and GRCh38 has a gap of 50 kb in it, written as `N`. Our program copied those `N` into one of the alternative alleles, and the site is the only one of all panels where that happened. The panels of this region from the standard export and from HPRC's route keep their sites.
+
+- It takes 1,080 of the 8,667 changes of that panel with it, so it can only hurt path-walk.
+- **The region stays in the main result.** The [rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#the-order-of-the-main-run) leave a region out only if the check of truth and panels fails there. A repair would mean reading everybody's sequencing file again, and the study was approved with one reading.
+- The scoring job also gives all four steps without this region (`score_without_dropped_site.json`). That is a description and not a test. If the two disagree, the text says so.
+
+**In 4 of 1,550 cases PanGenie misjudged the read depth in one or two panels, by about a factor of two.** It estimates the depth from the words it counts, separately for each panel, and sometimes takes the wrong peak. This happened three times to `mc`, always in the same `chr1` region, and once to `standard` and `standard_keep` together in `chr2:111252926-111615296`. The other 1,546 estimates agree within one read. Nothing was changed, because this is how the tool works with these panels.
+
+All numbers: [`region_genotypes_main.json`](../results/region_genotypes_main.json).
 
 ## Running it
 
