@@ -1,6 +1,6 @@
 # Duplicated regions: result of the main test (B13)
 
-Status: **scored and read once, on 26 December 2026. A second program, written by another Claude thread (B07), has not confirmed the numbers yet, so they are not final.** The [rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md) were written before any read of the 25 test people was opened. All numbers are in [`region_scores_main.json`](../results/region_scores_main.json).
+Status: **scored and read once, on 26 December 2026, and [computed a second time](#the-second-computation) by a separate program with the same result.** The [rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md) were written before any read of the 25 test people was opened. All numbers are in [`region_scores_main.json`](../results/region_scores_main.json).
 
 **The main question is not settled. In 60 duplicated regions drawn at random, path-walk is 0.8 points of F1 behind HPRC's route on average, with a 95% interval from 2.6 points behind to 1.0 ahead.** To count as "no worse", the whole interval had to lie above -1 point. The first of the four steps is therefore not shown, and the testing ends there. The study shows no gain of path-walk over HPRC's route, and none over the standard export may be claimed.
 
@@ -45,15 +45,22 @@ The spread between regions is 6.9 points. The three development regions had show
 
 ### A possible cause, found after the result
 
-**The large losses lie where path-walk's panel has far fewer separate sites than HPRC's.** I looked for this after I had read the scores, so it is a lead and no finding.
+**The panels differ most where one of them has very large sites.** B07 and I looked for this after we had read the scores, and the cutoffs were chosen then too. It is a lead and no finding.
 
-| Sites in path-walk's panel, compared with HPRC's | Regions | Mean difference | Range |
+In `chr15:34378802-34640716`, the largest loss, path-walk has one site that covers 179 kb of GRCh38 and has 38 alleles. PanGenie must pick two whole haplotypes there and cannot combine pieces of several. HPRC's route has no site over 10 kb in this region. In all five regions with the largest losses, sites over 10 kb cover 53 to 336 kb more of GRCh38 in path-walk's panel than in HPRC's.
+
+For the table, B07 added up the longest allele of every site that has an allele of 10 kb or more and at least 10 alleles. I got the same numbers with a program of my own.
+
+| Path-walk's panel has | Regions | Mean difference in F1 | Range |
 |---|---|---|---|
-| under 90% | 6 | -14.9 | -32.7 to +5.6 |
-| 90 to 110% | 50 | +0.3 | -3.7 to +11.5 |
-| over 110% | 4 | +6.8 | +2.4 to +15.9 |
+| at least 20 kb more in such sites | 13 | -6.2 | -32.7 to +11.5 |
+| about the same (within 20 kb) | 38 | 0.0 | -0.7 to +1.1 |
+| at least 20 kb less | 9 | +3.6 | -2.0 to +15.9 |
 
-In `chr15:34378802-34640716` path-walk has 860 sites and HPRC's route 2,037, although path-walk's panel keeps every changed piece of the assemblies. The sequence is there, but in fewer and larger sites. PanGenie then has to choose one whole long allele where the other panel lets it choose at many small places. The scoring adds no loss of its own: with the truth's alleles put in, every panel reached an F1 of at least 99.88 in every region.
+- **It works in both directions.** In `chr19:54622824-54868186` and `chr17:59921944-60221224` HPRC's route has the larger sites, and path-walk is 15.9 and 4.0 points ahead.
+- **It does not explain everything.** In `chr16:74328242-74556263` path-walk has far more sequence in such sites and is still 11.5 points ahead.
+- **The number of sites shows the same.** In the six regions where path-walk has under 90% as many sites as HPRC's route it is 14.9 points behind on average.
+- **No sequence is missing in the largest loss:** path-walk's panel keeps every changed piece of the assemblies there. The scoring adds no loss of its own either. With the truth's alleles put in, every panel reached an F1 of at least 99.88 in every region.
 
 If this is right, path-walk could gain by cutting large sites into smaller ones wherever all haplotypes agree in between. Such a change has to be worked out on development people and tested on people and regions that this study has not used.
 
@@ -127,7 +134,15 @@ The plain mean over the six is -3.6 against HPRC's route and -6.1 against the st
 
 **One number that the rules promise is missing.** The F1 with each panel's own spelling, as in Test 2, was not computed. The program only counts how many changes kept their own spelling: 14,540 of 1.6 million for path-walk, 33,604 of 1.65 million for HPRC's route and 636 of 1.7 million for the standard export.
 
-**Still to come:** the independent computation of the main numbers, and the comparison of the genes with Locityper, ctyper and Parascopy.
+**Still to come:** the comparison of the genes with Locityper, ctyper and Parascopy.
+
+### The second computation
+
+B07 wrote a program from the rules alone, ran it before seeing this page, and compared it with the numbers here. All gains, answers and group means of the four steps are the same, and so are the counts of regions ahead and behind, the mean F1 of every region, the six regions with a disease gene, the two readings with regions left out, and the comparison of the two scoring runs.
+
+Its intervals differ by up to 0.03 points, against HPRC's route -2.64 to +1.07. It takes the spread of the regions for each group apart, and the program of this study pools the three groups. With pooling it gives the same intervals. No answer depends on this.
+
+B07 did not compute again the table by kind of change, the genes and the reading without Flagger's stretches.
 
 ## What this does not say
 

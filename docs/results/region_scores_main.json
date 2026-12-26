@@ -1,7 +1,7 @@
 {
  "schema_version": "1",
  "date": "2026-12-26",
- "status": "main test, scored once; B07's independent computation is still to come",
+ "status": "main test, scored once; steps, region means, disease regions and the two readings with regions left out were computed again by a separate program (B07) with the same result",
  "commit": {"61 regions": "08caa96", "chr19:42702203-43397766": "5706b49"},
  "score": {
   "unit": "F1 in points; totals over people, nobody is named",
