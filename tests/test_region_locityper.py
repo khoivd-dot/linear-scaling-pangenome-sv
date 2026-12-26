@@ -47,6 +47,22 @@ def test_a_locus_that_loses_haplotypes_is_joined_with_its_neighbour(monkeypatch)
     assert [(x[0], len(x[3])) for x in rl.cut(R, haps, spots)] == [(["A", "B"], 2), (["C"], 2)]
 
 
+def test_a_locus_never_holds_unknown_bases_of_grch38():
+    haps = {"P1.1": R, "P1.2": R[:24_000] + R[30_000:], "P2.1": R[:24_000] + R[30_000:], "P2.2": R}   # as above, where B and C are joined
+    gap = R[:25_000] + "N" * 1_000 + R[26_000:]
+    spots = rl.zones(GENES, len(R), [(25_000, 26_000)])
+    assert [(x[1][0], x[2][1]) for x in spots] == [(0, 25_000), (27_000, 60_000)]
+    assert [(x[0], x[2] <= 25_000 or x[1] >= 26_000, len(x[3])) for x in rl.cut(gap, haps, spots)] == [(["A", "B"], True, 2), (["C"], True, 2)]
+    inside = R[:31_000] + "N" * 1_000 + R[32_000:]          # in the gene itself: no locus, and the reason
+    assert rl.cut(inside, {"P1.1": R}, rl.zones({"C": GENES["C"]}, len(R), [(31_000, 32_000)]))[0][3:] == ({}, {rl.UNKNOWN: 1})
+
+
+def test_a_join_that_leaves_nothing_is_undone():
+    gap = R[:33_010] + "N" * 1_000 + R[34_010:]             # C has no room for a word before the unknown bases, so no join can help it
+    spots = rl.zones(GENES, len(R), [(33_010, 34_010)])
+    assert [(x[0], len(x[3])) for x in rl.cut(gap, {"P1.1": R, "P1.2": R}, spots)] == [(["A", "B"], 2), (["C"], 0)]
+
+
 def test_a_gene_without_a_locus_is_left_out_and_named(tmp_path):
     (tmp_path / "p").mkdir()
     (tmp_path / "s.json").write_text(json.dumps({"regions": [{"region": f"chr{c}:1-2", "genes": [[g, 1] for g in genes]}

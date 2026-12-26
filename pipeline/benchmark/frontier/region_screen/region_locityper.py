@@ -4,7 +4,8 @@
     region_locityper.py loci PANELS GENES.gtf.gz REGION_SCREEN.json OUT REGION...
         PANELS/REGION.fa (region_people.py input) -> OUT/loci.bed and OUT/seqs/LOCUS.fa for `locityper target`, OUT/ref.fa and
         OUT/loci.json. A locus is one gene, or genes that touch, with up to 10 kb on each side. Loci do not overlap. A locus that loses
-        more than a tenth of the panel's haplotypes is joined with its neighbour. OUT/left_out.json: genes without a locus, and why.
+        more than a tenth of the panel's haplotypes is joined with its neighbour, but never across unknown bases (N) of GRCh38, because
+        Locityper drops a haplotype with such bases, GRCh38 included. OUT/left_out.json: genes without a locus, and why.
     region_locityper.py copies OUT HITS.paf
         OUT/copies.bed: the loci and every place of GRCh38 that looks like one of them (minimap2 -c), to fetch reads from.
     region_locityper.py calls PANELS OUT DB GENO WORK
@@ -18,6 +19,7 @@ import glob
 import gzip
 import json
 import os
+import re
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -32,6 +34,7 @@ from region_genotypes import costs  # noqa: E402
 ARM, REF = "locityper", "GRCh38"
 K, FLANK, NEAR = 31, 10_000, 1_000      # genes less than NEAR apart are one locus
 KEEP, LONGEST = 0.9, 300_000             # a locus with fewer of the haplotypes is joined with the next one, up to this length
+UNKNOWN = "GRCh38 has unknown bases in it"
 COPY_LEAST, COPY_ALIKE = 1_000, 0.9     # an alignment that counts as a copy
 HEAD = "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT\t"
 
@@ -50,8 +53,9 @@ def panel(path):
     return chrom, int(span.split("-")[0]), seqs[name], haps
 
 
-def zones(genes, size):
-    """[(names, left zone, right zone)] of a window; a zone is (first base, last base, wished cut). Two loci meet in the middle of their gap."""
+def zones(genes, size, unknown=()):
+    """[(names, left zone, right zone)] of a window; a zone is (first base, last base, wished cut). Two loci meet in the middle of their gap.
+    A zone ends at a stretch of unknown bases."""
     groups = []
     for name, (a, b) in sorted(genes.items(), key=lambda x: x[1]):
         if groups and a - groups[-1][2] < NEAR:
@@ -63,6 +67,7 @@ def zones(genes, size):
     for i, (names, a, b) in enumerate(groups):
         lo = (groups[i - 1][2] + a + 1) // 2 if i else max(0, a - 3 * FLANK)
         hi = (b + groups[i + 1][1]) // 2 if i + 1 < len(groups) else min(size, b + 3 * FLANK)
+        lo, hi = max([lo, *(e for _, e in unknown if e <= a)]), min([hi, *(s for s, _ in unknown if s >= b)])
         out.append((names, (lo, a, max(lo, a - FLANK)), (b, hi, min(hi, b + FLANK))))
     return out
 
@@ -70,7 +75,8 @@ def zones(genes, size):
 def cut(R, haps, spots):
     """[(names, start, end, {haplotype: sequence}, why others are left out)] for the zones. Both ends are words that GRCh38 and the
     haplotype have exactly once. Of all words in a zone it takes one that most haplotypes have, and then the one closest to the wished cut.
-    Between similar genes such words can be rare. A locus that loses too many haplotypes there is joined with the nearer neighbour."""
+    Between similar genes such words can be rare. A locus that loses too many haplotypes there is joined with the nearer neighbour.
+    If a joined locus keeps no haplotype at all, its parts are taken as they were before."""
     words = defaultdict(list)
     for _, left, right in spots:
         for a, b, _ in (left, right):
@@ -95,6 +101,8 @@ def cut(R, haps, spots):
             ends.append(min(fit)[2])
             have = {n: x for n, x in have.items() if R[ends[-1]:ends[-1] + K] in x}   # the other end is chosen for those that have this one
         s, e = ends[0], ends[1] + K
+        if "N" in R[s:e]:
+            return names, s, e, {}, {UNKNOWN: len(haps)}
         got, lost = {}, Counter()
         for n, seq in haps.items():
             p, q = (at[n].get(R[x:x + K]) for x in ends)
@@ -109,12 +117,14 @@ def cut(R, haps, spots):
         return names, s, e, got, dict(lost)
 
     spots, out = list(spots), [one(*x) for x in spots]
+    alone = out[:]
     while True:
         # (haplotypes, gap, index of the left one) of every pair that would help a poor locus
         pairs = [(len(out[i][3]), spots[j + 1][1][1] - spots[j][2][0], j) for i in range(len(out)) if len(out[i][3]) < KEEP * len(haps)
-                 for j in (i - 1, i) if 0 <= j < len(out) - 1 and spots[j + 1][2][2] - spots[j][1][2] <= LONGEST]
+                 for j in (i - 1, i) if 0 <= j < len(out) - 1 and spots[j + 1][2][2] - spots[j][1][2] <= LONGEST
+                 and "N" not in R[spots[j][2][0]:spots[j + 1][1][1]]]
         if not pairs:
-            return out
+            return [y for x in out for y in ([x] if x[3] else [a for a in alone if set(a[0]) <= set(x[0])])]
         j = min(pairs)[2]
         spots[j:j + 2] = [(spots[j][0] + spots[j + 1][0], spots[j][1], spots[j + 1][2])]
         out[j:j + 2] = [one(*spots[j])]
@@ -129,11 +139,12 @@ def loci(panels, gtf, screen, out, regions):
     with open(os.path.join(out, "loci.bed"), "w") as bed, open(os.path.join(out, "ref.fa"), "w") as ref:
         for region in regions:
             chrom, start, R, haps = panel(os.path.join(panels, region.replace(":", "_") + ".fa"))
+            unknown = [m.span() for m in re.finditer("N+", R)]
             genes = {g: (s - start, e - start) for c, s, e, g in everything if c == chrom and g in wanted[region] and start <= s and e <= start + len(R)}
             why = {g: "reaches beyond the window" for g in sorted(wanted[region] - set(genes))}   # region_genes.py leaves them out too
-            for names, s, e, got, lost in cut(R, haps, zones(genes, len(R))):
+            for names, s, e, got, lost in cut(R, haps, zones(genes, len(R), unknown)):
                 if not got:   # with GRCh38 alone Locityper would always answer "no change"
-                    why.update({g: "no panel haplotype could be cut out" for g in names})
+                    why.update({g: UNKNOWN if UNKNOWN in lost else "no panel haplotype could be cut out" for g in names})
                     continue
                 name = "-".join(names) if len(names) < 6 else f"{names[0]}-to-{names[-1]}"   # it becomes a folder's name
                 if name in table:
