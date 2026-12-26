@@ -34,9 +34,9 @@ From the longest call down, a call is set aside if its carriers, and those of th
 
 ## How it is scored
 
-As in the [main test](FRONTIER_DUPLICATED_REGIONS_SCORING.md), with the same program and the same check, which has to pass for every panel. A region needs at least five people with 20 truth records.
+As in the [main test](FRONTIER_DUPLICATED_REGIONS_SCORING.md), with the same program and the same check, which has to pass for every panel. A region needs at least five people with 20 truth records, counted without any call. Every listed region that has fewer, or whose check fails, is left out for all panels and named.
 
-`vcfeval` can give up on a stretch, which is then left out for every panel. So that no new panel changes the score of another or removes its own mistakes, scoring runs once with `pathwalk_exact` and `mc`, and once more with each new panel added. Truth records that are gone in the second run count as missed by the new panel, as in the [trial of vg's command](FRONTIER_DUPLICATED_REGIONS_CLUSTER.md#rule-2-which-difference-counts). An answer stands only if it holds both ways.
+`vcfeval` can give up on a stretch, which is then left out for every panel. So that no new panel changes the score of another or removes its own mistakes, scoring runs once with `pathwalk_exact` and `mc`, and once more with each new panel added. Truth records that are gone in the second run count as missed by the new panel, as in the [trial of vg's command](FRONTIER_DUPLICATED_REGIONS_CLUSTER.md#rule-2-which-difference-counts). A version is better only if it passes every part of rule 2 both ways.
 
 ## The rules
 
@@ -49,7 +49,7 @@ As in the [main test](FRONTIER_DUPLICATED_REGIONS_SCORING.md), with the same pro
 4. **If both versions are better,** the one with the higher mean is taken. If they are within 0.5 points, it is A, because it sets fewer calls aside.
 5. **The gain over HPRC's route decides nothing.** It is given for every panel as a description.
 
-**F1 can't show what the change costs.** `vcfeval` skips changes over 1,000 bases, and the calls set aside are all longer. The result therefore gives the share found for changes of 1 to 10 kb and over 10 kb beside every F1, once for the cut panel alone and once with the second file, read from the genotypes of `pathwalk_exact`. If the second way finds over 2 percentage points less than `pathwalk_exact` in either class, the version is called a trade and not an improvement.
+**F1 can't show what the change costs.** `vcfeval` skips changes over 1,000 bases, and the calls set aside are all longer. The result therefore gives the share found for changes of 1 to 10 kb and over 10 kb beside every F1, once for the cut panel alone and once with the second file, read from the genotypes of `pathwalk_exact`. If the second way finds over 2 percentage points less than `pathwalk_exact` in either class, the version is called a trade and not an improvement, and it is not taken. The other version can still be taken if it is better and no trade.
 
 A person who carries a call that was set aside has no small changes on that chromosome there. If PanGenie reports some, they count as wrong in F1, as they should.
 
