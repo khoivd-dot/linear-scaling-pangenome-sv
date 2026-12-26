@@ -45,6 +45,7 @@ from heldout import read_vcf, trim  # noqa: E402
 ARMS = ("standard", "standard_keep", "pathwalk", "pathwalk_exact", "mc")
 COUNTS = ("tp_base", "fn", "tp_call", "fp")
 LEAST_F1, MOST_APART = 99.5, 0.5   # the check's rule, written before any read was opened
+LONGEST = 1_000    # vcfeval ignores records with a longer allele (its --max-length)
 LEAST_JUDGED = 0.5   # a region needs this share of its duplicated bases judged, on average over the people who count
 Hit = namedtuple("Hit", "query_sequence reference_start reference_end cigartuples query_alignment_length mapping_quality")
 
@@ -256,7 +257,9 @@ def compare(d, truth, calls, bed, sd, rtg, tmp):
     """{name: (vcfeval's counts inside duplications, small())} for calls {name: (h1, h2)}, all on the same truth records, and
     the number of bases left out.
 
-    vcfeval drops a stretch it finds too complex. Such a stretch is then left out for every name. --ref-overlap: without it
+    vcfeval drops a stretch it finds too complex. Such a stretch is then left out for every name, together with every record that
+    touches it: a record that reaches past its end would still be judged, but only for the names where vcfeval did not give up.
+    --ref-overlap: without it
     vcfeval cannot use both of two changes that overlap on different chromosomes, such as deletions of one and of two bases in
     one run of A, and counts one of them as missed and as wrong even if the calls are the truth itself."""
     os.makedirs(tmp, exist_ok=True)
@@ -268,8 +271,11 @@ def compare(d, truth, calls, bed, sd, rtg, tmp):
         header[1] = f"##contig=<ID={d.chrom},length={line.split(chr(9))[1]}>\n"
     vcf = lambda name, haps: realistic.bgzip_vcf(header, diploid(d.chrom, d.start, *haps), os.path.join(tmp, name + ".vcf"))  # noqa: E731
     base, files, hard = vcf("truth", truth), {name: vcf("calls_" + name, haps) for name, haps in calls.items()}, set()
+    spans = {(d.start + p, d.start + p + len(ref)) for haps in (truth, *calls.values()) for h in haps for p, ref, alt in h
+             if max(len(ref), len(alt)) <= LONGEST}
     while True:
-        left = realistic.subtract(bed, [(d.chrom, a, b) for a, b in sorted(hard)])
+        out_of_it = realistic.merge([(d.chrom, a, b) for a, b in whole(hard, spans)])
+        left = realistic.subtract(bed, out_of_it)
         regions, before = realistic.write_bed(left, os.path.join(tmp, "score.bed")), len(hard)
         out = {}
         for name, path in files.items():
@@ -285,12 +291,22 @@ def compare(d, truth, calls, bed, sd, rtg, tmp):
             break
     if len({x["tp_base"] + x["fn"] for x, _ in out.values()}) > 1:
         raise SystemExit("FATAL: the arms were scored on different truth records")
-    return out, sum(b - a for a, b in hard)
+    return out, sum(b - a for _, a, b in out_of_it)
 
 
 def too_complex(text):
     """The stretches that vcfeval's message names, from 0, with a base more on each side for a variant that starts at the edge."""
     return {(int(a) - 2, int(b) + 1) for a, b in re.findall(r"too complex .*? at reference region [^\s:]+:(\d+)-(\d+)", text)}
+
+
+def whole(stretches, spans):
+    """The stretches, each made longer until no record (start, end) reaches over its edge."""
+    out = []
+    for a, b in sorted(stretches):
+        while more := [(s, e) for s, e in spans if s < b and a < e and (s < a or b < e)]:
+            a, b = min(a, *(s - 1 for s, _ in more)), max(b, *(e + 1 for _, e in more))
+        out.append((a, b))
+    return out
 
 
 def f1(c):
