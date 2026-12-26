@@ -33,7 +33,10 @@ import re
 import shutil
 import subprocess
 import sys
+import time
 from collections import Counter, namedtuple
+from concurrent.futures import ProcessPoolExecutor
+from multiprocessing import get_context
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..", "tier3")]
@@ -273,7 +276,9 @@ def compare(d, truth, calls, bed, sd, rtg, tmp):
     base, files, hard = vcf("truth", truth), {name: vcf("calls_" + name, haps) for name, haps in calls.items()}, set()
     spans = {(d.start + p, d.start + p + len(ref)) for haps in (truth, *calls.values()) for h in haps for p, ref, alt in h
              if max(len(ref), len(alt)) <= LONGEST}
+    rounds, begun = 0, time.monotonic()
     while True:
+        rounds += 1
         out_of_it = realistic.merge([(d.chrom, a, b) for a, b in whole(hard, spans)])
         left = realistic.subtract(bed, out_of_it)
         regions, before = realistic.write_bed(left, os.path.join(tmp, "score.bed")), len(hard)
@@ -286,12 +291,21 @@ def compare(d, truth, calls, bed, sd, rtg, tmp):
             if p.returncode:
                 raise SystemExit(f"FATAL: vcfeval failed: {(p.stdout + p.stderr)[-500:]}")
             hard |= too_complex(p.stdout + p.stderr)
+            progress(f"round {rounds}, {name}: {len(hard)} stretches too complex, {time.monotonic() - begun:.0f} s")
             out[name] = Counter({k: v for k, v in realistic.stratify(od, d.chrom, sd)["sd"].items() if k in COUNTS}), small(od, sd)
         if len(hard) == before:
             break
     if len({x["tp_base"] + x["fn"] for x, _ in out.values()}) > 1:
         raise SystemExit("FATAL: the arms were scored on different truth records")
     return out, sum(b - a for _, a, b in out_of_it)
+
+
+def progress(text):
+    """What the scoring does, without any result: with REGION_CALLS_PROGRESS, a line in that file for each run of vcfeval. It names no person."""
+    path = os.environ.get("REGION_CALLS_PROGRESS")
+    if path:
+        with open(path, "a") as fh:
+            fh.write(f"{time.strftime('%H:%M:%S')} {os.getpid()} {text}\n")
 
 
 def too_complex(text):
@@ -361,7 +375,26 @@ def people(d, region, rtg, tmp):
             "passes": len(count) >= region_score.MIN_PEOPLE and judged >= LEAST_JUDGED}
 
 
-def score(d, region, arms, out_dir, rtg, not_built=()):
+def score_person(d, person, arms, rtg, tmp):
+    """(truth records, bases left out, {arm: (called, route, vcfeval's counts, by size, large changes)}), or None if nothing can be judged."""
+    truth, bed = truth_of(d, person)
+    if not bed:
+        return None
+    geno, route = {a: os.path.join(d.work, "geno", f"{person}_{a}.vcf") for a in arms}, {a: Counter() for a in arms}
+    calls = {a: [spell(d.R, x, route[a]) for x in chosen(p, d.start, route[a])] if os.path.exists(p) else (set(), set())
+             for a, p in geno.items()}
+    progress("sequences spelled")
+    records, _ = truth_records(d, person, rtg, tmp)
+    got, dropped = compare(d, truth, calls, bed, d.sd, rtg, tmp)
+    zone = lambda x: (realistic.inside(d.chrom, d.start + x.start, d.sd)  # noqa: E731
+                      and any(s < d.start + x.start and d.start + x.end < e for _, s, e in bed))
+    out = {a: (os.path.exists(geno[a]), route[a], c, by_size, large(d.R, truth, calls[a], zone)) for a, (c, by_size) in got.items()}
+    shutil.rmtree(tmp, ignore_errors=True)
+    progress("person done")
+    return records, dropped, out
+
+
+def score(d, region, arms, out_dir, rtg, not_built=(), jobs=1):
     for a in not_built:
         if glob.glob(os.path.join(d.work, "geno", f"*_{a}.vcf")) or os.path.exists(os.path.join(d.work, "panels", a + ".vcf")):
             raise SystemExit(f"FATAL: {a} is said to be not built, but {region} has files of it")
@@ -369,24 +402,22 @@ def score(d, region, arms, out_dir, rtg, not_built=()):
     os.makedirs(out_dir, exist_ok=True)
     route, total, sizes, big = ({a: Counter() for a in arms} for _ in range(4))
     rows, hard = [], 0
-    for person in d.people:
-        truth, bed = truth_of(d, person)
-        if not bed:   # nothing can be judged, so this person cannot count here
-            continue
-        geno = {a: os.path.join(d.work, "geno", f"{person}_{a}.vcf") for a in arms}
-        calls = {a: [spell(d.R, x, route[a]) for x in chosen(p, d.start, route[a])] if os.path.exists(p) else (set(), set())
-                 for a, p in geno.items()}
-        records, _ = truth_records(d, person, rtg, os.path.join(out_dir, "tmp"))
-        got, dropped = compare(d, truth, calls, bed, d.sd, rtg, os.path.join(out_dir, "tmp"))
-        hard += dropped
-        zone = lambda x: (realistic.inside(d.chrom, d.start + x.start, d.sd)  # noqa: E731
-                          and any(s < d.start + x.start and d.start + x.end < e for _, s, e in bed))
-        for a, (c, by_size) in got.items():
-            total[a] += c
-            sizes[a] += by_size
-            big[a] += large(d.R, truth, calls[a], zone)
-            rows.append((region, person, a, "called" if os.path.exists(geno[a]) else "failed", records, *(c[k] for k in COUNTS)))
-        rows += [(region, person, a, "not_built", records, 0, 0, 0, 0) for a in not_built]
+    # nobody's score depends on anybody else's, so people can be scored side by side; they are added up in the same order
+    with ProcessPoolExecutor(jobs, mp_context=get_context("fork")) as pool:
+        runs = [(p, pool.submit(score_person, d, p, arms, rtg, os.path.join(out_dir, "tmp", str(i)))) for i, p in enumerate(d.people)]
+        for person, run in runs:
+            if run.result() is None:   # nothing can be judged, so this person cannot count here
+                continue
+            records, dropped, got = run.result()
+            hard += dropped
+            for a, (called, way, c, by_size, events_) in got.items():
+                route[a].update(way)
+                total[a] += c
+                sizes[a] += by_size
+                big[a] += events_
+                rows.append((region, person, a, "called" if called else "failed", records, *(c[k] for k in COUNTS)))
+            rows += [(region, person, a, "not_built", records, 0, 0, 0, 0) for a in not_built]
+    shutil.rmtree(os.path.join(out_dir, "tmp"), ignore_errors=True)
     with open(os.path.join(out_dir, "table.tsv"), "w") as fh:
         fh.write("region\tperson\tarm\tstatus\ttruth_records\ttp_truth\tfn\ttp_call\tfp\n")
         fh.writelines("\t".join(map(str, r)) + "\n" for r in rows)
@@ -463,6 +494,7 @@ def main(argv=None):
             p.add_argument("--own")
         if cmd == "score":
             p.add_argument("--not-built", default="", help="arms without a panel here, as not_built in the panels' summary.json")
+            p.add_argument("--jobs", type=int, default=1, help="people scored side by side; the result is the same")
     p = sub.add_parser("truth")
     p.add_argument("region_fa"); p.add_argument("prefix"); p.add_argument("haps", nargs="+")
     a = ap.parse_args(argv)
@@ -477,7 +509,7 @@ def main(argv=None):
         return
     arms = a.arms.split(",")
     if a.cmd == "score":
-        out = score(d, a.region, arms, a.out, a.rtg, [x for x in a.not_built.split(",") if x])
+        out = score(d, a.region, arms, a.out, a.rtg, [x for x in a.not_built.split(",") if x], a.jobs)
     else:
         out = check(d, a.region, arms, a.rtg, os.path.splitext(a.out)[0] + "_tmp", a.own)
         with open(a.out, "w") as fh:
