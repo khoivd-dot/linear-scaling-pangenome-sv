@@ -49,7 +49,7 @@ For each region, the mean F1 over people of the new panel minus that of `pathwal
 **A panel must not gain from its own mistakes.** The scoring program leaves a stretch out for every panel as soon as it is too complex to compare in one of them. A new panel that is badly wrong somewhere could so remove that very place from its own score. Two things prevent this:
 
 - Scoring runs once with `standard`, `pathwalk_exact` and `mc` alone, and once more for each new panel, with those three and the new one. So one new panel cannot change the score of the other. The first run decides which people count.
-- For each person and region, the truth records of the first run that are gone in the run with the new panel are counted as missed by that panel. Path-walk keeps its score of the first run, and the rule is applied again. "As good here" stands only if it holds both times, otherwise the answer is "open". The number of records gone is published.
+- For each person and region, the truth records of the first run that are gone in the run with the new panel are counted as missed by that panel. Path-walk keeps its score of the first run, and the rule is applied again. "As good here" stands only if it holds both times, otherwise the answer is "open". The number of records gone is published. If a person has more records with the new panel than without it, none count as gone, and the number gained is published too.
 
 0.5 points is what the scoring rules allow two arms to differ when they are given the same haplotypes.
 

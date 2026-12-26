@@ -82,16 +82,16 @@ def verdict(runs):
     for a, tables in runs.items():
         new = counts(tables)
         mine, his = pick(new, a), pick(new, FIRST)
-        gone = {r: {p: sum(base[r][p][:2]) - sum(mine[r][p][:2]) for p in who[r]} for r in old}
-        if min(g for x in gone.values() for g in x.values()) < 0:
-            raise SystemExit(f"region_cluster: {a}: more truth records than without this panel")
+        less = {r: {p: sum(base[r][p][:2]) - sum(mine[r][p][:2]) for p in who[r]} for r in old}   # below 0: more could be judged with this panel
+        gone = {r: {p: max(0, n) for p, n in x.items()} for r, x in less.items()}
         first = against(mine, his)
         # the changes that nobody was scored on because of this panel: it has missed them all, and path-walk gets what it had there
         strict = against({r: {p: (t, fn + gone[r][p], c, fp) for p, (t, fn, c, fp) in x.items()} for r, x in mine.items()}, base)
         good = first["answer"] == "as good here"
         out["new"][a] = {"answer": "open" if good and strict["answer"] != first["answer"] else first["answer"], "against_pathwalk": first,
                          "with_records_gone_as_missed": strict, "truth_records": {r: sum(sum(c[:2]) for c in x.values()) for r, x in base.items()},
-                         "truth_records_gone": {r: sum(x.values()) for r, x in gone.items()}}
+                         "truth_records_gone": {r: sum(x.values()) for r, x in gone.items()},
+                         "truth_records_gained": {r: sum(max(0, -n) for n in x.values()) for r, x in less.items()}}
     return out
 
 
