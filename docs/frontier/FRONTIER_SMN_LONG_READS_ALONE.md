@@ -1,6 +1,6 @@
 # SMN with long reads alone: scoring and rules (B06)
 
-Status: **the rules are fixed (25 December 2026). Khoa saw the design with its cost and approved the main run that day, on the condition that the check on twelve people passes. It [passed](FRONTIER_SMN_LONG_READS.md).** Khoa chose this study on 24 December, and the rules were first written before any long read was opened. The cutoffs are Claude's proposals. The comparison of path-walk with vg at SMN is [closed](FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count), and nothing here tests a graph.
+Status: **done. The rules were fixed on 25 December 2026, and the 32 people were compared once, on 26 December ([result](FRONTIER_SMN_LONG_READS.md)).** Khoa saw the design with its cost and approved the main run on 25 December, on the condition that the check on twelve people passes. It passed. Khoa chose this study on 24 December, and the rules were first written before any long read was opened. The cutoffs are Claude's proposals. The comparison of path-walk with vg at SMN is [closed](FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count), and nothing here tests a graph.
 
 ## The question
 
@@ -33,11 +33,11 @@ The four add up to all changes in the reference whose gene is known. **The main 
 - the other three shares, in the same way;
 - **false findings**: changes reported on a gene that is shown not to have them, per person and per 10 kb that could be judged;
 - how many people have every change right and no false finding;
-- the number of SMN1 and SMN2 copies, against the assembly and the [independent count](FRONTIER_GENE_REFERENCE.md#an-independent-copy-total), and the number of copies that carry a change;
+- the number of SMN1 and SMN2 copies, against the assembly and, for the total of both, the [independent count](FRONTIER_GENE_REFERENCE.md#an-independent-copy-total), and the number of copies that carry a change;
 - single bases apart from insertions and deletions, and these apart inside and outside runs of one base;
 - the same result with the reads thinned to 30x and 15x. This tells a laboratory how much sequencing it needs.
 
-**What "right gene" does not prove.** The method and the reference name a gene by the same 10 kb. A low share on the wrong gene therefore shows that molecules reach that stretch and are read correctly. It does not show that the rule is right for every person. The independent copy count is the only outside check of it here.
+**What "right gene" does not prove.** The method and the reference name a gene by the same 10 kb. A low share on the wrong gene therefore shows that molecules reach that stretch and are read correctly. It does not show that the rule is right for every person. The independent copy count does not test the rule either, because it gives only the total of both genes. This page called it an outside check of the rule until 26 December 2026, which was wrong.
 
 Two counts on assemblies of people used before show how often the 10 kb and another sign point to different genes:
 
