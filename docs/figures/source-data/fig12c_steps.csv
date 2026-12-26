@@ -1,0 +1,4 @@
+against,claim,tested,shown,mean_gain,ci95_low,ci95_high,regions_ahead,regions_behind,regions
+mc,no worse,True,False,-0.78,-2.61,1.04,25,31,60
+standard,better,False,False,-0.43,-2.45,1.59,44,16,60
+standard_keep,better,False,False,3.43,1.24,5.63,49,8,57

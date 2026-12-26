@@ -1,0 +1,16 @@
+panel,kind,found,all
+standard,single bases,747972,931556
+standard,insertions and deletions under 50 bases,136098,205104
+standard,50 bases to 1 kb,1580,4567
+standard,1 to 10 kb,408,1027
+standard,over 10 kb,0,337
+pathwalk_exact,single bases,754845,931556
+pathwalk_exact,insertions and deletions under 50 bases,146230,205104
+pathwalk_exact,50 bases to 1 kb,2417,4567
+pathwalk_exact,1 to 10 kb,778,1027
+pathwalk_exact,over 10 kb,165,337
+mc,single bases,765466,931556
+mc,insertions and deletions under 50 bases,149200,205104
+mc,50 bases to 1 kb,2483,4567
+mc,1 to 10 kb,765,1027
+mc,over 10 kb,145,337

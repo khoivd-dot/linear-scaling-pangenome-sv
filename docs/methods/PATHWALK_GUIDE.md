@@ -6,7 +6,7 @@ Path-walk writes a VCF by following each haplotype's own path through the graph 
 
 | Your case | Advice | Why |
 |---|---|---|
-| Inside segmental duplications of a PGGB graph | Try it next to your usual export | At 22q11.2 it genotyped better in 11 of 11 held-out people, median F1 gain 0.060 ([Realistic test 2](../frontier/FRONTIER_REALISTIC2.md)). That is one region, and [an earlier test](../frontier/FRONTIER_REALISTIC.md) of the same idea failed |
+| Inside segmental duplications of a PGGB graph | Try it next to your usual export | At 22q11.2 it genotyped better in 11 of 11 held-out people, median F1 gain 0.060 ([Realistic test 2](../frontier/FRONTIER_REALISTIC2.md)). That is one region, and [an earlier test](../frontier/FRONTIER_REALISTIC.md) of the same idea failed. The [main test](../frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md) over 60 regions showed no gain on average: path-walk was slightly ahead of the standard export in many regions and far behind in a few |
 | Outside duplications | Keep your usual export | Path-walk was worse in all 11 people, by 0.004 to 0.022 F1 |
 | *CYP2D6* | Little to gain | One more variant out of 185 in 4 people ([pilot](../frontier/FRONTIER_GENE_PILOT_GATE.md)) |
 | *SMN1* and *SMN2* | Little to gain with long reads | It could place at most 0.02% that the standard export did not, or 0.8% by the strictest rule ([count](../frontier/FRONTIER_GENE_LONG_READS_ARMS.md)) |
