@@ -1,0 +1,54 @@
+{
+ "schema_version": "1",
+ "people": 25,
+ "regions": 62,
+ "genotype_files_expected": 6125,
+ "failed_runs": 0,
+ "genotype_files": 6125,
+ "cut_short": 0,
+ "people_with_a_file_missing": 0,
+ "regions_without_reads": 0,
+ "sites_differ_between_people": 0,
+ "one_read_file_for_all_panels": true,
+ "panels_where_sites_are_missing": {
+  "chr1:12780115-13393767 pathwalk_exact": {
+   "in_the_panel": 2350,
+   "genotyped": 2349,
+   "site": "chr1:12947163-13056087",
+   "bases_of_grch38": 108925,
+   "grch38_gap_bases": 50000,
+   "changes_in_the_panel": 8667,
+   "changes_in_the_dropped_site": 1080
+  }
+ },
+ "share_of_genotypes_missing": {
+  "standard": {
+   "mean": 0.0001,
+   "highest_file": 0.0024
+  },
+  "standard_keep": {
+   "mean": 9e-05,
+   "highest_file": 0.0025
+  },
+  "pathwalk_exact": {
+   "mean": 0.00019,
+   "highest_file": 0.0031
+  },
+  "mc": {
+   "mean": 0.0002,
+   "highest_file": 0.0041
+  }
+ },
+ "reads_of_a_region_against_the_median_person": {
+  "lowest": 0.91,
+  "highest": 1.17
+ },
+ "depth_estimates": {
+  "compared": 1550,
+  "within_one_read_between_panels": 1546,
+  "further_apart": {
+   "chr1:12780115-13393767 mc": 3,
+   "chr2:111252926-111615296 standard,standard_keep": 1
+  }
+ }
+}
