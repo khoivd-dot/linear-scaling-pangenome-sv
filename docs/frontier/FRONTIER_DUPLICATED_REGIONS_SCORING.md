@@ -69,7 +69,7 @@ Written on 24 December 2026, before any read was opened. These are guesses, put 
     - The setting stays, and step 3 is tested on all regions that have the panel. The result names these four and also gives the gain without them. That second number is a description and no test. If the two disagree, the text says so and does not put the gain down to the 10 kb limit.
     - This was written on 25 December 2026, after the panels were built and before any genotype of a test person existed.
 - **Path-walk runs in one version**, its defaults or `--exact`. It is [`--exact`](#what-ten-development-people-show). The choice is made on the development people by F1 against the truth, never by the gain over HPRC's route, and it is written down before any other region is read.
-- **All four arms are scored on the same truth records.** If `vcfeval` gives up on a stretch in one arm, the stretch is left out for all.
+- **All four arms are scored on the same truth records.** If `vcfeval` gives up on a stretch in one arm, the stretch is left out for all. Records that reach over the edge of such a stretch are left out whole, also for all ([why this was added](#the-first-scoring-run-stopped)).
 - All regions and people are scored once, at the end. Nobody looks at gains before that, and the number of regions does not change after the first look.
 
 ### The order of the main run
@@ -85,6 +85,14 @@ Settled on 25 December 2026, before any assembly of a test person was opened at 
     - A fault in the program is repaired for all regions, and the check is run again in all of them.
     - If there is no such fault, the region is left out of every comparison. The result names it, with its F1 in the check and the reason. It is not replaced, because the genotypes exist by then.
     - If more than one region in ten of the random set would be left out, nothing is scored and Khoa hears first.
+
+### The first scoring run stopped
+
+**The first scoring run of the main test stopped on 26 December 2026 by our own safety check, and all 62 regions are scored again.** Nobody had opened a score. The check of all 62 regions had passed, 50 regions had been scored, and 12 had no result when the machine was stopped at about 08:35 UTC.
+
+- **The cause was a fault in our program, at the edge of stretches that `vcfeval` finds too complex.** The program left such a stretch out for every arm. A record that starts inside and ends behind it was still judged, but only in the arms where `vcfeval` had not given up. The arms then had different truth records, and the program refuses to score that. It was found in `chr2:94571014-94947869`, with a deletion of 129 bases, by running the program again and reading its error message only.
+- **The repair carries out the rule that was already there:** the same truth records for all four arms. The stretch now grows until no record of up to 1,000 bases reaches over its edge. `vcfeval` ignores longer records anyway.
+- **A fault in the program is repaired for all regions,** so the 50 finished regions are scored a second time. Their first tables are kept unopened until the result has been read. After that a program counts in how many regions the two runs differ, and this page will give that number.
 
 **Stretches that HMM-Flagger marks as doubtful stay in the truth.** HPRC has its files for only [44 of the 137 people](FRONTIER_DUPLICATED_REGIONS_PEOPLE.md) so far. Taking marked stretches out for some people and not for others would give the regions different truths for no reason of their own. An error of the assembly counts against all four panels alike: it lowers F1 and is not expected to favour one of them. For the people who have the files, the four comparisons are repeated with the marked stretches left out, for every panel, beside the same people and regions with those stretches (`region_score.py repeat`). A region is used there if at least five such people count in both. That is described and not tested. If the sign of a tested gain changes there, the summary says so.
 
