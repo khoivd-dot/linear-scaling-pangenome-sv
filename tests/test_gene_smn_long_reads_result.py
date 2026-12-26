@@ -19,7 +19,8 @@ def person(tmp, name, calls, usable=True, exit_="0", copies=3.1):
     for x in r.READINGS:
         (d / x).mkdir(parents=True, exist_ok=True)
         if usable and exit_ == "0":
-            (d / x / "calls.tsv").write_text("".join("\t".join(c.split()).replace("-", "") + "\n" for c in [HEAD, *calls]))
+            rows = ["\t".join(c.split()).replace("-", "") + "\n" for c in [HEAD, *calls]]
+            (d / x / "calls.tsv").write_text("".join(rows))
     (d / "person.txt").write_text(name + "\n")
     (d / "exit").write_text(exit_ + "\n")
     (d / "identity.json").write_text(json.dumps({"run1.sam": {"usable": usable}, "run2.sam": {"usable": False}}))
@@ -32,7 +33,8 @@ def person(tmp, name, calls, usable=True, exit_="0", copies=3.1):
     return d, {"id": name, "copies": [["1.1", "SMN1", []], ["2.1", "SMN1", []], ["1.2", "SMN2", []]],
                "mask": {"SMN1": [[1000, 1041]], "SMN2": [[100, 141]]},
                "changes": [["SMN1", 1005, "G", "T", [a]], ["SMN1", 1032, "A", "", [a, b]],
-                           ["SMN2", 110, "C", "A", [c]]]}
+                           ["SMN2", 110, "C", "A", [c]],
+                           ["SMN2", 137, "T", "G", [["1.2", "repeat", []]]]]}      # in a repeat: not counted
 
 
 def test_totals(tmp_path):
@@ -49,6 +51,9 @@ def test_totals(tmp_path):
     assert main["mean_over_people_percent"]["right gene"][0] == 44.4            # 3 of 3, 1 of 3, 0 of 3
     assert got["with_people_without_a_usable_run_as_cannot_tell"]["right gene"][0] == 33.3
     assert main["false_calls"] == {"one base": 1, "indel": 0} and main["different_changes"] == 3
+    assert main["people_with_an_answer"] == 2 and main["false_calls_per_person_with_an_answer"] == 0.5
+    assert main["false_calls_per_10_kb"] == round(1 / 164 * 1e4, 4)                 # 2 people, 82 bases each
+    assert got["upper_limit_if_an_error_is_seen_in_nobody_percent"] == 84.2            # 0 of 2
     assert main["people_with_every_change_right_and_no_false_call"] == 1
     assert list(main["by_kind"]["indel, run of one base"].values()) == [1, 0, 1, 1]
     assert got["gene_copy_numbers_that_agree_with_the_assembly"] == {"agree": 3, "of": 4}    # 4.4 copies: 3 and 1

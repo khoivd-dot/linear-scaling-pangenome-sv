@@ -24,6 +24,7 @@ CLASSES = {"correct_copy": "right gene", "wrong_copy": "wrong gene", "over_place
                             "missed.search_limit"), "missed"),
            **dict.fromkeys(("unassigned", "placement_unverified", "missed.no_call", "missed.unsupported",
                             "missed.failed"), "cannot tell")}
+UNKNOWN = ("detected", "out_of_scope", "unresolved", "positive_unverified")     # the reference doesn't know the gene
 READINGS = {".": "all molecules", "at30": "thinned to 30x", "at15": "thinned to 15x",
             "plain": "ordinary mapping, no names"}
 ENOUGH, RUN = 20, 4      # people with a usable run for a result; equal bases in a row that make a run
@@ -62,10 +63,10 @@ def one_person(person, d, reading, windows):
         out["copies"] = [copies[g] == has[g] for g in SMN["genes"]]
     for r in compare(person, calls, windows):
         out["false"][r["kind"]] += r["class"] == "false_call"
-        what = CLASSES.get(r["class"])
-        if not what or not r["truth_keys"]:
+        if not r["truth_keys"] or r["class"] in UNKNOWN:
             continue
-        what, unit = what if answered else "cannot tell", truth[r["truth_keys"][0]]
+        what = CLASSES[r["class"]] if answered else "cannot tell"  # any other class stops the program
+        unit = truth[r["truth_keys"][0]]
         gene, kind = unit["copy_key"], r["kind"]
         change = match.trim(wins[gene], unit["variant"])
         if kind == "indel":
@@ -100,15 +101,17 @@ def table(people, name):
 def reading_totals(people):
     share = sum((p["share"] for p in people), Counter())
     false = sum((p["false"] for p in people), Counter())
-    n, clean = len(people), sum(p["share"]["right gene"] == sum(p["share"].values()) and not sum(p["false"].values())
-                                for p in people if p["share"])
+    said = [p for p in people if p["answered"]]          # nobody else can have a false call
+    clean = sum(p["share"]["right gene"] == sum(p["share"].values()) and not sum(p["false"].values())
+                for p in people if p["share"])
     return {"changes": {s: share[s] for s in SHARES},
             "different_changes": len(set().union(*(p["distinct"] for p in people))),
             "mean_over_people_percent": {s: mean_share(people, s) for s in SHARES},
             "people_without_a_checkable_change": sum(not p["share"] for p in people),
             "false_calls": {k: false[k] for k in ("one base", "indel")},
-            "false_calls_per_person": round(sum(false.values()) / n, 3),
-            "false_calls_per_10_kb": round(sum(false.values()) / (sum(p["mask"] for p in people) / 1e4), 4),
+            "people_with_an_answer": len(said),
+            "false_calls_per_person_with_an_answer": round(sum(false.values()) / max(1, len(said)), 3),
+            "false_calls_per_10_kb": round(sum(false.values()) / max(1, sum(p["mask"] for p in said)) * 1e4, 4),
             "people_with_every_change_right_and_no_false_call": clean,
             "by_kind": table(people, "kind"), "by_copies": table(people, "genes")}
 
@@ -122,6 +125,7 @@ def result(dirs, people, windows):
     keep = [i for i, d in enumerate(dirs) if d in usable]
     main = [n["."][i] for i in keep]
     counted = [x for p in main for x in p.get("copies", [])]
+    said = [p for p in main if p["answered"]]
     carriers = sum((p["carriers"] for p in main), Counter())
     absent = Counter()
     for d in usable:
@@ -132,14 +136,14 @@ def result(dirs, people, windows):
                            "named": sum(named.get(g, 0) for g in SMN["genes"]) if lacks else 0})
     return {"people": len(dirs), "runs": len(runs), "runs_left_out": sum(not r["usable"] for r in runs),
             "people_without_a_usable_run": len(dirs) - len(usable),
-            "people_with_a_run_but_no_answer": sum(not p["answered"] for p in main),
+            "people_with_a_run_but_no_answer": len(main) - len(said),
             "called": "result" if len(usable) >= ENOUGH else "pilot",
             "readings": {READINGS[x]: reading_totals([n[x][i] for i in keep]) for x in READINGS},
             "with_people_without_a_usable_run_as_cannot_tell": {s: mean_share(n["."], s) for s in SHARES},
             "gene_copy_numbers_that_agree_with_the_assembly": {"agree": sum(counted), "of": len(counted)},
             "number_of_copies_with_the_change": {"right": carriers["right"], "other": carriers["other"]},
             "molecules_named_for_a_gene_the_person_lacks": dict(absent),
-            "upper_limit_if_an_error_is_seen_in_nobody_percent": round(100 * score.exact_bounds(0, len(usable))[1], 1)}
+            "upper_limit_if_an_error_is_seen_in_nobody_percent": round(100 * score.exact_bounds(0, len(said))[1], 1)}
 
 
 def main():
