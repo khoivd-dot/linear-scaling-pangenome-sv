@@ -36,7 +36,7 @@ If neither goes on, the trial ends there and no reads are used. The answer is th
 
 ## Rule 2: which difference counts
 
-The ten people of the [genotyping test](FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md) are genotyped from the same reads with every panel. The scoring program is the repaired one of the main test, and it must pass its own check in all three regions first. The truth is the one from the scoring rehearsal: this project's own alignment of each person's assemblies. People with fewer than 20 truth records in a region do not count there, and a failed run counts as F1 0.
+The ten people of the [genotyping test](FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md) are genotyped from the same reads with every panel. The scoring program is the repaired one of the main test, and it must pass its own check in all three regions first. If the check fails in one of them, there is no answer. The truth is the one from the scoring rehearsal: this project's own alignment of each person's assemblies. People with fewer than 20 truth records in a region do not count there, and a failed run counts as F1 0.
 
 For each region, the mean F1 over people of the new panel minus that of `pathwalk_exact`:
 
@@ -45,6 +45,11 @@ For each region, the mean F1 over people of the new panel minus that of `pathwal
 | **as good here** | the mean of the three regions is −0.5 points or better, and no region is below −1.0 |
 | **worse here** | the mean of the three regions is −1.0 points or worse |
 | **open** | anything else |
+
+**A panel must not gain from its own mistakes.** The scoring program leaves a stretch out for every panel as soon as it is too complex to compare in one of them. A new panel that is badly wrong somewhere could so remove that very place from its own score. Two things prevent this:
+
+- Scoring runs once with `standard`, `pathwalk_exact` and `mc` alone, and once more for each new panel, with those three and the new one. So one new panel cannot change the score of the other. The first run decides which people count.
+- For each person and region, the truth records of the first run that are gone in the run with the new panel are counted as missed by that panel. Path-walk keeps its score of the first run, and the rule is applied again. "As good here" stands only if it holds both times, otherwise the answer is "open". The number of records gone is published.
 
 0.5 points is what the scoring rules allow two arms to differ when they are given the same haplotypes.
 
@@ -56,6 +61,8 @@ For each region, the mean F1 over people of the new panel minus that of `pathwal
 | 0.5 points behind | 32% | 17% | 51% |
 | 1 point behind | 9% | 50% | 41% |
 | 2 points behind | 0% | 97% | 3% |
+
+This is for one panel. Two are tried, so there are two chances of a lucky "as good here": if both are truly 1 point behind, it is up to about 18% instead of 9%. The second reading above is not part of the simulation. It can only make "as good here" rarer.
 
 ## What follows from each answer
 
