@@ -206,6 +206,21 @@ def test_right_genotypes_score_100_in_every_arm_whatever_the_size_of_its_bubbles
     rc.main(["score", *base, str(tmp_path / "out2"), "--rtg", RTG, "--arms", "mc,standard_keep", "--not-built", "standard_keep"])
     rows = [x.split("\t") for x in (tmp_path / "out2/table.tsv").read_text().splitlines()[1:]]
     assert {r[2]: r[3:] for r in rows} == {"mc": got["mc"], "standard_keep": ["not_built", str(n), "0", "0", "0", "0"]}
+    # three people, one after another and side by side: the same files, and a progress file that names nobody
+    for other in "QS":
+        for x in [*w.glob("truth/*_P_*"), *w.glob("geno/P_*")]:
+            shutil.copy(x, x.with_name(x.name.replace("P_", other + "_")))
+    (w / "geno/S_mc.vcf").unlink()
+    for jobs in "13":
+        monkeypatch.setenv("REGION_CALLS_PROGRESS", str(tmp_path / f"progress{jobs}"))
+        rc.main(["score", *base, str(tmp_path / f"jobs{jobs}"), "--rtg", RTG, "--arms", "standard,mc", "--jobs", jobs])
+        assert (tmp_path / f"progress{jobs}").read_text().count("person done") == 3
+    monkeypatch.delenv("REGION_CALLS_PROGRESS")
+    one, three = ([(tmp_path / d / f).read_bytes() for f in ("table.tsv", "score.json")] for d in ("jobs1", "jobs3"))
+    assert one == three and one[0].count(b"\n") == 7 and b"\tS\tmc\tfailed\t" in one[0]
+    assert "stretches too complex" in (tmp_path / "progress3").read_text() and not (tmp_path / "jobs3/tmp").exists()
+    for x in [*w.glob("truth/*_[QS]_*"), *w.glob("geno/[QS]_*")]:
+        x.unlink()
     with pytest.raises(SystemExit, match="has files of it"):
         rc.main(["score", *base, str(tmp_path / "out2"), "--rtg", RTG, "--arms", "mc", "--not-built", "mc"])
     def people():
