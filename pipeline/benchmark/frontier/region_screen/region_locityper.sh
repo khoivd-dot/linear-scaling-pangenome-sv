@@ -26,6 +26,7 @@ augment() {
   locityper augment -d "$W/db" -n GRCh38 -@ "$THREADS" || return 1
   for l in "$W"/db/loci/*; do locityper paf-vcf -i "$l" -r GRCh38 || return 1; done
 }
+check() { mkdir -p "$W/nobody" && "$PY" "$H/region_locityper.py" calls "$W/panels" "$W/loci" "$W/db" "$W/nobody" "$W/check"; }   # every locus can be written as changes, before anybody is run
 all() { local n; n=$(find "$1/loci" -name "$2" | wc -l); [ "$n" = "$3" ] || { [ -n "${SOME:-}" ] && (( n * 10 >= $3 * 9 )); } || { echo "$n of $3 loci are done"; return 1; }; }   # Locityper ends well when loci fail
 
 fetch() {   # eight parts at once
@@ -56,7 +57,8 @@ case $CMD in
     step loci loci
     step copies copies
     step target target
-    step augment augment;;
+    step augment augment
+    step check check;;
   person)
     P=$W/people/$S
     step "fetch.$S" fetch
