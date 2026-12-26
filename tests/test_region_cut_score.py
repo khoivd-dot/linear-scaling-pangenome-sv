@@ -36,12 +36,20 @@ MAIN = {r: {"f1": {"pathwalk_exact": 60.0, "mc": 80.0 if i < 3 else 60.0}} for i
 OLD = {"pathwalk_exact": lambda r, p: 50 + p, "mc": lambda r, p: 60 + p if r < 3 else 50 + p}
 
 
-def large(tmp_path, **found):
-    """The files of `large`: 4 of 5 changes are found, or as many as `found` says for a version with its second file."""
+def large(tmp_path, same_for_a=(), **found):
+    """The files of `large`, with rows where panels(same_for_a) has a panel that changed: 4 of 5 changes are found, or as many as
+    `found` says for a version with its second file."""
     one = lambda n: {side: {size: {"all": 5, "matched": n} for size in ("1 to 10 kb", "over 10 kb")} for side in ("truth", "calls")}   # noqa: E731
-    path = tmp_path / f"large{len(list(tmp_path.glob('large*')))}.json"
-    path.write_text(json.dumps({"pathwalk_exact": one(4), "mc": one(4), **{v + rcs.WITH: one(n) for v, n in found.items()}}))
-    return dict.fromkeys(REGIONS, path)
+    here, out = tmp_path / f"large{len(list(tmp_path.glob('large*')))}", {}
+    here.mkdir()
+    for i, r in enumerate(REGIONS):
+        rows = {"pathwalk_exact": one(4), "mc": one(4)}
+        for v in rcs.VERSIONS:
+            if v == "cut10000" or r not in same_for_a:
+                rows |= {v: one(2), v + rcs.WITH: one(found.get(v, 4))}
+        out[r] = here / f"{i}.json"
+        out[r].write_text(json.dumps(rows))
+    return out
 
 
 def test_a_better_version_and_the_one_that_is_taken(tmp_path):
@@ -53,7 +61,7 @@ def test_a_better_version_and_the_one_that_is_taken(tmp_path):
     assert x["new"]["cut100000"]["same_panel"] == REGIONS[5:] and x["new"]["cut100000"]["same_run"]["by_region"][REGIONS[5]] == 0
     assert x["new"]["cut100000"]["better"] and x["new"]["cut10000"]["better"]
     assert x["taken"] == "undecided: the large changes were not counted"
-    x = rcs.verdict(REGIONS, MAIN, panels(REGIONS[5:]), base, {"cut100000": a, "cut10000": b}, large_files=large(tmp_path))
+    x = rcs.verdict(REGIONS, MAIN, panels(REGIONS[5:]), base, {"cut100000": a, "cut10000": b}, large_files=large(tmp_path, REGIONS[5:]))
     assert x["taken"] == "cut10000"                                    # region 5 gains with B only, more than half a point on average
     x = rcs.verdict(REGIONS, MAIN, panels(), base, {"cut100000": [table(tmp_path / "a.tsv", dict(OLD, cut100000=lambda r, p: 58 + p + r % 2))], "cut10000": b},
                     large_files=large(tmp_path))
@@ -62,6 +70,21 @@ def test_a_better_version_and_the_one_that_is_taken(tmp_path):
     assert x["trade_and_no_improvement"] == ["cut10000"] and x["taken"] == "cut100000"   # a trade is not taken, the other one still can be
     x = rcs.verdict(REGIONS, MAIN, panels(), base, {"cut100000": a, "cut10000": b}, large_files=large(tmp_path, cut10000=3, cut100000=3))
     assert x["taken"] == "none"
+
+
+def test_large_changes_of_a_changed_panel_cannot_be_missing(tmp_path):
+    """Without its rows a version would get pathwalk_exact's counts, and a trade would stay hidden."""
+    base, b = [table(tmp_path / "base.tsv", OLD)], [table(tmp_path / "b.tsv", dict(OLD, cut10000=lambda r, p: 58 + p))]
+    a = [table(tmp_path / "a.tsv", dict(OLD, cut100000=lambda r, p: 58 + p), REGIONS[:5])]
+    run = lambda files: rcs.verdict(REGIONS, MAIN, panels(REGIONS[5:]), base, {"cut100000": a, "cut10000": b}, large_files=files)   # noqa: E731
+    for row in ("cut10000", "cut10000" + rcs.WITH):
+        files = large(tmp_path, REGIONS[5:])
+        rows = json.loads(files[REGIONS[2]].read_text()); del rows[row]
+        files[REGIONS[2]].write_text(json.dumps(rows))
+        with pytest.raises(SystemExit, match=f"chr1:2-3: the large changes must have a row '{row}'"):
+            run(files)
+    with pytest.raises(SystemExit, match="chr1:5-6: the large changes must have a row 'cut100000'"):
+        run(large(tmp_path))                                           # rows for a panel that is the same file
 
 
 def test_no_answer_if_the_loss_is_not_there_again(tmp_path):

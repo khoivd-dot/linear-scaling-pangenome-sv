@@ -198,6 +198,14 @@ def verdict(listed, main, panels, base_tables, new_tables, left_out=None, large_
     trade = []
     if large_files:
         region_score.must(set(regions) <= set(large_files), f"no large changes for {', '.join(sorted(set(regions) - set(large_files)))}")
+        for r in regions:
+            with open(large_files[r]) as fh:
+                rows = json.load(fh)
+            for name in new_tables:
+                arm, key = NEW[name]
+                for row in (name, name + WITH):
+                    region_score.must((row in rows) != panels[r][arm][key]["same_file"],
+                                      f"{r}: the large changes must have a row '{row}' exactly where the panel is not the same file")
         out["large_changes"], trade = add_up([large_files[r] for r in regions])
         out["trade_and_no_improvement"] = trade
     good = [v for v in VERSIONS if v in out["new"] and out["new"][v]["better"] and v not in trade]
