@@ -167,6 +167,15 @@ Written on 25 December, before any read of these people is opened.
 
 Of 20,000 random pairs of the 3,202 people, 0.8% are within 0.03 of each other, so the rule still catches about 99 of 100 mix-ups between strangers. Of the 54 development runs it keeps 53. The other one had only 35 places. All 30 runs of the twelve people stay in, so the last column of the [result](#result-pass) is also the check under the new rule. It passes with the old rule and with the new one.
 
+### How the totals are computed
+
+`smn_long_reads_result.py` prints every number that will be published. It was written on 26 December 2026, while the last people were still being read and before any call of the 32 was compared with an assembly. Tried on the twelve people of the check, it gives the numbers above again. Four things had not been fixed before:
+
+- **Copies of each gene.** The depth over both genes, against the 200 kb beside them, gives the total. The named molecules split it between SMN1 and SMN2, and the result is rounded. It is compared with the assembly for each gene.
+- **Copies that carry a change.** The share of molecules with the change, times the copies of the gene, rounded and at least one. It is counted only for changes found on the right gene whose number of copies is known.
+- **A run of one base** is four or more equal bases in a row. Longer runs, which the reference's repeat list contains, are already outside the comparison. An insertion or deletion belongs to a run if it only makes it longer or shorter.
+- **People with everything right** need at least one change that can be checked, all of them on the right gene, and no false call.
+
 ## Cost
 
 | Setting of step 1 | Minutes per 100 GB | Cost per 100 GB | 32 people, 4.5 TB |
