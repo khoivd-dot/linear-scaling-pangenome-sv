@@ -106,12 +106,22 @@ def rows():
     n = d["changes_that_can_be_checked"]
     wider = load("gene_benchmark/gene_pairs_count.json")["assemblies"]["SMN"]
     assert d["check"]["result"] == "pass" and named["wrong_gene"] == 0 < plain["wrong_gene"]  # the answer below
-    yield ("Do real long reads put SMN variants on the right gene, without a graph? Limits fixed before the reads were opened",
-           "Yes, in a check on people the steps had not seen",
+    main = load("gene_benchmark/smn_long_reads_main.json")
+    best, usual = (main["readings"][k] for k in ("all molecules", "ordinary mapping, no names"))
+    found, judged = best["changes"], sum(best["changes"].values())
+    share = best["mean_over_people_percent"]["right gene"]
+    assert found["wrong gene"] == 0 < usual["changes"]["wrong gene"] and share[1] > 99  # the answer below
+    yield ("Do real long reads put SMN variants on the right gene, without a graph? Main result, compared once by rules fixed before",
+           f"Yes, in {main['people']} new people",
+           f"{found['right gene']:,} of {judged:,} checkable changes on the right gene, {found['wrong gene']} on the wrong one, {sum(best['false_calls'].values())} false calls. "
+           f"Mean over people {share[0]}%, 95% interval {share[1]} to {share[2]:.0f}%. Ordinary mapping of the same reads: {usual['changes']['right gene']:,} right and {usual['changes']['wrong gene']} wrong. "
+           f"In {wider['named_by_the_next_40_kb_too'] - wider['same_name_there']} of {wider['named_by_the_next_40_kb_too']} assembled copies of other people the wider "
+           "surroundings name the other gene, an uncertainty that these numbers leave out", "[11](#figure-11)",
+           "[SMN long reads](docs/frontier/FRONTIER_SMN_LONG_READS.md#result-in-32-new-people)")
+    yield ("The check before it, on people the steps had not seen. Limits fixed before the reads were opened", "Passed",
            f"{named['right_gene']} of {n} checkable changes on the right gene and {named['wrong_gene']} on the wrong one in {d['check']['people']} people; "
            f"ordinary mapping of the same reads: {plain['right_gene']} and {plain['wrong_gene']}. Changes in repeats are not counted, and the "
-           f"people are not a random sample. In {wider['named_by_the_next_40_kb_too'] - wider['same_name_there']} of {wider['named_by_the_next_40_kb_too']} assembled copies the wider "
-           "surroundings name the other gene, an uncertainty that this error rate leaves out. The main run on 32 others has no result yet", "[8](#figure-8)",
+           "people are not a random sample", "[8](#figure-8)",
            "[SMN long reads](docs/frontier/FRONTIER_SMN_LONG_READS.md#result-pass)")
 
     d = load("region_screen.json")
@@ -179,15 +189,15 @@ def headlines():
     yield ("Does path-walk also help to genotype new people?", "**Yes in the second of two tests, at one region**",
            f"Better in {better[1]} people. The first test, with {better[0]}, had missed its rule", "[2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path)")
 
-    d = load("gene_benchmark/smn_long_reads_check.json")
-    named = d["readings"]["named"]
-    assert d["check"]["result"] == "pass" and named["wrong_gene"] == 0
-    yield ("Can long reads put a change on the right one of two near-identical genes?", "**Yes at *SMN1* and *SMN2*, in a small check**",
-           f"{named['right_gene']} of {d['changes_that_can_be_checked']} changes on the right gene, none on the wrong one, in {d['check']['people']} people",
-           "[3](#part-3-finding-the-right-gene-copy-under-way)")
+    d = load("gene_benchmark/smn_long_reads_main.json")
+    named = d["readings"]["all molecules"]["changes"]
+    assert named["wrong gene"] == 0 and d["readings"]["all molecules"]["mean_over_people_percent"]["right gene"][1] > 99
+    yield ("Can long reads put a change on the right one of two near-identical genes?", "**Yes at *SMN1* and *SMN2***",
+           f"{named['right gene']:,} of {sum(named.values()):,} changes on the right gene, none on the wrong one, in {d['people']} new people",
+           "[3](#part-3-long-reads-find-the-right-gene-copy-at-smn)")
 
     yield ("Which method is best across many duplicated regions?", "**Open**", "The main test, 60 regions and 25 new people, is being scored",
-           "[3](#part-3-finding-the-right-gene-copy-under-way)")
+           "[3](#part-3-long-reads-find-the-right-gene-copy-at-smn)")
 
 
 def table(header, rows):

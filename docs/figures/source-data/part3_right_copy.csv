@@ -1,6 +1,6 @@
 panel,label,right_gene,wrong_gene,gene_unknown_or_missed,changed_pieces_lost_pct
-a,usual mapping,238,23,55,
-a,name the copy first,313,0,3,
+a,usual mapping,1052,70,111,
+a,name the copy first,1230,0,3,
 b,standard,,,,2.986
 b,mc,,,,0.944
 b,pathwalk_exact,,,,0.442

@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-10 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-11 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -1097,6 +1097,78 @@ def figure10():
     return {"d": d, "genes": [label[g] for g in genes[1:chosen + 1]], "left": [label[g] for g in genes[chosen + 1:]]}
 
 
+def figure11():
+    """The main result at SMN: 32 new people, compared once."""
+    d = load("gene_benchmark/smn_long_reads_main.json")
+    ways = [("all molecules", "Molecules named first,\nall reads"), ("thinned to 30x", "The same, thinned to 30x"),
+            ("thinned to 15x", "The same, thinned to 15x"), ("ordinary mapping, no names", "Ordinary mapping,\nno names")]
+    ends = [("right gene", "right gene", C["nopanel"], "white"), ("wrong gene", "wrong gene", C["limit"], "white"),
+            ("cannot tell", "found, gene unknown", "#bbbbbb", "#222222"), ("missed", "missed", "#666666", "white")]
+    res = d["readings"]
+    n = sum(res["all molecules"]["changes"].values())
+    assert set(res) == {k for k, _ in ways} and all(sum(x["changes"].values()) == n for x in res.values())
+    false = {k: sum(x["false_calls"].values()) for k, x in res.items()}
+    genes, copies = d["gene_copy_numbers_that_agree_with_the_assembly"], d["number_of_copies_with_the_change"]
+    counts = [("Copies of the gene", genes["agree"], genes["of"]), ("Copies that carry\na change", copies["right"], sum(copies.values()))]
+    mean = {k: x["mean_over_people_percent"]["right gene"] for k, x in res.items()}
+    write_csv("fig11_smn_main.csv", ["reading", "changes_checked"] + [e[0].replace(" ", "_") for e in ends] + ["false_calls", "mean_right_gene_pct", "ci95_low", "ci95_high"],
+              [[k, n] + [res[k]["changes"][e[0]] for e in ends] + [false[k], *mean[k]] for k, _ in ways])
+    write_csv("fig11d_copy_counts.csv", ["count", "agrees_with_the_assembly", "of"], [[lab.replace("\n", " "), a, b] for lab, a, b in counts])
+
+    fig = plt.figure(figsize=(WIDTH, 88 * MM))
+    top = fig.add_gridspec(1, 2, left=0.145, right=0.985, top=0.90, bottom=0.60, wspace=0.12, width_ratios=[2.6, 1])
+    low = fig.add_gridspec(1, 2, left=0.145, right=0.985, top=0.43, bottom=0.10, wspace=0.62, width_ratios=[1.5, 1])
+    ax = fig.add_subplot(top[0])
+    for y, (k, _) in enumerate(ways):
+        left = 0
+        for key, lab, col, ink in ends:
+            v = res[k]["changes"][key]
+            ax.barh(y, 100 * v / n, 0.62, left=100 * left / n, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
+            if v / n > 0.02:  # a narrower piece has no room for its number, which is in the source data
+                ax.text(100 * (left + v / 2) / n, y, f"{v:,}", ha="center", va="center", fontsize=5, color=ink)
+            left += v
+    ax.set_xlim(0, 100)
+    ax.set_xlabel(f"Share of the {n:,} changes that can be checked (%)")
+    fig.legend(*ax.get_legend_handles_labels(), ncol=4, loc="upper left", bbox_to_anchor=(0.138, 0.995))
+    letter(ax, "a", -0.2)
+    bx = fig.add_subplot(top[1])
+    for y, (k, _) in enumerate(ways):
+        bx.barh(y, false[k], 0.62, color=C["limit"])
+        bx.text(false[k] + 2, y, str(false[k]), va="center", fontsize=5.5)
+    bx.set_xlim(0, 160)
+    bx.set_xlabel("False calls")
+    letter(bx, "b", -0.06)
+    cx = fig.add_subplot(low[0])
+    for y, (k, _) in enumerate(ways):
+        m, lo, hi = mean[k]
+        col = C["mono"] if k.startswith("ordinary") else C["nopanel"]
+        cx.plot([lo, hi], [y, y], color=col, lw=1.2)
+        cx.plot(m, y, "o", ms=4, color=col)
+        cx.text(m, y - 0.22, f"{m:.1f}", ha="center", va="bottom", fontsize=5.5)
+    cx.set_xlim(80, 100.6)
+    cx.set_xticks(range(80, 101, 5))
+    cx.set_xlabel(f"Changes on the right gene, mean over {d['people']} people (%)")
+    letter(cx, "c", -0.3)
+    for axis in (ax, bx, cx):
+        axis.set_yticks([] if axis is bx else range(len(ways)))
+        if axis is not bx:
+            axis.set_yticklabels([lab for _, lab in ways])
+        axis.set_ylim(3.6, -0.6)
+    dx = fig.add_subplot(low[1])
+    for y, (lab, a, b) in enumerate(counts):
+        dx.barh(y, 100, 0.5, color="#dddddd")
+        dx.barh(y, 100 * a / b, 0.5, color=C["nopanel"])
+        dx.text(50 * a / b, y, f"{a:,} of {b:,}", ha="center", va="center", fontsize=5.5, color="white")
+    dx.set_yticks(range(2))
+    dx.set_yticklabels([c[0] for c in counts])
+    dx.set_ylim(1.6, -0.6)
+    dx.set_xlim(0, 100)
+    dx.set_xlabel("Same number as in the assembly (%)")
+    letter(dx, "d", -0.48)
+    save(fig, "figure-11")
+    return d, n, false
+
+
 # ----------------------------------------------------------------- Plain pictures at the top of README.md
 PLAIN = 140 * MM  # narrower than the numbered figures, so the same 6 to 7 pt text is larger on the page
 
@@ -1241,12 +1313,12 @@ def part2():
 
 
 def part3():
-    check, main = load("gene_benchmark/smn_long_reads_check.json"), load("region_panels_main.json")
-    n = check["changes_that_can_be_checked"]
-    ways = [("usual mapping", check["readings"]["ordinary_mapping_without_names"]), ("name the copy\nfirst", check["readings"]["named"])]
+    smn, main = load("gene_benchmark/smn_long_reads_main.json")["readings"], load("region_panels_main.json")
+    ways = [("usual mapping", smn["ordinary mapping, no names"]["changes"]), ("name the copy\nfirst", smn["all molecules"]["changes"])]
+    n = sum(ways[0][1].values())
     ends = [("right_gene", "right gene", C["nopanel"], "white"), ("wrong_gene", "wrong gene", C["limit"], "white"),
             ("rest", "gene unknown or missed", "#bbbbbb", "#222222")]
-    ways = [(lab, {"right_gene": r["right_gene"], "wrong_gene": r["wrong_gene"], "rest": r["gene_unknown"] + r["missed"]}) for lab, r in ways]
+    ways = [(lab, {"right_gene": r["right gene"], "wrong_gene": r["wrong gene"], "rest": r["cannot tell"] + r["missed"]}) for lab, r in ways]
     assert all(sum(r.values()) == n for _, r in ways)
     lost = {}
     for name in ("standard", "mc", "pathwalk_exact"):
@@ -1263,13 +1335,13 @@ def part3():
         for key, lab, col, inkc in ends:
             ax.barh(y, r[key], 0.56, left=left, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
             if r[key] > 9:
-                ax.text(left + r[key] / 2, y, str(r[key]), ha="center", va="center", fontsize=6.5, color=inkc)
+                ax.text(left + r[key] / 2, y, f"{r[key]:,}", ha="center", va="center", fontsize=6.5, color=inkc)
             left += r[key]
     ax.set_yticks(range(2))
     ax.set_yticklabels([w[0] for w in ways], fontsize=6.5)
     ax.invert_yaxis()
     ax.set_xlim(0, n)
-    ax.set_xlabel(f"The {n} changes in SMN1 and SMN2 that can be checked", fontsize=6.5)
+    ax.set_xlabel(f"The {n:,} changes in SMN1 and SMN2 that can be checked", fontsize=6.5)
     fig.legend(*ax.get_legend_handles_labels(), ncol=3, loc="upper left", bbox_to_anchor=(0.12, 1.0), fontsize=6.5, columnspacing=1.2)
     letter(ax, "a", -0.27)
     ax = fig.add_subplot(gs[1])
@@ -1285,7 +1357,7 @@ def part3():
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1303,7 +1375,7 @@ figure set in [`docs/paper/figures/`](../paper/figures/).
 | [overview.png](overview.png) | The two ideas of the project. An illustration without data | none |
 | [part-1.png](part-1.png) | Memory and accuracy of the 31 Mb arm of chromosome 21, built in one go and in 29 pieces (F1 of all variants at 6 haplotypes) | `docs/results/tier4_runs/tier4_arm_n{{6,20,40}}_p90_rep1.json` |
 | [part-2.png](part-2.png) | In-SD F1 at 22q11.2 (`-p 98`) by build and caller, and in-SD genotype F1 of the 11 people of realistic test 2 | `docs/results/tier4_runs/tier4_hard_n6_p98_repe1.json`, `docs/results/frontier_runs/frontier_realistic_rept2.json` |
-| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the share of changed pieces that three panels lose over 62 regions | `docs/results/gene_benchmark/smn_long_reads_check.json`, `docs/results/region_panels_main.json` |
+| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the share of changed pieces that three panels lose over 62 regions | `docs/results/gene_benchmark/smn_long_reads_main.json`, `docs/results/region_panels_main.json` |
 
 ## Figure 1. Chunk seams and the cost of building a chromosome arm
 
@@ -1511,6 +1583,20 @@ could name the same wrong gene, and no comparison between them would show it. **
 **c**, Differences from GRCh38 outside repeats in the twelve of the 20 people whose reads can be used. At least 60 are needed (filled points), and *HBA2* has {f10["d"]["HBA2"]["their_changes"]}. The other limits, on complete assemblies and named copies, are met by all eleven.
 Twenty people are few, and none is known to have a disease of these genes.
 Data: `docs/results/gene_benchmark/gene_pairs_count.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count).
+
+## Figure 11. SMN1 and SMN2 read with long reads in 32 new people
+
+![Figure 11](figure-11.png)
+
+The main result at SMN. {f11[0]["people"]} people who had not been used in this project were read once with public nanopore reads (HPRC, R10.4.1) and compared once with their
+assemblies, with steps and settings fixed before. In the first three rows each molecule is first named SMN1 or SMN2 by the sequence beside the gene, and changes are then called gene by gene. The last row maps the same
+reads in the ordinary way. It is described beside the method and not tested against it. **a**, What became of the {f11[1]:,} changes from GRCh38 that can be checked. They are {f11[0]["readings"]["all molecules"]["different_changes"]} different ones, so they are not {f11[1]:,}
+independent tests. With all reads {f11[0]["readings"]["all molecules"]["changes"]["missed"]} are missed, all of them insertions or deletions in genes that the person has three or more times. **b**, Changes that were called and are not in the assemblies.
+**c**, Share of the changes on the right gene as a mean over people, with 95% intervals. The axis starts at 80%. **d**, Counting copies works less well: how often the number of SMN1 or SMN2 copies, and the number of copies that carry a
+change, are the same as in the assembly.
+**What this does not show.** The method and the reference name a copy by the same 10 kb, so copies for which this rule gives the wrong name are not in these numbers. An error seen in none of {f11[0]["people"]} people could still occur in up to
+{f11[0]["upper_limit_if_an_error_is_seen_in_nobody_percent"]:.0f}% of people. {f11[0]["changes_set_aside_because_the_reference_does_not_settle_them"]["out_of_scope"]} more differences from GRCh38 lie in places that are not judged, such as repeats. The people are not patients.
+Data: `docs/results/gene_benchmark/smn_long_reads_main.json`. Write-up: [FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#result-in-32-new-people).
 """
 
 
@@ -1523,7 +1609,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

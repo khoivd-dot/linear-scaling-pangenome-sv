@@ -1,0 +1,5 @@
+reading,changes_checked,right_gene,wrong_gene,cannot_tell,missed,false_calls,mean_right_gene_pct,ci95_low,ci95_high
+all molecules,1233,1230,0,0,3,9,99.8,99.5,100.0
+thinned to 30x,1233,1224,0,3,6,35,99.3,98.3,99.9
+thinned to 15x,1233,1137,0,27,69,37,93.2,87.7,97.4
+"ordinary mapping, no names",1233,1052,70,2,109,136,88.5,82.3,94.0
