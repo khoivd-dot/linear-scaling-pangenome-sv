@@ -4,6 +4,8 @@ What was published up to 24 December 2026 that bears on this project's two next 
 
 **Read level:** *passages* means the relevant parts of the full text were read, *abstract* means only the abstract. Preprints are marked. Records were looked up in PubMed and Crossref. Crossref listed corrections for ctyper and HGSVC and no retraction for the records it returned.
 
+**Rechecked on 26 December 2026.** Every DOI cited in the repository, on this page and elsewhere, was looked up again in Crossref, in Zenodo for datasets and software, and in the preprint servers' database. All 107 exist and none is marked as retracted. The five without a working doi.org link are named [below](#added-after-24-december). What this page takes from the papers was compared with the full text for sources marked *passages* and with the abstract for the rest, and nothing had to change. The full texts of the five preprints and of M 2026 could still not be opened.
+
 ## Findings that affect the design
 
 1. **Long reads remove most of the need for a graph in paralogous genes.** This agrees with our own count at SMN ([FRONTIER_GENE_LONG_READS_ARMS.md](FRONTIER_GENE_LONG_READS_ARMS.md)). In patients, standard callers on HiFi reads found 95 of 125 known variants and Paraphase the other 30 (van der Sanden 2026, abstract).
@@ -83,7 +85,7 @@ This is a reading of the pages, not legal advice.
 | Ma and Chaisson 2025, ctyper | 10.1038/s41588-025-02346-4 | Nat Genet; correction 10.1038/s41588-026-02518-w | passages |
 | Prodanov et al. 2025, Locityper | 10.1038/s41588-025-02362-4 | Nat Genet | passages |
 | Prodanov et al. 2026, Parascopy | 10.1016/j.xhgg.2026.100653 | HGG Advances | passages |
-| Yang et al. 2026, SDrecall | 10.1186/s13059-025-03928-5 | Genome Biology | abstract |
+| Yang et al. 2026, SDrecall | 10.1186/s13059-025-03928-5 | Genome Biology | passages |
 | Yi et al. 2026, PanVariants | 10.1093/gigascience/giag105 | GigaScience | abstract |
 | Li et al. 2026, CASMA2 for SMN long reads | 10.1016/j.jmoldx.2025.10.009 | J Mol Diagn | abstract |
 | Berzal-Serrano et al. 2026, SMN hybrids | 10.1038/s41525-026-00579-8 | NPJ Genom Med | abstract |
