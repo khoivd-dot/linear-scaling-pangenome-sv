@@ -58,6 +58,7 @@ def test_totals(tmp_path):
     assert list(main["by_kind"]["indel, run of one base"].values()) == [1, 0, 1, 1]
     assert got["gene_copy_numbers_that_agree_with_the_assembly"] == {"agree": 3, "of": 4}    # 4.4 copies: 3 and 1
     assert got["number_of_copies_with_the_change"] == {"right": 3, "other": 1}
+    assert set(got["changes_set_aside_because_the_reference_does_not_settle_them"].values()) == {"fewer than 5"}
     assert not {"good", "poor", "failed", "stranger"} & set(json.dumps(got).split('"')[1::2])
 
 

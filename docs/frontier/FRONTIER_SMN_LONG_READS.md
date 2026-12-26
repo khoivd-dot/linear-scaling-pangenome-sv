@@ -177,6 +177,7 @@ Of 20,000 random pairs of the 3,202 people, 0.8% are within 0.03 of each other, 
 - **People with everything right** need at least one change that can be checked, all of them on the right gene, and no false call.
 - **People without an answer** can't have a false call. The false calls per person and per 10 kb, and the upper limit for an error that is seen in nobody, therefore count only people with an answer.
 - **A change that the person carries on the other gene** counts as "wrong gene", and not as a false call as well.
+- **Changes the reference does not settle**, most of them in repeats, count neither for nor against the method. Beside the result stands how many there are of each kind.
 
 ## Cost
 
