@@ -1030,7 +1030,72 @@ def figure9():
     return {"regions": regions, "f1": d["regions"], "gains": gains, "genes": genes, "changes": changes.pop(), "defaults": d["version_of_path_walk"]["defaults_minus_exact"]}
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9):
+def figure10():
+    d = load("gene_benchmark/gene_pairs_count.json")["assemblies"]
+    genes = [g for g in d if g == "SMN"] + [g for g in d if d[g]["read"]] + [g for g in d if g != "SMN" and not d[g]["read"]]
+    assert len(genes) == 11 and genes[0] == "SMN" and all(all(d[g]["meets"].values()) == d[g]["read"] for g in genes)
+    label = {g: "SMN1" if g == "SMN" else g for g in genes}
+    keys = ("named_by_the_next_40_kb_too", "same_name_there", "disease_gene_named_twice", "disease_gene_same_name", "named_by_10_kb",
+            "named_copies_with_a_converted_stretch", "their_changes", "different_changes", "different_in_the_disease_gene")
+    write_csv("fig10_gene_pairs.csv", ["disease_gene", "read"] + list(keys), [[label[g], d[g]["read"]] + [d[g][k] for k in keys] for g in genes])
+    chosen = sum(d[g]["read"] for g in genes)
+    ys = {g: i + 0.5 * (i > 0) + 0.5 * (i > chosen) for i, g in enumerate(genes)}  # control, chosen, not chosen
+
+    fig = plt.figure(figsize=(WIDTH, 76 * MM))
+    gs = fig.add_gridspec(1, 3, left=0.135, right=0.985, top=0.85, bottom=0.17, wspace=0.14, width_ratios=[1.25, 0.8, 1.1])
+    axes = [fig.add_subplot(g) for g in gs]
+    for ax in axes:
+        ax.set_ylim(max(ys.values()) + 0.7, -0.7)
+        ax.set_yticks(list(ys.values()))
+        ax.set_yticklabels([label[g] for g in genes] if ax is axes[0] else [], style="italic")
+        ax.tick_params(axis="y", length=0)
+        ax.hlines(list(ys.values()), 0, 1, transform=ax.get_yaxis_transform(), color="#eeeeee", lw=0.5, zorder=0)
+    for text, rows in (("control", genes[:1]), ("read next", genes[1:chosen + 1]), ("not read", genes[chosen + 1:])):
+        axes[0].text(-0.27, sum(ys[g] for g in rows) / len(rows), text, transform=axes[0].get_yaxis_transform(), rotation=90 if len(rows) > 1 else 0,
+                     ha="center", va="center", fontsize=5.5, color="#555555")
+
+    ax = axes[0]
+    ax.axvline(95, color=C["limit"], lw=0.7, ls="--", zorder=1)
+    for g in genes:
+        a, n, b, m = (d[g][k] for k in ("same_name_there", "named_by_the_next_40_kb_too", "disease_gene_same_name", "disease_gene_named_twice"))
+        ax.scatter(100 * a / n, ys[g] - 0.16, s=16, color="#555555", zorder=3)
+        ax.scatter(100 * b / m, ys[g] + 0.16, s=16, color=C["nopanel"], zorder=3)
+        if a < 0.95 * n:
+            ax.text(100 * a / n - 3, ys[g] - 0.16, f"{a} of {n}", ha="right", va="center", fontsize=5)
+        if b < 0.95 * m:
+            ax.text(100 * b / m + 3, ys[g] + 0.16, f"{b} of {m}", ha="left", va="center", fontsize=5)
+    ax.set_xlim(0, 104)
+    ax.set_xlabel("Copies given the same name by\nthe next 40 kb (%)")
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=3.8, color="#555555", label="all copies"),
+                       Line2D([], [], marker="o", ls="", ms=3.8, color=C["nopanel"], label="copies named as the disease gene"),
+                       Line2D([], [], color=C["limit"], lw=0.7, ls="--", label="limit")],
+              loc="lower left", bbox_to_anchor=(-0.02, 1.0), ncol=1)
+    letter(ax, "a", -0.3)
+
+    ax = axes[1]
+    for g in genes:
+        k, n = d[g]["named_copies_with_a_converted_stretch"], d[g]["named_by_10_kb"]
+        ax.barh(ys[g], 100 * k / n, height=0.62, color=C["pathwalk"], zorder=2)
+        ax.text(100 * k / n + 2, ys[g], f"{k} of {n}", va="center", fontsize=5)
+    ax.set_xlim(0, 100)
+    ax.set_xlabel("Copies with a stretch of\nanother copy's bases (%)")
+    letter(ax, "b", -0.06)
+
+    ax = axes[2]
+    ax.axvline(60, color=C["limit"], lw=0.7, ls="--", zorder=1)
+    for key, col, face, lab in (("their_changes", "#555555", "#555555", "all, counted once per person"), ("different_changes", "#555555", "none", "different ones"),
+                                ("different_in_the_disease_gene", C["nopanel"], "none", "different ones in the disease gene")):
+        ax.scatter([d[g][key] for g in genes], [ys[g] for g in genes], s=16, facecolor=face, edgecolor=col, linewidth=0.8, label=lab, zorder=3)
+    ax.set_xscale("log")
+    ax.set_xlim(2, 3000)
+    ax.set_xlabel("Changes that can be checked\nin twelve people (log scale)")
+    ax.legend(loc="lower left", bbox_to_anchor=(-0.02, 1.0))
+    letter(ax, "c", -0.06)
+    save(fig, "figure-10")
+    return {"d": d, "genes": [label[g] for g in genes[1:chosen + 1]], "left": [label[g] for g in genes[chosen + 1:]]}
+
+
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1234,6 +1299,19 @@ it finds {f9["genes"]["locityper"]["0"][1]:.1f}% and {f9["genes"]["locityper"]["
 ([comparison](../frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#how-much-a-score-depends-on-the-truth)).
 Data: `docs/results/region_scores_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show).
+
+## Figure 10. Other disease genes with a near-identical copy
+
+![Figure 10](figure-10.png)
+
+**A count on assemblies, without any read.** It decides at which genes the long-read method of SMN is tried next, and says nothing about how well it works
+there. Copies were found in the assemblies of 20 people used before (40 haplotypes) and named by the 10 kb beside them, the rule of SMN. Each row is one group of genes, labelled with its disease gene.
+**a**, How often the 40 kb beyond those 10 kb give a copy the same name, for copies where they give one. The limit written beforehand is 95%, for all copies and for the disease gene. *NCF1* fails, and it is
+not known which of the two stretches is right. SMN misses the limit too, with {f10["d"]["SMN"]["same_name_there"]} of {f10["d"]["SMN"]["named_by_the_next_40_kb_too"]}. It is read in any case, as the control. In copies where the two disagree, the reads and the reference
+could name the same wrong gene, and no comparison between them would show it. **b**, Named copies that hold another copy's base at three or more distinguishing places in a row.
+**c**, Differences from GRCh38 outside repeats in the twelve of the 20 people whose reads can be used. At least 60 are needed (filled points), and *HBA2* has {f10["d"]["HBA2"]["their_changes"]}. The other limits, on complete assemblies and named copies, are met by all eleven.
+Twenty people are few, and none is known to have a disease of these genes.
+Data: `docs/results/gene_benchmark/gene_pairs_count.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count).
 """
 
 
@@ -1242,7 +1320,7 @@ def main():
     SRC.mkdir(parents=True, exist_ok=True)
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

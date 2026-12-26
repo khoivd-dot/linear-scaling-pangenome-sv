@@ -1,0 +1,12 @@
+disease_gene,read,named_by_the_next_40_kb_too,same_name_there,disease_gene_named_twice,disease_gene_same_name,named_by_10_kb,named_copies_with_a_converted_stretch,their_changes,different_changes,different_in_the_disease_gene
+SMN1,False,69,64,44,42,71,42,501,138,72
+CYP2D6,True,117,117,43,43,117,26,624,169,60
+CYP21A2,True,51,51,40,40,79,36,270,57,31
+TNXB,True,54,54,40,40,79,30,412,85,35
+PMS2,True,80,80,40,40,80,49,1340,327,146
+STRC,True,79,79,40,40,79,11,596,283,55
+OTOA,True,112,112,38,38,112,65,1468,456,136
+IKBKG,True,64,64,32,32,64,20,170,37,18
+GBA1,True,78,78,39,39,78,0,159,27,16
+HBA2,False,73,72,33,33,73,1,5,5,4
+NCF1,False,104,73,35,4,104,29,652,239,53
