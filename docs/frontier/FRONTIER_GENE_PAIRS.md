@@ -62,7 +62,7 @@ For *PKD1*, *ABCC6*, *RPGR* and *SHOX* the 2026 study found all known variants w
 3. **The best copy needs a lead of 10.** Otherwise there is no name.
 4. The gene itself never helps to name a copy, because a part of it can come from the other gene. The side that doesn't name it only raises a flag.
 
-The 10 kb and the 10 are SMN's settings. SMN's own program asks for 10 fewer differences, which is up to 20 points here, so the lead is easier to reach in this program. How that changes *SMN* is what the control shows. Nothing is tuned per gene.
+**For molecules the lead is 20 points.** SMN's own program, which the check on twelve people tested, asks for 10 fewer differences, and that is about 20 points here. The count on assemblies keeps 10, because it always sees the whole 10 kb. A molecule often covers only a part of it, and there a short converted stretch could give it the wrong name. B06 asked for this before any read was opened. Nothing is tuned per gene.
 
 ## The count on assemblies
 
@@ -104,7 +104,7 @@ These are SMN's, for each gene by itself, fixed before any read is opened. There
 | Doesn't work | one of the two limits is missed |
 | Open | fewer than 8 people with usable runs, or fewer than 60 judged claims |
 
-Wrong claims are changes on the wrong gene, on both genes when one has it, and changes that no copy has. The disease gene's share is shown beside the total. The genes are chosen on the same twelve people whose reads come next, so **this error rate is a development figure only**. A claim about any gene needs people who took no part in it.
+Wrong claims are changes on the wrong gene, on both genes when one has it, and changes that no copy has. The disease gene's own two numbers stand beside the total: the share of its changes that are found on it, and the share of wrong claims among all claims made on it, also when the change belongs to another copy. A change reported on two genes when one has it counts as wrong. The genes are chosen on the same twelve people whose reads come next, so **this error rate is a development figure only**. A claim about any gene needs people who took no part in it.
 
 ## Reading the files
 

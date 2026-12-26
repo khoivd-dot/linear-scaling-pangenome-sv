@@ -23,6 +23,7 @@ from gene_benchmark import gene_pairs as g, match, reference, smn_long_reads as 
 from gene_benchmark.eligibility import outside_repo  # noqa: E402
 
 NEAR = g.NEAR
+LEAD = 20          # points, about SMN's 10 fewer differences. A molecule often covers only a part of the 10 kb
 
 
 def prepare(a):
@@ -88,7 +89,7 @@ def name_parts(found, sizes, side):
                     rest.append(p)
                 elif copy not in best:
                     scores[copy], best[copy] = p[0], p[3]
-            gene = g.winner(scores)
+            gene = g.winner(scores, LEAD)
             out.append((gene, best))
             todo = rest
     return out
@@ -183,9 +184,18 @@ def whole(rows, x):
         c["gene"] for c in copies) else None
 
 
+def on_one(rows, claimed, gene):
+    """(right, wrong, checkable) for one gene and person. Right and checkable: changes the gene carries. Wrong: wrong
+    claims made on the gene, whichever gene carries the change. rows: match.py's with "gene". claimed: {call: gene}."""
+    mine = [r["class"] for r in rows if r["gene"] == gene]
+    wrong = sum(r["class"] in smn.WRONG_CLAIM and claimed[r["prediction_keys"][0]] == gene for r in rows)
+    return mine.count("correct_copy"), wrong, sum(map(smn.in_reference, mine))
+
+
 def compare(a):
-    """For each gene the numbers of smn_long_reads.gate(), over the people whose copies are all known. DIR: what the
-    reading left for one person, with person.txt and LOCUS/calls.tsv. One row per change goes to --out."""
+    """For each gene the numbers of smn_long_reads.gate(), over the people whose copies are all known, and those of the
+    disease gene alone. DIR: what the reading left for one person, with person.txt and LOCUS/calls.tsv. One row per
+    change goes to --out."""
     outside_repo(a.out, Path(__file__).resolve().parents[4])
     twelve, out = set(a.twelve.read_text().split()), {}
     known = defaultdict(list)
@@ -197,7 +207,7 @@ def compare(a):
         for f in sorted(a.loci.glob("*.json")):
             x, locus = f.stem, json.loads(f.read_text())
             wins = windows({c: s[NEAR:-NEAR] for c, s in locus["windows"].items()})
-            first, judged, classes, without = next(iter(wins)), [], Counter(), 0
+            first, judged, alone, classes, without = next(iter(wins)), [], [], Counter(), 0
             for d in a.dir:
                 copies = whole(known[(d / "person.txt").read_text().strip()], x)
                 if copies is None:
@@ -214,14 +224,14 @@ def compare(a):
                     r["gene"] = gene[(r["truth_keys"] or r["prediction_keys"])[0]]
                     ledger.write(json.dumps({"dir": d.name, "locus": x, **r}) + "\n")
                     classes[("disease gene" if r["gene"] == first else "other", r["class"])] += 1
-                judged.append(([r["class"] for r in got], [[None, c["gene"]] for c in copies],
-                               [r["class"] for r in got if r["gene"] == first]))
+                judged.append(([r["class"] for r in got], [[None, c["gene"]] for c in copies]))
+                alone.append(on_one(got, {r["prediction_key"]: r["copy_key"] for r in calls}, first))
             out[x] = {"people_without_a_complete_reference": without,
                       "classes": {k: {c: n for (j, c), n in sorted(classes.items()) if j == k}
                                   for k in ("disease gene", "other")}}
             if judged:
-                out[x]["all"] = smn.gate([(c, m) for c, m, _ in judged])
-                out[x]["disease_gene"] = smn.gate([(c, m) for _, m, c in judged])
+                out[x]["all"] = smn.gate(judged)
+                out[x]["disease_gene"] = smn.verdict(*zip(*alone))
     print(json.dumps(out, indent=1))
 
 

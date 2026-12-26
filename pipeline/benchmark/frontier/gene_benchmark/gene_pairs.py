@@ -74,10 +74,10 @@ def score(paf):
     return total
 
 
-def winner(scores):
-    """The gene whose side fits at least MARGIN better than any other's, or None. scores: {gene: score()}."""
+def winner(scores, margin=MARGIN):
+    """The gene whose side fits at least margin better than any other's, or None. scores: {gene: score()}."""
     best, other = sorted(scores, key=scores.get)[::-1][:2]
-    return best if scores[best] >= scores[other] + MARGIN else None
+    return best if scores[best] >= scores[other] + margin else None
 
 
 def naming_side(differ):

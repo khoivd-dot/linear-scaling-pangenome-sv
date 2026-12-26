@@ -42,6 +42,7 @@ SHARED, IDENTITY = 5000, 0.95       # bases of a molecule that must match a gene
 SHARE, SUPPORT = 0.15, 5           # least share (one copy in four is 25%) and least number of molecules with a change
 PEOPLE, JUDGED, WRONG, FOUND = 8, 60, 0.05, 0.8  # the check: least people, least judged claims, most wrong, least found
 CLOSER, PLACES = 0.03, 50           # how much closer another person may be to a run, and the least places compared
+WRONG_CLAIM = "wrong_copy", "over_placed", "false_call"
 STRAND = 0.05                       # least probability of the split over the two strands
 PART = 64 << 20
 
@@ -473,16 +474,27 @@ def compare(person, calls, windows):
     return out
 
 
+def in_reference(kind):
+    """Whether a class of match.py stands for a change that the reference has on a known gene."""
+    return kind.startswith("missed") or kind in ("correct_copy", "wrong_copy", "over_placed", "unassigned",
+                                                 "placement_unverified")
+
+
 def gate(people):
     """The check of FRONTIER_SMN_LONG_READS.md. people: for each person the classes of `compare` and their copies."""
     right, wrong, checkable, crowded = [], [], [], 0
     for classes, copies in people:
         n = Counter(classes)
         right.append(n["correct_copy"])
-        wrong.append(n["wrong_copy"] + n["over_placed"] + n["false_call"])
-        checkable.append(sum(k for c, k in n.items() if c.startswith("missed") or c in (
-            "correct_copy", "wrong_copy", "over_placed", "unassigned", "placement_unverified")))
+        wrong.append(sum(n[c] for c in WRONG_CLAIM))
+        checkable.append(sum(k for c, k in n.items() if in_reference(c)))
         crowded += max(Counter(c[1] for c in copies).values()) > 2
+    return {**verdict(right, wrong, checkable),
+            "people_with_three_copies_of_a_gene": crowded if crowded > 4 else "too few to say"}
+
+
+def verdict(right, wrong, checkable):
+    """The two numbers with their intervals over people. One count for each person in each list."""
 
     def shares(who):
         judged, found = sum(right[i] + wrong[i] for i in who), [right[i] / checkable[i] for i in who if checkable[i]]
@@ -496,8 +508,7 @@ def gate(people):
     result = "pass" if bad <= WRONG and found >= FOUND else "fail"
     return {"result": "open" if n < PEOPLE or judged < JUDGED else result, "people": n,
             "judged_claims": judged, "wrong": round(bad, 4), "wrong_interval": limits[0],
-            "found": round(found, 4), "found_interval": limits[1],
-            "people_with_three_copies_of_a_gene": crowded if crowded > 4 else "too few to say"}
+            "found": round(found, 4), "found_interval": limits[1]}
 
 
 def do_compare(a):

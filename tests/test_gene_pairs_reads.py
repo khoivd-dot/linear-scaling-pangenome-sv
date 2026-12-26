@@ -35,8 +35,8 @@ def test_the_side_names_a_molecule():
 
 def test_a_molecule_that_ends_too_early_has_no_name():
     assert names({"A": [on("A", "300=600S")], "B": [on("B", "300=600S")]}) == [(None, ["A", "B"])]
-    assert names({"A": [on("A", "309=591S")], "B": [on("B", "300=600S")]}) == [(None, ["A", "B"])]
-    assert names({"A": [on("A", "310=590S")], "B": [on("B", "300=600S")]}) == [("A", ["A", "B"])]
+    assert names({"A": [on("A", "319=581S")], "B": [on("B", "300=600S")]}) == [(None, ["A", "B"])]
+    assert names({"A": [on("A", "320=580S")], "B": [on("B", "300=600S")]}) == [("A", ["A", "B"])]
 
 
 def test_a_side_without_the_gene_is_no_part():
@@ -82,6 +82,26 @@ def test_calls_are_judged_against_every_copy():
     assert judged(copies, [("HBA1", *snv(100))]) == ["missed.no_record", "wrong_copy"]
     assert judged(copies, [("unknown", *snv(100))]) == ["missed.no_record", "unassigned"]
     assert judged([copy("HBA2"), copy("HBA1")], [("HBA2", *snv(200))]) == ["false_call"]
+
+
+def alone(copies, calls):
+    wins = r.windows({"HBA2": SEQ, "HBA1": OTHER})
+    rows, mask = r.truth(copies, wins, {"HBA2": [], "HBA1": []})
+    said = smn.as_predictions([dict(zip(("gene", "position", "ref", "alt"), map(str, c))) for c in calls], wins)
+    owner = {x["unit_key"]: x["copy_key"] for x in rows}
+    claimed = {p["prediction_key"]: p["copy_key"] for p in said}
+    got = [{**x, "gene": owner[x["truth_keys"][0]] if x["truth_keys"] else claimed[x["prediction_keys"][0]]}
+           for x in r.match.match_window(wins, rows, said, mask)]
+    return r.on_one(got, claimed, "HBA2")
+
+
+def test_a_wrong_claim_counts_for_the_gene_it_is_made_on():
+    here, there = ("HBA2", *snv(100)), ("HBA1", *snv(100))
+    pseudogene, disease = [copy("HBA2"), copy("HBA1", snv(100))], [copy("HBA2", snv(100)), copy("HBA1")]
+    assert alone(pseudogene, [here]) == (0, 1, 0)              # (right, wrong, checkable) on the disease gene
+    assert alone(pseudogene, [here, there]) == (0, 1, 0) and alone(pseudogene, [there]) == (0, 0, 0)
+    assert alone(disease, [here]) == (1, 0, 1) and alone(disease, [there]) == (0, 0, 1)
+    assert alone(disease, [here, there]) == (0, 1, 1)          # on both: nothing says which one was meant
 
 
 def test_what_the_reference_cannot_say_is_set_aside():
