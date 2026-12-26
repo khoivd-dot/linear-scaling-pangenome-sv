@@ -74,10 +74,10 @@ def score(paf):
     return total
 
 
-def winner(scores):
-    """The gene whose side fits at least MARGIN better than any other's, or None. scores: {gene: score()}."""
+def winner(scores, margin=MARGIN):
+    """The gene whose side fits at least margin better than any other's, or None. scores: {gene: score()}."""
     best, other = sorted(scores, key=scores.get)[::-1][:2]
-    return best if scores[best] >= scores[other] + MARGIN else None
+    return best if scores[best] >= scores[other] + margin else None
 
 
 def naming_side(differ):
@@ -188,10 +188,25 @@ def describe(ref, side, sites, repeats, region, strand, tmp):
     gene = said[side]
     out = {"gene": gene, "far": said[side + "_far"], "other": said["left" if side == "right" else "right"]}
     if gene:
-        own = v.differences(ref[gene][0], body)[0]
+        own, unread = v.differences(ref[gene][0], body)
         out["tract"] = max(tract(sites[gene, g], own) for g in ref if g != gene)
         out["changes"] = [d for d in own if max(len(d[1]), len(d[2])) < v.SMALL
                           and not any(s < d[0] + max(1, len(d[1])) and d[0] < e for s, e in repeats[gene])]
+        out["all"], out["unread"] = own, unread           # what gene_pairs_reads.py needs to judge calls
+    return out
+
+
+def repeats_of(loci):
+    """{locus: {gene: [(start, end)]}}: tandem repeats and runs of one base, counted from the start of the copied part
+    in the direction of the disease gene."""
+    bed = anchors.read_bed(io.TextIOWrapper(gzip.open(io.BytesIO(anchors.get(v.REPEATS)))))
+    out = {}
+    for x in loci:
+        contig, genes = LOCI[x]
+        out[x] = {}
+        for g, (lo, hi, strand) in genes.items():
+            near = [(max(s, lo) - lo, min(e, hi) - lo) for s, e, _ in bed[contig] if s < hi and e > lo]
+            out[x][g] = near if strand == "+" else sorted((hi - lo - e, hi - lo - s) for s, e in near)
     return out
 
 
@@ -220,13 +235,7 @@ def count(a):
     ref = {x: reference(x) for x in LOCI}
     side = {x: grch38(r)["named_by"] for x, r in ref.items()}
     sites = {x: {(g, h): v.differences(r[g][0], r[h][0])[0] for g in r for h in r if g != h} for x, r in ref.items()}
-    bed = anchors.read_bed(io.TextIOWrapper(gzip.open(io.BytesIO(anchors.get(v.REPEATS)))))
-    repeats = {}
-    for x, (contig, genes) in LOCI.items():
-        repeats[x] = {}
-        for g, (lo, hi, strand) in genes.items():
-            near = [(max(s, lo) - lo, min(e, hi) - lo) for s, e, _ in bed[contig] if s < hi and e > lo]
-            repeats[x][g] = near if strand == "+" else [(hi - lo - e, hi - lo - s) for s, e in near]
+    repeats = repeats_of(LOCI)
     units = write_fasta(a.out / "units.fa", {x: next(iter(r.values()))[0] for x, r in ref.items()})
     for donor in sorted(set(a.donors.read_text().split())):
         for hap in (1, 2):
