@@ -179,6 +179,8 @@ Of 20,000 random pairs of the 3,202 people, 0.8% are within 0.03 of each other, 
 - **A change that the person carries on the other gene** counts as "wrong gene", and not as a false call as well.
 - **Changes the reference does not settle**, most of them in repeats, count neither for nor against the method. Beside the result stands how many there are of each kind.
 
+**What the result can't contain, written before it was opened (26 December 2026).** The method and the reference use the same naming rule, so the error rate doesn't contain copies where that rule names the wrong gene. In other people already used, the exon 7 base points to the other gene in [8 of 180 copies](FRONTIER_GENE_REFERENCE.md#why-the-rule-changed-on-23-december-2026) (4%), and the 40 kb beyond the 10 kb do so in [5 of 69](FRONTIER_GENE_PAIRS.md#result-of-the-count) (7%). The two genes exchange sequence, so neither sign is always right, and neither number is an error rate of the method.
+
 ## Cost
 
 | Setting of step 1 | Minutes per 100 GB | Cost per 100 GB | 32 people, 4.5 TB |

@@ -119,9 +119,9 @@ Run on 26 December 2026 at commit ae17dd4 on Google Cloud, in one hour ([all num
 | *HBA2*, *HBA1* | 40 of 40 | 1: 7, 2: 33 | 73 of 73 | 72 of 73 | 33 of 33 | no |
 | *NCF1*, *NCF1B*, *NCF1C* | 35 of 40 | 3: 35 | 104 of 105 | **73 of 104** | **4 of 35** | no |
 
-The haplotypes that aren't complete have a flagged place near a copy (*STRC*, *GBA1* and one at *OTOA*, three at *NCF1*), copies on several contigs (one at *OTOA*) or a contig that ends too soon (two at *NCF1*). Eight haplotypes have no copy at *IKBKG*. They count as the second haplotype of a man, who has one X chromosome.
+The haplotypes that aren't complete have a flagged place near a copy (*STRC*, *GBA1* and one at *OTOA*, three at *NCF1*), copies on several contigs (one at *OTOA*) or a contig that ends too soon (two at *NCF1*). Eight haplotypes have no copy at *IKBKG*. They count as the second haplotype of a man, who has one X chromosome. The public list of the 1000 Genomes people confirms it: each of the eight belongs to a man, and none of the other twelve people is one.
 
-**By this rule *SMN* itself would fail.** The next 40 kb agree in 64 of 69 copies, which is 93%, and the limit is 95%. *SMN* is read in any case, as decided before the count. For the other five the two stretches point to different genes, and the count can't say which one is right. The error rate of the SMN study doesn't contain this, since its reference uses the same 10 kb.
+**By this rule *SMN* itself would fail.** The next 40 kb agree in 64 of 69 copies, which is 93%, and the limit is 95%. *SMN* is read in any case, as decided before the count. For the other five the two stretches point to different genes, and the count can't say which one is right. For the 32 people of the SMN study this means: their result shows whether the reads find the gene that the 10 kb name, as the reference does. In copies like these five, both could name the same wrong gene, and the result would not show it.
 
 **Converted copies and changes to check.** A converted stretch here is three or more distinguishing places in a row with the other gene's base.
 
