@@ -109,7 +109,7 @@ def rows():
            "Yes, in a check on people the steps had not seen",
            f"{named['right_gene']} of {n} checkable changes on the right gene and {named['wrong_gene']} on the wrong one in {d['check']['people']} people; "
            f"ordinary mapping of the same reads: {plain['right_gene']} and {plain['wrong_gene']}. Changes in repeats are not counted, and the "
-           "people are not a random sample. The main run on 32 others comes next", "[8](#figure-8)",
+           "people are not a random sample. The main run on 32 others has no result yet", "[8](#figure-8)",
            "[SMN long reads](docs/frontier/FRONTIER_SMN_LONG_READS.md#result-pass)")
 
     d = load("region_screen.json")
@@ -139,7 +139,7 @@ def rows():
     yield ("Which panel genotypes duplicated regions best from short reads? Development only, three regions",
            "Path-walk with `--exact` and HPRC's route are level; no evidence for a panel yet",
            f"Mean F1 difference over ten people: {gain['mc']['mean']:+.1f} points against HPRC's route and {gain['standard']['mean']:+.1f} "
-           "against the standard export. The main test, 60 regions and 25 new people, has not been scored", "[9](#figure-9)",
+           "against the standard export. The main test, 60 regions and 25 new people, has no result yet", "[9](#figure-9)",
            "[Region scoring](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)")
 
 
