@@ -1,0 +1,358 @@
+{
+ "date": "2026-12-26",
+ "what": "SMN with long reads alone: 32 new people, read once and compared once, by rules merged before the comparison. Totals over people only.",
+ "commit_of_the_run": "4dd84359b848d2813f03b050b496ea32055e3fe3",
+ "script_of_the_totals": "pipeline/benchmark/frontier/gene_benchmark/smn_long_reads_result.py",
+ "note": "One of the 33 confirmed people was left out before any read was opened, because of an earlier test in this project. Method and reference use the same naming rule, so the error rate does not contain copies where that rule names the wrong gene.",
+ "people": 32,
+ "runs": 76,
+ "runs_left_out": 3,
+ "people_without_a_usable_run": 0,
+ "people_with_a_run_but_no_answer": 0,
+ "called": "result",
+ "readings": {
+  "all molecules": {
+   "changes": {
+    "right gene": 1230,
+    "wrong gene": 0,
+    "missed": 3,
+    "cannot tell": 0
+   },
+   "different_changes": 221,
+   "mean_over_people_percent": {
+    "right gene": [
+     99.8,
+     99.5,
+     100.0
+    ],
+    "wrong gene": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "missed": [
+     0.2,
+     0.0,
+     0.5
+    ],
+    "cannot tell": [
+     0.0,
+     0.0,
+     0.0
+    ]
+   },
+   "people_without_a_checkable_change": 0,
+   "false_calls": {
+    "one base": 2,
+    "indel": 7
+   },
+   "people_with_an_answer": 32,
+   "false_calls_per_person_with_an_answer": 0.281,
+   "false_calls_per_10_kb": 0.0634,
+   "people_with_every_change_right_and_no_false_call": 24,
+   "by_kind": {
+    "indel, elsewhere": {
+     "right gene": 38,
+     "wrong gene": 0,
+     "missed": 3,
+     "cannot tell": 0
+    },
+    "indel, run of one base": {
+     "right gene": 61,
+     "wrong gene": 0,
+     "missed": 0,
+     "cannot tell": 0
+    },
+    "one base": {
+     "right gene": 1131,
+     "wrong gene": 0,
+     "missed": 0,
+     "cannot tell": 0
+    }
+   },
+   "by_copies": {
+    "1 or 2 copies of the gene": {
+     "right gene": 958,
+     "wrong gene": 0,
+     "missed": 0,
+     "cannot tell": 0
+    },
+    "3 or more copies of the gene": {
+     "right gene": 272,
+     "wrong gene": 0,
+     "missed": 3,
+     "cannot tell": 0
+    }
+   }
+  },
+  "thinned to 30x": {
+   "changes": {
+    "right gene": 1224,
+    "wrong gene": 0,
+    "missed": 6,
+    "cannot tell": 3
+   },
+   "different_changes": 221,
+   "mean_over_people_percent": {
+    "right gene": [
+     99.3,
+     98.3,
+     99.9
+    ],
+    "wrong gene": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "missed": [
+     0.5,
+     0.1,
+     1.0
+    ],
+    "cannot tell": [
+     0.3,
+     0.0,
+     0.7
+    ]
+   },
+   "people_without_a_checkable_change": 0,
+   "false_calls": {
+    "one base": 10,
+    "indel": 25
+   },
+   "people_with_an_answer": 32,
+   "false_calls_per_person_with_an_answer": 1.094,
+   "false_calls_per_10_kb": 0.2465,
+   "people_with_every_change_right_and_no_false_call": 12,
+   "by_kind": {
+    "indel, elsewhere": {
+     "right gene": 36,
+     "wrong gene": 0,
+     "missed": 4,
+     "cannot tell": 1
+    },
+    "indel, run of one base": {
+     "right gene": 61,
+     "wrong gene": 0,
+     "missed": 0,
+     "cannot tell": 0
+    },
+    "one base": {
+     "right gene": 1127,
+     "wrong gene": 0,
+     "missed": 2,
+     "cannot tell": 2
+    }
+   },
+   "by_copies": {
+    "1 or 2 copies of the gene": {
+     "right gene": 954,
+     "wrong gene": 0,
+     "missed": 2,
+     "cannot tell": 2
+    },
+    "3 or more copies of the gene": {
+     "right gene": 270,
+     "wrong gene": 0,
+     "missed": 4,
+     "cannot tell": 1
+    }
+   }
+  },
+  "thinned to 15x": {
+   "changes": {
+    "right gene": 1137,
+    "wrong gene": 0,
+    "missed": 69,
+    "cannot tell": 27
+   },
+   "different_changes": 221,
+   "mean_over_people_percent": {
+    "right gene": [
+     93.2,
+     87.7,
+     97.4
+    ],
+    "wrong gene": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "missed": [
+     4.7,
+     1.9,
+     8.0
+    ],
+    "cannot tell": [
+     2.1,
+     0.5,
+     4.7
+    ]
+   },
+   "people_without_a_checkable_change": 0,
+   "false_calls": {
+    "one base": 5,
+    "indel": 32
+   },
+   "people_with_an_answer": 32,
+   "false_calls_per_person_with_an_answer": 1.156,
+   "false_calls_per_10_kb": 0.2606,
+   "people_with_every_change_right_and_no_false_call": 8,
+   "by_kind": {
+    "indel, elsewhere": {
+     "right gene": 35,
+     "wrong gene": 0,
+     "missed": 3,
+     "cannot tell": 3
+    },
+    "indel, run of one base": {
+     "right gene": 51,
+     "wrong gene": 0,
+     "missed": 10,
+     "cannot tell": 0
+    },
+    "one base": {
+     "right gene": 1051,
+     "wrong gene": 0,
+     "missed": 56,
+     "cannot tell": 24
+    }
+   },
+   "by_copies": {
+    "1 or 2 copies of the gene": {
+     "right gene": 877,
+     "wrong gene": 0,
+     "missed": 59,
+     "cannot tell": 22
+    },
+    "3 or more copies of the gene": {
+     "right gene": 260,
+     "wrong gene": 0,
+     "missed": 10,
+     "cannot tell": 5
+    }
+   }
+  },
+  "ordinary mapping, no names": {
+   "changes": {
+    "right gene": 1052,
+    "wrong gene": 70,
+    "missed": 109,
+    "cannot tell": 2
+   },
+   "different_changes": 221,
+   "mean_over_people_percent": {
+    "right gene": [
+     88.5,
+     82.3,
+     94.0
+    ],
+    "wrong gene": [
+     4.7,
+     1.9,
+     8.1
+    ],
+    "missed": [
+     6.7,
+     3.0,
+     11.1
+    ],
+    "cannot tell": [
+     0.1,
+     0.0,
+     0.3
+    ]
+   },
+   "people_without_a_checkable_change": 0,
+   "false_calls": {
+    "one base": 112,
+    "indel": 24
+   },
+   "people_with_an_answer": 32,
+   "false_calls_per_person_with_an_answer": 4.25,
+   "false_calls_per_10_kb": 0.9578,
+   "people_with_every_change_right_and_no_false_call": 13,
+   "by_kind": {
+    "indel, elsewhere": {
+     "right gene": 32,
+     "wrong gene": 3,
+     "missed": 6,
+     "cannot tell": 0
+    },
+    "indel, run of one base": {
+     "right gene": 55,
+     "wrong gene": 2,
+     "missed": 4,
+     "cannot tell": 0
+    },
+    "one base": {
+     "right gene": 965,
+     "wrong gene": 65,
+     "missed": 99,
+     "cannot tell": 2
+    }
+   },
+   "by_copies": {
+    "1 or 2 copies of the gene": {
+     "right gene": 827,
+     "wrong gene": 49,
+     "missed": 80,
+     "cannot tell": 2
+    },
+    "3 or more copies of the gene": {
+     "right gene": 225,
+     "wrong gene": 21,
+     "missed": 29,
+     "cannot tell": 0
+    }
+   }
+  }
+ },
+ "with_people_without_a_usable_run_as_cannot_tell": {
+  "right gene": [
+   99.8,
+   99.5,
+   100.0
+  ],
+  "wrong gene": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "missed": [
+   0.2,
+   0.0,
+   0.5
+  ],
+  "cannot tell": [
+   0.0,
+   0.0,
+   0.0
+  ]
+ },
+ "gene_copy_numbers_that_agree_with_the_assembly": {
+  "agree": 56,
+  "of": 64
+ },
+ "changes_set_aside_because_the_reference_does_not_settle_them": {
+  "detected": "fewer than 5",
+  "out_of_scope": 931,
+  "unresolved": "fewer than 5",
+  "positive_unverified": 41
+ },
+ "number_of_copies_with_the_change": {
+  "right": 1094,
+  "other": 82
+ },
+ "molecules_named_for_a_gene_the_person_lacks": {
+  "wrong": 0,
+  "named": 150
+ },
+ "upper_limit_if_an_error_is_seen_in_nobody_percent": 10.9,
+ "after_the_result": {
+  "what": "Looked at after the comparison, to describe the copy numbers that disagree.",
+  "all_off_by_one_copy": true,
+  "most_of_them": "one too many",
+  "median_depth_beside_smn": 58.6
+ }
+}
