@@ -1,0 +1,561 @@
+{
+ "what": "Copies of eleven gene groups in the HPRC Release 2 assemblies of the 20 people of the old graph panel (40 haplotypes). Counts only, no reads. The rules were written and agreed before the count (docs/frontier/FRONTIER_GENE_PAIRS.md).",
+ "run": {
+  "date": "2026-12-26",
+  "backend": "gcp",
+  "commit": "ae17dd4a5c16600808570716fefbbde2f39af19c",
+  "script": "pipeline/benchmark/frontier/gene_benchmark/gene_pairs.py"
+ },
+ "haplotypes_without_a_file": 0,
+ "grch38": {
+  "SMN": {
+   "length": 28913,
+   "against": {
+    "SMN2": {
+     "distinguishing_places": 28,
+     "longest_stretch_without_one": 8110,
+     "left_10_kb_differs_by": 62,
+     "right_10_kb_differs_by": 106
+    }
+   },
+   "named_by": "right"
+  },
+  "CYP2D6": {
+   "length": 4367,
+   "against": {
+    "CYP2D7": {
+     "distinguishing_places": 198,
+     "longest_stretch_without_one": 650,
+     "left_10_kb_differs_by": 7245,
+     "right_10_kb_differs_by": 8936
+    },
+    "CYP2D8P": {
+     "distinguishing_places": 344,
+     "longest_stretch_without_one": 629,
+     "left_10_kb_differs_by": 10000,
+     "right_10_kb_differs_by": 10000
+    }
+   },
+   "named_by": "right"
+  },
+  "CYP21A2": {
+   "length": 3318,
+   "against": {
+    "CYP21A1P": {
+     "distinguishing_places": 61,
+     "longest_stretch_without_one": 375,
+     "left_10_kb_differs_by": 74,
+     "right_10_kb_differs_by": 5677
+    }
+   },
+   "named_by": "right"
+  },
+  "TNXB": {
+   "length": 4975,
+   "against": {
+    "TNXA": {
+     "distinguishing_places": 27,
+     "longest_stretch_without_one": 1203,
+     "left_10_kb_differs_by": 154,
+     "right_10_kb_differs_by": 10000
+    }
+   },
+   "named_by": "right"
+  },
+  "PMS2": {
+   "length": 18121,
+   "against": {
+    "PMS2CL": {
+     "distinguishing_places": 265,
+     "longest_stretch_without_one": 1091,
+     "left_10_kb_differs_by": 43,
+     "right_10_kb_differs_by": 10000
+    }
+   },
+   "named_by": "right"
+  },
+  "STRC": {
+   "length": 19238,
+   "against": {
+    "STRCP1": {
+     "distinguishing_places": 221,
+     "longest_stretch_without_one": 2408,
+     "left_10_kb_differs_by": 159,
+     "right_10_kb_differs_by": 5060
+    }
+   },
+   "named_by": "right"
+  },
+  "OTOA": {
+   "length": 32832,
+   "against": {
+    "OTOAP1": {
+     "distinguishing_places": 183,
+     "longest_stretch_without_one": 2228,
+     "left_10_kb_differs_by": 10000,
+     "right_10_kb_differs_by": 164
+    }
+   },
+   "named_by": "left"
+  },
+  "IKBKG": {
+   "length": 9164,
+   "against": {
+    "IKBKGP1": {
+     "distinguishing_places": 6,
+     "longest_stretch_without_one": 2655,
+     "left_10_kb_differs_by": 10000,
+     "right_10_kb_differs_by": 14
+    }
+   },
+   "named_by": "left"
+  },
+  "GBA1": {
+   "length": 7768,
+   "against": {
+    "GBAP1": {
+     "distinguishing_places": 326,
+     "longest_stretch_without_one": 800,
+     "left_10_kb_differs_by": 6748,
+     "right_10_kb_differs_by": 9692
+    }
+   },
+   "named_by": "right"
+  },
+  "HBA2": {
+   "length": 739,
+   "against": {
+    "HBA1": {
+     "distinguishing_places": 3,
+     "longest_stretch_without_one": 508,
+     "left_10_kb_differs_by": 10000,
+     "right_10_kb_differs_by": 10000
+    }
+   },
+   "named_by": "right"
+  },
+  "NCF1": {
+   "length": 15305,
+   "against": {
+    "NCF1B": {
+     "distinguishing_places": 74,
+     "longest_stretch_without_one": 1763,
+     "left_10_kb_differs_by": 88,
+     "right_10_kb_differs_by": 185
+    },
+    "NCF1C": {
+     "distinguishing_places": 74,
+     "longest_stretch_without_one": 1259,
+     "left_10_kb_differs_by": 141,
+     "right_10_kb_differs_by": 154
+    }
+   },
+   "named_by": "right"
+  }
+ },
+ "assemblies": {
+  "SMN": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 40
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "1": 9,
+    "2": 31
+   },
+   "haplotypes_without_the_disease_gene": 3,
+   "haplotypes_with_one_of_each": 21,
+   "copies": 71,
+   "named_by_10_kb": 71,
+   "named_by_the_next_40_kb_too": 69,
+   "same_name_there": 64,
+   "disease_gene_named_twice": 44,
+   "disease_gene_same_name": 42,
+   "other_side_names_another_gene": 37,
+   "named_copies_with_a_converted_stretch": 42,
+   "copies_named_as_the_disease_gene_with_one": 26,
+   "changes_per_person_median": 42.0,
+   "of_the_twelve_people": 12,
+   "with_a_change": 12,
+   "their_changes": 501,
+   "different_changes": 138,
+   "different_in_the_disease_gene": 72,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": false,
+    "changes": true
+   },
+   "read": false
+  },
+  "CYP2D6": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 40
+   },
+   "copies_in_grch38": 3,
+   "haplotypes_by_number_of_copies": {
+    "2": 3,
+    "3": 37
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 37,
+   "copies": 117,
+   "named_by_10_kb": 117,
+   "named_by_the_next_40_kb_too": 117,
+   "same_name_there": 117,
+   "disease_gene_named_twice": 43,
+   "disease_gene_same_name": 43,
+   "other_side_names_another_gene": 3,
+   "named_copies_with_a_converted_stretch": 26,
+   "copies_named_as_the_disease_gene_with_one": 15,
+   "changes_per_person_median": 50.5,
+   "of_the_twelve_people": 12,
+   "with_a_change": 12,
+   "their_changes": 624,
+   "different_changes": 169,
+   "different_in_the_disease_gene": 60,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": true
+   },
+   "read": true
+  },
+  "CYP21A2": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 40
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "1": 3,
+    "2": 35,
+    "3": 2
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 35,
+   "copies": 79,
+   "named_by_10_kb": 79,
+   "named_by_the_next_40_kb_too": 51,
+   "same_name_there": 51,
+   "disease_gene_named_twice": 40,
+   "disease_gene_same_name": 40,
+   "other_side_names_another_gene": 0,
+   "named_copies_with_a_converted_stretch": 36,
+   "copies_named_as_the_disease_gene_with_one": 8,
+   "changes_per_person_median": 22.0,
+   "of_the_twelve_people": 12,
+   "with_a_change": 12,
+   "their_changes": 270,
+   "different_changes": 57,
+   "different_in_the_disease_gene": 31,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": true
+   },
+   "read": true
+  },
+  "TNXB": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 40
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "1": 3,
+    "2": 35,
+    "3": 2
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 35,
+   "copies": 79,
+   "named_by_10_kb": 79,
+   "named_by_the_next_40_kb_too": 54,
+   "same_name_there": 54,
+   "disease_gene_named_twice": 40,
+   "disease_gene_same_name": 40,
+   "other_side_names_another_gene": 0,
+   "named_copies_with_a_converted_stretch": 30,
+   "copies_named_as_the_disease_gene_with_one": 10,
+   "changes_per_person_median": 31.0,
+   "of_the_twelve_people": 12,
+   "with_a_change": 12,
+   "their_changes": 412,
+   "different_changes": 85,
+   "different_in_the_disease_gene": 35,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": true
+   },
+   "read": true
+  },
+  "PMS2": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 40
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "2": 40
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 40,
+   "copies": 80,
+   "named_by_10_kb": 80,
+   "named_by_the_next_40_kb_too": 80,
+   "same_name_there": 80,
+   "disease_gene_named_twice": 40,
+   "disease_gene_same_name": 40,
+   "other_side_names_another_gene": 8,
+   "named_copies_with_a_converted_stretch": 49,
+   "copies_named_as_the_disease_gene_with_one": 27,
+   "changes_per_person_median": 97.5,
+   "of_the_twelve_people": 12,
+   "with_a_change": 12,
+   "their_changes": 1340,
+   "different_changes": 327,
+   "different_in_the_disease_gene": 146,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": true
+   },
+   "read": true
+  },
+  "STRC": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 39,
+    "flagged": 1
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "2": 38,
+    "3": 1
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 38,
+   "copies": 79,
+   "named_by_10_kb": 79,
+   "named_by_the_next_40_kb_too": 79,
+   "same_name_there": 79,
+   "disease_gene_named_twice": 40,
+   "disease_gene_same_name": 40,
+   "other_side_names_another_gene": 2,
+   "named_copies_with_a_converted_stretch": 11,
+   "copies_named_as_the_disease_gene_with_one": 4,
+   "changes_per_person_median": 29,
+   "of_the_twelve_people": 12,
+   "with_a_change": 12,
+   "their_changes": 596,
+   "different_changes": 283,
+   "different_in_the_disease_gene": 55,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": true
+   },
+   "read": true
+  },
+  "OTOA": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 38,
+    "several_contigs": 1,
+    "flagged": 1
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "2": 3,
+    "3": 34,
+    "4": 1
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 3,
+   "copies": 112,
+   "named_by_10_kb": 112,
+   "named_by_the_next_40_kb_too": 112,
+   "same_name_there": 112,
+   "disease_gene_named_twice": 38,
+   "disease_gene_same_name": 38,
+   "other_side_names_another_gene": 9,
+   "named_copies_with_a_converted_stretch": 65,
+   "copies_named_as_the_disease_gene_with_one": 16,
+   "changes_per_person_median": 120.0,
+   "of_the_twelve_people": 11,
+   "with_a_change": 11,
+   "their_changes": 1468,
+   "different_changes": 456,
+   "different_in_the_disease_gene": 136,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": true
+   },
+   "read": true
+  },
+  "IKBKG": {
+   "haplotypes": 32,
+   "by_reason": {
+    "complete": 32,
+    "no_copy_found": 8
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "2": 31,
+    "3": 1
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 31,
+   "copies": 65,
+   "named_by_10_kb": 64,
+   "named_by_the_next_40_kb_too": 64,
+   "same_name_there": 64,
+   "disease_gene_named_twice": 32,
+   "disease_gene_same_name": 32,
+   "other_side_names_another_gene": 6,
+   "named_copies_with_a_converted_stretch": 20,
+   "copies_named_as_the_disease_gene_with_one": 5,
+   "changes_per_person_median": 13.5,
+   "of_the_twelve_people": 12,
+   "with_a_change": 12,
+   "their_changes": 170,
+   "different_changes": 37,
+   "different_in_the_disease_gene": 18,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": true
+   },
+   "read": true
+  },
+  "GBA1": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 39,
+    "flagged": 1
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "2": 39
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 39,
+   "copies": 78,
+   "named_by_10_kb": 78,
+   "named_by_the_next_40_kb_too": 78,
+   "same_name_there": 78,
+   "disease_gene_named_twice": 39,
+   "disease_gene_same_name": 39,
+   "other_side_names_another_gene": 0,
+   "named_copies_with_a_converted_stretch": 0,
+   "copies_named_as_the_disease_gene_with_one": 0,
+   "changes_per_person_median": 13,
+   "of_the_twelve_people": 12,
+   "with_a_change": 12,
+   "their_changes": 159,
+   "different_changes": 27,
+   "different_in_the_disease_gene": 16,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": true
+   },
+   "read": true
+  },
+  "HBA2": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 40
+   },
+   "copies_in_grch38": 2,
+   "haplotypes_by_number_of_copies": {
+    "1": 7,
+    "2": 33
+   },
+   "haplotypes_without_the_disease_gene": 7,
+   "haplotypes_with_one_of_each": 33,
+   "copies": 73,
+   "named_by_10_kb": 73,
+   "named_by_the_next_40_kb_too": 73,
+   "same_name_there": 72,
+   "disease_gene_named_twice": 33,
+   "disease_gene_same_name": 33,
+   "other_side_names_another_gene": 7,
+   "named_copies_with_a_converted_stretch": 1,
+   "copies_named_as_the_disease_gene_with_one": 1,
+   "changes_per_person_median": 0.0,
+   "of_the_twelve_people": 12,
+   "with_a_change": "fewer than 5",
+   "their_changes": 5,
+   "different_changes": 5,
+   "different_in_the_disease_gene": 4,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": true,
+    "changes": false
+   },
+   "read": false
+  },
+  "NCF1": {
+   "haplotypes": 40,
+   "by_reason": {
+    "complete": 35,
+    "contig_ends": 2,
+    "flagged": 3
+   },
+   "copies_in_grch38": 3,
+   "haplotypes_by_number_of_copies": {
+    "3": 35
+   },
+   "haplotypes_without_the_disease_gene": 0,
+   "haplotypes_with_one_of_each": 34,
+   "copies": 105,
+   "named_by_10_kb": 104,
+   "named_by_the_next_40_kb_too": 104,
+   "same_name_there": 73,
+   "disease_gene_named_twice": 35,
+   "disease_gene_same_name": 4,
+   "other_side_names_another_gene": 28,
+   "named_copies_with_a_converted_stretch": 29,
+   "copies_named_as_the_disease_gene_with_one": 2,
+   "changes_per_person_median": 52,
+   "of_the_twelve_people": 10,
+   "with_a_change": 10,
+   "their_changes": 652,
+   "different_changes": 239,
+   "different_in_the_disease_gene": 53,
+   "meets": {
+    "complete": true,
+    "people": true,
+    "named": true,
+    "confirmed": false,
+    "changes": true
+   },
+   "read": false
+  }
+ }
+}
