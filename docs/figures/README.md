@@ -10,8 +10,8 @@ figure set in [`docs/paper/figures/`](../paper/figures/).
 |---|---|---|
 | [overview.png](overview.png) | The two ideas of the project. An illustration without data | none |
 | [part-1.png](part-1.png) | Memory and accuracy of the 31 Mb arm of chromosome 21, built in one go and in 29 pieces (F1 of all variants at 6 haplotypes) | `docs/results/tier4_runs/tier4_arm_n{6,20,40}_p90_rep1.json` |
-| [part-2.png](part-2.png) | In-SD F1 at 22q11.2 (`-p 98`) by build and caller, and in-SD genotype F1 of the 11 people of realistic test 2 | `docs/results/tier4_runs/tier4_hard_n6_p98_repe1.json`, `docs/results/frontier_runs/frontier_realistic_rept2.json` |
-| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the share of changed pieces that three panels lose over 62 regions | `docs/results/gene_benchmark/smn_long_reads_main.json`, `docs/results/region_panels_main.json` |
+| [part-2.png](part-2.png) | In-SD F1 at 22q11.2 (`-p 98`) by build and caller, in-SD genotype F1 of the 11 people of realistic test 2, and path-walk `--exact` minus two other panels in each of 60 random regions (ordered by the difference) | `docs/results/tier4_runs/tier4_hard_n6_p98_repe1.json`, `docs/results/frontier_runs/frontier_realistic_rept2.json`, `docs/results/region_scores_main.json` |
+| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the false calls | `docs/results/gene_benchmark/smn_long_reads_main.json` |
 
 ## Figure 1. Chunk seams and the cost of building a chromosome arm
 
@@ -140,7 +140,7 @@ for the main test, and the other 47 are spare. 31 of the 142 drawn regions faile
 One more region (also a cross) failed on the assemblies of the 25 test people, where too little of it can be judged, and was replaced. The list is final since then. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of 6 holds regions with a gene that ClinVar names as the cause of a
 disease (rings; 4 of them are also in the random set). **d**, Smallest true mean gain of path-walk over another panel that would come out as "better" with 90% power,
-with 50 people and an assumed spread of 8 points between people in one region. Nobody knows yet how much regions differ. If the
+with 50 people and an assumed spread of 8 points between people in one region. When this was drawn nobody knew how much regions differ; the main test then measured 6.9 points between them (Figure 12). If the
 spread is 4 points, 9 regions can show a gain of 5.7 points and 30 a gain of 2.7. **e**, The study's first step since 24
 December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
 showing it with 30 regions, 50 people and Test 2's spread of 3.7 points between people, for four true differences. If the two are truly equal it is
@@ -233,3 +233,16 @@ change, are the same as in the assembly.
 **What this does not show.** The method and the reference name a copy by the same 10 kb, so copies for which this rule gives the wrong name are not in these numbers. An error seen in none of 32 people could still occur in up to
 11% of people. 931 more differences from GRCh38 lie in places that are not judged, such as repeats. The people are not patients.
 Data: `docs/results/gene_benchmark/smn_long_reads_main.json`. Write-up: [FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#result-in-32-new-people).
+
+## Figure 12. The main test of the duplicated regions
+
+![Figure 12](figure-12.png)
+
+**Not settled.** 60 duplicated regions drawn at random and 25 new people, genotyped with PanGenie from ordinary 30x short reads and scored once by rules written before. Positive numbers
+mean that path-walk (`--exact`) is better. **a**, **b**, The difference in mean F1 in each region, against HPRC's route (Minigraph-Cactus) and against the standard export. **c**, Mean gains with 95% intervals. The first step
+asked whether path-walk is no worse than HPRC's route, for which the whole interval had to lie above -1 point (dashed line). It does not, so testing ended there. Open points are descriptions and were not tested. The export without its 10 kb limit
+could not be built in three regions, so its row has 57. **d**, Share of the changes found in these regions by kind of change, all people together. The first three kinds are matched by `vcfeval`, the last two
+by the tolerant rule of the study. The standard export leaves out sites over 10 kb.
+"Not settled" is not "equal": a loss of up to 2.6 points against HPRC's route fits these data. Regions differ by 6.9 points (SD), more than was planned for. The result
+speaks for duplicated regions that assemblies cross in one piece and that short reads can partly read.
+Data: `docs/results/region_scores_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md).

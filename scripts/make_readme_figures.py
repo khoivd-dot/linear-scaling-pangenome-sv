@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-11 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-12 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -1169,6 +1169,82 @@ def figure11():
     return d, n, false
 
 
+def main_test_gains():
+    """Path-walk minus another panel in each random region of the main test, and the steps with their intervals."""
+    d = load("region_scores_main.json")
+    steps = {x["against"]: x for x in d["score"]["steps"] if x["claim"] == "no worse" or x["against"] != "mc"}
+    gains = {o: {r: v["f1"]["pathwalk_exact"] - v["f1"][o] for r, v in d["score"]["regions"].items() if o in v["f1"]} for o in steps}
+    assert set(steps) == {"mc", "standard", "standard_keep"} and all(len(g) == steps[o]["regions"] for o, g in gains.items())
+    assert steps["mc"]["tested"] and not any(x["shown"] for x in d["score"]["steps"]) and not any(steps[o]["tested"] for o in steps if o != "mc")
+    return d, steps, gains
+
+
+def figure12():
+    """The main test of the duplicated regions: 60 random regions, 25 new people."""
+    d, steps, gains = main_test_gains()
+    names = {"mc": ("HPRC's route", C["mc"]), "standard": ("the standard export", C["mono"]), "standard_keep": ("the export without\nits 10 kb limit", C["monox"])}
+    write_csv("fig12ab_gains.csv", ["region_grch38", "readable_group"] + [f"pathwalk_exact_minus_{o}" for o in names],
+              [[r, v["group"]] + [round(gains[o][r], 2) if r in gains[o] else "" for o in names] for r, v in d["score"]["regions"].items()])
+    write_csv("fig12c_steps.csv", ["against", "claim", "tested", "shown", "mean_gain", "ci95_low", "ci95_high", "regions_ahead", "regions_behind", "regions"],
+              [[o, steps[o]["claim"], steps[o]["tested"], steps[o]["shown"], steps[o]["gain"], *steps[o]["interval"], steps[o]["regions_ahead"],
+                steps[o]["regions_behind"], steps[o]["regions"]] for o in names])
+    by = d["classes_in_the_random_regions"]
+    kinds = [("single bases", "single\nbases", "found_by_vcfeval"), ("insertions and deletions under 50 bases", "indels under\n50 bases", "found_by_vcfeval"),
+             ("50 bases to 1 kb", "50 bases\nto 1 kb", "found_by_vcfeval"), ("1 to 10 kb", "1 to\n10 kb", "tolerant"), ("over 10 kb", "over\n10 kb", "tolerant")]
+    share = {}
+    for panel in ("standard", "pathwalk_exact", "mc"):
+        for k, _, how in kinds:
+            c = (by[panel]["tolerant_rule"]["truth"] if how == "tolerant" else by[panel][how])[k]
+            share[panel, k] = (c["matched"], c["all"])
+    write_csv("fig12d_kinds_of_change.csv", ["panel", "kind", "found", "all"], [[p_, k, *v] for (p_, k), v in share.items()])
+
+    fig = plt.figure(figsize=(WIDTH, 104 * MM))
+    top = fig.add_gridspec(1, 2, left=0.075, right=0.985, top=0.935, bottom=0.60, wspace=0.22)
+    low = fig.add_gridspec(1, 2, left=0.165, right=0.985, top=0.43, bottom=0.115, wspace=0.26, width_ratios=[1, 1.35])
+    for i, o in enumerate(("mc", "standard")):
+        ax = fig.add_subplot(top[i])
+        ys = sorted(gains[o].values())
+        ax.axhline(0, color="#999999", lw=0.5, zorder=1)
+        ax.bar(range(1, len(ys) + 1), ys, 0.78, color=names[o][1], zorder=2)
+        ax.set_xlim(0, len(ys) + 1)
+        ax.set_ylim(-36, 24)
+        ax.set_xticks([1, 10, 20, 30, 40, 50, 60])
+        ax.set_xlabel("The 60 random regions, ordered by the difference")
+        ax.set_ylabel(f"F1 of path-walk minus\n{names[o][0]} (points)")
+        ax.text(0.03, 0.93, f"path-walk ahead in {steps[o]['regions_ahead']}, behind in {steps[o]['regions_behind']}", transform=ax.transAxes, fontsize=5.5, va="top")
+        letter(ax, "ab"[i], -0.13)
+    ax = fig.add_subplot(low[0])
+    ax.axvline(0, color="#999999", lw=0.5, zorder=1)
+    ax.axvline(-1, color=C["limit"], lw=0.8, ls=(0, (3, 2)), zorder=1)
+    ax.text(-1.12, -0.62, "limit for\n\"no worse\"", ha="right", va="center", fontsize=5, color=C["limit"])
+    for y, (o, (lab, col)) in enumerate(names.items()):
+        lo, hi = steps[o]["interval"]
+        ax.plot([lo, hi], [y, y], color=col, lw=1.4, zorder=2)
+        ax.scatter(steps[o]["gain"], y, s=24, facecolor=col if steps[o]["tested"] else "white", edgecolor=col, linewidth=1.1, zorder=3)
+        ax.text(steps[o]["gain"] + (0.25 if o == "mc" else 0), y - 0.2, f"{steps[o]['gain']:+.1f}".replace("-", "\u2212"), ha="center", va="bottom", fontsize=5.5)
+    ax.set_yticks(range(3))
+    ax.set_yticklabels(["against " + lab for lab, _ in names.values()])
+    ax.set_ylim(2.5, -0.95)
+    ax.set_xlim(-4.6, 6.4)
+    ax.set_xlabel("Mean gain in F1 of path-walk (points)")
+    letter(ax, "c", -0.44)
+    ax = fig.add_subplot(low[1])
+    for j, (panel, lab, col) in enumerate((("standard", "standard export", C["mono"]), ("pathwalk_exact", "path-walk, --exact", C["pathwalk"]), ("mc", "HPRC's route", C["mc"]))):
+        vals = [100 * share[panel, k][0] / share[panel, k][1] for k, _, _ in kinds]
+        xs = [i + (j - 1) * 0.27 for i in range(len(kinds))]
+        ax.bar(xs, vals, 0.25, color=col, label=lab)
+        for x, v in zip(xs, vals):
+            ax.text(x, v + 1.5, f"{v:.0f}", ha="center", va="bottom", fontsize=5)
+    ax.set_xticks(range(len(kinds)))
+    ax.set_xticklabels([lab for _, lab, _ in kinds])
+    ax.set_ylim(0, 100)
+    ax.set_ylabel("Changes found (%)")
+    ax.legend(ncol=3, loc="lower right", bbox_to_anchor=(1.0, 1.0), columnspacing=1.2)
+    letter(ax, "d", -0.13)
+    save(fig, "figure-12")
+    return d, steps, gains, share
+
+
 # ----------------------------------------------------------------- Plain pictures at the top of README.md
 PLAIN = 140 * MM  # narrower than the numbered figures, so the same 6 to 7 pt text is larger on the page
 
@@ -1289,8 +1365,25 @@ def part2():
     assert all(b > a for a, b in pairs)
     write_csv("part2_reading_the_graph.csv", ["panel", "label", "f1_standard_or_only", "f1_pathwalk"],
               [["a", lab.replace("\n", " "), v, ""] for lab, v, _ in ways] + [["b", f"person {i + 1}", a, b] for i, (a, b) in enumerate(pairs)])
-    fig = plt.figure(figsize=(PLAIN, 52 * MM))
-    gs = fig.add_gridspec(1, 2, left=0.085, right=0.985, top=0.90, bottom=0.19, wspace=0.28, width_ratios=[1.25, 1])
+    _, steps, gains = main_test_gains()
+    write_csv("part2cd_sixty_regions.csv", ["region_grch38", "f1_points_ahead_of_standard_export", "f1_points_ahead_of_hprc_route"],
+              [[x, round(gains["standard"][x], 2), round(gains["mc"][x], 2)] for x in gains["mc"]])
+    fig = plt.figure(figsize=(PLAIN, 100 * MM))
+    gs = fig.add_gridspec(1, 2, left=0.105, right=0.985, top=0.945, bottom=0.61, wspace=0.30, width_ratios=[1.25, 1])
+    low = fig.add_gridspec(1, 2, left=0.105, right=0.985, top=0.42, bottom=0.10, wspace=0.24)
+    for k, (o, lab, col) in enumerate((("standard", "the standard export", C["mono"]), ("mc", "HPRC's route", C["mc"]))):
+        ax = fig.add_subplot(low[k])
+        ys = sorted(gains[o].values())
+        ax.axhline(0, color="#999999", lw=0.5, zorder=1)
+        ax.bar(range(1, len(ys) + 1), ys, 0.78, color=col, zorder=2)
+        ax.set_xlim(0, len(ys) + 1)
+        ax.set_ylim(-36, 24)
+        ax.set_xticks([1, 20, 40, 60])
+        ax.set_xlabel(f"{len(ys)} regions, worst to best", fontsize=6.5)
+        ax.set_ylabel(f"Path-walk minus\n{lab} (points)", fontsize=6.5)
+        ax.text(0.2, 0.14, f"mean {steps[o]['gain']:.1f} (95% interval\n{steps[o]['interval'][0]:.1f} to +{steps[o]['interval'][1]:.1f})".replace("-", "\u2212"),
+                transform=ax.transAxes, fontsize=6.5)
+        letter(ax, "cd"[k], (-0.23, -0.2)[k])
     ax = fig.add_subplot(gs[0])
     for i, (_, v, col) in enumerate(ways):
         ax.bar(i, v, 0.58, color=col)
@@ -1300,35 +1393,31 @@ def part2():
     ax.set_ylim(0, 1.1)
     ax.set_yticks([0, 0.5, 1])
     ax.set_ylabel("Accuracy of variants inside\nduplicated DNA (F1)", fontsize=6.5)
-    letter(ax, "a", -0.15)
+    letter(ax, "a", -0.175)
     ax = fig.add_subplot(gs[1])
     for a, b in pairs:
         ax.plot([0, 1], [a, b], color=C["pathwalk"], lw=0.9, marker="o", ms=3)
     ax.set_xticks([0, 1])
     ax.set_xticklabels(["panel from the\nstandard export", "panel from\npath-walk"], fontsize=6.5)
     ax.set_xlim(-0.35, 1.35)
-    ax.set_ylabel(f"Genotyping accuracy inside duplicated\nDNA (F1), {len(pairs)} people", fontsize=6.5)
+    ax.set_ylabel(f"Genotyping accuracy\n(F1), {len(pairs)} people", fontsize=6.5)
     letter(ax, "b", -0.24)
     save(fig, "part-2")
 
 
 def part3():
-    smn, main = load("gene_benchmark/smn_long_reads_main.json")["readings"], load("region_panels_main.json")
-    ways = [("usual mapping", smn["ordinary mapping, no names"]["changes"]), ("name the copy\nfirst", smn["all molecules"]["changes"])]
-    n = sum(ways[0][1].values())
+    smn = load("gene_benchmark/smn_long_reads_main.json")["readings"]
+    ways = [("usual mapping", smn["ordinary mapping, no names"]), ("name the copy\nfirst", smn["all molecules"])]
+    false = [sum(r["false_calls"].values()) for _, r in ways]
+    n = sum(ways[0][1]["changes"].values())
     ends = [("right_gene", "right gene", C["nopanel"], "white"), ("wrong_gene", "wrong gene", C["limit"], "white"),
             ("rest", "gene unknown or missed", "#bbbbbb", "#222222")]
-    ways = [(lab, {"right_gene": r["right gene"], "wrong_gene": r["wrong gene"], "rest": r["cannot tell"] + r["missed"]}) for lab, r in ways]
+    ways = [(lab, {"right_gene": r["changes"]["right gene"], "wrong_gene": r["changes"]["wrong gene"], "rest": r["changes"]["cannot tell"] + r["changes"]["missed"]}) for lab, r in ways]
     assert all(sum(r.values()) == n for _, r in ways)
-    lost = {}
-    for name in ("standard", "mc", "pathwalk_exact"):
-        got = [r["panels"][name]["changed_pieces"] for r in main.values() if name in r["panels"]]
-        lost[name] = 100 * (1 - sum(g["recovered"] for g in got) / sum(g["all"] for g in got))
-        assert len(got) == len(main) == 62
-    write_csv("part3_right_copy.csv", ["panel", "label", "right_gene", "wrong_gene", "gene_unknown_or_missed", "changed_pieces_lost_pct"],
-              [["a", lab.replace("\n", " "), *r.values(), ""] for lab, r in ways] + [["b", k, "", "", "", round(v, 3)] for k, v in lost.items()])
+    write_csv("part3_right_copy.csv", ["label", "right_gene", "wrong_gene", "gene_unknown_or_missed", "false_calls"],
+              [[lab.replace("\n", " "), *r.values(), f] for (lab, r), f in zip(ways, false)])
     fig = plt.figure(figsize=(PLAIN, 46 * MM))
-    gs = fig.add_gridspec(1, 2, left=0.13, right=0.965, top=0.80, bottom=0.22, wspace=0.42, width_ratios=[1.45, 1])
+    gs = fig.add_gridspec(1, 2, left=0.13, right=0.965, top=0.80, bottom=0.22, wspace=0.12, width_ratios=[2.4, 1])
     ax = fig.add_subplot(gs[0])
     for y, (_, r) in enumerate(ways):
         left = 0
@@ -1339,25 +1428,24 @@ def part3():
             left += r[key]
     ax.set_yticks(range(2))
     ax.set_yticklabels([w[0] for w in ways], fontsize=6.5)
-    ax.invert_yaxis()
+    ax.set_ylim(1.45, -0.45)
     ax.set_xlim(0, n)
     ax.set_xlabel(f"The {n:,} changes in SMN1 and SMN2 that can be checked", fontsize=6.5)
     fig.legend(*ax.get_legend_handles_labels(), ncol=3, loc="upper left", bbox_to_anchor=(0.12, 1.0), fontsize=6.5, columnspacing=1.2)
-    letter(ax, "a", -0.27)
+    letter(ax, "a", -0.2)
     ax = fig.add_subplot(gs[1])
-    for y, (k, lab, col) in enumerate((("standard", "standard export", C["mono"]), ("mc", "HPRC's route", C["mc"]), ("pathwalk_exact", "path-walk", C["pathwalk"]))):
-        ax.barh(y, lost[k], 0.56, color=col)
-        ax.text(lost[k] + 0.06, y, f"{lost[k]:.1f}%", va="center", fontsize=6.5)
-    ax.set_yticks(range(3))
-    ax.set_yticklabels(["standard export", "HPRC's route", "path-walk"], fontsize=6.5)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 3.6)
-    ax.set_xlabel("Differences lost on the way\nfrom assemblies to panel (%)", fontsize=6.5)
-    letter(ax, "b", -0.42)
+    for y, f in enumerate(false):
+        ax.barh(y, f, 0.56, color=C["limit"])
+        ax.text(f + 3, y, str(f), va="center", fontsize=6.5)
+    ax.set_yticks([])
+    ax.set_ylim(1.45, -0.45)
+    ax.set_xlim(0, 165)
+    ax.set_xlabel("Changes reported\nthat are not there", fontsize=6.5)
+    letter(ax, "b", -0.08)
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1374,8 +1462,8 @@ figure set in [`docs/paper/figures/`](../paper/figures/).
 |---|---|---|
 | [overview.png](overview.png) | The two ideas of the project. An illustration without data | none |
 | [part-1.png](part-1.png) | Memory and accuracy of the 31 Mb arm of chromosome 21, built in one go and in 29 pieces (F1 of all variants at 6 haplotypes) | `docs/results/tier4_runs/tier4_arm_n{{6,20,40}}_p90_rep1.json` |
-| [part-2.png](part-2.png) | In-SD F1 at 22q11.2 (`-p 98`) by build and caller, and in-SD genotype F1 of the 11 people of realistic test 2 | `docs/results/tier4_runs/tier4_hard_n6_p98_repe1.json`, `docs/results/frontier_runs/frontier_realistic_rept2.json` |
-| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the share of changed pieces that three panels lose over 62 regions | `docs/results/gene_benchmark/smn_long_reads_main.json`, `docs/results/region_panels_main.json` |
+| [part-2.png](part-2.png) | In-SD F1 at 22q11.2 (`-p 98`) by build and caller, in-SD genotype F1 of the 11 people of realistic test 2, and path-walk `--exact` minus two other panels in each of 60 random regions (ordered by the difference) | `docs/results/tier4_runs/tier4_hard_n6_p98_repe1.json`, `docs/results/frontier_runs/frontier_realistic_rept2.json`, `docs/results/region_scores_main.json` |
+| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the false calls | `docs/results/gene_benchmark/smn_long_reads_main.json` |
 
 ## Figure 1. Chunk seams and the cost of building a chromosome arm
 
@@ -1504,7 +1592,7 @@ for the main test, and the other {f6["spare"]} are spare. {f6["failed"]} of the 
 One more region (also a cross) failed on the assemblies of the 25 test people, where too little of it can be judged, and was replaced. The list is final since then. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of {f6["disease"]} holds regions with a gene that ClinVar names as the cause of a
 disease (rings; {f6["both"]} of them are also in the random set). **d**, Smallest true mean gain of path-walk over another panel that would come out as "better" with 90% power,
-with {f6["people"]} people and an assumed spread of {f6["sd_people"]:.0f} points between people in one region. Nobody knows yet how much regions differ. If the
+with {f6["people"]} people and an assumed spread of {f6["sd_people"]:.0f} points between people in one region. When this was drawn nobody knew how much regions differ; the main test then measured {f12[1]["mc"]["sd_between_regions"]:.1f} points between them (Figure 12). If the
 spread is 4 points, 9 regions can show a gain of {f6["power"][9, 4]:.1f} points and 30 a gain of {f6["power"][30, 4]:.1f}. **e**, The study's first step since 24
 December 2026: is path-walk no worse than HPRC's route, meaning that the whole 95% interval of the mean difference lies above -1 point? The chance of
 showing it with 30 regions, {f6["people"]} people and Test 2's spread of {f6["no_worse_sd"]} points between people, for four true differences. If the two are truly equal it is
@@ -1597,6 +1685,19 @@ change, are the same as in the assembly.
 **What this does not show.** The method and the reference name a copy by the same 10 kb, so copies for which this rule gives the wrong name are not in these numbers. An error seen in none of {f11[0]["people"]} people could still occur in up to
 {f11[0]["upper_limit_if_an_error_is_seen_in_nobody_percent"]:.0f}% of people. {f11[0]["changes_set_aside_because_the_reference_does_not_settle_them"]["out_of_scope"]} more differences from GRCh38 lie in places that are not judged, such as repeats. The people are not patients.
 Data: `docs/results/gene_benchmark/smn_long_reads_main.json`. Write-up: [FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#result-in-32-new-people).
+
+## Figure 12. The main test of the duplicated regions
+
+![Figure 12](figure-12.png)
+
+**Not settled.** {f12[1]["mc"]["regions"]} duplicated regions drawn at random and {f12[1]["mc"]["people"]} new people, genotyped with PanGenie from ordinary 30x short reads and scored once by rules written before. Positive numbers
+mean that path-walk (`--exact`) is better. **a**, **b**, The difference in mean F1 in each region, against HPRC's route (Minigraph-Cactus) and against the standard export. **c**, Mean gains with 95% intervals. The first step
+asked whether path-walk is no worse than HPRC's route, for which the whole interval had to lie above -1 point (dashed line). It does not, so testing ended there. Open points are descriptions and were not tested. The export without its 10 kb limit
+could not be built in three regions, so its row has {f12[1]["standard_keep"]["regions"]}. **d**, Share of the changes found in these regions by kind of change, all people together. The first three kinds are matched by `vcfeval`, the last two
+by the tolerant rule of the study. The standard export leaves out sites over 10 kb.
+"Not settled" is not "equal": a loss of up to {-f12[1]["mc"]["interval"][0]:.1f} points against HPRC's route fits these data. Regions differ by {f12[1]["mc"]["sd_between_regions"]:.1f} points (SD), more than was planned for. The result
+speaks for duplicated regions that assemblies cross in one piece and that short reads can partly read.
+Data: `docs/results/region_scores_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md).
 """
 
 
@@ -1609,7 +1710,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

@@ -145,13 +145,23 @@ def rows():
            "(standard export). Counted without reads, so this does not show which one genotypes best", "[7c](#figure-7)",
            "[Region panels](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test)")
 
+    steps = {x["against"]: x for x in load("region_scores_main.json")["score"]["steps"] if x["claim"] == "no worse" or x["against"] != "mc"}
+    first, export = steps["mc"], steps["standard"]
+    assert first["tested"] and not first["shown"] and not export["tested"] and export["interval"][0] < 0 < export["interval"][1]  # the answer below
+    yield (f"Is a path-walk panel no worse than HPRC's route for short reads, across {first['regions']} random duplicated regions? Main test, rules fixed before",
+           "Not settled, so not shown",
+           f"Mean F1 difference over {first['people']} new people {first['gain']:+.1f} points, 95% interval {first['interval'][0]:+.1f} to {first['interval'][1]:+.1f}; the whole interval had to lie above -1. "
+           f"Path-walk is ahead in {first['regions_ahead']} regions and behind in {first['regions_behind']}. Against the standard export, described only: {export['gain']:+.1f} "
+           f"({export['interval'][0]:+.1f} to {export['interval'][1]:+.1f}), so no gain may be claimed", "[12](#figure-12)",
+           "[Main test](docs/frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md)")
+
     d = load("region_scores_development.json")["spelling_in_small_groups"]
     gain = {o: d["differences"][f"pathwalk_exact minus {o}"] for o in ("mc", "standard")}
     assert abs(gain["mc"]["mean"]) < 0.5 < gain["standard"]["mean"] < 1.5  # the answer below
     yield ("Which panel genotypes duplicated regions best from short reads? Development only, three regions",
-           "Path-walk with `--exact` and HPRC's route are level; no evidence for a panel yet",
+           "Path-walk with `--exact` and HPRC's route were level; no evidence for a panel",
            f"Mean F1 difference over ten people: {gain['mc']['mean']:+.1f} points against HPRC's route and {gain['standard']['mean']:+.1f} "
-           "against the standard export. The main test, 60 regions and 25 new people, has no result yet", "[9](#figure-9)",
+           "against the standard export. The main test did not confirm the lead over the export", "[9](#figure-9)",
            "[Region scoring](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)")
 
     d = load("gene_benchmark/gene_pairs_count.json")["assemblies"]
@@ -181,22 +191,25 @@ def headlines():
     assert min(sd["pieces"], sd["walk"]) - sd["whole"] > 0.05
     yield ("How are variants in duplicated DNA read best?", "**From a graph built in pieces, or with path-walk**",
            f"Accuracy {sd['whole']:.2f} in one go with the standard export, {sd['pieces']:.2f} in pieces, {sd['walk']:.2f} in one go with path-walk (one region)",
-           "[2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path)")
+           "[2](#part-2-path-walk-better-at-one-duplicated-region-no-gain-shown-across-60)")
 
     first, second = (load(f"frontier_runs/frontier_realistic_{r}.json")["analysis"]["paired_in_sd_f1_gain"] for r in ("combined", "rept2"))
     better = [f"{sum(v > 0 for v in g.values())} of {len(g)}" for g in (first, second)]
     assert better == ["8 of 11", "11 of 11"]
-    yield ("Does path-walk also help to genotype new people?", "**Yes in the second of two tests, at one region**",
-           f"Better in {better[1]} people. The first test, with {better[0]}, had missed its rule", "[2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path)")
+    yield ("Does path-walk also help to genotype new people?", "**At one region, in the second of two tests**",
+           f"Better in {better[1]} people. The first test, with {better[0]}, had missed its rule", "[2](#part-2-path-walk-better-at-one-duplicated-region-no-gain-shown-across-60)")
+
+    step = next(x for x in load("region_scores_main.json")["score"]["steps"] if x["tested"])
+    assert step["against"] == "mc" and step["claim"] == "no worse" and not step["shown"]
+    yield ("Does path-walk help across many duplicated regions?", "**Not shown**",
+           f"In {step['regions']} random regions and {step['people']} new people it is {-step['gain']:.1f} points behind the route of the Human Pangenome Reference Consortium on "
+           f"average. The 95% interval, {-step['interval'][0]:.1f} behind to {step['interval'][1]:.1f} ahead, is too wide to call it \"no worse\"", "[2](#part-2-path-walk-better-at-one-duplicated-region-no-gain-shown-across-60)")
 
     d = load("gene_benchmark/smn_long_reads_main.json")
     named = d["readings"]["all molecules"]["changes"]
     assert named["wrong gene"] == 0 and d["readings"]["all molecules"]["mean_over_people_percent"]["right gene"][1] > 99
     yield ("Can long reads put a change on the right one of two near-identical genes?", "**Yes at *SMN1* and *SMN2***",
            f"{named['right gene']:,} of {sum(named.values()):,} changes on the right gene, none on the wrong one, in {d['people']} new people",
-           "[3](#part-3-long-reads-find-the-right-gene-copy-at-smn)")
-
-    yield ("Which method is best across many duplicated regions?", "**Open**", "The main test, 60 regions and 25 new people, is being scored",
            "[3](#part-3-long-reads-find-the-right-gene-copy-at-smn)")
 
 

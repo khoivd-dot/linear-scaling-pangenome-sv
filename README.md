@@ -1,6 +1,6 @@
 # Pangenome graphs in pieces, and the right gene copy
 
-[![Tests](https://img.shields.io/badge/tests-893%20passed%2C%2016%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-898%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -23,10 +23,10 @@ This is research software in development. It is not validated for clinical use.
 | Question | Answer so far | What it rests on | Part |
 |---|---|---|---|
 | Can a graph be built in pieces? | **Yes** | On an arm of chromosome 21, accuracy is 0.976 in one go and 0.976 in pieces. Peak memory falls from 12.1 to 1.0 GB | [1](#part-1-a-graph-can-be-built-in-pieces) |
-| How are variants in duplicated DNA read best? | **From a graph built in pieces, or with path-walk** | Accuracy 0.87 in one go with the standard export, 0.95 in pieces, 0.94 in one go with path-walk (one region) | [2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path) |
-| Does path-walk also help to genotype new people? | **Yes in the second of two tests, at one region** | Better in 11 of 11 people. The first test, with 8 of 11, had missed its rule | [2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path) |
+| How are variants in duplicated DNA read best? | **From a graph built in pieces, or with path-walk** | Accuracy 0.87 in one go with the standard export, 0.95 in pieces, 0.94 in one go with path-walk (one region) | [2](#part-2-path-walk-better-at-one-duplicated-region-no-gain-shown-across-60) |
+| Does path-walk also help to genotype new people? | **At one region, in the second of two tests** | Better in 11 of 11 people. The first test, with 8 of 11, had missed its rule | [2](#part-2-path-walk-better-at-one-duplicated-region-no-gain-shown-across-60) |
+| Does path-walk help across many duplicated regions? | **Not shown** | In 60 random regions and 25 new people it is 0.8 points behind the route of the Human Pangenome Reference Consortium on average. The 95% interval, 2.6 behind to 1.0 ahead, is too wide to call it "no worse" | [2](#part-2-path-walk-better-at-one-duplicated-region-no-gain-shown-across-60) |
 | Can long reads put a change on the right one of two near-identical genes? | **Yes at *SMN1* and *SMN2*** | 1,230 of 1,233 changes on the right gene, none on the wrong one, in 32 new people | [3](#part-3-long-reads-find-the-right-gene-copy-at-smn) |
-| Which method is best across many duplicated regions? | **Open** | The main test, 60 regions and 25 new people, is being scored | [3](#part-3-long-reads-find-the-right-gene-copy-at-smn) |
 <!-- glance:end -->
 
 "Accuracy" is the F1 score, from 0 (nothing right) to 1 (everything right). [All results in one table](docs/RESULTS.md#all-results-in-one-table) includes the experiments that failed.
@@ -45,31 +45,32 @@ The tool we build on, [PGGB](https://github.com/pangenome/pggb), builds a graph 
 
 [Part 1 in detail](docs/RESULTS.md#part-1-building-a-graph-in-pieces)
 
-### Part 2. Variants in duplicated DNA are read better along each path
+### Part 2. Path-walk: better at one duplicated region, no gain shown across 60
 
 Some long stretches of the human genome exist in two or more near-identical copies. A graph can merge such copies, and the standard way to export variants (`vg deconstruct`) then loses or misplaces some of them. Our program **path-walk** follows each genome's own path through the graph instead.
 
-![Two charts. Accuracy inside duplicated DNA at one region: 0.87 for a graph built in one go with the standard export, 0.95 built in pieces, 0.94 built in one go and read with path-walk. Genotyping accuracy rises for all 11 people with a path-walk panel.](docs/figures/part-2.png)
+![Four charts. At one region, accuracy is 0.87 for a graph built in one go with the standard export, 0.95 built in pieces, 0.94 built in one go and read with path-walk, and genotyping accuracy rises for all 11 people. Across 60 regions path-walk is on average 0.4 points behind the standard export and 0.8 points behind HPRC's route: most regions hardly differ, and a few differ by up to 33 points.](docs/figures/part-2.png)
 
-*The duplicated part of region 22q11.2. **a**, Accuracy of the variants read from the graph. **b**, Accuracy when 11 people who are not in the graph are genotyped from ordinary short reads (one line per person; the axis does not start at 0).*
+*Upper row: one region, 22q11.2. **a**, Accuracy of the variants read from the graph. **b**, Accuracy when 11 people who are not in the graph are genotyped from ordinary short reads (one line per person; the axis does not start at 0). Lower row: the main test, 60 random regions and 25 new people. **c**, **d**, Difference in genotyping accuracy in each region. Above 0, path-walk is better.*
 
-- **Two ways lead to about the same accuracy:** building in pieces, or path-walk on a graph built in one go.
-- **It carried over to new people in the second of two tests.** The first test missed the rule we had set beforehand. We found a setup fault, repaired it and tested again on other people.
-- **Limits:** this is one region. Outside duplicated DNA path-walk is slightly worse, so keep the standard export there.
+- **At one region it helped.** Building in pieces and path-walk reach about the same accuracy there. Genotyping improved for all 11 people in the second of two tests. The first test had missed the rule set beforehand; we found a setup fault, repaired it and tested again on other people.
+- **Across 60 regions no gain is shown.** The first question was whether path-walk is no worse than the route of the Human Pangenome Reference Consortium (HPRC). It is 0.8 points behind on average, and the 95% interval, from 2.6 behind to 1.0 ahead, is too wide to say so. We don't claim a gain over the standard export either.
+- **A few regions decide it.** In 42 of the 60, path-walk and HPRC's route are within 1 point. The large losses may come from rare long deletions that join many small variants into one. We found this lead after the result. A trial on people already used will check it.
+- **Outside duplicated DNA** path-walk is slightly worse, so keep the standard export there.
 
-[Part 2 in detail](docs/RESULTS.md#part-2-reading-variants-inside-duplicated-dna) · [use path-walk on your own graph](docs/methods/PATHWALK_GUIDE.md)
+[Part 2 in detail](docs/RESULTS.md#part-2-reading-variants-inside-duplicated-dna) · [the main test in detail](docs/RESULTS.md#main-test) · [use path-walk on your own graph](docs/methods/PATHWALK_GUIDE.md)
 
 ### Part 3. Long reads find the right gene copy at SMN
 
 *SMN1* and *SMN2* are almost the same gene, but only the loss of *SMN1* causes spinal muscular atrophy. We found no short sequence that tells them apart. Long reads also cover the sequence beside the gene, and that names the copy.
 
-![Two bar charts. Of 1,233 changes in SMN1 and SMN2, usual mapping puts 1,052 on the right gene and 70 on the wrong one; naming the copy first puts 1,230 on the right gene and none on the wrong one. The standard export loses 3.0% of the differences on the way to a panel, HPRC's route 0.9% and path-walk 0.4%.](docs/figures/part-3.png)
+![Two bar charts for 1,233 changes in SMN1 and SMN2. Usual mapping puts 1,052 on the right gene and 70 on the wrong one, and reports 136 changes that are not there. Naming the copy first puts 1,230 on the right gene and none on the wrong one, and reports 9 that are not there.](docs/figures/part-3.png)
 
-*Two results so far. **a**, Long reads at SMN1 and SMN2, in 32 people the method had not seen. **b**, Differences lost while a genotyping panel is made, over the 62 duplicated regions of our main test. No reads are used in **b**, so it does not show which panel genotypes people best.*
+*Long reads at SMN1 and SMN2, in 32 people the method had not seen. **a**, Where the changes end up. **b**, False calls.*
 
 - **At SMN it works.** In 32 new people 1,230 of 1,233 changes were found on the right gene, none on the wrong one, with 9 false calls. No graph is needed for it.
 - **Limits at SMN:** if the sequence beside a gene names the wrong copy, this test can't see it. Changes in repeats are not counted. The number of gene copies was right in 56 of 64 cases, so don't take it from this method.
-- **For many duplicated regions, with short reads, the answer is open.** In a trial on ten people, path-walk was level with the route of the Human Pangenome Reference Consortium (HPRC) and about 1 point ahead of the standard export. That trial only shaped the main test.
+- **Next:** the same method is being tried at eight other disease genes with a near-identical copy.
 
 [Part 3 in detail](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
@@ -77,23 +78,24 @@ Some long stretches of the human genome exist in two or more near-identical copi
 
 | Study | Question | State |
 |---|---|---|
-| Duplicated regions, short reads | Is path-walk as good as HPRC's route, and better than the standard export? 60 random regions, 25 new people | Being scored, no result yet |
-| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Genes chosen, no read opened |
-| One standard command | Is `vg deconstruct` with other settings as good as path-walk? | Rules written, no result yet |
+| Smaller sites, short reads | Does path-walk gain in duplicated regions if rare long deletions no longer join the small variants under them? | Rules written, nothing genotyped |
+| Other tools, short reads | How do Locityper, ctyper and Parascopy compare in the genes of the main test? | No result yet |
+| One standard command | Is `vg deconstruct` with other settings as good as path-walk? | `-L 0.9` is ruled out; the export without it is being genotyped |
+| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Reading has started, no result yet |
 
 The rules of each study are written down before its results are opened, and results that miss their rule are reported too. [How each one works](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
 ### Latest changes
 
-Covers every pull request merged up to #196 (2026-12-26, 20:27 UTC).
+Covers every pull request merged up to #204 (2026-12-26, 22:01 UTC).
 
 | Date | What changed |
 |---|---|
+| 26 Dec | **The main test of the duplicated regions has its result: not settled.** Over 60 random regions and 25 new people path-walk is 0.8 points of F1 behind HPRC's route on average (95% interval 2.6 behind to 1.0 ahead), so "no worse" is not shown, and no gain over the standard export may be claimed ([Figure 12](docs/RESULTS.md#figure-12)). A second program gives the same result |
+| 26 Dec | [Rules for a trial](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md) that may repair path-walk's largest losses: rare long deletions are set aside, so that they no longer join the small sites under them. The program that makes the new panels is written, and nothing is genotyped yet |
 | 26 Dec | **SMN has its main result.** In 32 new people, long reads alone put 1,230 of 1,233 changes on the right gene, none on the wrong one, with 9 false calls ([Figure 11](docs/RESULTS.md#figure-11)). Copies for which the naming rule itself is wrong are not in these numbers, and counting gene copies works less well |
 | 26 Dec | The scoring program can now score the people of a region side by side, because the last region of the main test was slow. The rules are the same, and a test on invented people gives the same result. A repeat on three finished regions with real data is still to come. No score has been opened |
 | 26 Dec | [Eight other disease genes](docs/frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) with a near-identical copy are chosen for the long-read method, by a count on assemblies ([Figure 10](docs/RESULTS.md#figure-10)). *HBA2* and *NCF1* are left out. No read of these genes has been opened |
-| 26 Dec | A limit of the SMN study is written down before its result is opened: method and reference name a copy by the same 10 kb. In 5 of 69 assembled copies the next 40 kb name the other gene, and the error rate leaves such copies out |
-| 26 Dec | All 107 cited DOIs were checked again. All exist and none is marked as retracted. Five new preprints also have a direct link, because their DOIs do not resolve yet |
 
 [All changes](docs/CHANGES.md)
 
@@ -151,8 +153,8 @@ make test     # run the tests, about a minute
 | Short reads, long reads | Pieces of sequence of about 150 bases, and of tens of thousands of bases or more |
 | Pre-registered | The rule for success was fixed before the run |
 
-<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a>
-*Looking for Figure 1 to 11? They are now in [Results in detail](docs/RESULTS.md).*
+<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a><a id="figure-12"></a>
+*Looking for Figure 1 to 12? They are now in [Results in detail](docs/RESULTS.md).*
 
 ## Team
 
