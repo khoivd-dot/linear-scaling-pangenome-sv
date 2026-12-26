@@ -4,7 +4,7 @@ Status: **25 December 2026. Locityper and Parascopy have each run on ten develop
 
 ## Locityper
 
-**Locityper answered every locus for all ten development people in the rehearsal of the main test, on 25 December 2026. The main test, about 62 regions and 25 people, should cost $3 to $4.50, an estimate.**
+**Locityper answered every locus for all ten development people in the rehearsal of the main test, on 25 December 2026. The main test, about 62 regions and 25 people, should cost $3 to $5, an estimate. Its first start, on 26 December, stopped before anybody was run; the cause is repaired.**
 
 [Locityper](https://doi.org/10.1038/s41588-025-02362-4) 1.8.2 picks the two haplotypes of a panel that fit a person's reads best, one locus at a time. It got the same 40 haplotypes as the PanGenie panels, so none of the test people is in it. The loci hold the ten genes of the three development regions, with up to 10 kb on each side. The reads are the public 30x files of Test 2's ten people without NA12878.
 
@@ -24,7 +24,7 @@ Fetching depends on the network and took between 54 and 275 seconds. In the geno
 
 ### Estimate for the main test
 
-The [62 regions as drawn](../results/region_people_all.json) have 214 genes inside their windows, in 9 Mb of loci. If all loci of a region had to be joined, it would be 14 Mb. A person then takes 18 to 29 minutes, and what is done once about half an hour. For 25 people that is 8 to 13 hours on one machine, or $2.70 to $4.40 at $0.35 an hour. The last check on the regions can still replace some of them. Reads will also be gathered from more places than in the three development regions, and what that adds has not been measured.
+The final 62 regions have 211 genes that lie whole inside their windows, in 9 Mb of loci. If all loci of a region had to be joined, it would be 14 Mb. A person then takes 18 to 30 minutes. What is done once took 56 minutes in the first start of the main test. For 25 people that is 8 to 13 hours on one machine, or $2.90 to $4.60 at $0.35 an hour. Reads will also be gathered from more places than in the three development regions, and what that adds has not been measured.
 
 Joined loci cost no more per base: the two on chr15, 100 and 77 kb long, took under 8 seconds per 100 kb. Longer ones have not been measured, and the limit is 300 kb. The panel sequences are part of the [panels' cost](FRONTIER_DUPLICATED_REGIONS_PANELS.md#time-memory-and-cost) and not counted here. This replaces the estimates made before the rehearsal.
 
@@ -42,6 +42,7 @@ Nearly all changes now get the [spelling that all arms share](FRONTIER_DUPLICATE
 
 1. **Panel haplotypes were lost on chr15.** A locus is cut where a haplotype has a 31-base word exactly once. Between the similar genes there, such words are rare, and only 19 to 28 of 40 haplotypes could be cut out. Locityper would have chosen from fewer haplotypes than PanGenie. Now a locus that keeps fewer than 90% is joined with its nearer neighbour, as long as both together stay within 300 kb. **In the second run and the rehearsal every locus kept 39 or 40 of 40.** The four loci on chr15 became two. Longer loci have a price: two whole haplotypes have to fit a longer stretch.
 2. **Five genes reach beyond their region's window**: *HYDIN*, *ANAPC1*, *PROS1*, *NOX4* and *TLK2*. The first four are the only gene of their region, so Locityper has no result for those four regions. The program stopped at such a gene. It now leaves it out and names it. For the panels, a gene still counts if [at least 90% of it](FRONTIER_DUPLICATED_REGIONS_SCORING.md) lies inside the window; Locityper is compared on whole genes only. The three development regions have no such gene, so only a test on invented sequence covers this.
+3. **Four regions hold 50,000 unknown bases of GRCh38**: `chr1:12780115-13393767`, `chr2:97005694-97643144`, `chr4:8941476-9800170` and `chr15:84045983-84596420`. Locityper drops every sequence with unknown bases. If a locus reaches across such a stretch, GRCh38 itself is dropped, and its changes can't be written down. This stopped the main test's first start, at a locus on chr4 that had been joined from *FAM90A26* to *USP17L30*. Now no locus in any region holds an unknown base: a locus ends before such a stretch, and genes on its two sides are never joined. If a joined locus keeps no haplotype at all, its parts are taken as they were. Genes that still have no locus are named in the result as not analysed. The repair was made before any result of the main test was seen, and tested on invented sequence, where the old program stops with the same message.
 
 Both limits, 90% and 300 kb, were set on 24 December 2026 without looking at any score.
 
@@ -49,7 +50,7 @@ One setting differs from the authors' default: reads are also fetched from the p
 
 ### In the main test
 
-If Locityper fails at a locus twice, the person still counts when at least nine of ten loci are done. The missing ones are "cannot tell", and their number is reported. The database is made once and used for everybody. The program was stopped and restarted on invented data without losing a person.
+If Locityper fails at a locus twice, the person still counts when at least nine of ten loci are done. The missing ones are "cannot tell", and their number is reported. The database is made once and used for everybody. Before the first person, the program now checks that every locus can be written as changes. If the preparation stops, its finished steps are kept. The program was stopped and restarted on invented data without losing a step or a person.
 
 All numbers: [`region_tool_locityper.json`](../results/region_tool_locityper.json). Code: [`region_locityper.sh`](../../pipeline/benchmark/frontier/region_screen/region_locityper.sh) and [`region_locityper.py`](../../pipeline/benchmark/frontier/region_screen/region_locityper.py), with every package fixed in [`locityper.lock`](../../pipeline/benchmark/frontier/region_screen/locityper.lock).
 

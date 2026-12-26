@@ -434,9 +434,9 @@
   }
  },
  "estimate_main_test": {
-  "what": "62 regions as drawn before the last check, 25 people, one machine of 4 processors, with the times of the rehearsal. 9 Mb of loci if none is joined, 14 Mb if all loci of a region are. Gathering reads from more places than in the rehearsal is not included, because it has not been measured.",
+  "what": "The final 62 regions, 25 people, one machine of 4 processors, with the times of the rehearsal. 9 Mb of loci if none is joined, 14 Mb if all loci of a region are. Gathering reads from more places than in the rehearsal is not included, because it has not been measured.",
   "regions": 62,
-  "genes": 214,
+  "genes": 211,
   "genes_beyond_their_window": [
    "ANAPC1",
    "HYDIN",
@@ -449,17 +449,17 @@
    "locus_megabases": 9.0,
    "seconds_per_100kb": 9.2,
    "minutes_per_person": 17.7,
-   "minutes_once": 27,
-   "hours_for_25_people": 7.8,
-   "dollars_for_25_people": 2.74
+   "minutes_once": 56,
+   "hours_for_25_people": 8.3,
+   "dollars_for_25_people": 2.91
   },
   "every_locus_joined": {
-   "locus_megabases": 14.0,
+   "locus_megabases": 14.4,
    "seconds_per_100kb": 10.6,
-   "minutes_per_person": 28.9,
-   "minutes_once": 32,
-   "hours_for_25_people": 12.6,
-   "dollars_for_25_people": 4.4
+   "minutes_per_person": 29.6,
+   "minutes_once": 56,
+   "hours_for_25_people": 13.3,
+   "dollars_for_25_people": 4.64
   }
  },
  "rehearsal": {
@@ -638,6 +638,26 @@
   "fetch_seconds": {
    "lowest": 54,
    "highest": 275
+  }
+ },
+ "main_first_start": {
+  "date": "2026-12-26",
+  "commit": "63b8948cceff34faabb05606fa94a39b0b35d553",
+  "stopped_after_seconds": 3335,
+  "people": 0,
+  "cause": "A locus held unknown bases of GRCh38, so Locityper dropped GRCh38 itself and paf-vcf stopped.",
+  "regions_checked": 62,
+  "regions_with_unknown_bases": {
+   "chr1:12780115-13393767": 50000,
+   "chr2:97005694-97643144": 50000,
+   "chr4:8941476-9800170": 50000,
+   "chr15:84045983-84596420": 50000
+  },
+  "seconds": {
+   "count_words": 316,
+   "loci": 452,
+   "copies": 57,
+   "target": 352
   }
  }
 }
