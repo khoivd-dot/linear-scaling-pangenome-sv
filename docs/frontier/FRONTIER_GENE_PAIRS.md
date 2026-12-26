@@ -96,7 +96,7 @@ Written before the count. B06 asked for the points per person, the spread of the
 
 ## The limits for the reads
 
-These are SMN's, for each gene by itself, fixed before any read is opened. There is no verdict over all genes together.
+These are SMN's, for each gene by itself, fixed before any read is opened. There is no verdict over all genes together. Both numbers are given with their 95% intervals, because with as few as 60 claims a gene can pass or fail by luck.
 
 | Result | When |
 |---|---|
@@ -105,6 +105,12 @@ These are SMN's, for each gene by itself, fixed before any read is opened. There
 | Open | fewer than 8 people with usable runs, or fewer than 60 judged claims |
 
 Wrong claims are changes on the wrong gene, on both genes when one has it, and changes that no copy has. The disease gene's share is shown beside the total. The genes are chosen on the same twelve people whose reads come next, so **this error rate is a development figure only**. A claim about any gene needs people who took no part in it.
+
+## Reading the files
+
+Reading the public files is what costs, so they are read once for all chosen genes. `gene_pairs.py targets` adds the windows of the chosen genes (each copy with 10 kb on both sides) to those of SMN, and `smn_long_reads.py keep` keeps every molecule with a part that fits one of them. The molecules are stored encrypted. The calling can then be worked out without opening the files again.
+
+*SMN* goes along as the control: the molecules kept for it must be those of the [first reading](FRONTIER_SMN_LONG_READS.md).
 
 ## What it can't show
 

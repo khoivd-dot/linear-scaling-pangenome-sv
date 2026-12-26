@@ -3,9 +3,11 @@
 
     gene_pairs.py count --donors ids.txt --out private/ [--threads 4]     (needs minimap2 and samtools)
     gene_pairs.py total --twelve ids.txt private/
+    gene_pairs.py targets --out DIR GENE ...                              (where reads of all chosen genes are sought)
 
-The rules are in docs/frontier/FRONTIER_GENE_PAIRS.md and were written before any assembly was counted. Assemblies
-only, no reads. `count` writes one row per haplotype, which belongs outside the repository. `total` prints totals.
+The rules are in docs/frontier/FRONTIER_GENE_PAIRS.md and were written before any assembly was counted. `count` and
+`total` use assemblies only, no reads. `count` writes one row per haplotype, which belongs outside the repository.
+`total` prints totals. `targets` serves the reading of smn_long_reads.py for several genes at once.
 Positions are GRCh38, 0-based half-open.
 """
 import argparse
@@ -21,7 +23,7 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gene_benchmark import anchors, variant_count as v  # noqa: E402
+from gene_benchmark import anchors, smn_long_reads as smn, variant_count as v  # noqa: E402
 from gene_benchmark.eligibility import outside_repo  # noqa: E402
 
 # The part of a disease gene that has copies, first, and every other place of GRCh38 that holds at least 80% of it at
@@ -193,6 +195,25 @@ def describe(ref, side, sites, repeats, region, strand, tmp):
     return out
 
 
+def windows(loci):
+    """[(contig, start, end)] of the copies with NEAR on both sides, joined where they overlap."""
+    out = []
+    for contig, s, e in sorted((LOCI[x][0], s - NEAR, e + NEAR) for x in loci for s, e, _ in LOCI[x][1].values()):
+        if out and out[-1][0] == contig and s <= out[-1][2]:
+            out[-1] = contig, out[-1][1], max(e, out[-1][2])
+        else:
+            out.append((contig, s, e))
+    return out
+
+
+def targets(a):
+    """SMN's own files, and the windows of the other genes added to find.fa. One reading of a file then finds all."""
+    smn.do_targets(a)
+    with open(a.out / "find.fa", "a") as f:
+        for contig, s, e in windows(sorted(set(a.genes) - {"SMN"})):
+            f.write(f">{contig}_{s}_{e}\n{v.fetch(v.GRCH38, contig, s, e)}\n")
+
+
 def count(a):
     outside_repo(a.out, Path(__file__).resolve().parents[4])
     a.out.mkdir(parents=True, exist_ok=True)
@@ -299,9 +320,12 @@ def main():
     p = sub.add_parser("total")
     p.add_argument("--twelve", type=Path, required=True)
     p.add_argument("dir", type=Path)
+    p = sub.add_parser("targets")
+    p.add_argument("--out", type=Path, required=True)
+    p.add_argument("genes", nargs="+", choices=sorted(LOCI))
     a = ap.parse_args()
-    if a.cmd == "count":
-        return count(a)
+    if a.cmd != "total":
+        return {"count": count, "targets": targets}[a.cmd](a)
     rows = [json.loads(f.read_text()) for f in sorted(a.dir.glob("*.json"))]
     print(json.dumps({"haplotypes_without_a_file": sum("loci" not in r for r in rows),
                       "grch38": {x: grch38(reference(x)) for x in LOCI},

@@ -108,3 +108,8 @@ def test_a_man_has_one_x_chromosome():
     assert failing(rows, "IKBKG") == [] and g.total(rows, [])["IKBKG"]["haplotypes"] == 8
     assert not g.total(people(8, "SMN", hap, ("no_copy_found", [])), ["1"])["SMN"]["meets"]["people"]
     assert g.total(rows, [])["GBA1"]["read"] is False
+
+
+def test_windows_of_neighbouring_copies_are_joined():
+    assert g.windows(["HBA2"]) == [("chr16", 172875 - g.NEAR, 177425 + g.NEAR)]
+    assert len(g.windows(["HBA2", "OTOA", "NCF1"])) == 6

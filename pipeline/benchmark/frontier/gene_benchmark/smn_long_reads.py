@@ -227,11 +227,11 @@ def do_fit(a):
 
 
 def do_keep(a):
-    """reads.fq with every molecule of which one part fits a gene window. Takes the output of `fit`."""
+    """reads.fq with every molecule that has a part fitting a window of any gene sought. Takes the output of `fit`."""
     genes, kept, bases, depth = SMN["genes"], {}, 0, defaultdict(int)
     for x in alignments(a.sam):
         depth[x.target] += x.matches()
-        if x.target in genes and x.name not in kept:      # every line holds the whole molecule (minimap2 -Y)
+        if x.target[:6] != "beside" and x.name not in kept:    # every line holds the whole molecule (minimap2 -Y)
             seq, qual = (v.revcomp(x.seq), x.fields[10][::-1]) if x.flag & 16 else (x.seq, x.fields[10])
             kept[x.name] = f"@{x.name}\n{seq}\n+\n{qual}\n"
             bases += len(seq)
