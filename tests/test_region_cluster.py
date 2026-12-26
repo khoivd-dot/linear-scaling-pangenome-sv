@@ -61,8 +61,8 @@ def test_a_panel_gains_nothing_from_changes_that_it_takes_out_of_the_score(tmp_p
     assert got["plain"]["against_pathwalk"]["answer"] == "as good here" and got["plain"]["answer"] == "open"
     assert got["plain"]["truth_records_gone"] == {"r0": 10, "r1": 10, "r2": 10} and got["plain"]["with_records_gone_as_missed"]["mean"] == -2.632
     assert got["cluster"]["answer"] == "as good here" and got["cluster"]["truth_records_gone"] == {"r0": 0, "r1": 0, "r2": 0}
-    with pytest.raises(SystemExit):   # more records than without the panel cannot be
-        rc.verdict({"old": tables(tmp_path, "o", (0, 0, 0), gone=5), "cluster": tables(tmp_path, "d", (0, 0, 0), "cluster")})
+    more = rc.verdict({"old": tables(tmp_path, "o", (0, 0, 0), gone=5), "cluster": tables(tmp_path, "d", (0, 0, 0), "cluster")})["new"]["cluster"]
+    assert more["truth_records_gone"] == {"r0": 0, "r1": 0, "r2": 0} and more["truth_records_gained"] == {"r0": 5, "r1": 5, "r2": 5}
 
 
 def test_the_standard_export_is_still_the_same_command(tmp_path, monkeypatch):
