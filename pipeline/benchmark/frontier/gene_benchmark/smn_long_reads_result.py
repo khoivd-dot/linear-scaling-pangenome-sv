@@ -57,12 +57,14 @@ def one_person(person, d, reading, windows):
     has = Counter(c[1] for c in person["copies"])
     copies = method_copies(d) if answered and reading == "." else {}
     out = {"share": Counter(), "kind": Counter(), "genes": Counter(), "false": Counter(), "distinct": set(),
-           "carriers": Counter(), "answered": answered,
+           "carriers": Counter(), "aside": Counter(), "answered": answered,
            "mask": sum(e - s for g in person["mask"].values() for s, e in g)}
     if copies:
         out["copies"] = [copies[g] == has[g] for g in SMN["genes"]]
     for r in compare(person, calls, windows):
         out["false"][r["kind"]] += r["class"] == "false_call"
+        if r["truth_keys"] and r["class"] in UNKNOWN:
+            out["aside"][r["class"]] += 1
         if not r["truth_keys"] or r["class"] in UNKNOWN:
             continue
         what = CLASSES[r["class"]] if answered else "cannot tell"  # any other class stops the program
@@ -127,7 +129,7 @@ def result(dirs, people, windows):
     counted = [x for p in main for x in p.get("copies", [])]
     said = [p for p in main if p["answered"]]
     carriers = sum((p["carriers"] for p in main), Counter())
-    absent = Counter()
+    absent, aside = Counter(), sum((p["aside"] for p in main), Counter())
     for d in usable:
         if (d / "name.json").exists():
             named = json.loads((d / "name.json").read_text())["parts_named"]
@@ -141,6 +143,8 @@ def result(dirs, people, windows):
             "readings": {READINGS[x]: reading_totals([n[x][i] for i in keep]) for x in READINGS},
             "with_people_without_a_usable_run_as_cannot_tell": {s: mean_share(n["."], s) for s in SHARES},
             "gene_copy_numbers_that_agree_with_the_assembly": {"agree": sum(counted), "of": len(counted)},
+            "changes_set_aside_because_the_reference_does_not_settle_them": {
+                c: aside[c] if aside[c] > 4 else "fewer than 5" for c in UNKNOWN},
             "number_of_copies_with_the_change": {"right": carriers["right"], "other": carriers["other"]},
             "molecules_named_for_a_gene_the_person_lacks": dict(absent),
             "upper_limit_if_an_error_is_seen_in_nobody_percent": round(100 * score.exact_bounds(0, len(said))[1], 1)}
