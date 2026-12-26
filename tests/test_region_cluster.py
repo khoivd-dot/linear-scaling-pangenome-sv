@@ -1,6 +1,7 @@
 """The rules of the trial of vg's own option against path-walk (pipeline/benchmark/frontier/region_screen/region_cluster.py), on invented numbers."""
 import json
 import sys
+import types
 from pathlib import Path
 
 import pytest
@@ -43,7 +44,10 @@ def test_the_answer_needs_the_mean_and_every_region(tmp_path, wrong, answer):
 
 
 def test_the_standard_export_is_still_the_same_command(tmp_path, monkeypatch):
-    sys.path.insert(0, str(ROOT / "pipeline/benchmark/tier3"))
+    monkeypatch.syspath_prepend(str(ROOT / "pipeline/benchmark/tier3"))
+    monkeypatch.setitem(sys.modules, "pysam", types.ModuleType("pysam"))   # imported there, not needed here, and CI has none
+    monkeypatch.setitem(sys.modules, "score_vs_truth", None)   # so that later tests get their own copy, with the real pysam
+    del sys.modules["score_vs_truth"]
     import score_vs_truth as sv
     ran = []
     monkeypatch.setattr(sv, "docker", lambda cmd, mounts: ran.append(" ".join(cmd.split())) or "")
