@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Rebuild the "Results at a glance" table in README.md from the committed result files.
+"""Rebuild the results tables of README.md (short) and docs/RESULTS.md (all) from the committed result files.
 
-The table sits between two marker comments. Nothing in it is typed by hand, so a changed
+Each table sits between two marker comments. No number in it is typed by hand, so a changed
 result file changes the table. Standard library only.
 
-    python3 scripts/readme_glance.py            # rewrite the table
-    python3 scripts/readme_glance.py --check    # exit 1 if the README is out of date
+    python3 scripts/readme_glance.py            # rewrite the tables
+    python3 scripts/readme_glance.py --check    # exit 1 if a table is out of date
 """
 import json
 import sys
@@ -155,21 +155,62 @@ def rows():
            "[10](#figure-10)", "[Gene pairs](docs/frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count)")
 
 
-def table():
-    out = ["| Question | Answer | Numbers | Figure | Write-up |", "|---|---|---|---|---|"]
-    return "\n".join(out + ["| " + " | ".join(r) + " |" for r in rows()])
+def headlines():
+    """The short table of the top-level README, in plain words."""
+    arm = {n: load(f"tier4_runs/tier4_arm_n{n}_p90_rep1.json")["graphs"] for n in (6, 20, 40)}
+    whole, pieces = (arm[6][g] for g in ("arm.mono", "arm.hotspots1m"))
+    f1 = [g["truth_a10k"]["all"]["total"]["f1"] for g in (whole, pieces)]
+    assert abs(f1[0] - f1[1]) < 0.001 and arm[20]["arm.mono"]["missing"] and arm[40]["arm.mono"]["missing"]  # the answer below
+    yield ("Can a graph be built in pieces?", "**Yes**",
+           f"On an arm of chromosome 21, accuracy is {f1[0]:.3f} in one go and {f1[1]:.3f} in pieces. Peak memory falls from "
+           f"{whole['cost']['max_peak_rss_mb'] / 1000:.1f} to {pieces['cost']['max_peak_rss_mb'] / 1000:.1f} GB", "[1](#part-1-a-graph-can-be-built-in-pieces)")
+
+    hard = load("tier4_runs/tier4_hard_n6_p98_repe1.json")["graphs"]
+    sd = {k: t["all"]["sd"]["f1"] for k, t in (("whole", hard["r22.mono"]["truth_a10k"]), ("pieces", hard["r22.windows0"]["truth_a10k"]),
+                                               ("walk", hard["r22.mono"]["truth_pathwalk"]))}
+    assert min(sd["pieces"], sd["walk"]) - sd["whole"] > 0.05
+    yield ("How are variants in duplicated DNA read best?", "**From a graph built in pieces, or with path-walk**",
+           f"Accuracy {sd['whole']:.2f} in one go with the standard export, {sd['pieces']:.2f} in pieces, {sd['walk']:.2f} in one go with path-walk (one region)",
+           "[2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path)")
+
+    first, second = (load(f"frontier_runs/frontier_realistic_{r}.json")["analysis"]["paired_in_sd_f1_gain"] for r in ("combined", "rept2"))
+    better = [f"{sum(v > 0 for v in g.values())} of {len(g)}" for g in (first, second)]
+    assert better == ["8 of 11", "11 of 11"]
+    yield ("Does path-walk also help to genotype new people?", "**Yes in the second of two tests, at one region**",
+           f"Better in {better[1]} people. The first test, with {better[0]}, had missed its rule", "[2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path)")
+
+    d = load("gene_benchmark/smn_long_reads_check.json")
+    named = d["readings"]["named"]
+    assert d["check"]["result"] == "pass" and named["wrong_gene"] == 0
+    yield ("Can long reads put a change on the right one of two near-identical genes?", "**Yes at *SMN1* and *SMN2*, in a small check**",
+           f"{named['right_gene']} of {d['changes_that_can_be_checked']} changes on the right gene, none on the wrong one, in {d['check']['people']} people",
+           "[3](#part-3-finding-the-right-gene-copy-under-way)")
+
+    yield ("Which method is best across many duplicated regions?", "**Open**", "The main test, 60 regions and 25 new people, is being scored",
+           "[3](#part-3-finding-the-right-gene-copy-under-way)")
+
+
+def table(header, rows):
+    return "\n".join([header, "|" + "---|" * (header.count("|") - 1)] + ["| " + " | ".join(r) + " |" for r in rows])
+
+
+def pages():
+    """Each page with the table that belongs between its markers."""
+    yield ROOT / "README.md", table("| Question | Answer so far | What it rests on | Part |", headlines())
+    full = table("| Question | Answer | Numbers | Figure | Write-up |", rows())
+    yield ROOT / "docs" / "RESULTS.md", full.replace("](docs/", "](")
 
 
 def main():
-    readme = ROOT / "README.md"
-    text = readme.read_text()
-    head, rest = text.split(START)
-    new = f"{head}{START}\n{table()}\n{END}{rest.split(END)[1]}"
-    if "--check" in sys.argv[1:]:
-        if new != text:
-            sys.exit("README.md table is out of date: run python3 scripts/readme_glance.py")
-    else:
-        readme.write_text(new)
+    for page, new_table in pages():
+        text = page.read_text()
+        head, rest = text.split(START)
+        new = f"{head}{START}\n{new_table}\n{END}{rest.split(END)[1]}"
+        if new == text:
+            continue
+        if "--check" in sys.argv[1:]:
+            sys.exit(f"{page.relative_to(ROOT)}: table is out of date, run python3 scripts/readme_glance.py")
+        page.write_text(new)
 
 
 if __name__ == "__main__":
