@@ -10,11 +10,12 @@ A research codebase. It builds PGGB pangenome graphs in parallel chunks, stitche
 |---|---|---|
 | Method | `pipeline/`, `scripts/run_pggb.py`, `config/` | tests in `tests/`, a note in the matching write-up |
 | Experiments | `pipeline/benchmark/<tier or frontier>/`, `.github/workflows/experiment.yml` | a write-up in `docs/tiers/` or `docs/frontier/`, a result JSON in `docs/results/` committed by the workflow |
-| Presentation | `README.md`, `docs/figures/`, `docs/paper/`, `web/` | regenerated outputs, never hand-edited numbers |
+| Presentation | `README.md`, `docs/RESULTS.md`, `docs/figures/`, `docs/paper/`, `web/` | regenerated outputs, never hand-edited numbers |
 
 ## Find things fast
 
-- Which experiment answered which question, with its scripts and result files: the "Where each experiment lives" table in [README.md](README.md#where-each-experiment-lives).
+- Which experiment answered which question, with its scripts and result files: the table in [docs/REPRODUCE.md](docs/REPRODUCE.md#where-each-experiment-lives).
+- All findings with their figures: [docs/RESULTS.md](docs/RESULTS.md). Folders, component status and test counts: [docs/REPOSITORY.md](docs/REPOSITORY.md).
 - All write-ups, grouped and in order: [docs/README.md](docs/README.md).
 - Where files go: write-ups in `docs/tiers/` (chunking) or `docs/frontier/` (SD calling and genotyping); result data only in `docs/results/`; generated figures in `docs/figures/` and `docs/paper/figures/`; method notes in `docs/methods/`; superseded plans and audits in `docs/history/`. Keep prose out of `docs/results/` and data out of the write-up folders.
 - Result files: `docs/results/tier1_controls.json`, `docs/results/tier2.json`, `docs/results/tier3.json`, `docs/results/tier4_runs/*.json` (Tier 4, Tier 5 and E1 runs), `docs/results/frontier_runs/*.json` (frontier runs). Each GitHub run writes one JSON named after its stage, settings and replicate.
@@ -27,8 +28,8 @@ pip install pyyaml pytest              # minimum for the test suite
 python3 -m pytest -q                   # 876 tests, about a minute; pysam, mappy, samtools and minimap2 enable optional ones
 make demo                              # synthetic end-to-end run, no external data
 python3 scripts/build_site_results.py  # rebuild web/public/data/results.json after adding results
-python3 scripts/make_readme_figures.py # rebuild docs/figures/ (README figures)
-python3 scripts/readme_glance.py       # rewrite the results table in the README
+python3 scripts/make_readme_figures.py # rebuild docs/figures/
+python3 scripts/readme_glance.py       # rewrite the results tables in README.md and docs/RESULTS.md
 python3 scripts/make_paper_figures.py  # rebuild docs/paper/figures/
 ```
 
@@ -37,7 +38,7 @@ Anything over about 10 minutes (PGGB builds, truth scoring, PanGenie) runs on Gi
 ## Rules
 
 1. **Numbers come from files.** Every figure, table and README number must trace to a committed result file. Compute numbers in code; do not retype them. If you add a result, regenerate the site data and figures and run the tests (`tests/test_site_results.py` fails on stale site data).
-2. **Update the README in the same change.** Pull requests of the gene benchmark are an exception: README.md is updated after they are merged, unless they change a result file that its table reads. `tests/test_readme.py` then fails until `python3 scripts/readme_glance.py` has been run. For everything else: Test count (badge, Quick start, Current state), the findings tables, the experiment table, the repo map and Configuration must match the code.
+2. **Update the README and its detail pages in the same change.** The README is the short version in plain language. The details are in `docs/RESULTS.md` (findings), `HOW_IT_WORKS.md`, `REPRODUCE.md` (experiment table, configuration), `REPOSITORY.md` (folders, status, tests) and `CHANGES.md`. Pull requests of the gene benchmark are an exception: these pages are updated after they are merged, unless they change a result file that a table reads. `tests/test_readme.py` then fails until `python3 scripts/readme_glance.py` has been run. For everything else: the test count (badge in the README, `docs/REPOSITORY.md`), the findings, the experiment table, the folder list and the configuration must match the code.
 3. **Pre-registered tests stay frozen.** `docs/frontier/FRONTIER_REALISTIC*.md` and `docs/frontier/FRONTIER_E3.md` fix their rules before the run. After the freeze, add a Deviations section; never edit rules or thresholds to fit a result.
 4. **Replicate before claiming.** Two monolithic PGGB builds of the same input differed by up to 9 nodes and 47 bp in earlier, smaller builds and by 205 nodes and 3.2 kb at 100 haplotypes (E6), so a single-run difference of that size is noise.
 5. **Check defaults in code.** Before writing "X's default", read the pinned tool's source or help. PGGB sets no default `vcfbub -a`. Score with `-a 10000`: Tier 3 found that `-a 100000` drops nested sites in collapsed duplications.

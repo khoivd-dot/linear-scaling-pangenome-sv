@@ -1,0 +1,7 @@
+genome_copies,build,peak_memory_gb,f1_against_assemblies
+6,arm.mono,12.0534,0.9762
+6,arm.hotspots1m,0.9732999999999999,0.9761
+20,arm.mono,,
+20,arm.hotspots1m,1.4983,
+40,arm.mono,,
+40,arm.hotspots1m,2.9602,

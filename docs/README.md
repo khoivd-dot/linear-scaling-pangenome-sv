@@ -2,6 +2,18 @@
 
 Write-ups in reading order. Each experiment write-up names its commands, workflow stage and result files. The project overview and headline findings are in the [top-level README](../README.md).
 
+## Start here
+
+| Page | What it holds |
+|---|---|
+| [RESULTS.md](RESULTS.md) | Every finding, figure and failed test, in one table and then part by part |
+| [HOW_IT_WORKS.md](HOW_IT_WORKS.md) | The method, from assemblies to a scored graph |
+| [REPRODUCE.md](REPRODUCE.md) | Which script and result file belongs to which experiment, how to run it, configuration |
+| [REPOSITORY.md](REPOSITORY.md) | Folders, tests, state of each component, website |
+| [CHANGES.md](CHANGES.md) | What each merged pull request brought |
+
+## Folders
+
 | Folder | Holds |
 |---|---|
 | [tiers/](tiers/) | Chunking experiments: the pilot and Tiers 1-5 |
@@ -78,7 +90,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 
 | Path | Contents |
 |---|---|
-| [figures/](figures/README.md) | README Figures 1-2 with legends and source data (`scripts/make_readme_figures.py`) |
+| [figures/](figures/README.md) | The plain pictures of the README and Figures 1 to 10 of RESULTS.md, with legends and source data (`scripts/make_readme_figures.py`) |
 | [paper/manuscript.md](paper/manuscript.md) | Paper draft (all tiers and frontier experiments), with its [evidence ledger](paper/paper-ledger.md) and [verified references](paper/references-verified.md) |
 | [history/manuscript-2026-11-28.md](history/manuscript-2026-11-28.md) | Earlier paper draft, Tiers 1-4 |
 | [paper/figures/](paper/figures/) | Paper Figures 1-5 (`scripts/make_paper_figures.py`) |

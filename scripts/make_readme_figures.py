@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
-"""Build the seven summary figures shown in README.md, with source data and legends.
+"""Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
-Every plotted number is read from the committed result files:
+overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
+figure-1 to figure-10 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
   docs/results/tier4_runs/tier4_cuts_n6_*_rep{1,2}.json    Fig. 2a
@@ -21,7 +23,7 @@ Every plotted number is read from the committed result files:
   docs/results/region_study_size.json                      Fig. 6d-e
   docs/results/region_panels_development.json              Fig. 7a-c
 
-Outputs go to docs/figures/: figure-N.{png,svg}, source-data/figN<panel>.csv and
+Outputs go to docs/figures/: {overview,part-N,figure-N}.{png,svg}, source-data/*.csv and
 README.md (the generated legends). Output is byte-stable across runs.
 
     python3 scripts/make_readme_figures.py
@@ -1095,6 +1097,194 @@ def figure10():
     return {"d": d, "genes": [label[g] for g in genes[1:chosen + 1]], "left": [label[g] for g in genes[chosen + 1:]]}
 
 
+# ----------------------------------------------------------------- Plain pictures at the top of README.md
+PLAIN = 140 * MM  # narrower than the numbered figures, so the same 6 to 7 pt text is larger on the page
+
+
+def overview():
+    """Illustration without data: building in pieces (a), and why near-identical copies are hard (b)."""
+    from matplotlib.patches import FancyBboxPatch
+    ink, soft = "#333333", "#bbbbbb"
+    piece = [C["windows0"], C["shift"], C["pathwalk"]]
+    fig = plt.figure(figsize=(PLAIN, 74 * MM))
+
+    def panel(rect, tag, title, w):
+        ax = fig.add_axes(rect)
+        ax.set(xlim=(0, w), ylim=(0, 10))
+        ax.axis("off")
+        ax.text(0, 9.9, tag, fontsize=8, fontweight="bold", va="top")
+        ax.text(3.2, 9.8, title, fontsize=7, va="top", color=ink)
+        return ax
+
+    def bubble(ax, x0, x1, y, col, gap=0.0):
+        """A small graph: one line that splits in two and joins again."""
+        a, b = x0 + (x1 - x0) * 0.32, x0 + (x1 - x0) * 0.68
+        ax.plot([x0 + gap, a], [y, y], color=col, lw=2.4, solid_capstyle="round")
+        ax.plot([b, x1 - gap], [y, y], color=col, lw=2.4, solid_capstyle="round")
+        for s in (1, -1):
+            ax.plot([a, a + 1, b - 1, b], [y, y + 0.75 * s, y + 0.75 * s, y], color=col, lw=1.6, solid_joinstyle="round")
+
+    def arrow(ax, x0, x1, y):
+        ax.annotate("", (x1, y), (x0, y), arrowprops=dict(arrowstyle="-|>", lw=0.8, color=ink, mutation_scale=7))
+
+    ax = panel([0.01, 0.52, 0.98, 0.47], "a", "Build in pieces: cut every genome at the same places, build one graph per piece, join them", 100)
+    cuts = [1, 9.5, 18, 26.5]
+    for y in (6.6, 5.2, 3.8):
+        for i in range(3):
+            ax.plot([cuts[i] + 0.35, cuts[i + 1] - 0.35], [y, y], color=piece[i], lw=2.6, solid_capstyle="butt")
+    for x in cuts[1:3]:
+        ax.plot([x, x], [3.0, 7.4], color=ink, lw=0.7, ls=(0, (3, 2)))
+    ax.text(13.7, 1.7, "the same region\nin many genomes", ha="center", va="center", fontsize=6)
+    arrow(ax, 28.5, 33.5, 5.2)
+    for i, y in enumerate((7.0, 5.2, 3.4)):
+        bubble(ax, 36, 53, y, piece[i])
+    ax.text(44.5, 1.7, "one small graph per piece,\nbuilt at the same time", ha="center", va="center", fontsize=6)
+    arrow(ax, 55.5, 60.5, 5.2)
+    for i in range(3):
+        bubble(ax, 63 + 12 * i, 75 + 12 * i, 5.2, piece[i])
+    ax.text(81, 1.7, "one joined graph, compared with\na graph built in one go", ha="center", va="center", fontsize=6)
+
+    ax = panel([0.01, 0.01, 0.98, 0.49], "b", "Near-identical copies: a short read fits both, a long read also shows what lies beside its copy", 100)
+    ax.plot([2, 98], [5.4, 5.4], color=soft, lw=2.2, zorder=1)
+    ax.plot([36, 47], [5.4, 5.4], color=piece[0], lw=5, solid_capstyle="butt", zorder=2)
+    ax.plot([82, 93], [5.4, 5.4], color=piece[1], lw=5, solid_capstyle="butt", zorder=2)
+    for x, name in ((14, "copy 1"), (60, "copy 2")):
+        ax.add_patch(FancyBboxPatch((x, 4.65), 22, 1.5, boxstyle="round,pad=0,rounding_size=0.5", facecolor="#e6e6e6", edgecolor=ink, lw=0.7, zorder=3))
+        ax.text(x + 11, 5.4, name, ha="center", va="center", fontsize=6.5, zorder=4)
+    ax.plot([44.5, 51.5], [8.0, 8.0], color=C["limit"], lw=3, solid_capstyle="butt")
+    ax.text(48, 8.4, "short read: which copy?", ha="center", va="bottom", fontsize=6, color=ink)
+    for x0, x1 in ((44.2, 27), (51.8, 69)):
+        ax.annotate("", (x1, 6.4), (x0, 7.9), arrowprops=dict(arrowstyle="-|>", lw=0.8, ls=(0, (3, 2)), color=C["limit"], mutation_scale=7))
+    ax.plot([64, 82], [2.9, 2.9], color="#888888", lw=3, solid_capstyle="butt")
+    ax.plot([82, 91], [2.9, 2.9], color=piece[1], lw=3, solid_capstyle="butt")
+    ax.annotate("", (86.5, 4.6), (86.5, 3.3), arrowprops=dict(arrowstyle="-|>", lw=0.8, color=ink, mutation_scale=7))
+    ax.text(77.5, 1.5, "long read: it reaches the sequence next to copy 2", ha="center", va="center", fontsize=6, color=ink)
+    ax.text(16, 2.2, "A change found in the short read may lie\nin the disease gene or in its harmless copy", ha="left", va="center", fontsize=6, color=ink)
+    save(fig, "overview")
+
+
+def part1():
+    arm = {n: load(f"tier4_runs/tier4_arm_n{n}_p90_rep1.json")["graphs"] for n in (6, 20, 40)}
+    gb = {(n, g): None if arm[n][g]["missing"] else arm[n][g]["cost"]["max_peak_rss_mb"] / 1000 for n in arm for g in ("arm.mono", "arm.hotspots1m")}
+    f1 = {g: arm[6][g]["truth_a10k"]["all"]["total"]["f1"] for g in ("arm.mono", "arm.hotspots1m")}
+    write_csv("part1_pieces.csv", ["genome_copies", "build", "peak_memory_gb", "f1_against_assemblies"],
+              [[n, g, "" if v is None else v, f1[g] if n == 6 else ""] for (n, g), v in gb.items()])
+    fig = plt.figure(figsize=(PLAIN, 50 * MM))
+    gs = fig.add_gridspec(1, 2, left=0.085, right=0.985, top=0.84, bottom=0.19, wspace=0.28, width_ratios=[1.9, 1])
+    ax = fig.add_subplot(gs[0])
+    for i, n in enumerate(arm):
+        for dx, g, col, lab in ((-0.19, "arm.mono", C["mono"], "built in one go"), (0.19, "arm.hotspots1m", C["windows0"], "largest of 29 pieces")):
+            v = gb[n, g]
+            if v is None:
+                ax.bar(i + dx, RUNNER_GB, 0.34, facecolor="white", edgecolor=col, linewidth=0.7, hatch="////", alpha=0.55)
+                ax.text(i + dx, RUNNER_GB / 2, "no result", rotation=90, ha="center", va="center", fontsize=6.5,
+                        bbox=dict(facecolor="white", edgecolor="none", pad=1))
+            else:
+                ax.bar(i + dx, v, 0.34, color=col, label=lab if i == 0 else None)
+                ax.text(i + dx, v + 0.3, f"{v:.1f}", ha="center", va="bottom", fontsize=6.5)
+    ax.axhline(RUNNER_GB, color=C["limit"], lw=0.7, ls=(0, (3, 2)))
+    ax.text(-0.45, RUNNER_GB + 0.3, "memory of the machine", fontsize=6, color=C["limit"], va="bottom")
+    ax.set_xticks(range(len(arm)))
+    ax.set_xticklabels([f"{n} genome copies" for n in arm], fontsize=6.5)
+    ax.set_xlim(-0.5, 2.5)
+    ax.set_ylim(0, 19)
+    ax.set_yticks(range(0, 17, 4))
+    ax.set_ylabel("Peak memory (GB)", fontsize=6.5)
+    fig.legend(*ax.get_legend_handles_labels(), ncol=2, loc="upper left", bbox_to_anchor=(0.075, 1.0), fontsize=6.5)
+    letter(ax, "a", -0.12)
+    ax = fig.add_subplot(gs[1])
+    for i, (g, col) in enumerate((("arm.mono", C["mono"]), ("arm.hotspots1m", C["windows0"]))):
+        ax.bar(i, f1[g], 0.5, color=col)
+        ax.text(i, f1[g] + 0.015, f"{f1[g]:.3f}", ha="center", va="bottom", fontsize=6.5)
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(["in one go", "in pieces"], fontsize=6.5)
+    ax.set_xlim(-0.6, 1.6)
+    ax.set_ylim(0, 1.12)
+    ax.set_yticks([0, 0.5, 1])
+    ax.set_ylabel("Accuracy (F1), 6 copies", fontsize=6.5)
+    letter(ax, "b", -0.22)
+    save(fig, "part-1")
+    return f1
+
+
+def part2():
+    e1 = load("tier4_runs/tier4_hard_n6_p98_repe1.json")["graphs"]
+    ways = [("in one go,\nstandard export", e1["r22.mono"]["truth_a10k"], C["mono"]), ("in pieces,\nstandard export", e1["r22.windows0"]["truth_a10k"], C["windows0"]),
+            ("in one go,\npath-walk", e1["r22.mono"]["truth_pathwalk"], C["pathwalk"])]
+    ways = [(lab, t["all"]["sd"]["f1"], col) for lab, t, col in ways]
+    an = load("frontier_runs/frontier_realistic_rept2.json")["analysis"]
+    pairs = sorted((an["in_sd_vcfeval"][p]["deconstruct"]["f1"], an["in_sd_vcfeval"][p]["pathwalk"]["f1"]) for p in an["people"])
+    assert all(b > a for a, b in pairs)
+    write_csv("part2_reading_the_graph.csv", ["panel", "label", "f1_standard_or_only", "f1_pathwalk"],
+              [["a", lab.replace("\n", " "), v, ""] for lab, v, _ in ways] + [["b", f"person {i + 1}", a, b] for i, (a, b) in enumerate(pairs)])
+    fig = plt.figure(figsize=(PLAIN, 52 * MM))
+    gs = fig.add_gridspec(1, 2, left=0.085, right=0.985, top=0.90, bottom=0.19, wspace=0.28, width_ratios=[1.25, 1])
+    ax = fig.add_subplot(gs[0])
+    for i, (_, v, col) in enumerate(ways):
+        ax.bar(i, v, 0.58, color=col)
+        ax.text(i, v + 0.012, f"{v:.2f}", ha="center", va="bottom", fontsize=6.5)
+    ax.set_xticks(range(3))
+    ax.set_xticklabels([w[0] for w in ways], fontsize=6.5)
+    ax.set_ylim(0, 1.1)
+    ax.set_yticks([0, 0.5, 1])
+    ax.set_ylabel("Accuracy of variants inside\nduplicated DNA (F1)", fontsize=6.5)
+    letter(ax, "a", -0.15)
+    ax = fig.add_subplot(gs[1])
+    for a, b in pairs:
+        ax.plot([0, 1], [a, b], color=C["pathwalk"], lw=0.9, marker="o", ms=3)
+    ax.set_xticks([0, 1])
+    ax.set_xticklabels(["panel from the\nstandard export", "panel from\npath-walk"], fontsize=6.5)
+    ax.set_xlim(-0.35, 1.35)
+    ax.set_ylabel(f"Genotyping accuracy inside duplicated\nDNA (F1), {len(pairs)} people", fontsize=6.5)
+    letter(ax, "b", -0.24)
+    save(fig, "part-2")
+
+
+def part3():
+    check, main = load("gene_benchmark/smn_long_reads_check.json"), load("region_panels_main.json")
+    n = check["changes_that_can_be_checked"]
+    ways = [("usual mapping", check["readings"]["ordinary_mapping_without_names"]), ("name the copy\nfirst", check["readings"]["named"])]
+    ends = [("right_gene", "right gene", C["nopanel"], "white"), ("wrong_gene", "wrong gene", C["limit"], "white"),
+            ("rest", "gene unknown or missed", "#bbbbbb", "#222222")]
+    ways = [(lab, {"right_gene": r["right_gene"], "wrong_gene": r["wrong_gene"], "rest": r["gene_unknown"] + r["missed"]}) for lab, r in ways]
+    assert all(sum(r.values()) == n for _, r in ways)
+    lost = {}
+    for name in ("standard", "mc", "pathwalk_exact"):
+        got = [r["panels"][name]["changed_pieces"] for r in main.values() if name in r["panels"]]
+        lost[name] = 100 * (1 - sum(g["recovered"] for g in got) / sum(g["all"] for g in got))
+        assert len(got) == len(main) == 62
+    write_csv("part3_right_copy.csv", ["panel", "label", "right_gene", "wrong_gene", "gene_unknown_or_missed", "changed_pieces_lost_pct"],
+              [["a", lab.replace("\n", " "), *r.values(), ""] for lab, r in ways] + [["b", k, "", "", "", round(v, 3)] for k, v in lost.items()])
+    fig = plt.figure(figsize=(PLAIN, 46 * MM))
+    gs = fig.add_gridspec(1, 2, left=0.13, right=0.965, top=0.80, bottom=0.22, wspace=0.42, width_ratios=[1.45, 1])
+    ax = fig.add_subplot(gs[0])
+    for y, (_, r) in enumerate(ways):
+        left = 0
+        for key, lab, col, inkc in ends:
+            ax.barh(y, r[key], 0.56, left=left, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
+            if r[key] > 9:
+                ax.text(left + r[key] / 2, y, str(r[key]), ha="center", va="center", fontsize=6.5, color=inkc)
+            left += r[key]
+    ax.set_yticks(range(2))
+    ax.set_yticklabels([w[0] for w in ways], fontsize=6.5)
+    ax.invert_yaxis()
+    ax.set_xlim(0, n)
+    ax.set_xlabel(f"The {n} changes in SMN1 and SMN2 that can be checked", fontsize=6.5)
+    fig.legend(*ax.get_legend_handles_labels(), ncol=3, loc="upper left", bbox_to_anchor=(0.12, 1.0), fontsize=6.5, columnspacing=1.2)
+    letter(ax, "a", -0.27)
+    ax = fig.add_subplot(gs[1])
+    for y, (k, lab, col) in enumerate((("standard", "standard export", C["mono"]), ("mc", "HPRC's route", C["mc"]), ("pathwalk_exact", "path-walk", C["pathwalk"]))):
+        ax.barh(y, lost[k], 0.56, color=col)
+        ax.text(lost[k] + 0.06, y, f"{lost[k]:.1f}%", va="center", fontsize=6.5)
+    ax.set_yticks(range(3))
+    ax.set_yticklabels(["standard export", "HPRC's route", "path-walk"], fontsize=6.5)
+    ax.invert_yaxis()
+    ax.set_xlim(0, 3.6)
+    ax.set_xlabel("Differences lost on the way\nfrom assemblies to panel (%)", fontsize=6.5)
+    letter(ax, "b", -0.42)
+    save(fig, "part-3")
+
+
 def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
@@ -1105,6 +1295,15 @@ def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10):
 Generated by `python3 scripts/make_readme_figures.py`; do not edit by hand. Each panel's numbers are in
 [`source-data/`](source-data/), copied from the result files named in the legend. The paper draft has its own
 figure set in [`docs/paper/figures/`](../paper/figures/).
+
+## The plain pictures of the top-level README
+
+| Picture | Shows | Source |
+|---|---|---|
+| [overview.png](overview.png) | The two ideas of the project. An illustration without data | none |
+| [part-1.png](part-1.png) | Memory and accuracy of the 31 Mb arm of chromosome 21, built in one go and in 29 pieces (F1 of all variants at 6 haplotypes) | `docs/results/tier4_runs/tier4_arm_n{{6,20,40}}_p90_rep1.json` |
+| [part-2.png](part-2.png) | In-SD F1 at 22q11.2 (`-p 98`) by build and caller, and in-SD genotype F1 of the 11 people of realistic test 2 | `docs/results/tier4_runs/tier4_hard_n6_p98_repe1.json`, `docs/results/frontier_runs/frontier_realistic_rept2.json` |
+| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the share of changed pieces that three panels lose over 62 regions | `docs/results/gene_benchmark/smn_long_reads_check.json`, `docs/results/region_panels_main.json` |
 
 ## Figure 1. Chunk seams and the cost of building a chromosome arm
 
@@ -1318,6 +1517,10 @@ Data: `docs/results/gene_benchmark/gene_pairs_count.json`. Write-up: [FRONTIER_G
 def main():
     theme()
     SRC.mkdir(parents=True, exist_ok=True)
+    overview()
+    part1()
+    part2()
+    part3()
     f1 = figure1()
     f2 = figure2()
     (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10()))

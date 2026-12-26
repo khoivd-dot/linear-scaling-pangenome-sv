@@ -1,0 +1,330 @@
+# Results in detail
+
+Every finding, figure and failed test of the project, in the order in which the questions came up. The short version is the [top-level README](../README.md), which also explains the [words used here](../README.md#words-used-here).
+
+- [All results in one table](#all-results-in-one-table)
+- [Part 1. Building a graph in pieces](#part-1-building-a-graph-in-pieces): Figure 1
+- [Part 2. Reading variants inside duplicated DNA](#part-2-reading-variants-inside-duplicated-dna): Figures 2 and 3
+- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 10
+- [Paper draft](#paper-draft)
+
+The figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files. Their full legends, with every source file named, are in [figures/README.md](figures/README.md), and the numbers behind each panel are CSV files in [figures/source-data/](figures/source-data/). Editable SVGs sit next to the PNGs.
+
+## All results in one table
+
+SD means segmental duplication, and in-SD F1 is the accuracy of variant calls inside one, from 0 to 1. This table is written by `python3 scripts/readme_glance.py` from the committed result files. "Pre-registered" means the pass rule was fixed before the run.
+
+<!-- glance:start (scripts/readme_glance.py) -->
+| Question | Answer | Numbers | Figure | Write-up |
+|---|---|---|---|---|
+| Do chunk seams add sequence? | Only when chunks overlap | +4,697 to +4,744 bp with 50 kb overlap; -93 to +163 bp over 20 random zero-overlap cut sets | [1a](#figure-1) | [Tier 1](tiers/TIER1_CONTROLS.md) |
+| Does chunking save memory on a 31 Mb arm? | Yes | 6 haplotypes: 0.97 GB per chunk against 12.1 GB. 40 haplotypes: 2.96 GB per chunk; the monolithic build gave no result on a 16 GB runner | [1d](#figure-1) | [Tier 4](tiers/TIER4.md) |
+| Are chunked graphs worse inside duplications? | No, better under `vg deconstruct` | 22q11.2, `-p 98`, in-SD F1 0.945 and 0.947 chunked, 0.869 and 0.869 monolithic (two replicates) | [2a](#figure-2) | [Tier 5](tiers/TIER5.md) |
+| Do path-walk panels genotype duplications better? Pre-registered, first test | Claim dropped | Better in 8 of 11 held-out people; median F1 gain +0.037, 95% interval of the mean -0.022 to +0.047 | none | [Realistic 1](frontier/FRONTIER_REALISTIC.md) |
+| Do path-walk panels genotype duplications better? Pre-registered, second test, region-masked index | Claim survives | Better in 11 of 11 held-out people; median F1 gain +0.060, 95% interval of the mean +0.038 to +0.080 | [2c-d](#figure-2) | [Realistic 2](frontier/FRONTIER_REALISTIC2.md) |
+| Can a filter on the alignments reduce paralog merging without chunking? Pre-registered | Claim dropped | Median in-SD F1 gain +0.004 at 17q21.31; the rule asked for +0.05 | [3a](#figure-3) | [E3](frontier/FRONTIER_E3.md) |
+| Does a map of excess copies mark the windows with most call errors? Pre-registered | Passes narrowly, adds nothing over the SD annotation | AUC 0.710 (bar 0.70); the SD annotation alone gives 0.741 | [3b](#figure-3) | [E4](frontier/FRONTIER_E4.md) |
+| What saves resources at 100 haplotypes? | Chunking saves memory, `-x auto` saves time | Chunks peak at 0.39 and 0.39 of the monolithic memory; `-x auto` uses 0.48 and 0.70 of its CPU time (two replicates) | [3c](#figure-3) | [E6](frontier/FRONTIER_E6.md) |
+| Does path-walk place CYP2D6 variants on the right gene copy more often? Pilot | Open: 4 people cannot show a gain | 166 variants on the correct copy against 165, a mean gain of 0.6 points | [4a](#figure-4) | [Pilot](frontier/FRONTIER_GENE_PILOT_GATE.md#result-at-cyp2d6) |
+| Can short reads place a variant on SMN1 or SMN2? | Not with this readout | No sequence of 31, 51 or 71 bases is in 90% of one gene's copies and in none of the other's (71 assembled copies) | [4b](#figure-4) | [Gene arms](frontier/FRONTIER_GENE_ARMS.md#no-k-mer-inside-the-genes-tells-smn1-from-smn2) |
+| Does the graph help place SMN variants when reads are long? Simulated | No, long reads name the gene without it | Molecules with N50 100 kb place 99.98% of variants with no panel; the path-walk panel places at most 0.02% that the standard panel does not (cut from the assembled copies of 20 people, no real read opened) | [5a-b](#figure-5) | [Long-read arms](frontier/FRONTIER_GENE_LONG_READS_ARMS.md) |
+| Do real long reads put SMN variants on the right gene, without a graph? Limits fixed before the reads were opened | Yes, in a check on people the steps had not seen | 313 of 316 checkable changes on the right gene and 0 on the wrong one in 9 people; ordinary mapping of the same reads: 238 and 23. Changes in repeats are not counted, and the people are not a random sample. In 5 of 69 assembled copies the wider surroundings name the other gene, an uncertainty that this error rate leaves out. The main run on 32 others has no result yet | [8](#figure-8) | [SMN long reads](frontier/FRONTIER_SMN_LONG_READS.md#result-pass) |
+| Which duplicated regions can short reads test at all? Rule fixed before the run | Most, judged by the reference alone | 226 of 273 regions have a readable share of at least 20%; all 4 places with a known answer came out as expected. It does not show whether path-walk helps there | [6](#figure-6) | [Region screen](frontier/FRONTIER_DUPLICATED_REGIONS.md) |
+| Which panel keeps most of what the assemblies carry in duplicated regions? 62 regions of the main test | Path-walk with `--exact` and HPRC's route keep nearly the same; the standard export loses more | Changed pieces spelled exactly: 99.6% (path-walk `--exact`), 99.1% (HPRC's route), 97.0% (standard export). Counted without reads, so this does not show which one genotypes best | [7c](#figure-7) | [Region panels](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test) |
+| Which panel genotypes duplicated regions best from short reads? Development only, three regions | Path-walk with `--exact` and HPRC's route are level; no evidence for a panel yet | Mean F1 difference over ten people: -0.1 points against HPRC's route and +1.0 against the standard export. The main test, 60 regions and 25 new people, has no result yet | [9](#figure-9) | [Region scoring](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show) |
+| At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count | 8 of 10, judged by assemblies alone | *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. *HBA2* has only 5 changes to check, and at *NCF1* the surroundings disagree about the gene's name. No read has been opened for these genes, so this does not show how well the method works there | [10](#figure-10) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) |
+<!-- glance:end -->
+
+## Part 1. Building a graph in pieces
+
+<a id="figure-1"></a>
+
+![Figure 1: chunk seams and the cost of building a chromosome arm](figures/figure-1.png)
+
+**Figure 1. Chunk seams and the cost of building a chromosome arm.** **a**, Extra node sequence in the stitched graph relative to the monolithic graph, chr21:20-21 Mb: only overlapping windows add sequence. **b**, Truvari F1 against the monolithic callset; hotspot layouts fall inside the spread of 20 random cut sets. **c**, CPU-seconds per Mb per haplotype on the 31 Mb chr21 long arm. **d**, Peak memory of the largest build; the monolithic build gave no result at 20 and 40 haplotypes on a 16 GB runner.
+
+These runs ask whether the place you cut a region changes the stitched graph. Unless noted, all ran on the 4 vCPU cloud container with the pinned PGGB image (pggb commit 4225c6c, ghcr.io build of 2026-07-24), real HPRC release 2 assemblies, and GRCh38 chr21:20-21 Mb.
+
+| Step | Question | Finding | Write-up |
+|------|----------|---------|----------|
+| Pilot | Do cuts at recombination hotspots (haploblocks.org) beat fixed 400 kb windows? | Hotspot chunks looked closer to monolithic (+14 bp of node sequence vs +4,723 bp). | [RECOMBINATION_CHUNKS.md](tiers/RECOMBINATION_CHUNKS.md) |
+| Tier 1 | Was that the hotspots, or the 50 kb overlap the windows had? | The overlap. Zero-overlap cuts anywhere (fixed, shifted or 20 random sets) leave no extra sequence at the seams, and hotspot cuts score at the random median (F1 0.9985 vs 0.9984). | [TIER1_CONTROLS.md](tiers/TIER1_CONTROLS.md) |
+| Tier 2 | Does that hold at more haplotypes and in segmental duplications? | Seams stay clean up to 40 haplotypes. Across two replicates per N, chunked graphs differ from monolithic about as much as two monolithic builds differ from each other, and hotspot cuts never beat fixed windows by more than that noise. In 17q21.31 and 22q11.2, chunked graphs carry about 6.5% more sequence because paralogous copies land in different chunks. | [TIER2.md](tiers/TIER2.md) |
+| Tier 3 | Which graph is right where they disagree, do duplication-aware groups help, and what happens at 10 Mb? | Against assembly-based truth calls, chunked graphs match monolithic on chr21 (F1 0.98) and beat it in 22q11.2 (0.96 vs 0.88), because monolithic PGGB merges paralogous LCR22 copies. Grouping the chunks that share a duplication undoes that gain. PGGB's human settings (`-p 98 -s 10k -k 47`) reduce the merging, but chunked graphs still score higher (0.94-0.97 vs 0.86-0.93). Two replicates agree. At 10 Mb, 1 Mb chunks cost 1.22x the CPU and stay under 1 GB each, against 2.8 GB monolithic. | [TIER3.md](tiers/TIER3.md) |
+| Tier 4 | Does chunking hold at chromosome scale, and against a curated truth set? | On 31 Mb of chr21 with 6 haplotypes, 29 hotspot chunks score the same as the monolithic graph (F1 0.976; HG002 0.980 against GIAB Q100) for 1.05x the CPU, at most 3.4 min and 0.97 GB per chunk against 49 min and 12.1 GB. At 20 and 40 haplotypes the monolithic build did not finish on a 16 GB runner, while chunks needed at most 1.5 and 3.0 GB. Cost is 48 to 56 CPU-seconds per Mb per haplotype up to 20 haplotypes and 73 at 40. With HG002 added, chunked graphs still beat monolithic in 22q11.2 (0.965 vs 0.898) and 17q21.31 (0.80 vs 0.70) at `-p 90`, and at `-p 98` (0.97 vs 0.94, 0.94 vs 0.85). Against GIAB alone the 22q11.2 gap closes at `-p 98`. | [TIER4.md](tiers/TIER4.md) |
+| Tier 5 | Does an extra cut between two paralogous copies that share a chunk help, beyond a cut of the same size placed away from any paralog? | No. At 22q11.2 the extra cuts beat the control by at most 0.004 in-SD F1, small next to windows0's 0.08-0.14 gain over monolithic. At 17q21.31 the one extra cut dropped in-SD recall from 0.876 to 0.541 at `-p 98`, with about 110 kb more unaligned sequence in the graph; the control cut changed nothing. Keep plain zero-overlap windows. | [TIER5.md](tiers/TIER5.md) |
+
+### What to take from it
+
+- **Cut without overlap.** Chunks that touch end to end stitch cleanly (`seam_position` joins touching intervals, and `project_chunks.py` projects each cut onto every haplotype so neighbours meet exactly). About 1 Mb per chunk is a good size. At 50-270 kb each PGGB run is mostly fixed cost, and at 10 Mb the CPU overhead falls from 1.51x with 400 kb chunks to 1.22x with 1 Mb and 1.06x with 2.5 Mb.
+- **Where you cut matters less than we expected.** Recombination hotspots have not beaten fixed zero-overlap cuts in any comparison so far.
+- **In segmental duplications, chunk boundaries help.** With `-p 90`, monolithic PGGB routes about 9% of each 22q11.2 haplotype through nodes it has already used (collapsed paralogs); zero-overlap chunks bring that to 2.4% and score closer to the truth set. Keeping paralogous chunks together in one job (the rule Tier 2 proposed) makes it worse. The gap is in how variants are read out of the graph, not in the graph alone: path-walk calling scores the monolithic 22q11.2 graph (`-p 98`) at in-SD F1 0.942 against 0.947 for chunked `vg deconstruct` calls ([E1](frontier/FRONTIER_E1.md)), and path-walk calls on chunked and monolithic graphs differ by a median of at most 0.0023 ([E3](frontier/FRONTIER_E3.md#deviations)).
+- **Check monolithic VCFs in duplicated regions.** When a reference path loops through collapsed paralogs, `vg deconstruct` can put hundreds of kb of variants under one short top-level bubble, and `vcfbub -l 0 -a 100000` (the filter this project first scored with; PGGB itself sets no `-a` default) drops them all. At `-p 98` the monolithic 22q11.2 VCF lost 86% of the truth calls. `pipeline/benchmark/tier3/path_revisits.py` shows the loops; scoring with `--bub "-l 0 -a 10000"` recovers the calls.
+- **Chunking pays off around 40 haplotypes.** At N = 40 three chunks use 0.98 to 1.04 times the monolithic CPU across two replicates, the longest chunk finishes in 39 to 42% of the monolithic wall time, and peak memory stays near 970 MB per chunk against 2.3 to 2.4 GB monolithic.
+- **Replicate everything.** The pinned PGGB image is not deterministic: two monolithic builds of the same input differed by up to 9 nodes and 47 bp in small builds, which is the size of most effects above, and by 205 nodes and 3.2 kb at 100 haplotypes ([E6](frontier/FRONTIER_E6.md)).
+- **seqwish bug, fixed here.** The pinned PGGB build (commit 4225c6c) passes its default `-B 10M` to seqwish unparsed, and seqwish then falls back to 1 Mb batches without a message ([cause](upstream/pggb-transclose-batch.md)), so any input sequence over about 1 Mb comes out under-collapsed (22q11.2: 12.3 Mb of node sequence instead of 4.4 Mb). `config/pipeline.yaml` now sets `transclose_batch: 100000000` and every runner passes it; set `PGGB_TRANSCLOSE_BATCH=pggb-default` to get the old behaviour. The 1 Mb chr21 results are not affected.
+
+## Part 2. Reading variants inside duplicated DNA
+
+<a id="figure-2"></a>
+
+![Figure 2: accuracy inside segmental duplications](figures/figure-2.png)
+
+**Figure 2. Accuracy inside segmental duplications.** **a**, In-SD truth F1 for monolithic, windows0, paralog-split (sdsplit) and control-cut (ctrl) graphs, two replicates. **b**, Path-walk calling of the monolithic graph against vg deconstruct calls of the monolithic and chunked graphs. **c**, PanGenie genotyping of 11 held-out people from whole-genome reads, standard panel vs path-walk panel. **d**, Paired gain per person with the pre-registered summary (median +0.060; 95% bootstrap CI of the mean +0.038 to +0.080).
+
+After Tier 4 the question moved from "is chunking safe" to "how should variants be called and genotyped where paralogs collapse". The plan is [FRONTIER_PLAN.md](frontier/FRONTIER_PLAN.md), reviewed at [gate 1](frontier/FRONTIER_GATE1_REVIEW.md).
+
+```mermaid
+flowchart LR
+    T4["Tier 4/5<br/>chunked graphs beat monolithic in SDs"] --> E2["E2: released HPRC calls<br/>in clinical SDs"]
+    T4 --> E1["E1: path-walk caller<br/>on the monolithic graph"]
+    E2 --> V["Validation<br/>planted paralog variants"]
+    E1 --> V
+    V --> H["Held-out PanGenie<br/>region reads"]
+    H --> R1["Realistic test 1<br/>whole-genome reads"]
+    R1 -->|"claim dropped;<br/>coverage bug found"| R2["Realistic test 2<br/>region-masked index"]
+    E1 --> E3["E3: orthology filter on<br/>wfmash alignments"]
+    E3 --> E4["E4: excess-copy map<br/>E2b: released-graph audit"]
+    E3 --> E6["E6: 100-haplotype cost,<br/>-x auto, replicate floor"]
+    R2:::pass
+    R1:::fail
+    E3:::fail
+    E4:::pass
+    E6:::desc
+    classDef pass fill:#d9f2e6,stroke:#009E73
+    classDef fail fill:#fbe3d6,stroke:#D55E00
+    classDef running fill:#e8eef7,stroke:#0072B2
+    classDef desc fill:#eeeeee,stroke:#666666
+```
+
+Green: the pre-registered claim held. Orange: it was dropped. Grey: descriptive, with no pass rule.
+
+| Experiment | Question | Result | Write-up |
+|---|---|---|---|
+| Validation (2026-11-29) | Do HPRC release 2's released PGGB calls hold up in clinically important SDs, and does calling each haplotype along its own graph path recover what they miss? | Released calls miss about half of the alignment-detectable variants in the 22q11.2 and SMN1/SMN2 SDs. Path-walk re-calling recovers most of them and puts planted paralog variants in the right copy far more often. | [FRONTIER_E2.md](frontier/FRONTIER_E2.md), [FRONTIER_E1.md](frontier/FRONTIER_E1.md), [FRONTIER_VALIDATION.md](frontier/FRONTIER_VALIDATION.md), [FRONTIER_HELDOUT.md](frontier/FRONTIER_HELDOUT.md) |
+| Realistic test 1 (pre-registered, 2026-12-11) | With whole-genome 30x reads, 10 new held-out people plus HG002, and vcfeval genotype-match scoring, do path-walk panels genotype SDs better than the standard panel? | **No; claim dropped.** Two of three kill rules fired. A setup fault was found afterwards. | [FRONTIER_REALISTIC.md](frontier/FRONTIER_REALISTIC.md), [FRONTIER_GENOTYPING_NEXT.md](frontier/FRONTIER_GENOTYPING_NEXT.md) |
+| Realistic test 2 (pre-registered, 2026-12-11) | Same question with a region-masked PanGenie index, on 10 new held-out people plus NA12878. | **Yes; claim survives.** Path-walk wins inside SDs for all 11 people ([Figure 2c-d](#figure-2)). | [FRONTIER_REALISTIC2.md](frontier/FRONTIER_REALISTIC2.md) |
+| E3 (pre-registered, frozen and run 2026-12-12) | Can a filter on the wfmash alignments reduce paralog merging in a monolithic graph, without chunking? | **Claim dropped.** At 17q21.31 (`-p 95 -k 79`, 40 haplotypes) the positional filter raised in-SD path-walk F1 by a median 0.004 (rule: 0.05). It removed cross-copy alignments and lowered self-revisits in all 40 haplotypes, but 13 H1 haplotypes stay collapsed (F1 0.60-0.68) in every monolithic `-p 95` arm, and 12 of 13 recover at `-p 98`. | [FRONTIER_E3.md](frontier/FRONTIER_E3.md) |
+| E4 and E2b (pre-registered, frozen and run 2026-12-13) | Does a map of excess copies, built only from HPRC release 2's GRCh38 alignments, mark the windows where graph calls go wrong? And does the released graph keep paralog copies apart? | **E4 passes, narrowly, but adds nothing over the SD annotation.** Stratified AUC 0.710 (bar 0.70, interval 0.511-0.823); SD fraction alone scores 0.741. No sign it predicts path-walk errors (0.547, reported only). E2b (descriptive): SD windows have about two thirds of their node sequence on nodes whose traversals the release's own alignments place at two or more GRCh38 loci, against under 1% outside SDs. E2c could not run. | [FRONTIER_E4.md](frontier/FRONTIER_E4.md) |
+| E6 (plan fixed before the runs, 2026-12-13) | What do 100-haplotype builds cost at 17q21.31 with and without `-x auto` sparsification and chunking, and how far apart are two builds of the same input? | **`-x auto` saves time, not memory; chunking saves memory; replicates differ.** `-x auto` cut CPU to 0.48-0.70 of the monolithic build with in-SD F1 within replicate noise; peak memory stayed at 0.98-1.00. Chunking cut peak memory to 0.39. Graph edit distance between replicate builds is 880 per Mb (monolithic) and 300 (chunked); monolithic vs chunked is about 6,400. | [FRONTIER_E6.md](frontier/FRONTIER_E6.md) |
+
+<a id="figure-3"></a>
+
+![Figure 3: follow-up experiments on graph building](figures/figure-3.png)
+
+**Figure 3. Follow-up experiments on graph building.** **a**, E3: filtering the alignments before the graph is built gains far less than the +0.05 the rule asked for. **b**, E4: a map of excess copies just clears its bar of 0.70 for finding the windows with most call errors, and the SD annotation alone does as well. **c**, E6: cost at 100 haplotypes relative to the monolithic build. **d**, E6: two builds of the same input differ, and different layouts differ several times more.
+
+### Details per experiment
+
+#### Validation
+
+- Released calls omit about half of the alignment-detectable variants inside the 22q11.2 and SMN1/SMN2 SDs: in-SD F1 0.65 and 0.64, against 0.94-0.97 outside (3 samples).
+- Path-walk re-calling of the released graph, after an inversion fix, raises 22q11.2 in-SD recall from 0.51 to 0.985 and finds every SMN2 truth variant (65/65).
+- On 500 planted paralog-specific variants, path-walk puts 490 in the right copy (vg deconstruct 428); wrong copy 5 vs 54.
+- Held out of a 20-sample 22q11.2 graph, HG00733 genotyped with PanGenie scores in-SD F1 0.947 with a path-walk panel vs 0.914 with the standard panel. A second held-out sample, HG00673, shows the same gap (0.942 vs 0.909), and HG00733 replicates on a new graph (0.951 vs 0.917).
+- Against GIAB Q100, held-out HG002 finds 382 of 399 SD variants vs 379, with half the false calls (after a post hoc read-set fix).
+- All these held-out PanGenie numbers come from **region reads only**, and they did not carry over to whole-genome reads (realistic test 1). They show better detection, not better zygosity. An advisor review lists the open threats. The assembly-level results still hold.
+
+#### Realistic test 1
+
+- Path-walk gains in-SD F1 in 8 of 11 people (median +0.037), but the 95% interval of the mean gain includes zero (−0.022 to +0.047) and HG002 loses 0.091 against GIAB Q100, so two of the three pre-registered kill rules fire.
+- With whole-genome reads, 8 of 11 people genotype poorly even outside SDs, mostly on zygosity (truvari genotype concordance 0.58-0.79 vs 0.97-0.98 for the other three).
+- A follow-up (stage `frontier-diagnose`) found PanGenie estimated their k-mer coverage as 1 on recruited reads (25-26 for the other three). Region reads fix it for all 11, and an index masked to the region fixes it on recruited reads too (all 11 development people).
+
+#### Realistic test 2
+
+- NA12878 is scored against GIAB HG001 v4.2.1 truth for rule 3.
+- Median in-SD vcfeval GT F1 gain +0.060 (95% interval of the mean +0.038 to +0.080); NA12878 +0.011, a thin margin on 521 small-variant SD sites, mostly from fewer false positives.
+- Outside SDs path-walk is 0.004-0.022 F1 lower.
+- Dedicated SD genotypers (Locityper, ctyper) were not compared.
+
+#### E3: a filter on the alignments
+
+- Rewritten from the plan: path-walk calling already closed the 22q11.2 chunk gap (E1), and the plan's one-mapping arm is PGGB's default (`-n 1`).
+- Target: 17q21.31 at `-p 95 -k 79`, where every caller and the chunked graph stayed at pooled in-SD F1 0.65-0.73 in earlier 3-person runs (per-haplotype path-walk medians came out at 0.95 on the 40-haplotype panel). Arms: a positional orthology filter and a reciprocal-best filter on one shared PAF, 20 people, planted variants and an alignment-free revisit check. An Opus advisor review is folded in.
+- Go/no-go (approved and run 2026-12-12, stage `frontier-e3-gonogo`): **6.6%** of 17q21.31 wfmash alignment joins sequence more than 100 kb apart on GRCh38 (rule: under 1% means redesign), so E3 went ahead.
+- The 17q21.31 haplotypes are labelled 36 H1 / 4 H2 (MAPT strand), and the four H2 haplotypes sit in 19 of the 20 largest cross-copy pairs.
+- Full run: stage `tier4-e3`, three dispatches started 2026-12-12. A second advisor review replaced a QC gate that could not fail with an independent minigraph-cactus re-projection, fixed the off-diagonal test to use CIGAR-aligned positions, and added an alignment-free revisit rule.
+- Result (runs 49022966323, 49022976420, 49022986734): **claim dropped**. Median in-SD F1 gain F minus M +0.004 (rule 0.05), spot check +0.006; QC gate, planted variants (1 wrong copy in each arm), no-cost and revisit rules all held. 13 of 40 haplotypes (all H1, in-SD F1 0.60-0.68) are collapsed in every monolithic `-p 95` arm, `-k 311` included, and only 1 is at `-p 98`: a post hoc pattern; the pre-registered diagnostic is mixed, so no mechanism is claimed. The +0.004 is about the size of build noise. Path-walk first scored no calls on the chunked graphs because the stitched reference path carries no start coordinate; fixed 2026-12-13 (`--region-start`), and re-called post hoc (stage `tier4-e3c`), path-walk on chunked graphs differs from path-walk on monolithic ones by a median of at most 0.0023 in-SD F1 at both loci and settings, and the 13 collapsed haplotypes stay collapsed ([Deviation 1 addendum](frontier/FRONTIER_E3.md#deviations)).
+
+#### E4, E2b and E2c: a map of excess copies
+
+- E4 asks whether an excess-copy map *A* (share of 424 HPRC release 2 haplotypes with two or more copies of a 10 kb GRCh38 window, from `hprc465vsgrch38.aln.paf.gz`) ranks the windows where `vg deconstruct` calls on the E3 graphs disagree most with the truth. Two Opus advisor passes before freezing; frozen at commit c98886c with Khoa's approval.
+- Result (run 49134138011): rules 1-4 pass (map QC, informative, primary AUC 0.710 with circular-shift p = 0.0005, `-p 95 -k 79` 0.708), rule 5 fails to separate the map from the SD annotation (difference −0.030, interval −0.106 to 0.034). Half of the copy-gain windows have no usable truth, so the test covers single-copy windows only.
+- E2b: each traversal of a locus node in the released `p98-k311` graph is placed on GRCh38 through its contig's alignment. In SD windows about two thirds of node sequence sits on nodes placed at two or more loci; merged paralogs and misplaced alignments would both give this, and E2b cannot tell them apart.
+- E2c (genome-wide `impg partition` reconstruction): `impg index` over 466 tracepoint files did not finish within a 6-hour runner job; not run.
+- Draft upstream reports (not posted): [pggb `-B 10M`](upstream/pggb-transclose-batch.md), [vcfbub nested sites](upstream/vcfbub-nested-span.md).
+
+## Part 3. Putting a change on the right copy
+
+This part asks whether a change that a method reports really belongs to the gene copy it is reported on. It is in development. Nothing is registered, no final case has been opened, and neither SMN nor CYP2D6 has a main result yet. The protocol, the job list and every change to the plan are in [FRONTIER_GENE_BENCHMARK.md](frontier/FRONTIER_GENE_BENCHMARK.md).
+
+```mermaid
+flowchart LR
+    S["Rules, code and<br/>eligibility counts"] --> G["Graphs of 20 people<br/>built twice per gene region"]
+    G --> C["CYP2D6 pilot<br/>4 test people, scored"]
+    G --> M["SMN: no short sequence<br/>names the gene"]
+    M --> L["Path-walk at SMN with long reads:<br/>closed, the reads name the gene"]
+    L --> A["SMN with long reads alone:<br/>check on new people passed"]
+    L --> K["Duplicated regions, short reads:<br/>scored on 10 development people,<br/>main test approved"]
+    C --> D["CYP2D6 final cases: need an<br/>independent copy count"]
+    A --> R["SMN main run: 32 people,<br/>running, no result yet"]
+    K --> T["Main test: 60 regions,<br/>25 new people, genotyped,<br/>being scored"]
+    class S,G,C,A,K done
+    class M,L stop
+    class T,R now
+    class D todo
+    classDef done fill:#d9f2e6,stroke:#009E73
+    classDef stop fill:#fbe3d6,stroke:#D55E00
+    classDef now fill:#e8eef7,stroke:#0072B2
+    classDef todo fill:#eeeeee,stroke:#666666
+```
+
+Green: done. Orange: stopped by the finding. Blue: in progress. Grey: not started or not approved.
+
+| Study | Reads | State | Section |
+|---|---|---|---|
+| Many duplicated regions | short | The main test, 60 regions and 25 new people, is being scored | [3.1](#31-many-duplicated-regions-with-short-reads) |
+| SMN1 and SMN2 | long | Passed its check. The main run on 32 people has no result yet | [3.2](#32-smn1-and-smn2-with-long-reads) |
+| Eight other disease genes | long | Chosen by a count on assemblies. No read has been opened | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
+| CYP2D6 | short | A pilot on four people. The final cases wait for an independent copy count | [3.4](#34-cyp2d6-pilot) |
+
+### 3.1 Many duplicated regions with short reads
+
+Which method genotypes duplicated regions best from ordinary 30x reads, and is a path-walk panel as good as the one from HPRC's Minigraph-Cactus route?
+
+#### Main test
+
+**No result yet.** It covers 60 regions drawn at random and, reported apart, 6 with a disease gene (62 different regions), in 25 new people.
+
+- **Approved** on [25 December 2026](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#the-final-size), before any assembly or read of these people had been opened. Their assemblies have since been judged, one region was replaced, and [the list is final](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#more-regions-if-the-study-grows).
+- **Genotyped.** All 25 people are [genotyped](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#the-main-test-are-the-genotypes-complete) in all 62 regions, without a failed run. PanGenie dropped one site from path-walk's panel for everybody, with 1,080 of the 8,667 changes that panel holds in its region. That can only hurt path-walk. The region stays in the main result, and the result will also be given without it.
+- **Being scored, for the second time.** The first scoring run [stopped](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#the-first-scoring-run-stopped) on 26 December by the program's own safety check, after 50 regions. At the edge of stretches too complex to compare, the arms could end up with different truth records. Nobody had opened a score. The program is repaired, all 62 regions are scored again, and the page will say in how many of them the two runs differ.
+
+Four steps are tested in this order, and testing ends at the first one that is not shown:
+
+1. Path-walk is no worse than HPRC's route (at most 1 point of F1 behind).
+2. It is better than the standard export.
+3. It is better than that export without its 10 kb limit.
+4. It is better than HPRC's route.
+
+The first step used to be the standard export. It [was changed](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#why-the-main-comparison-changed) after the first panels were built and before any read was opened. The written expectation is a difference of less than 1 point from HPRC's route, in either direction.
+
+#### How the regions, the people and the size were chosen
+
+<a id="figure-6"></a>
+
+![Figure 6: which duplicated regions short reads can test](figures/figure-6.png)
+
+**Figure 6. Which duplicated regions short reads can test, and how large a study has to be.** The readable shares are counted from the reference genome alone, with a rule merged before the run. **a**, Readable share of 273 duplicated regions: the part of the duplicated bases that lies under a 31-base word found once in the genome. **b**, Four places with a known answer all came out as expected. **c**, The regions drawn for the study after a check on the panel people's assemblies: 60 at random, 3 for development, 47 spare, and a separate set of 6 with a disease gene. 31 failed the check, and one more failed on the test people's assemblies and was replaced. **d**, Smallest mean gain over another panel that the study could show with 50 people. **e**, Chance of showing the study's first step, that path-walk is at most 1 point of F1 behind HPRC's route, with 30 regions. Nobody knows yet how much regions differ from each other, and **d** and **e** both depend on it. **d** and **e** show the first plan of 30 regions and 50 people; the approved study has 60 and 25. Passing the screen means that short reads have something to count there. It does not show that path-walk would do better.
+
+- **Regions.** A [screen of the reference genome](frontier/FRONTIER_DUPLICATED_REGIONS.md) found that 226 of 273 regions have enough 31-base words that tell the copies apart.
+- **Assemblies.** The [check on the panel people's assemblies](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-of-step-1) left enough regions, but 17 of the 35 in the group with the lowest readable share failed, and only two spare ones are left there. The study will therefore not speak for the most rearranged regions. One of the check's two places with a known answer, 22q11.2, was not measured because its window was badly chosen; the other, SMN, came out as expected.
+- **People.** The 25 are [drawn](frontier/FRONTIER_DUPLICATED_REGIONS_PEOPLE.md#how-the-25-are-drawn) from 137 of HPRC Release 3 with no known relative in the panel's release.
+- **Size.** Nine random regions [would be too few](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#how-large-the-study-has-to-be), and more regions help more than more people. With 60 regions the chance of showing "no worse" is [96%](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-this-means-for-the-size) if the two are equal and regions differ by 2 points, and 70% if they differ by 3. If path-walk is truly 1 point ahead of the standard export, the study will call it "better" only half the time.
+
+#### How much the panels keep of the assemblies
+
+<a id="figure-7"></a>
+
+![Figure 7: how faithful the panels of the duplicated regions are](figures/figure-7.png)
+
+**Figure 7. How faithful the panels of the duplicated regions are.** Panels of 20 people, compared with the assemblies they were made from: three development regions (**a**, **b**) and the 62 regions of the main test (**c**). No reads are used here, so this does not show how well anyone can be genotyped with them. **a**, Of the short pieces in which an assembly differs from GRCh38, the share that the panel does not spell exactly. HPRC's route (a Minigraph-Cactus graph of the same people) loses less than path-walk with its defaults in every region. Path-walk with `--exact` loses nothing, and a rule written beforehand picked it for the main test. **b**, What the panel says instead, for all compared pieces. The standard export mostly has no genotype. Path-walk's defaults give another sequence at a few pieces, from two known faults that `--exact` repairs. **c**, The same share as in **a** for each of the 62 regions, ordered by loss. Path-walk with `--exact` and HPRC's route are close, and both keep more than the standard export. The export without its 10 kb limit could not be built in three regions, and in four others it loses far more than with the limit.
+
+**In the 62 regions of the main test.** The [panels](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test) were built on 25 December 2026, before any new person had a genotype.
+
+- Path-walk with `--exact` spells 99.6% of the changed pieces exactly, HPRC's route 99.1% and the standard export 97.0%.
+- Between the first two, more than 0.05 points lie in 22 regions, in 16 of them for path-walk. Both keep only about 80% in one region where most haplotypes carry a large inversion, and the standard export keeps 92% there.
+- The export without its 10 kb limit keeps 94.3% in the 59 regions where it finished. In four of them it drops 755 to 4,118 small sites as a side effect, so a win of path-walk over it there [will not be put down to the limit alone](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
+
+**In the three development regions, before that.** [HPRC's route is the panel to beat](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions). It keeps 98.8 to 100% of what differs from GRCh38 in the assemblies, path-walk with its defaults 97.5 to 99.2%, and the standard export 92.6 to 97.8%. A win over the standard export alone would therefore prove little. Path-walk with `--exact` keeps 100%. A rule written before the reads of the ten development people were opened [picks `--exact`](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#result-so-far) for the main test: the defaults score 1.4 points lower.
+
+#### Trial on ten people used before
+
+These are development results and no evidence for a panel.
+
+<a id="figure-9"></a>
+
+![Figure 9: first scores of the panels in duplicated regions](figures/figure-9.png)
+
+**Figure 9. First scores of the panels in duplicated regions.** Development results: ten people already used in Test 2, three regions, ordinary 30x reads and PanGenie. They set the design of the study and are no evidence for or against a panel. **a**, Mean F1 over the ten people (the axis starts at 70%). **b**, Path-walk with `--exact` minus three other panels, by region and as a mean (line). It is level with HPRC's route and about 1 point ahead of the standard export. **c**, Changes found on the right copy in ten genes, against the share of findings that are wrong, with Locityper beside three panels. Locityper finds about as many, and twice as many of its findings are wrong. **c** uses a [slightly different truth](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#how-much-a-score-depends-on-the-truth) from **a** and **b**.
+
+- **All changes.** [Path-walk with `--exact` and HPRC's route come out level](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show): path-walk is 0.1 points of F1 behind on average, and the people's noise alone could give that. Both are about 1 point ahead of the standard export.
+- **Ten genes.** Path-walk finds [89.0% of the changes](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show) on the right copy, HPRC's route 89.2% and the standard export 85.0%, and at most 7 of 5,456 changes land on the wrong copy. These counts were made again after a fault in the program and hardly changed.
+- **Locityper.** [It finds](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#locityper-on-the-same-people) 88.3% of the changes and path-walk 89.5% when both are held against the main test's kind of truth, but 10.3% of Locityper's findings are wrong, against 5.3% for path-walk without a quality limit. More than half of that probably comes from the panel, because it has to pick two whole haplotypes.
+- **The scoring route was checked first.** Scoring turns every genotype back into sequence, and that route first has to give the truth's own sequence an F1 of at least 99.5. It gave 99.19 to 99.95, below the bar for at least one panel in every region. The cause was a setting of `vcfeval`, which could not use two overlapping changes on different chromosomes. It is repaired, and the check [has since passed](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#matching-one-spelling-for-all-arms) with an F1 of 100 everywhere. Test 2 of [Part 2](#part-2-reading-variants-inside-duplicated-dna) ran with the old setting, so its F1 values carry this loss in both of its panels.
+- **Don't compare these F1 values with the main test's.** Its truth comes from our own alignments, which [moves a region's mean F1 by up to 1.9 points](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#how-much-a-score-depends-on-the-truth).
+
+#### What the main test costs
+
+| Part | Estimate | Note |
+|---|---|---|
+| Panels, genotypes and scores | [about $20](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#what-it-cost) | for 62 different regions, without the other tools |
+| Locityper | [$3 to $5](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#locityper) | its first start stopped before any person was run, at a stretch of unknown bases in GRCh38, and is repaired |
+| ctyper | [about $3](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#ctyper) | |
+| Parascopy | [$14 to $17](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#parascopy) | with its fit on 60 people outside the test |
+
+#### Is one standard command enough?
+
+A [trial on people already used](frontier/FRONTIER_DUPLICATED_REGIONS_CLUSTER.md) asks whether one standard command, `vg deconstruct` with or without `-L 0.9`, makes a panel as good as path-walk's in the three development regions. If it does, users would not need a program of their own for it. Its rules are written, and it has no result yet. It gives development figures only and supports no claim about other people.
+
+### 3.2 SMN1 and SMN2 with long reads
+
+SMN1 and SMN2 are near-identical genes, and losing SMN1 causes spinal muscular atrophy. The study describes how many verified variants public nanopore reads find on the right gene, without a graph. Its [rules](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) are fixed.
+
+#### Main run
+
+**No result yet.** The [main run](frontier/FRONTIER_SMN_LONG_READS.md#the-main-run) on 32 people was approved after the check below had passed. It costs about $6 ([cost data](results/gene_benchmark/smn_long_reads_cost.json)) and has been running since 25 December. [How its totals are computed](frontier/FRONTIER_SMN_LONG_READS.md#how-the-totals-are-computed) was fixed before any of the 32 was compared with an assembly.
+
+**One limit was [written down](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) beforehand too.** The method and the reference name a copy by the same 10 kb beside it, so a copy with the wrong name in both goes unseen. In people used before, the next 40 kb name the other gene in 5 of 69 copies, and the exon 7 base that doctors use does so in 8 of 180. Neither sign is always right, so these are no error rates of the method, but both numbers will stand beside the result.
+
+#### The check on new people
+
+<a id="figure-8"></a>
+
+![Figure 8: SMN1 and SMN2 read with real long reads](figures/figure-8.png)
+
+**Figure 8. SMN1 and SMN2 read with real long reads.** Totals over people, compared with their assemblies. **a**, **b**, The check on nine people the steps had not seen, by limits written before their reads were opened. **a**, What became of the 316 changes that can be checked. Naming each molecule SMN1 or SMN2 first puts none on the wrong gene; ordinary mapping of the same reads puts 23 there. **b**, Calls that are not in the assemblies. Depth 30x finds as much with more false calls, 15x loses one change in six. **c**, **d**, The same for seven development people before one fault was repaired. Three of the twelve people read for the check are left out by the rule that nobody else's published genotypes may fit better. The people are not a random sample, changes in repeats are not counted, and only 25 of the 316 are insertions or deletions.
+
+- The [steps](frontier/FRONTIER_SMN_LONG_READS.md#the-first-person) were built on nine development people, where one fault was found and repaired: the caller assumes two copies of a gene, and some people have three or more.
+- Then they were frozen and [passed their check](frontier/FRONTIER_SMN_LONG_READS.md#result-pass) on people they had not seen: 313 of 316 changes on the right gene, none on the wrong one, 1 without a gene, 2 missed, and one false call. The three errors and the false call are all deletions of one or two bases.
+- Three of the twelve people read are left out, because somebody else's published genotypes fit one of their runs slightly better; with them the check passes too. The rule that ties a run to its person was given a small margin afterwards, before any read of the main run was opened.
+
+#### Why no short reads, and why no graph
+
+<a id="figure-5"></a>
+
+![Figure 5: SMN1 and SMN2 with long reads, simulated](figures/figure-5.png)
+
+**Figure 5. SMN1 and SMN2 with long reads: a count made before any read was opened.** **a-c** are simulated with molecules cut from the assembled gene copies of 20 development people. They show what a read can place, not how accurate a variant caller would be. **a**, Share of variants placed on the right gene when all molecules have one length. Reads without a panel catch up at 60 kb. **b**, The most that path-walk could place and the standard panel could not, at the setting that favours path-walk most. **c**, Panels also give molecules the wrong gene name; the reads alone never did. **d**, SMN candidates with public long reads that did not help build their reference assembly. The sets overlap, and nobody is confirmed as eligible yet.
+
+- **Short reads cannot do it.** SMN1 and SMN2 have exchanged so much sequence that no 31, 51 or 71-base sequence marks either gene ([Figure 4b](#figure-4)). The SMN part of the short-read pilot stopped before any person's reads were scored ([why](frontier/FRONTIER_GENE_PILOT_GATE.md#smn-stopped-before-any-person-was-read)).
+- **Long reads need no graph.** In a simulation, molecules as long as the best public nanopore reads (N50 100 kb) place 99.98% of the variants on the right gene with no panel. The path-walk panel adds at most 0.02% over the standard one, or 0.8% if a panel may report only the variants it holds. Even the larger share is below the 1-point margin proposed for the study, so that comparison [is closed](frontier/FRONTIER_GENE_LONG_READS_SCORING.md#recommendation-after-b07s-count). Shorter reads leave more room, but a panel made without a graph does as well there ([count and limits](frontier/FRONTIER_GENE_LONG_READS_ARMS.md)).
+- **There are enough people.** Long reads that did not help build the reference exist for 33 of the 55 SMN candidates, or 45 with older and thinner sets ([data sets](frontier/FRONTIER_GENE_LONG_READS_DATA.md)). This replaces a first count of at most 24. The number of people is no longer what stops the SMN comparison.
+
+### 3.3 Other disease genes with a near-identical copy
+
+This [trial](frontier/FRONTIER_GENE_PAIRS.md) asks whether the SMN long-read method, with one set of settings for all genes, works at other places where a disease gene has a near-identical copy. It has no result on reads yet.
+
+<a id="figure-10"></a>
+
+![Figure 10: other disease genes with a near-identical copy](figures/figure-10.png)
+
+**Figure 10. Other disease genes with a near-identical copy.** A count on the assemblies of 20 people used before, without any read. It decides where the long-read method of SMN is tried next, not how well it works there. **a**, How often the 40 kb further out give a gene copy the same name as the 10 kb that the method uses. The limit is 95%; *NCF1* fails it, and so does SMN, which is read in any case as the control. **b**, Copies that hold a stretch of another copy's bases, where ordinary mapping is most likely to go wrong. **c**, Changes that a test could check in the twelve people whose reads can be used. At least 60 are needed (filled points), and *HBA2* has 5.
+
+A count on assemblies [chose eight of ten](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count): *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. The public files are read once for all of them, with SMN as the control. The program that names the molecules has been tried on invented ones only. The trial uses people already used, so it gives development figures only and supports no claim about other people.
+
+### 3.4 CYP2D6 pilot
+
+<a id="figure-4"></a>
+
+![Figure 4: gene benchmark in development](figures/figure-4.png)
+
+**Figure 4. Gene benchmark in development.** Nothing here is an accuracy result. **a**, CYP2D6 pilot on four test people. Filled points follow the rules written beforehand and stay the pilot's result. The matching rule was changed after they had been seen, and open points show the new score. The y axis starts at 80%. **b**, Share of a gene's assembled copies that carry the best 51-base sequence absent from the partner gene. SMN1 and SMN2 stay below the 90% the short-read readout needs. **c**, Usable variants per person: full range, quartiles and median. **d**, Simulated power for an assumed gain of 2.9 points. The gain comes from 22q11.2, so the curves are optimistic.
+
+- **Result.** Every check written beforehand passed. Path-walk (B+) placed one more variant on the correct copy than the standard panel (A+). Four people are too few to call that a gain. A panel made without a graph (C+) first scored higher, because the scorer gave the two graph panels no credit for one stretch that can be written in several equal ways. The scorer was then repaired, and B+ and C+ are equal ([result](frontier/FRONTIER_GENE_PILOT_GATE.md#result-at-cyp2d6)).
+- **What holds it up.** A second count of each person's gene copies guards against errors in the assemblies. At SMN it works: 20 of 21 people with low-coverage genomes and 35 of 37 with Omni-C reads come within half a copy. At CYP2D6 both sources fail (20 of 34 and 56 of 72), so the CYP2D6 genes of most candidates cannot be opened for scoring until another source passes ([result](frontier/FRONTIER_GENE_REFERENCE.md#result-usable-at-smn-not-at-cyp2d6)).
+
+## Paper draft
+
+The paper draft (revised 2026-12-13, all tiers and frontier experiments) is [docs/paper/manuscript.md](paper/manuscript.md), generated from `manuscript.src.md` by `python3 docs/paper/number_refs.py`. Every number in it comes from the ledger scripts in [docs/paper/ledger/](paper/ledger/), which read the committed result files; [paper-ledger.md](paper/paper-ledger.md) lists the open items and [verification-report.md](paper/verification-report.md) says what is still missing before submission. The November draft and its five figures are kept in [docs/history/manuscript-2026-11-28.md](history/manuscript-2026-11-28.md) and [docs/paper/figures/](paper/figures/).
