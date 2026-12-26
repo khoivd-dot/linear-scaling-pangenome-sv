@@ -1,6 +1,6 @@
 # Literature and data check, 24 December 2026
 
-What was published up to 24 December 2026 that bears on this project's two next studies, and which public data they could use: duplicated regions with short reads ([draft design](FRONTIER_DUPLICATED_REGIONS.md)) and SMN with long reads alone. Khoa chose both on 24 December. Reading and counting only: no tool was run and no reads or assemblies were opened. The suggestions below are Claude's. They are not registered.
+What was published up to 24 December 2026 that bears on this project's two next studies, and which public data they could use: duplicated regions with short reads ([draft design](FRONTIER_DUPLICATED_REGIONS.md)) and SMN with long reads alone. Khoa chose both on 24 December. Reading and counting only: no tool was run and no reads or assemblies were opened. The suggestions below are Claude's. They are not registered. New papers are now looked for every day; what was found since is under [Added after 24 December](#added-after-24-december).
 
 **Read level:** *passages* means the relevant parts of the full text were read, *abstract* means only the abstract. Preprints are marked. Records were looked up in PubMed and Crossref. Crossref listed corrections for ctyper and HGSVC and no retraction for the records it returned.
 
@@ -46,6 +46,27 @@ This is a reading of the pages, not legal advice.
 
 - **Duplicated regions.** The third arm on HPRC's route, the comparison with ctyper on development people, and the matching rule fixed first are in the [draft design](FRONTIER_DUPLICATED_REGIONS.md#what-the-study-asks). The study's regions are drawn at random from those that pass the screen, so published lists should describe the drawn regions and not choose them. Two such lists are the 30 large regions of Lin 2026, which differ by over 1 Mb between haplotypes, and the 30 duplicated ones of Suzuki 2026, with PGGB graphs on Zenodo (10.5281/zenodo.14160240).
 - **SMN with long reads.** Write down what is new against the papers in point 7 before the design is fixed.
+
+## Added after 24 December
+
+**26 December 2026.** Covers records that entered PubMed, Europe PMC, bioRxiv, medRxiv or Crossref up to that day. Ten of them bear on this project, and only their abstracts were read: bioRxiv turned down requests for the full texts. **None is a reason to change the main test of the duplicated regions, which is already being scored.**
+
+| Source | DOI | Status | Why it matters here |
+|---|---|---|---|
+| Chai et al. 2026, Pan4NGS | 10.64898/2026.12.21.775863 | bioRxiv preprint | A short-read pipeline of the Chinese Pangenome Consortium that joins existing tools. It picks panel haplotypes for each person from that person's reads, then runs PanGenie on them. F1 for structural variants is 74.8%, against 53.6% for GraphTyper2, but the authors say that assemblies, panels and sequencing runs differed between the workflows |
+| Hu et al. 2026, SVTP | 10.64898/2026.12.14.773774 | bioRxiv preprint | Genotypes structural variants from long reads with a pangenome, reported at least 10% better than existing methods, also in 273 medically relevant genes. Long reads only, so not a rival in the short-read test |
+| Pyo and Geraghty 2026, five immune regions | 10.64898/2026.12.21.775791 | bioRxiv preprint | HiFi reads alone, 69 people. In four of the five regions, *FCGR* among them, there is no population panel to help with phase, and "duplicated sequence defeated the approach". *FCGR* is one of our disease regions, and the 1000 Genomes PacBio assemblies in the table above are HiFi only. Check phase there before using them as a reference |
+| Kennedy et al. 2026, pharmacogene callers | 10.64898/2026.12.09.771191 | bioRxiv preprint | *CYP2D6* in 197 people, same allele pair as targeted genotyping: Cyrius 81%, Aldy 72%, Stargazer 55%. This project uses Cyrius |
+| Ferra et al. 2026, *CYP2D6* variant scan | 10.64898/2026.12.20.775659 | bioRxiv preprint | Measured activity of 4,863 missense variants. Useful to describe what a *CYP2D6* variant does, not to place it on a gene copy |
+| Li et al. 2026, dark regions | 10.1093/gbe/evag313 | Genome Biol Evol | 100 Han Chinese people with short and long reads. 85,748 regions that short reads cannot read, 60.1 Mb; long reads resolved 73% of them |
+| Tayoun et al. 2026, assemblies of ill children | 10.21203/rs.3.rs-12193581/v1 | Research Square preprint | 22 children without a diagnosis. Long-read assemblies gave no further definite diagnosis, but found a 2.44 Mb duplication at 22q11.2 in two children that earlier analyses had missed |
+| Canalda-Baltrons et al. 2026, HLA structure | 10.1016/j.celrep.2026.118497 | Cell Reports | Structural variants of the HLA region in 460 phased assemblies |
+| Salsi et al. 2026, D4Z4 repeats | 10.64898/2026.12.18.26370872 | medRxiv preprint | D4Z4 copies counted in 464 assemblies, HPRC Release 2 and T2T-CHM13. An example of testing the assumptions of a genotyping method against assemblies |
+| Bu et al. 2026, pangenome browser | 10.64898/2026.12.21.775390 | bioRxiv preprint | Shows HPRC Release 2 graphs with annotation. Could serve for figures; the site was not opened |
+
+**Tool versions.** The Minigraph-Cactus arm already uses the newest release, v4.0.0 of 9 November 2026. That matters in duplicated regions: its [release notes](https://github.com/ComparativeGenomicsToolkit/cactus/blob/v4.0.0/ReleaseNotes.md) say that it places copy-number variants by their own sequence and no longer through a near-identical copy. A result of ours against this arm therefore holds for v4.0.0 and may not carry over to graphs made with earlier releases, which includes HPRC's published ones. PanGenie is run at 4.2.1; 4.2.2 is out since 6 August 2026. HPRC's Release 3 list has not changed since 24 December.
+
+**Worth a test later, on development people only.** Choosing panel haplotypes for each person, as Pan4NGS does, would let the panel draw on far more than 20 people. It has to be done in the same way for path-walk and for Minigraph-Cactus. Whether it helps in duplicated regions is not known.
 
 ## Sources
 
