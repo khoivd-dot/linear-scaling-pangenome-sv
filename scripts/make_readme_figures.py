@@ -694,15 +694,21 @@ def figure6():
     d = load("region_screen.json")
     cut, regions, controls = 100 * d["rule"]["cutoff"], d["regions"], d["controls"]
     check = load("region_people_all.json")  # the panel people's assemblies: which drawn regions they cross
+    final = load("region_main_regions.json")
     size_of = {"20 to 40%": 15, "40 to 60%": 20, "60% or more": 25}  # random regions of the approved study, by group (scoring write-up, "The final size")
-    role, disease = {}, set()
+    role, disease, late = {}, set(), []
     for group, order in d["draw"].items():
         kept = check["use"][f"draw, {group}"]  # the first is for development, the next for the main test, the rest are spare
+        main = final["random"][f"draw, {group}"]
+        # a second check, on the truth of the 25 test people: the study takes the first ones that pass
+        assert main == [r for r in kept[1:] if final["judged"].get(r, {}).get("passes")][:size_of[group]]
         for r in order:
             assert check["regions"][r]["passes"] == (r in kept)
-            role[r] = ("failed" if r not in kept else "development" if r == kept[0]
-                       else "random" if r in kept[:1 + size_of[group]] else "spare")
+            role[r] = ("failed" if r not in kept else "development" if r == kept[0] else "random" if r in main
+                       else "spare" if final["judged"].get(r, {}).get("passes", True) else "failed")
+        late += [r for r in kept if role[r] == "failed"]
         disease.update(check["use"][f"draw_disease, {group}"])
+    assert disease == set(final["with_a_disease_gene"]) and len(late) == 1  # the legend says one
     write_csv("fig6ac_region_screen.csv", ["region_grch38", "length_bp", "duplicated_bp", "readable_share", "passes", "random_draw", "disease_set"],
               [[r["region"], r["length"], r["duplicated"], r["share"], "yes" if r["passes"] else "no", role.get(r["region"], ""),
                 "yes" if r["region"] in disease else ""]
@@ -757,7 +763,7 @@ def figure6():
                          ("random", "random set", dict(s=15, color=C["pathwalk"], edgecolor="white", linewidth=0.4)),
                          ("development", "development", dict(s=15, color=C["shift"], edgecolor="white", linewidth=0.4)),
                          ("spare", "spare", dict(s=9, color="#9fd8c5", lw=0)),
-                         ("failed", "failed the check", dict(s=11, color="#555555", marker="x", linewidth=0.7))):
+                         ("failed", "failed a check", dict(s=11, color="#555555", marker="x", linewidth=0.7))):
         pts = [r for r in regions if role.get(r["region"]) == key and (key or r["region"] not in disease)]
         ax.scatter([100 * r["share"] for r in pts], [r["length"] / 1e6 for r in pts], label=f"{lab} ({len(pts)})",
                    zorder=2 if key is None else 3, **kw)
@@ -800,7 +806,7 @@ def figure6():
     letter(ax, "e", -0.20)
     save(fig, "figure-6")
     return {"n": len(regions), "pass": npass, "mb": sum(r["duplicated"] for r in regions) / 1e6,
-            "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "failed": sum(v == "failed" for v in role.values()), "drawn": len(role), "random": sum(v == "random" for v in role.values()), "spare": sum(v == "spare" for v in role.values()), "rule": check["rule"],
+            "pass_mb": sum(r["duplicated"] for r in regions if r["passes"]) / 1e6, "failed": sum(v == "failed" for v in role.values()) - len(late), "drawn": len(role), "random": sum(v == "random" for v in role.values()), "spare": sum(v == "spare" for v in role.values()), "rule": check["rule"],
             "hard": [sum(role.get(r) == k for r in d["draw"]["20 to 40%"]) for k in ("failed", "random", "development", "spare")], "disease": len(disease),
             "both": sum(role.get(r) == "random" for r in disease), "power": power, "sd_people": spread_people, "people": people,
             "chance": chance, "no_worse_sd": same["sd_between_people_in_one_region"]}
@@ -828,7 +834,7 @@ def figure7():
     write_csv("fig7b_missing_and_wrong.csv", ["region_grch38", "panel", "pieces_compared", "no_genotype", "different_sequence"], wrong_rows)
 
     fig = plt.figure(figsize=(WIDTH, 98 * MM))
-    gs = fig.add_gridspec(2, 2, left=0.065, right=0.985, top=0.94, bottom=0.10, hspace=0.62, wspace=0.2, height_ratios=[1.75, 1])
+    gs = fig.add_gridspec(2, 2, left=0.065, right=0.985, top=0.94, bottom=0.10, hspace=0.62, wspace=0.2, height_ratios=[1.45, 1])
 
     def grouped(ax):
         at = {(p, r): 4 * i + j for i, p in enumerate(names) for j, r in enumerate(d)}
@@ -859,32 +865,37 @@ def figure7():
     ax.set_ylabel("Pieces per 10,000 compared")
     letter(ax, "b", -0.10)
 
-    parts = {"PGGB graph": (["graph_pggb"], C["mono"]), "Minigraph-Cactus graph and VCF": (["graph_mc"], C["mc"]),
-             "Export without the 10 kb limit, mostly vcfwave": (["export_standard_keep"], C["monox"]), "Everything else": (None, "#bbbbbb")}
-    listed = {s for steps, _ in parts.values() for s in steps or []}
+    main = load("region_panels_main.json")  # the 62 regions of the main test, without path-walk's defaults
+    lost, rows = {p: {} for p in ("standard_keep", "standard", "mc", "pathwalk_exact")}, []
+    for r, v in main.items():
+        assert set(v["panels"]) | set(v["not_built"]) == set(lost)
+        for p, x in v["panels"].items():
+            n, ok = x["changed_pieces"]["all"], x["changed_pieces"]["recovered"]
+            lost[p][r] = (n, n - ok)
+            rows.append([r, p, n, ok, round(100 * ok / n, 3)])
+    write_csv("fig7c_main_regions.csv", ["region_grch38", "panel", "changed_pieces", "spelled_exactly", "percent"], rows)
     ax = fig.add_subplot(gs[1, :])
-    minutes, rows = {}, []
-    for y, (r, v) in enumerate(d.items()):
-        left = 0
-        for lab, (steps, col) in parts.items():
-            sec = sum(t["seconds"] for s, t in v["steps"].items() if (s in steps if steps else s not in listed))
-            ax.barh(y, sec / 60, 0.62, left=left, color=col, edgecolor="white", linewidth=0.4, label=lab if y == 0 else None)
-            left += sec / 60
-            rows.append([r, lab, sec])
-        minutes[r] = left
-        ax.text(left + 0.15, y, f"{left:.0f} min", va="center", fontsize=5.5)
-    write_csv("fig7c_build_time.csv", ["region_grch38", "step", "seconds"], rows)
-    ax.set_yticks(range(len(d)))
-    ax.set_yticklabels(chrom)
-    ax.invert_yaxis()
-    ax.set_xlim(0, 19)
-    ax.set_xticks(range(0, 19, 3))
-    ax.set_xlabel("Time to build all five panels of a region, 4 processors (min)")
+    for p, by in lost.items():
+        ys = sorted((100 * miss / n for n, miss in by.values()), reverse=True)
+        lab = names[p][0].replace("\n", " ").replace("Without its", "Standard export without its")
+        ax.plot(range(1, len(ys) + 1), ys, color=names[p][1], lw=0.8, marker="o", ms=2.6, label=f"{lab} ({len(ys)} regions)")
+    ax.set_yscale("symlog", linthresh=0.1, linscale=0.4)
+    ax.set_yticks([0, 0.1, 1, 10, 100])
+    ax.set_yticklabels(["0", "0.1", "1", "10", "100"])
+    ax.yaxis.set_minor_locator(matplotlib.ticker.NullLocator())
+    ax.set_ylim(-0.02, 110)
+    ax.set_xlim(0, 63)
+    ax.set_xticks([1, 10, 20, 30, 40, 50, 62])
+    ax.set_xlabel("Regions of the main test, ordered for each panel by what it loses")
+    ax.set_ylabel("Changed pieces not\nspelled exactly (%)")
     ax.legend(ncol=4, loc="lower left", bbox_to_anchor=(0, 1.0))
     letter(ax, "c", -0.046)
     save(fig, "figure-7")
+    total = {p: 100 - 100 * sum(m for _, m in by.values()) / sum(n for n, _ in by.values()) for p, by in lost.items()}
+    whole = {p: sum(100 * m / n <= 1 for n, m in by.values()) for p, by in lost.items()}
     span = {p: [min(kept[p, r] for r in d), max(kept[p, r] for r in d)] for p in names}
-    return {"span": span, "regions": list(d), "n": [d[r]["panels"]["mc"]["changed_pieces"]["all"] for r in d], "minutes": minutes,
+    return {"span": span, "regions": list(d), "n": [d[r]["panels"]["mc"]["changed_pieces"]["all"] for r in d], "total": total, "whole": whole, "main": len(main),
+            "built": len(lost["standard_keep"]), "worst": sorted((100 - 100 * m / n for n, m in lost["standard_keep"].values()))[:4],
             "mc": [d[r]["panels"]["mc"]["changed_pieces"] for r in d], "gap": max(abs(kept["standard_keep", r] - kept["standard", r]) for r in d)}
 
 
@@ -953,10 +964,20 @@ def figure9():
     gains = {o: d["differences"][f"pathwalk_exact minus {o}"] for o, _ in against}
     write_csv("fig9b_exact_minus_others.csv", ["compared_with"] + regions + ["mean", "sd_between_people", "sd_between_regions"],
               [[o] + g["by_region"] + [g["mean"], g["sd_between_people"], g["sd_between_regions"]] for o, g in gains.items()])
-    # The gene counts in this file are being made again (correction of 25 December 2026 in the write-up), so they are not drawn.
+    trial = load("region_scores_development.json")["locityper"]  # ten genes, all methods against the main test's kind of truth
+    assert trial["quality_limit"] is None
+    methods = {p: (names[p][1], trial["panels"][p]) for p in ("standard", "pathwalk_exact", "mc")}
+    methods["locityper"] = (C["sdsplit"], {"0": trial["by_quality_limit"]["0"]})
+    genes = {m: {q: (100 * v["wrong findings"] / v["findings"], 100 * v["right copy"] / v["changes"]) for q, v in by.items()}
+             for m, (_, by) in methods.items()}
+    assert all(set(genes[m]) == {"0", str(int(d["quality_limit"][m]))} for m in methods if m != "locityper")
+    changes = {v["changes"] for _, by in methods.values() for v in by.values()}
+    assert len(changes) == 1
+    write_csv("fig9c_ten_genes.csv", ["method", "quality_limit", "findings_wrong_pct", "changes_found_pct"],
+              [[m, q, round(x, 2), round(y, 2)] for m, by in genes.items() for q, (x, y) in by.items()])
 
     fig = plt.figure(figsize=(WIDTH, 66 * MM))
-    gs = fig.add_gridspec(1, 2, left=0.055, right=0.985, top=0.80, bottom=0.17, wspace=0.24, width_ratios=[1.2, 1])
+    gs = fig.add_gridspec(1, 3, left=0.055, right=0.985, top=0.80, bottom=0.17, wspace=0.42, width_ratios=[1.2, 1, 1.1])
     ax = fig.add_subplot(gs[0])
     for j, (p, (lab, col)) in enumerate(names.items()):
         face = "white" if p == "pathwalk" else col
@@ -970,7 +991,7 @@ def figure9():
     ax.set_ylim(70, 96)
     ax.set_ylabel("Mean F1 over ten people (%)")
     fig.legend(*ax.get_legend_handles_labels(), ncol=5, loc="upper left", bbox_to_anchor=(0.045, 0.995), columnspacing=1.6)
-    letter(ax, "a", -0.085)
+    letter(ax, "a", -0.15)
 
     ax = fig.add_subplot(gs[1])
     ax.axhline(0, color="#bbbbbb", lw=0.5, zorder=1)
@@ -985,9 +1006,28 @@ def figure9():
     ax.set_xticklabels([lab for _, lab in against], fontsize=5)
     ax.set_xlim(-0.65, 2.6)
     ax.set_ylabel("F1 of path-walk --exact minus\nthe other panel (points)")
-    letter(ax, "b", -0.13)
+    letter(ax, "b", -0.22)
+
+    ax = fig.add_subplot(gs[2])
+    for m, (col, _) in methods.items():
+        pts = [genes[m][q] for q in sorted(genes[m], key=int)]  # without a limit first, then with the method's own
+        ax.plot(*zip(*pts), color=col, lw=0.8, zorder=2)
+        ax.scatter(*pts[-1], s=22, color=col, edgecolor=col, linewidth=0.9, zorder=3)
+        if len(pts) > 1:
+            ax.scatter(*pts[0], s=22, facecolor="white", edgecolor=col, linewidth=0.9, zorder=3)
+    for m, lab, dx, dy, ha in (("standard", "standard export", 0, -0.75, "center"), ("pathwalk_exact", "path-walk, --exact", 0.4, -0.1, "left"),
+                               ("mc", "HPRC's route", 0.1, 0.75, "right"), ("locityper", "Locityper", 0, -0.75, "center")):
+        x, y = genes[m][max(genes[m], key=int)]
+        ax.text(x + dx, y + dy, lab, ha=ha, va="center", fontsize=5, color="#333333")
+    ax.legend(handles=[Line2D([], [], marker="o", ls="", ms=4.2, color="#555555", label="with the limit that the rule sets, if any"),
+                       Line2D([], [], marker="o", ls="", ms=4.2, mfc="white", color="#555555", label="without a limit")], loc="upper right")
+    ax.set_xlim(0, 12)
+    ax.set_ylim(80, 94)
+    ax.set_xlabel("Findings that are wrong (%)")
+    ax.set_ylabel("Changes found in ten genes (%)")
+    letter(ax, "c", -0.18)
     save(fig, "figure-9")
-    return {"regions": regions, "f1": d["regions"], "gains": gains, "defaults": d["version_of_path_walk"]["defaults_minus_exact"]}
+    return {"regions": regions, "f1": d["regions"], "gains": gains, "genes": genes, "changes": changes.pop(), "defaults": d["version_of_path_walk"]["defaults_minus_exact"]}
 
 
 def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9):
@@ -1124,7 +1164,8 @@ on a logarithmic y axis. Regions could be drawn if they pass, are at most 1.5 Mb
 duplicated; 22q11.2 and 17q21.31 were left out. The order is random (seed 42) in each of three groups of share. A
 region was kept if both haplotypes of at least {f6["rule"]["people"]} of the {f6["rule"]["of"]} panel people cross it in one piece and short reads can still
 read it there. The first kept region of a group is for development, the next {f6["random"]} (15, 20 and 25 by group) are
-for the main test, and the other {f6["spare"]} are spare. {f6["failed"]} of the {f6["drawn"]} drawn regions failed (crosses), {f6["hard"][0]} of them among the {sum(f6["hard"])} with a share of 20 to 40%. The list is final only after the test people's assemblies have been looked at. The random set therefore does not stand for
+for the main test, and the other {f6["spare"]} are spare. {f6["failed"]} of the {f6["drawn"]} drawn regions failed (crosses), {f6["hard"][0]} of them among the {sum(f6["hard"])} with a share of 20 to 40%.
+One more region (also a cross) failed on the assemblies of the 25 test people, where too little of it can be judged, and was replaced. The list is final since then. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of {f6["disease"]} holds regions with a gene that ClinVar names as the cause of a
 disease (rings; {f6["both"]} of them are also in the random set). **d**, Smallest true mean gain of path-walk over another panel that would come out as "better" with 90% power,
 with {f6["people"]} people and an assumed spread of {f6["sd_people"]:.0f} points between people in one region. Nobody knows yet how much regions differ. If the
@@ -1136,16 +1177,16 @@ and 50 people. The approved study has 60 random regions and 25 people; the write
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
-Data: `docs/results/region_screen.json`, `region_people_all.json`, `region_study_size.json`. Write-ups:
+Data: `docs/results/region_screen.json`, `region_people_all.json`, `region_main_regions.json`, `region_study_size.json`. Write-ups:
 [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md),
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 
-## Figure 7. How faithful the first panels of the duplicated regions are
+## Figure 7. How faithful the panels of the duplicated regions are
 
 ![Figure 7](figure-7.png)
 
-Panels of the three development regions ({", ".join(r.replace("_", ":") for r in f7["regions"])}, GRCh38), built from 40 haplotypes of 20 people. No reads
+**a** and **b** show the panels of the three development regions ({", ".join(r.replace("_", ":") for r in f7["regions"])}, GRCh38), built from 40 haplotypes of 20 people. No reads
 are used here, so nothing says how well PanGenie genotypes with a panel. Each haplotype was cut into pieces of about 25
 bases and compared with what the panel says about it. "HPRC's route" is a Minigraph-Cactus graph of the same people with its own VCF. It is not HPRC's
 own panel, which holds other people. The other four come from one PGGB graph per region. **a**, Of the pieces in which the assembly
@@ -1154,10 +1195,12 @@ assembly does. HPRC's route keeps {f7["span"]["mc"][0]:.1f} to {f7["span"]["mc"]
 {f7["span"]["standard"][0]:.1f} to {f7["span"]["standard"][1]:.1f}%. On chr22 HPRC's route misses {f7["mc"][2]["all"] - f7["mc"][2]["recovered"]} pieces. Without the 10 kb limit the standard export changes by at most {f7["gap"]:.1f} points. **b**, All compared
 pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
 another sequence at some pieces, from two known faults in its records that `--exact` repairs. A rule
-written before the reads of the development people were opened picks `--exact` for the main test. **c**, Time for each region on a machine with 4 processors and 32 GB, the
-checks included.
-Data: `docs/results/region_panels_development.json`. Write-up:
-[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
+written before the reads of the development people were opened picks `--exact` for the main test. **c**, The same share as in **a** for the {f7["main"]} regions of the main test, built with the same 20 people
+before any test person had a genotype. The y axis is logarithmic above 0.1%. Over all regions path-walk with `--exact` keeps {f7["total"]["pathwalk_exact"]:.1f}% of the changed pieces, HPRC's route {f7["total"]["mc"]:.1f}%, the standard
+export {f7["total"]["standard"]:.1f}% and the export without its 10 kb limit {f7["total"]["standard_keep"]:.1f}% of those in the {f7["built"]} regions where it could be built. Path-walk loses at most 1% in {f7["whole"]["pathwalk_exact"]} regions and HPRC's route in {f7["whole"]["mc"]}. In four regions of the
+hardest group the export without the limit keeps only {f7["worst"][0]:.0f} to {f7["worst"][3]:.0f}%, a side effect of how it filters nested sites. A gain over it there should not be put down to the 10 kb limit alone.
+Data: `docs/results/region_panels_development.json`, `region_panels_main.json`. Write-up:
+[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test).
 
 ## Figure 8. SMN1 and SMN2 read with real long reads
 
@@ -1184,7 +1227,11 @@ reads. They set the design of the study and are no evidence for or against a pan
 up to 1 kb on duplicated bases, without a quality limit. The axis starts at 70%. The filled green points are path-walk with `--exact`, the open ones its
 defaults, which are {-f9["defaults"]:.1f} points lower on average. The rule written beforehand therefore picks `--exact`. **b**, `--exact` minus each of three other panels, by region (points) and as a mean
 (line). Against HPRC's route the mean is {f9["gains"]["mc"]["mean"]:.1f}, and people differ by {f9["gains"]["mc"]["sd_between_people"]:.1f} points (SD) inside a region.
-The counts by gene in the same file are left out here, because they are being made again ([why](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)). The F1 values do not depend on them.
+**c**, The {f9["changes"]:,} changes in the ten genes of these regions, counted once for each person: how many are found on the right copy, and how many of the reported ones
+are wrong. The y axis starts at 80%. Open points are without a quality limit, filled ones with the limit that the rule sets. The standard export needs none, and none on the list brings Locityper to 5% wrong findings, so it runs without one:
+it finds {f9["genes"]["locityper"]["0"][1]:.1f}% and {f9["genes"]["locityper"]["0"][0]:.1f}% of its findings are wrong. More than half of that probably comes from the panel, because Locityper picks two whole haplotypes out of about 40.
+**c** uses the kind of truth that the main test will have, made from our own alignments, while **a** and **b** use HPRC's alignments. Between the two a region's mean F1 moves by up to 1.9 points, and the panels move together
+([comparison](../frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#how-much-a-score-depends-on-the-truth)).
 Data: `docs/results/region_scores_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show).
 """

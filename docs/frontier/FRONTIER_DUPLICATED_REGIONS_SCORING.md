@@ -63,8 +63,13 @@ Written on 24 December 2026, before any read was opened. These are guesses, put 
     - Step 3 then speaks only for regions where that panel can be built. The missing ones probably hold the largest sites, which is where the limit matters most.
     - At least two thirds of the regions in each group need this panel. With fewer, step 3 is not tested, and the testing ends there.
     - This rule was written on 25 December 2026, before any panel of a main region was built. The two thirds are Claude's proposal, like the other cutoffs.
+    - In the main run three regions have no such panel: `chr2:86708834-87995626` from the hardest group, and `chr16:74328242-74556263` and `chr1:161442834-161677104` from the middle one. That is 1 of 15 and 2 of 20, so step 3 can be tested.
+- **In four regions a win over this panel would not only show what the 10 kb limit costs.** They are `chr16:14687148-15398378`, `chr15:30076789-30844901`, `chr11:4217830-4341822` and `chr15:84045983-84596420`, all from the hardest group. There the panel without the limit keeps 23 to 73 points less of the assemblies' changed pieces than the standard export, and in the other 55 regions the two are within 3 points.
+    - The cause is the same in all four. PGGB has laid two copies of GRCh38 on each other. `vcfbub` keeps the long site around one copy, which has 20 to 68 kb of GRCh38, and drops the small sites inside it. Those also describe the other copy. This costs 755 to 4,118 small sites in each region ([panels page](FRONTIER_DUPLICATED_REGIONS_PANELS.md)).
+    - The setting stays, and step 3 is tested on all regions that have the panel. The result names these four and also gives the gain without them. That second number is a description and no test. If the two disagree, the text says so and does not put the gain down to the 10 kb limit.
+    - This was written on 25 December 2026, after the panels were built and before any genotype of a test person existed.
 - **Path-walk runs in one version**, its defaults or `--exact`. It is [`--exact`](#what-ten-development-people-show). The choice is made on the development people by F1 against the truth, never by the gain over HPRC's route, and it is written down before any other region is read.
-- **All four arms are scored on the same truth records.** If `vcfeval` gives up on a stretch in one arm, the stretch is left out for all.
+- **All four arms are scored on the same truth records.** If `vcfeval` gives up on a stretch in one arm, the stretch is left out for all. Records that reach over the edge of such a stretch are left out whole, also for all ([why this was added](#the-first-scoring-run-stopped)).
 - All regions and people are scored once, at the end. Nobody looks at gains before that, and the number of regions does not change after the first look.
 
 ### The order of the main run
@@ -73,12 +78,21 @@ Settled on 25 December 2026, before any assembly of a test person was opened at 
 
 1. **Truth** from the test people's assemblies. Only the number of people who count in each region and the share that can be judged are looked at.
 2. **The final list of regions.** Replacements are made here, so they cost no reads and nobody knows a call yet.
+    - On 25 December 2026, at 05:17 UTC, the Claude thread that wrote the scoring opened this list. It also opened the numbers for each region behind it: people with a truth, people who count, and the share that can be judged. The scoring rehearsal was still running, and the list was meant to stay closed until it had ended. No variant of a test person was opened, and no genotype existed. If the truth has to be made again, the first list had been seen.
 3. **Panels, then genotypes.** If a panel other than the one without the 10 kb limit cannot be built, the next region of the group goes through step 1 first.
 4. **Check, scores and gene table** in one run. The [check](#matching-one-spelling-for-all-arms) runs in all regions first, and nothing is scored until every region has passed or has been left out as follows.
     - If a region fails, the run stops. The cause is looked for in the check's own files, which hold the truth and the panels and none of PanGenie's choices.
     - A fault in the program is repaired for all regions, and the check is run again in all of them.
     - If there is no such fault, the region is left out of every comparison. The result names it, with its F1 in the check and the reason. It is not replaced, because the genotypes exist by then.
     - If more than one region in ten of the random set would be left out, nothing is scored and Khoa hears first.
+
+### The first scoring run stopped
+
+**The first scoring run of the main test stopped on 26 December 2026 by our own safety check, and all 62 regions are scored again.** Nobody had opened a score. The check of all 62 regions had passed, 50 regions had been scored, and 12 had no result when the machine was stopped at about 08:35 UTC.
+
+- **The cause was a fault in our program, at the edge of stretches that `vcfeval` finds too complex.** The program left such a stretch out for every arm. A record that starts inside and ends behind it was still judged, but only in the arms where `vcfeval` had not given up. The arms then had different truth records, and the program refuses to score that. It was found in `chr2:94571014-94947869`, with a deletion of 129 bases, by running the program again and reading its error message only.
+- **The repair carries out the rule that was already there:** the same truth records for all four arms. The stretch now grows until no record of up to 1,000 bases reaches over its edge. `vcfeval` ignores longer records anyway.
+- **A fault in the program is repaired for all regions,** so the 50 finished regions are scored a second time. Their first tables are kept unopened until the result has been read. After that a program counts in how many regions the two runs differ, and this page will give that number.
 
 **Stretches that HMM-Flagger marks as doubtful stay in the truth.** HPRC has its files for only [44 of the 137 people](FRONTIER_DUPLICATED_REGIONS_PEOPLE.md) so far. Taking marked stretches out for some people and not for others would give the regions different truths for no reason of their own. An error of the assembly counts against all four panels alike: it lowers F1 and is not expected to favour one of them. For the people who have the files, the four comparisons are repeated with the marked stretches left out, for every panel, beside the same people and regions with those stretches (`region_score.py repeat`). A region is used there if at least five such people count in both. That is described and not tested. If the sign of a tested gain changes there, the summary says so.
 
@@ -152,6 +166,8 @@ Read on 24 December 2026, after the [check of the scoring route](#matching-one-s
 - **`--exact` minus the standard export: +0.7, +0.2 and +2.0, mean +1.0.** This is the lower end of [what I expected](#what-i-expect).
 - Neither warning above is reached: the regions differ by 1.2 points against HPRC's route (limit 2), and the spread is far below 5.
 
+**The same genotypes against the truth made as in the main test** give the same picture (25 December 2026). `--exact` is 0.1 points behind HPRC's route (-0.6, +0.6 and -0.2) and 1.3 ahead of the standard export (+1.5, +0.3 and +2.2). On chr15 the F1 of every panel falls by 1.2 to 1.9 points on average, and by up to 19 for one person, because [more of the window is judged](#matching-one-spelling-for-all-arms). In the ten genes the findings that are wrong stay on the same side of 5% for these four panels, so their quality limits hold. The numbers on this page are those against HPRC's published alignments.
+
 > **Correction, 25 December 2026.** The gene numbers below were made again. The program had looked for a gene's other copies with a filter that drops a copy scoring under about 80% of the gene itself, so for seven of the ten genes it overlooked the copy in the window. A change reported on both copies then counted as "right copy". Hardly anything changed: the largest difference is *CATSPER2* with 91.2% instead of 91.5% for path-walk's defaults, and the quality limits are the same. The F1 results don't use this step and came out the same. The main regions had not been scored.
 
 **In the ten genes, the gain over the standard export is nearly gone once every panel has its quality limit.** They hold 5,852 changes, counted once for each person:
@@ -184,6 +200,23 @@ Each gene without a limit: the share of changes found on the right copy, and in 
 The defaults of path-walk find 58% in *CKMT1B* and 57% in *CKMT1A*, where `--exact` finds 92% and 78%. Ten people are too few to compare single genes. All classes, at every limit for the ten together, are in the result file.
 
 **What still limits these numbers.** HPRC's route has more changes in its own spelling than the others: 135 of 8,392 on chr16, where path-walk has 7 of 8,901. The check passes with them, but it uses the truth's sequence and not PanGenie's choices, so a small loss for HPRC's route there is possible. The scores made before the spelling was compared in small groups are nearly the same: `--exact` minus HPRC's route is -0.2 instead of -0.1, and minus the standard export 0.9 instead of 1.0. Both sets are in [`region_scores_development.json`](../results/region_scores_development.json).
+
+### Locityper on the same people
+
+**Locityper finds about as many changes as the panels, and twice as many of its findings are wrong.** No quality limit on the list brings them to 5%, so by the rule it runs without one. This is the ten development people in the same ten genes, with 5,889 changes in the truth made as in the main test:
+
+| | Locityper | Path-walk `--exact` | HPRC's route |
+|---|---|---|---|
+| Found, no limit | 88.3% | 89.5% | 89.8% |
+| Findings that are wrong, no limit | 10.3% | 5.3% | 5.3% |
+| Limit that the rule sets | none | 10 | 10 |
+| Found, with the limit | 88.3% | 85.8% | 86.0% |
+| Findings that are wrong, with the limit | 10.3% | 3.8% | 3.0% |
+
+- **A limit does not help it.** Its quality is one value for a whole locus. At a limit of 100 it finds 16% of the changes, and 7.5% of its findings are still wrong. From 500 on it reports nothing.
+- **The result is no reading error.** For all 70 pairs of person and locus, the file that is scored holds the two haplotypes that Locityper named. A second, simpler count gives the same shares: 88.4% found and 10.3% wrong.
+- **More than half of it probably comes from the panel.** Locityper picks two whole haplotypes out of about 40, and none of them belongs to these ten people. Even the closest pair, picked with the truth, has 6.5% wrong findings and finds 88.0% in the simpler count. PanGenie chooses anew at each bubble, so it can put a person together from pieces of several haplotypes. A larger panel would help Locityper, and this study does not test that.
+- **"Found" and "wrong" have to be read together.** With each method's own limit, Locityper finds 2.5 points more than path-walk in this trial, because only path-walk gives up answers to its limit. Without any limit it finds 1.2 points less. The main result therefore gives both comparisons, each with the wrong findings beside it.
 
 ### What this means for the size
 
@@ -221,7 +254,7 @@ Khoa chose it on 25 December 2026 at 00:41 UTC. No assembly and no read of a new
 
 - **It is reported apart and never averaged with the random set.** Its six regions answer another question: what happens at genes that matter to patients.
 - Each region gets its gain with an interval over people (`region_score.py alone`). That interval speaks for this region only. The mean over the six is printed without a test, because six regions in three groups cannot carry one.
-- One region (*HYDIN*) is also the eighth in the drawn order of its group and so belongs to the 30. It is run once and appears in both reports.
+- Four of the six are also among the 60 random regions. They are run once and appear in both reports. The other two (`chr3:93808617-93932902` and `chr4:8941476-9800170`) stand further down in the drawn order, at places the study did not reach. They were taken for their disease gene and count in this set only. So 62 different regions are run.
 - **22q11.2 with new people is a repeat of Test 2, and outside both sets.** It counts as repeated if the interval over people lies above zero and the mean gain is at least 1 point.
 
 ## Matching: one spelling for all arms
@@ -232,6 +265,7 @@ One variant can be written as one long allele or as several short ones. The four
     - The variants that are read off have to give back the sequence they came from. Where they do not, or where no alignment covers a bubble in one piece, the bubble's own allele is used as one record. The number of these is given for each arm.
     - This is checked in the smallest groups of changes that can be told apart. The first program checked a whole aligned stretch at once, so one change at the end of an alignment left all changes of the stretch in the arm's own spelling. This may explain why 273 of about 11,400 changes on chr16 kept it in three of the five panels. The change was decided on 24 December 2026, after the repaired check described below had passed with F1 100 everywhere, and before the scores of this route were opened by anyone who decided it. The scores made without the change are kept, and both sets are reported.
     - A bubble without a full genotype counts as GRCh38, so its variants count as missed. The same holds for a bubble that the panel does not have.
+    - **The truth of the main test comes from our own alignment of each person's assembly, and people with an extra copy inside a window are judged there too.** Our alignment can cross a long insertion as one gap, where HPRC's published one is split and leaves part of the window unjudged. Small changes in the added stretches then count. Short reads of an extra copy may land on the one copy that GRCh38 has, so all panels probably do worse there. That is a real weakness of short reads, so these people stay in. This was settled on 25 December 2026, before any genotype of a test person existed.
 2. **This route has to pass a test on development people before anything else is scored.** Each arm gets the truth's own sequence in the bubbles its panel has, in place of PanGenie's choice. That has to return an F1 of at least 99.5 on those bubbles, in every arm, and the arms may differ by at most 0.5 points. If not, the route is repaired first.
     - **The first run on the ten development people failed: 99.2 to 99.95, below 99.5 in every region.** The cause is a setting of `vcfeval`. If a person has two changes that overlap, one on each chromosome, such as deletions of one and of two bases in one run of A, `vcfeval` can use only one of them. The other counts as missed and as wrong, even if the calls are the truth itself. In the person whose files were at hand, all 24 records that HPRC's route lost lay in such a place. The option `--ref-overlap` allows both. It is now set for every arm. It was changed on 24 December 2026, before any score of these genotypes was read, and the check has to pass again. Test 2 ran without it, so its F1 values carry this loss, in all of its arms alike.
 3. **Large variants are scored apart.** `vcfeval` silently skips every allele over 1,000 bases. I tested this with version 3.13: of three deletions of 900, 1,100 and 3,000 bases it scored the first alone. Test 2 has the same limit. F1 is therefore a result for changes up to 1 kb, and over 99% of these are small ones.
@@ -273,6 +307,12 @@ The table covers every protein-coding gene that is at least half duplicated, in 
 - Whether the genotype is right as well is a separate column.
 - A wrong copy can be seen only if the similar copy lies in the same window. Otherwise the gene is marked "wrong copy cannot be seen". For these genes the class is empty and never zero.
 - The interval resamples people. A gene where fewer than 20 people carry a change gets counts without an interval.
+- **A gene counts if at least 90% of it lies inside its region's window**, with the part inside, and the table gives that share.
+    - On the final list these are 217 genes in 60 of the 62 regions. Three of them reach out of the window: *PROS1* (98% inside), *HYDIN* (96%) and *TLK2* (94%).
+    - *NOX4* (81%) and *ANAPC1* (18%) don't count. Each is the only gene of its region, so these two regions have no gene result, one of them from the set with disease genes. Their F1 is not affected.
+    - The other tools cover only genes that lie whole inside a window: 214 genes in 58 regions at most. They are compared with path-walk on those.
+    - The 90% was set on 25 December 2026, when the final list was known and before any genotype of a test person existed. It was chosen by looking at which genes were cut and how much of each lay inside, and at no score. Without it, two genes behind the choice of the disease set would have had no result.
+    - The totals over genes are given a second time with whole genes only, so that a reader can see what the rule changes.
 - **The quality limit is set by one rule for every method.** On the development people and regions, it is the lowest limit at which at most 5% of the changes that the method reports in these genes are wrong findings, with at least 60 reported. If no limit reaches that, the method runs without one and the table says so. For PanGenie the limits to try are a genotype quality of 0, 10, 20, 30, 50, 100, 200, 500 and 1,000. They were fixed on 24 December 2026, before the development people were genotyped. Every other tool that gives a quality of this kind (-10 log10 of the chance of an error) gets the same list, so that nobody can fit a list to a tool. For Locityper this was settled on 25 December, before its answers were compared with any truth. It has one quality for a whole locus, so a limit silences a gene as a whole. The primary F1 uses no limit, as in Test 2.
 - Genes are not ranked, and no gene is called safe for clinical use.
 

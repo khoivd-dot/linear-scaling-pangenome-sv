@@ -889,10 +889,10 @@ z
      <use xlink:href="#mea7bec6682" x="96.272595" y="257.364378" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
      <use xlink:href="#mea7bec6682" x="92.744605" y="263.629478" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
      <use xlink:href="#mea7bec6682" x="91.217947" y="259.694025" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
+     <use xlink:href="#mea7bec6682" x="91.179459" y="240.151355" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
      <use xlink:href="#mea7bec6682" x="89.935041" y="264.228183" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
      <use xlink:href="#mea7bec6682" x="88.549503" y="271.390468" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
      <use xlink:href="#mea7bec6682" x="87.471862" y="245.732445" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
-     <use xlink:href="#mea7bec6682" x="87.3564" y="268.970789" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
      <use xlink:href="#mea7bec6682" x="85.650136" y="270.677734" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
      <use xlink:href="#mea7bec6682" x="82.917546" y="248.286399" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
      <use xlink:href="#mea7bec6682" x="82.32741" y="252.708045" style="fill: #009e73; stroke: #ffffff; stroke-width: 0.4"/>
@@ -989,7 +989,6 @@ z
      <use xlink:href="#m4a5ea685eb" x="98.6588" y="279.688453" style="fill: #9fd8c5"/>
      <use xlink:href="#m4a5ea685eb" x="95.746604" y="242.82564" style="fill: #9fd8c5"/>
      <use xlink:href="#m4a5ea685eb" x="94.373895" y="260.962019" style="fill: #9fd8c5"/>
-     <use xlink:href="#m4a5ea685eb" x="91.179459" y="240.151355" style="fill: #9fd8c5"/>
      <use xlink:href="#m4a5ea685eb" x="88.074828" y="257.835095" style="fill: #9fd8c5"/>
      <use xlink:href="#m4a5ea685eb" x="85.226777" y="280.244008" style="fill: #9fd8c5"/>
      <use xlink:href="#m4a5ea685eb" x="82.686623" y="250.710837" style="fill: #9fd8c5"/>
@@ -1018,6 +1017,7 @@ L 1.658312 1.658312
      <use xlink:href="#m4ce56dfe3e" x="94.450869" y="251.772497" style="fill: #555555; stroke: #555555; stroke-width: 0.7"/>
      <use xlink:href="#m4ce56dfe3e" x="91.679793" y="276.961023" style="fill: #555555; stroke: #555555; stroke-width: 0.7"/>
      <use xlink:href="#m4ce56dfe3e" x="90.255767" y="229.685494" style="fill: #555555; stroke: #555555; stroke-width: 0.7"/>
+     <use xlink:href="#m4ce56dfe3e" x="87.3564" y="268.970789" style="fill: #555555; stroke: #555555; stroke-width: 0.7"/>
      <use xlink:href="#m4ce56dfe3e" x="85.932375" y="235.417794" style="fill: #555555; stroke: #555555; stroke-width: 0.7"/>
      <use xlink:href="#m4ce56dfe3e" x="82.968863" y="287.950279" style="fill: #555555; stroke: #555555; stroke-width: 0.7"/>
      <use xlink:href="#m4ce56dfe3e" x="79.851402" y="257.245331" style="fill: #555555; stroke: #555555; stroke-width: 0.7"/>
@@ -1105,7 +1105,7 @@ z
      </g>
     </g>
     <g id="text_52">
-     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="88.279642" y="168.98976" transform="rotate(-0 88.279642 168.98976)">spare (48)</text>
+     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="88.279642" y="168.98976" transform="rotate(-0 88.279642 168.98976)">spare (47)</text>
     </g>
     <g id="PathCollection_11">
      <g>
@@ -1113,7 +1113,7 @@ z
      </g>
     </g>
     <g id="text_53">
-     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="88.279642" y="176.182143" transform="rotate(-0 88.279642 176.182143)">failed the check (31)</text>
+     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="88.279642" y="176.182143" transform="rotate(-0 88.279642 176.182143)">failed a check (32)</text>
     </g>
     <g id="PathCollection_12">
      <path d="M 84.279642 184.800638

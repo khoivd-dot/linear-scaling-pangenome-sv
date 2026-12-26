@@ -127,7 +127,8 @@ on a logarithmic y axis. Regions could be drawn if they pass, are at most 1.5 Mb
 duplicated; 22q11.2 and 17q21.31 were left out. The order is random (seed 42) in each of three groups of share. A
 region was kept if both haplotypes of at least 16 of the 20 panel people cross it in one piece and short reads can still
 read it there. The first kept region of a group is for development, the next 60 (15, 20 and 25 by group) are
-for the main test, and the other 48 are spare. 31 of the 142 drawn regions failed (crosses), 17 of them among the 35 with a share of 20 to 40%. The list is final only after the test people's assemblies have been looked at. The random set therefore does not stand for
+for the main test, and the other 47 are spare. 31 of the 142 drawn regions failed (crosses), 17 of them among the 35 with a share of 20 to 40%.
+One more region (also a cross) failed on the assemblies of the 25 test people, where too little of it can be judged, and was replaced. The list is final since then. The random set therefore does not stand for
 the regions with the most rearrangement. The second set of 6 holds regions with a gene that ClinVar names as the cause of a
 disease (rings; 4 of them are also in the random set). **d**, Smallest true mean gain of path-walk over another panel that would come out as "better" with 90% power,
 with 50 people and an assumed spread of 8 points between people in one region. Nobody knows yet how much regions differ. If the
@@ -139,16 +140,16 @@ and 50 people. The approved study has 60 random regions and 25 people; the write
 sufficient: a word that is unique in the reference can be missing or repeated in other people. A failing region is not hopeless
 either. The screen also splits 22q11.2, and its two largest blocks would fail alone. The share says nothing about whether
 path-walk would do better there.
-Data: `docs/results/region_screen.json`, `region_people_all.json`, `region_study_size.json`. Write-ups:
+Data: `docs/results/region_screen.json`, `region_people_all.json`, `region_main_regions.json`, `region_study_size.json`. Write-ups:
 [FRONTIER_DUPLICATED_REGIONS.md](../frontier/FRONTIER_DUPLICATED_REGIONS.md),
 [FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md),
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md).
 
-## Figure 7. How faithful the first panels of the duplicated regions are
+## Figure 7. How faithful the panels of the duplicated regions are
 
 ![Figure 7](figure-7.png)
 
-Panels of the three development regions (chr15:43558938-43749512, chr16:20411068-20607534, chr22:23306926-23644932, GRCh38), built from 40 haplotypes of 20 people. No reads
+**a** and **b** show the panels of the three development regions (chr15:43558938-43749512, chr16:20411068-20607534, chr22:23306926-23644932, GRCh38), built from 40 haplotypes of 20 people. No reads
 are used here, so nothing says how well PanGenie genotypes with a panel. Each haplotype was cut into pieces of about 25
 bases and compared with what the panel says about it. "HPRC's route" is a Minigraph-Cactus graph of the same people with its own VCF. It is not HPRC's
 own panel, which holds other people. The other four come from one PGGB graph per region. **a**, Of the pieces in which the assembly
@@ -157,10 +158,12 @@ assembly does. HPRC's route keeps 98.8 to 100%, path-walk with its defaults 97.5
 92.6 to 97.8%. On chr22 HPRC's route misses 2 pieces. Without the 10 kb limit the standard export changes by at most 0.4 points. **b**, All compared
 pieces, also those equal to GRCh38. The standard export mostly has no genotype there. Path-walk with its defaults gives
 another sequence at some pieces, from two known faults in its records that `--exact` repairs. A rule
-written before the reads of the development people were opened picks `--exact` for the main test. **c**, Time for each region on a machine with 4 processors and 32 GB, the
-checks included.
-Data: `docs/results/region_panels_development.json`. Write-up:
-[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions).
+written before the reads of the development people were opened picks `--exact` for the main test. **c**, The same share as in **a** for the 62 regions of the main test, built with the same 20 people
+before any test person had a genotype. The y axis is logarithmic above 0.1%. Over all regions path-walk with `--exact` keeps 99.6% of the changed pieces, HPRC's route 99.1%, the standard
+export 97.0% and the export without its 10 kb limit 94.3% of those in the 59 regions where it could be built. Path-walk loses at most 1% in 57 regions and HPRC's route in 50. In four regions of the
+hardest group the export without the limit keeps only 18 to 72%, a side effect of how it filters nested sites. A gain over it there should not be put down to the 10 kb limit alone.
+Data: `docs/results/region_panels_development.json`, `region_panels_main.json`. Write-up:
+[FRONTIER_DUPLICATED_REGIONS_PANELS.md](../frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test).
 
 ## Figure 8. SMN1 and SMN2 read with real long reads
 
@@ -187,6 +190,10 @@ reads. They set the design of the study and are no evidence for or against a pan
 up to 1 kb on duplicated bases, without a quality limit. The axis starts at 70%. The filled green points are path-walk with `--exact`, the open ones its
 defaults, which are 1.4 points lower on average. The rule written beforehand therefore picks `--exact`. **b**, `--exact` minus each of three other panels, by region (points) and as a mean
 (line). Against HPRC's route the mean is -0.1, and people differ by 2.2 points (SD) inside a region.
-The counts by gene in the same file are left out here, because they are being made again ([why](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)). The F1 values do not depend on them.
+**c**, The 5,889 changes in the ten genes of these regions, counted once for each person: how many are found on the right copy, and how many of the reported ones
+are wrong. The y axis starts at 80%. Open points are without a quality limit, filled ones with the limit that the rule sets. The standard export needs none, and none on the list brings Locityper to 5% wrong findings, so it runs without one:
+it finds 88.3% and 10.3% of its findings are wrong. More than half of that probably comes from the panel, because Locityper picks two whole haplotypes out of about 40.
+**c** uses the kind of truth that the main test will have, made from our own alignments, while **a** and **b** use HPRC's alignments. Between the two a region's mean F1 moves by up to 1.9 points, and the panels move together
+([comparison](../frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#how-much-a-score-depends-on-the-truth)).
 Data: `docs/results/region_scores_development.json`. Write-up:
 [FRONTIER_DUPLICATED_REGIONS_SCORING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show).

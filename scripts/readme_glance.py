@@ -121,17 +121,17 @@ def rows():
            "It does not show whether path-walk helps there", "[6](#figure-6)",
            "[Region screen](docs/frontier/FRONTIER_DUPLICATED_REGIONS.md)")
 
-    kept = {}
-    for region in load("region_panels_development.json").values():
+    pieces, main = {}, load("region_panels_main.json")
+    for region in main.values():
         for name, panel in region["panels"].items():
-            kept.setdefault(name, []).append(100 * panel["changed_pieces"]["recovered"] / panel["changed_pieces"]["all"])
-    assert all(e == 100 >= m > p > s for e, m, p, s in zip(*(kept[k] for k in ("pathwalk_exact", "mc", "pathwalk", "standard"))))
-    span = {k: f"{min(v):.1f} to {max(v):.1f}%" for k, v in kept.items()}
-    yield ("Which panel keeps most of what the assemblies carry in duplicated regions? Three development regions",
-           "HPRC's route beats path-walk with its defaults; path-walk with `--exact` loses nothing",
-           f"Changed pieces spelled exactly: {span['mc']} (HPRC's route), {span['pathwalk']} (path-walk), {span['standard']} "
-           "(standard export). Counted without reads, so this does not show which one genotypes best", "[7a](#figure-7)",
-           "[Region panels](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-three-development-regions)")
+            pieces.setdefault(name, []).append((panel["changed_pieces"]["recovered"], panel["changed_pieces"]["all"]))
+    kept = {k: 100 * sum(ok for ok, _ in v) / sum(n for _, n in v) for k, v in pieces.items()}
+    assert 0 < kept["pathwalk_exact"] - kept["mc"] < 1 < kept["mc"] - kept["standard"]  # the answer below
+    yield (f"Which panel keeps most of what the assemblies carry in duplicated regions? {len(main)} regions of the main test",
+           "Path-walk with `--exact` and HPRC's route keep nearly the same; the standard export loses more",
+           f"Changed pieces spelled exactly: {kept['pathwalk_exact']:.1f}% (path-walk `--exact`), {kept['mc']:.1f}% (HPRC's route), {kept['standard']:.1f}% "
+           "(standard export). Counted without reads, so this does not show which one genotypes best", "[7c](#figure-7)",
+           "[Region panels](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test)")
 
     d = load("region_scores_development.json")["spelling_in_small_groups"]
     gain = {o: d["differences"][f"pathwalk_exact minus {o}"] for o in ("mc", "standard")}
@@ -139,7 +139,7 @@ def rows():
     yield ("Which panel genotypes duplicated regions best from short reads? Development only, three regions",
            "Path-walk with `--exact` and HPRC's route are level; no evidence for a panel yet",
            f"Mean F1 difference over ten people: {gain['mc']['mean']:+.1f} points against HPRC's route and {gain['standard']['mean']:+.1f} "
-           "against the standard export. The main test, 60 regions and 25 new people, has not been run", "[9](#figure-9)",
+           "against the standard export. The main test, 60 regions and 25 new people, has not been scored", "[9](#figure-9)",
            "[Region scoring](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show)")
 
 

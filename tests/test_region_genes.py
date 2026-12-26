@@ -1,4 +1,5 @@
 """The gene table of the duplicated-regions study, on invented sequence (pipeline/benchmark/frontier/region_genes.py)."""
+import gzip
 import json
 import random
 import sys
@@ -118,6 +119,19 @@ def test_a_tool_is_compared_with_path_walk_on_the_genes_that_both_cover():
         rg.compare([*rows, rows[0]], limits, sets, 3)
 
 
+def test_the_comparison_reads_the_random_regions_and_a_region_without_a_gene(tmp_path):
+    rows = [person(r, g, arm, 0, i, 10, 5) for i in range(24) for r, g in (("r1", "G"), ("d", "D")) for arm in ("pathwalk_exact", "tool")]
+    head = "\t".join((*rg.KEYS, *rg.COUNTS)) + "\n"
+    (tmp_path / "full.tsv").write_text(head + "".join("\t".join(str(r[k]) for k in (*rg.KEYS, *rg.COUNTS)) + "\n" for r in rows))
+    (tmp_path / "empty.tsv").write_text(head)
+    (tmp_path / "limits.json").write_text('{"pathwalk_exact": null, "tool": null}')
+    (tmp_path / "random.txt").write_text("r1\nno gene\n")
+    (tmp_path / "drawn.json").write_text('{"use": {"draw, x": ["r1", "d"], "draw_disease, x": ["d", null]}}')     # d is further down the draw
+    rg.main(["compare", *(str(tmp_path / x) for x in ("limits.json", "random.txt", "drawn.json")), "3", *(str(tmp_path / x) for x in ("out.json", "full.tsv", "empty.tsv"))])
+    sets = json.loads((tmp_path / "out.json").read_text())["sets"]
+    assert [sets[s]["without a limit"]["arms"]["tool"]["genes"] for s in ("random regions", "regions with a disease gene")] == [1, 1]
+
+
 def test_right_genotypes_are_all_on_the_right_copy(tmp_path):
     pytest.importorskip("mappy")
     from test_region_calls import world as whole_window
@@ -127,6 +141,8 @@ def test_right_genotypes_are_all_on_the_right_copy(tmp_path):
     out = rg.table(d, "R", {"twin": (92_000, 108_000), "alone": (10_000, 20_000)}, ["mc"], each=each)
     assert [r[:5] for r in each] == [("R", g, "mc", 0, "P") for g in ("twin", "alone")]
     assert dict(zip((*rg.KEYS, *rg.COUNTS), each[0]))["changes"] == out["genes"]["twin"]["arms"]["mc"]["changes"]
+    none = []
+    assert rg.table(d, "R", {}, ["mc"], each=none)["genes"] == {} and none == []        # a region whose only gene reaches out of the window
     half = rg.table(d, "R", {"twin": (92_000, 108_000)}, ["mc"], within=[(d.chrom, d.start + 92_000, d.start + 100_000)])["genes"]["twin"]["arms"]["mc"]
     assert 0 < half["changes"] == half["right copy"] < out["genes"]["twin"]["arms"]["mc"]["changes"]
     twin, alone = (out["genes"][g] for g in ("twin", "alone"))
@@ -206,3 +222,22 @@ def test_two_changes_that_look_the_same_on_another_copy_stay_two():
         n = rg.tally(d, wins, rg.rows(d, truth, wins, "unit_key", phase), rg.rows(d, said, wins, "prediction_key", phase), [("c", 0, len(R))], [], set())
         count[name] = [n[k] for k in ("changes", "right copy", "wrong copy", "missed")]
     assert count == {"both": [2, 2, 0, 0], "one": [2, 1, 0, 1], "copy": [2, 0, 1, 1]}
+
+
+def test_a_gene_that_reaches_out_of_the_window_counts_with_the_part_inside(tmp_path):
+    pytest.importorskip("mappy")
+    from test_region_calls import SIZE, START as AT, world as whole_window
+    w = whole_window(tmp_path)
+    at = {"most": (AT - 500, AT + 9_500), "half": (AT + SIZE - 5_000, AT + SIZE + 5_000), "whole": (AT + 10_000, AT + 20_000)}
+    with gzip.open(tmp_path / "g.gtf.gz", "wt") as fh:
+        fh.writelines(f'T\t.\tgene\t{s + 1}\t{e}\t.\t+\t.\tgene_name "{g}"; gene_biotype "protein_coding";\n' for g, (s, e) in at.items())
+    (tmp_path / "s.json").write_text(json.dumps({"regions": [{"region": "R", "genes": [[g, 1] for g in at]}]}))
+
+    def genes(*more):
+        rg.main(["table", str(w), "R", *(str(tmp_path / x) for x in ("sd.bed", "g.gtf.gz", "s.json", "o.json")), "--arms", "mc", *more])
+        return json.loads((tmp_path / "o.json").read_text())
+    assert genes()["genes"].keys() == {"whole"} and genes()["genes_not_in_the_window"] == ["half", "most"]
+    x = genes("--part", "0.9")
+    assert x["genes"].keys() == {"whole", "most"} and x["genes_not_in_the_window"] == ["half"]
+    assert x["genes"]["most"]["share_of_the_gene_in_the_window"] == 0.95 and x["genes"]["most"]["bases"] == 9_500
+    assert x["genes"]["most"]["arms"]["mc"]["right copy"] > 0 and "share_of_the_gene_in_the_window" not in x["genes"]["whole"]

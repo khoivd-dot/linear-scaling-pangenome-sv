@@ -3,13 +3,15 @@
 50 bases that a person carries in a gene is found on the right copy, on a wrong copy, missed, or the arm cannot tell.
 
     region_genes.py table WORK REGION SEGDUPS.bed GENES.gtf.gz REGION_SCREEN.json OUT.json [--arms A,B] [--least N] [--truth truth/r]
-                          [--people PEOPLE.tsv] [--without GENE,GENE] [--within BASES.bed]
+                          [--people PEOPLE.tsv] [--without GENE,GENE] [--within BASES.bed] [--part 0.9]
         WORK is the folder of region_calls.py. --least: a bubble with a genotype quality (GQ) under N gives no answer.
         OUT.json holds totals over people and names nobody. PEOPLE.tsv has the same counts for each person, for compare, and stays private.
         --without: genes that the arms do not cover. They get no counts, and are not "missed". --within: only changes on these bases count.
+        --part: a gene that reaches out of the window counts, with its bases inside, if they are at least this share of it.
     region_genes.py limit OUT.json...
         Tables of the development regions with several --least: for every arm the lowest limit that the rule allows.
-    region_genes.py compare LIMITS.json REGION_SCREEN.json REGION_PEOPLE.json TOOLS OUT.json PEOPLE.tsv...
+    region_genes.py compare LIMITS.json RANDOM.txt REGION_PEOPLE.json TOOLS OUT.json PEOPLE.tsv...
+        RANDOM.txt: the random regions of the study (region_people.py study --only-random).
         Every arm over all its genes, without a limit and with its own from LIMITS.json, for the random regions and for those with a
         disease gene. For an arm that is not a panel: its difference from path-walk on the genes that both cover, with an interval at 5% divided
         by TOOLS, the number of tools that ran.
@@ -341,18 +343,18 @@ def main(argv=None):
     for x in ("work", "region", "segdups", "gtf", "screen", "out"):
         p.add_argument(x)
     p.add_argument("--truth", default="truth/r"); p.add_argument("--arms", default=",".join(rc.ARMS)); p.add_argument("--least", type=float, default=0)
-    p.add_argument("--people"); p.add_argument("--without", default=""); p.add_argument("--within")
+    p.add_argument("--people"); p.add_argument("--without", default=""); p.add_argument("--within"); p.add_argument("--part", type=float, default=1)
     p = sub.add_parser("limit")
     p.add_argument("tables", nargs="+")
     p = sub.add_parser("compare")
-    p.add_argument("limits"); p.add_argument("screen"); p.add_argument("drawn"); p.add_argument("tools", type=int); p.add_argument("out"); p.add_argument("people", nargs="+")
+    p.add_argument("limits"); p.add_argument("random"); p.add_argument("drawn"); p.add_argument("tools", type=int); p.add_argument("out"); p.add_argument("people", nargs="+")
     a = ap.parse_args(argv)
     if a.cmd == "limit":
         print(json.dumps(limit([json.load(open(x)) for x in a.tables])))
         return
     if a.cmd == "compare":
         read = lambda path: json.load(open(path))  # noqa: E731
-        sets = {"random regions": {r for v in read(a.screen)["draw"].values() for r in v},
+        sets = {"random regions": set(open(a.random).read().split()),
                 "regions with a disease gene": {r for k, v in read(a.drawn)["use"].items() if k.startswith("draw_disease,") for r in v}}
         found = [r for path in a.people for r in csv.DictReader(open(path), delimiter="\t")]
         with open(a.out, "w") as fh:
@@ -361,12 +363,18 @@ def main(argv=None):
     from region_screen import read_genes
     d = rc.load(a.work, a.segdups, a.truth)
     wanted = {g for r in json.load(open(a.screen))["regions"] if r["region"] == a.region for g, _ in r["genes"]}
-    genes = {g: (s - d.start, e - d.start) for c, s, e, g in read_genes(a.gtf)
-             if g in wanted and c == d.chrom and d.start <= s and e <= d.start + len(d.R)}
+    genes, part = {}, {}
+    for c, s, e, g in read_genes(a.gtf):
+        x, y = max(s, d.start), min(e, d.start + len(d.R))
+        if g in wanted and c == d.chrom and y - x >= a.part * (e - s):
+            genes[g] = x - d.start, y - d.start
+            part |= {g: round((y - x) / (e - s), 3)} if y - x < e - s else {}
     skip, each = set(filter(None, a.without.split(","))) & set(genes), []
     out = table(d, a.region, {g: x for g, x in genes.items() if g not in skip}, a.arms.split(","), a.least, each,
                 rc.realistic.read_bed(a.within, d.chrom) if a.within else None)
     out["genes_not_covered"] = sorted(skip)
+    for g in set(part) & set(out["genes"]):
+        out["genes"][g]["share_of_the_gene_in_the_window"] = part[g]
     if a.people:
         with open(a.people, "w") as fh:
             fh.writelines("\t".join(map(str, r)) + "\n" for r in [(*KEYS, *COUNTS), *each])

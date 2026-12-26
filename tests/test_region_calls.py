@@ -1,4 +1,5 @@
 """PanGenie's genotypes back to sequence and to one spelling (pipeline/benchmark/frontier/region_calls.py), on invented sequence."""
+import gzip
 import json
 import os
 import random
@@ -79,6 +80,43 @@ def test_two_variants_of_one_haplotype_at_one_base_are_both_kept():
 def test_stretches_that_vcfeval_gave_up_on_are_read_from_its_message():
     text = "Evaluation too complex (5001 unresolved paths, 32 iterations) at reference region chr7:101-250. Variants in this region"
     assert rc.too_complex(text) == {(99, 251)}
+
+
+def test_a_stretch_grows_to_whole_records_and_no_further():
+    records = {(100, 229), (225, 226), (240, 241), (90, 95), (400, 401)}
+    assert rc.whole({(99, 202)}, records) == [(99, 230)]          # the deletion that starts inside and ends outside; 225 lies in it
+    assert rc.whole({(150, 152)}, records) == [(99, 230)]
+    assert rc.whole({(99, 202), (300, 310)}, records) == [(99, 230), (300, 310)]
+    assert rc.whole(set(), records) == []
+
+
+def test_a_record_that_reaches_out_of_a_stretch_is_left_out_for_every_arm(tmp_path, monkeypatch):
+    """vcfeval gives up on the stretch in one arm only. The deletion of 30 bases starts in it and ends behind it."""
+    pytest.importorskip("pysam")
+    (tmp_path / "ref.fa.fai").write_text("chr1\t500\t6\t60\t61\n")
+    ref = "".join(random.Random(4).choice("ACGT") for _ in range(400))
+    truth = ({rc.record(ref, 101, 131, ""), rc.record(ref, 300, 301, "A" if ref[300] != "A" else "C")}, {rc.record(ref, 110, 111, "A" if ref[110] != "A" else "C")})
+
+    def vcfeval(command, **_):
+        """Judges every truth record that touches the BED, but in the arm `gives_up` none that starts in the stretch 101 to 111."""
+        if command[1] != "vcfeval":
+            return subprocess.CompletedProcess(command, 0, "", "")
+        get = lambda x: command[command.index(x) + 1]  # noqa: E731
+        bed = [tuple(map(int, x.split("\t")[1:3])) for x in open(get("-e"))]
+        out, up = Path(get("-o")), get("-c").endswith("gives_up.vcf.gz")
+        out.mkdir(exist_ok=True)
+        with gzip.open(get("-b"), "rt") as fh, gzip.open(out / "fn.vcf.gz", "wt") as fn, gzip.open(out / "tp-baseline.vcf.gz", "wt"):
+            for line in fh:
+                f = line.split("\t")
+                if line[0] != "#" and any(s < int(f[1]) - 1 + len(f[3]) and int(f[1]) - 1 < e for s, e in bed) and not (up and 101 <= int(f[1]) <= 111):
+                    fn.write(line)
+        return subprocess.CompletedProcess(command, 0, "", "Evaluation too complex (50001 unresolved paths) at reference region chr1:101-111. Variants" if up else "")
+
+    monkeypatch.setattr(rc.subprocess, "run", vcfeval)
+    d, everything = rc.Data(str(tmp_path), "chr1", 0, ref, [], ["S"], "t"), [("chr1", 0, 400)]
+    got, left_out = rc.compare(d, truth, {"fine": truth, "gives_up": truth}, everything, everything, "rtg", str(tmp_path / "tmp"))
+    assert {a: x["fn"] for a, (x, _) in got.items()} == {"fine": 1, "gives_up": 1}   # the changed base at 300 alone
+    assert left_out == 33                                                             # 99 to 132: the deletion and a base on each side
 
 
 def test_large_changes_match_by_place_size_and_sequence_once_per_haplotype():
