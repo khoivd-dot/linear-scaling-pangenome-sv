@@ -22,7 +22,7 @@ What this could add: one naming rule for many genes on uncorrected whole-genome 
 
 I didn't choose the genes. The list joins the 11 places of the 2026 study, the nine groups of the Paraphase paper and the B00 thread's list. The diseases are from [ClinVar's gene table](https://ftp.ncbi.nlm.nih.gov/pub/clinvar/gene_condition_source_id) (read on 26 December 2026).
 
-The part of each gene that has a copy was mapped to all of GRCh38. "Places that differ" are single bases and small insertions or deletions between the two copies in GRCh38. The last column is the side that will name the copy, with the number of bases of the next 10 kb that don't fit the nearest other copy.
+The part of each gene that has a copy was mapped to all of GRCh38. "Places that differ" are single bases and small insertions or deletions between the two copies in GRCh38. The last column is the side that will name the copy, with the number of bases of the next 10 kb that don't fit the nearest other copy. "Before" and "after" follow the gene's own direction. *CYP2D6*, *TNXB*, *PMS2*, *STRC* and *GBA1* lie on the minus strand.
 
 | Gene and copy | Disease or use | Copied part | Places that differ | Longest stretch without one | Named by |
 |---|---|---|---|---|---|
@@ -80,16 +80,31 @@ Nobody outside the 20 panel people is read, neither their assemblies nor their r
 
 ## The rule for choosing genes
 
-Written before the count. **Every gene that meets all four points is read, and no other.** *SMN* is read in any case, as the control.
+Written before the count. B06 asked for the points per person, the spread of the changes and the second look at the disease gene, also before the count. **Every gene that meets all five points is read, and no other.** *SMN* is read in any case, as the control.
 
 | Point | Limit | Why |
 |---|---|---|
-| Complete haplotypes | at least half | With fewer, a later test would not find enough people with a reference |
+| Complete haplotypes | at least half | With fewer, a later test would not find enough people with a reference. At *SMN* itself both haplotypes were usable in 38 of 78 people, so a stricter limit could exclude the control |
+| Complete people | at least 8 of the twelve | Reads come from both haplotypes, so a person counts only if both are complete. A man has one X chromosome |
 | Copies that get a name | at least 95% | The same limit as for wrong claims at SMN |
-| Second name agrees with the first | at least 95% of the copies that have both | |
-| Changes to check in the twelve people | at least 60 | The least number of judged claims in SMN's check |
+| Second name | at least half of the named copies have one, and it agrees in 95% of all and in 95% of the copies named as the disease gene | Few copies prove little, and many right copies of the other genes could hide a wrong disease gene |
+| Changes to check | at least 60 in the complete people of the twelve, with at least one in 8 of them | The least number of judged claims in SMN's check. Sixty without an error still allow about 6% wrong |
 
-A gene that fails is named with the point it fails. The limits don't change after the count.
+- A gene that fails is named with the point it fails. One that fails only at the last point has **too few changes to test**. That says nothing about the method.
+- For every gene the page will give the reasons for incomplete haplotypes, the number of different changes and how many of them lie in the disease gene. Where fewer than 80% of the haplotypes are complete, every sentence about the gene will say that it holds for completely assembled haplotypes only.
+- The limits don't change after the count.
+
+## The limits for the reads
+
+These are SMN's, for each gene by itself, fixed before any read is opened. There is no verdict over all genes together.
+
+| Result | When |
+|---|---|
+| Works in the development people | at most 5% of the judged claims are wrong, and at least 80% of the changes are found on the right gene, as a mean over people |
+| Doesn't work | one of the two limits is missed |
+| Open | fewer than 8 people with usable runs, or fewer than 60 judged claims |
+
+Wrong claims are changes on the wrong gene, on both genes when one has it, and changes that no copy has. The disease gene's share is shown beside the total. The genes are chosen on the same twelve people whose reads come next, so **this error rate is a development figure only**. A claim about any gene needs people who took no part in it.
 
 ## What it can't show
 

@@ -17,7 +17,7 @@ import statistics
 import subprocess
 import sys
 import tempfile
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -46,7 +46,9 @@ MARGIN = 10                         # as for SMN: how much better the best gene 
 SHIFT = 2000                        # an alignment of a side counts if it lies this close to its place beside the gene
 COVERED, IDENTITY = 0.8, 0.9        # what counts as a copy
 TRACT = 3                           # distinguishing places in a row with the other gene's base: a converted stretch
-COMPLETE, NAMED, CHANGES = 0.5, 0.95, 60     # the rule: complete haplotypes, copies with a name, changes to check
+# the rule: least complete haplotypes, least copies with a name and with the same one twice; of the twelve people,
+# least number with a change in complete haplotypes, and least changes
+COMPLETE, NAMED, PEOPLE, CHANGES = 0.5, 0.95, 8, 60
 FASTA = {"fasta": (anchors.ASSEMBLY, r"_@_hprc_r2_v1\.0\.1\.fa\.gz")}
 MARKS = {k: anchors.FILES[k] for k in ("gaps", "flagger_hifi", "flagger_ont", "nucflag")}
 
@@ -239,7 +241,8 @@ def count(a):
 
 
 def total(rows, twelve):
-    """{locus: counts over all haplotypes, and which points of the rule it meets}."""
+    """{locus: counts over all haplotypes, and which points of the rule it meets}. Genes that fail only at "changes"
+    have too few changes to test."""
     out = {}
     for x, (contig, genes) in LOCI.items():
         haps = [(r["donor"], r["loci"][x]) for r in rows if "loci" in r]
@@ -251,14 +254,22 @@ def total(rows, twelve):
         sure = [c for c in copies if c["gene"]]
         checked = [c for c in sure if c["far"]]
         agree = sum(c["far"] == c["gene"] for c in checked)
-        per = {}
-        for donor, h in haps:
-            for c in h["copies"]:
-                per.setdefault(donor, set()).update((c["gene"], *d) for d in c.get("changes", []))
         first = next(iter(genes))
-        n = sum(len(per.get(d, ())) for d in twelve)
-        meets = {"complete": len(whole) >= COMPLETE * asked > 0, "named": len(sure) >= NAMED * len(copies) > 0,
-                 "confirmed": agree >= NAMED * len(checked) > 0, "changes": n >= CHANGES}
+        mine = [c for c in checked if c["gene"] == first]
+        per = defaultdict(list)
+        for donor, h in haps:
+            if h["why"] == "complete" or contig == "chrX" and h["why"] == "no_copy_found":
+                per[donor].append({(c["gene"], *d) for c in h["copies"] for d in c.get("changes", [])})
+        # people of whom nothing is missing: both haplotypes, or a man's one X
+        per = {d: set().union(*p) for d, p in per.items()
+               if len(p) == 2 and any(e == d and h["why"] == "complete" for e, h in haps)}
+        those = [per[d] for d in twelve if d in per]
+        n, different = sum(map(len, those)), set().union(*those)
+        meets = {"complete": len(whole) >= COMPLETE * asked > 0, "people": len(those) >= PEOPLE,
+                 "named": len(sure) >= NAMED * len(copies) > 0,
+                 "confirmed": len(checked) >= len(sure) / 2 > 0 and agree >= NAMED * len(checked)
+                 and sum(c["far"] == first for c in mine) >= NAMED * len(mine) > 0,
+                 "changes": n >= CHANGES and sum(map(bool, those)) >= PEOPLE}
         out[x] = {
             "haplotypes": asked, "by_reason": dict(why), "copies_in_grch38": len(genes),
             "haplotypes_by_number_of_copies": dict(sorted(Counter(len(h["copies"]) for h in whole).items())),
@@ -267,11 +278,14 @@ def total(rows, twelve):
                                                for h in whole),
             "copies": len(copies), "named_by_10_kb": len(sure),
             "named_by_the_next_40_kb_too": len(checked), "same_name_there": agree,
+            "disease_gene_named_twice": len(mine), "disease_gene_same_name": sum(c["far"] == first for c in mine),
             "other_side_names_another_gene": sum(c["other"] not in (None, c["gene"]) for c in sure),
             "named_copies_with_a_converted_stretch": sum(c["tract"] >= TRACT for c in sure),
             "copies_named_as_the_disease_gene_with_one": sum(c["tract"] >= TRACT for c in sure if c["gene"] == first),
-            "changes_per_person_median": statistics.median([len(per.get(d, ())) for d in {d for d, _ in haps}] or [0]),
-            "changes_in_the_twelve_people": n, "meets": meets, "read": all(meets.values())}
+            "changes_per_person_median": statistics.median(map(len, per.values())) if per else None,
+            "of_the_twelve_people": len(those), "with_a_change": sum(map(bool, those)), "their_changes": n,
+            "different_changes": len(different), "different_in_the_disease_gene": sum(d[0] == first for d in different),
+            "meets": meets, "read": all(meets.values())}
     return out
 
 

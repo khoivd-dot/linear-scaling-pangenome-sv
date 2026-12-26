@@ -59,19 +59,52 @@ def test_a_haplotype_is_complete_only_if_a_missing_copy_would_have_been_seen():
     assert g.complete(copies, sizes, {"flagger_hifi": beside}, span) == "flagged"
 
 
-def test_the_rule_is_applied_to_totals():
-    def copy(gene, tract=0, changes=(), far=True):
-        return {"gene": gene, "far": gene if far else None, "other": None, "tract": tract, "changes": list(changes)}
+def copy(gene, tract=0, changes=(), far=True):
+    return {"gene": gene, "far": far and gene, "other": None, "tract": tract, "changes": list(changes)}
 
-    many = [[n, "A", "C"] for n in range(40)]
+
+def people(n, locus, *haps):
+    """Rows of n people with the same two haplotypes at one locus and nothing elsewhere."""
     none = {x: {"why": "no_copy_found", "copies": []} for x in g.LOCI}
-    whole = {**none, "SMN": {"why": "complete", "copies": [copy("SMN1", 3, many), copy("SMN2", 0, many[:3], False)]}}
-    rows = [{"donor": d, "loci": x} for d, x in (("a", whole), ("a", none), ("b", whole), ("b", whole))]
-    got = g.total(rows, ["a", "b"])["SMN"]
-    assert (got["haplotypes"], got["haplotypes_by_number_of_copies"]) == (4, {2: 3})
-    assert got["haplotypes_with_one_of_each"] == 3
-    assert got["changes_in_the_twelve_people"] == 86 and got["read"]                   # a change counts once a person
-    assert (got["copies_named_as_the_disease_gene_with_one"], got["named_by_the_next_40_kb_too"]) == (3, 3)
-    assert list(g.total(rows, ["a"])["SMN"]["meets"].values()) == [True, True, True, False]
-    assert g.total(rows, ["a", "b"])["IKBKG"]["haplotypes"] == 0                       # no X chromosome, no question
-    assert not g.total(rows, ["a", "b"])["GBA1"]["read"]
+    return [{"donor": str(i), "loci": {**none, locus: {"why": why, "copies": copies}}}
+            for i in range(n) for why, copies in haps]
+
+
+def test_the_rule_is_applied_to_totals():
+    many = [[n, "A", "C"] for n in range(8)]
+    hap = ("complete", [copy("SMN1", 3, many), copy("SMN2", 0, many[:2], False)])
+    got = g.total(people(8, "SMN", hap, hap), [str(i) for i in range(12)])["SMN"]
+    assert (got["haplotypes_by_number_of_copies"], got["haplotypes_with_one_of_each"]) == ({2: 16}, 16)
+    assert (got["their_changes"], got["different_changes"]) == (80, 10)           # a change counts once a person
+    assert (got["different_in_the_disease_gene"], got["disease_gene_named_twice"]) == (8, 16)
+    assert got["copies_named_as_the_disease_gene_with_one"] == 16 and got["read"]
+
+
+def failing(rows, locus="SMN", twelve=12):
+    return [k for k, ok in g.total(rows, [str(i) for i in range(twelve)])[locus]["meets"].items() if not ok]
+
+
+def test_what_a_gene_can_fail_on():
+    many = [[n, "A", "C"] for n in range(10)]
+    hap = ("complete", [copy("SMN1", 0, many), copy("SMN2")])
+    assert failing(people(8, "SMN", hap, hap)) == []
+    assert failing(people(8, "SMN", hap, hap), twelve=7) == ["people", "changes"]
+    assert failing(people(12, "SMN", hap, ("flagged", []))) == ["people", "changes"]           # one haplotype of two
+    assert failing(people(8, "SMN", *[("complete", [copy("SMN1", 0, many[:3]), copy("SMN2")])] * 2)) == ["changes"]
+    few = ("complete", [copy("SMN1", 0, [[n, "A", "C"] for n in range(70)]), copy("SMN2")])
+    bare = ("complete", [copy("SMN1"), copy("SMN2")])
+    rows = people(1, "SMN", few, few) + [{**r, "donor": r["donor"] + "x"} for r in people(9, "SMN", bare, bare)]
+    got = g.total(rows, ["0", *(f"{i}x" for i in range(9))])["SMN"]
+    assert got["their_changes"] == 70 and not got["meets"]["changes"]                          # all from one person
+    once = ("complete", [copy("SMN1", 0, many, False), copy("SMN2", 0, (), False)])
+    assert failing(people(8, "SMN", once, once)) == ["confirmed"]
+    wrong = ("complete", [{**copy("SMN1", 0, many), "far": "SMN2"}, *[copy("SMN2")] * 30])
+    assert failing(people(8, "SMN", wrong, wrong)) == ["confirmed"]           # hidden behind the many right copies
+
+
+def test_a_man_has_one_x_chromosome():
+    hap = ("complete", [copy("IKBKG", 0, [[n, "A", "C"] for n in range(10)]), copy("IKBKGP1")])
+    rows = people(8, "IKBKG", hap, ("no_copy_found", []))
+    assert failing(rows, "IKBKG") == [] and g.total(rows, [])["IKBKG"]["haplotypes"] == 8
+    assert not g.total(people(8, "SMN", hap, ("no_copy_found", [])), ["1"])["SMN"]["meets"]["people"]
+    assert g.total(rows, [])["GBA1"]["read"] is False
