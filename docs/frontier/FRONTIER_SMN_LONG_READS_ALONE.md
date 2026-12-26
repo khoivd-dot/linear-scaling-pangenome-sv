@@ -39,6 +39,13 @@ The four add up to all changes in the reference whose gene is known. **The main 
 
 **What "right gene" does not prove.** The method and the reference name a gene by the same 10 kb. A low share on the wrong gene therefore shows that molecules reach that stretch and are read correctly. It does not show that the rule is right for every person. The independent copy count is the only outside check of it here.
 
+Two counts on assemblies of people used before show how often the 10 kb and another sign point to different genes:
+
+- The exon 7 base that doctors tell SMN1 and SMN2 apart by names the other gene in [8 of 180 copies](FRONTIER_GENE_REFERENCE.md#why-the-rule-changed-on-23-december-2026) (4%, 95% interval 2 to 9%).
+- The 40 kb beyond the 10 kb name the other gene in [5 of 69 copies](FRONTIER_GENE_PAIRS.md) (7%, 2 to 16%).
+
+Genes exchange sequence, so neither sign is always right, and these are not error rates of the method. **Both numbers stand beside the result, with the sentence that the error rate of this study doesn't contain them.** Added on 26 December 2026, before any call of the 32 people was compared with an assembly.
+
 ## How precise 32 people are
 
 The interval resamples people. Its half-width depends on how much people differ:
