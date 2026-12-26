@@ -378,6 +378,39 @@ def counted_bases(seq, molecules, lo, hi):
             if len(m) >= max(SUPPORT, SHARE * len(there[k[0]])) and not one_strand(m, there[k[0]])}
 
 
+def gene_rows(gene, seq, at0, lo, hi, vcf, molecules):
+    """Rows of `table` for one gene. seq: its window, which starts at position at0. The gene lies on [lo, hi) of it."""
+    rows, called, by_name = [], set(), {x.name: x for x in molecules}
+    for line in vcf:
+        if line[0] == "#":
+            continue
+        f = line.rstrip("\n").split("\t")
+        sample = dict(zip(f[8].split(":"), f[9].split(":")))
+        depths = sample["AD"].split(",")
+        for n, alt in enumerate(f[4].split(","), 1):
+            if str(n) not in re.split(r"[/|]", sample["GT"]) or not set(alt) <= set("ACGT"):
+                continue
+            at, ref, new = plain(seq, int(f[1]) - 1, f[3], alt)
+            called.add((at, ref, new))
+            if molecules and len(ref) != len(new) and "," not in f[4]:
+                support = [by_name[i] for i in sample["ALTREADS"].split(",")]
+                if one_strand(support, {*support, *(x for x in molecules if x.covers(at))}):
+                    continue
+            if lo <= at and at + len(ref) <= hi:
+                rows.append([gene, at0 + at, ref, new, depths[n], sum(map(int, depths)), sample["GT"], f[6]])
+    for (at, ref, new), n in counted_bases(seq, molecules, lo, hi).items():
+        if (at, ref, new) not in called:
+            rows.append([gene, at0 + at, ref, new, *n, "", "COUNTED"])
+    return rows
+
+
+def write_table(path, rows):
+    with open(path, "w", newline="") as f:
+        out = csv.writer(f, delimiter="\t", lineterminator="\n")
+        out.writerow(["gene", "position", "ref", "alt", "molecules", "molecules_here", "genotype", "filter"])
+        out.writerows(sorted(rows))
+
+
 def do_table(a):
     """One row per change inside a gene, with its molecules. Gene "unknown": unnamed molecules, at SMN1's position.
 
@@ -389,32 +422,9 @@ def do_table(a):
         frame = "SMN1" if gene == "unknown" else gene
         seq, (s, t) = read_fasta(a.targets / f"{frame}.fa")[1], SMN["genes"][frame]
         molecules = list(alignments([a.named / f"{gene}.sam"])) if a.named else []
-        called, by_name = set(), {x.name: x for x in molecules}
-        for line in open(path):
-            if line[0] == "#":
-                continue
-            f = line.rstrip("\n").split("\t")
-            sample = dict(zip(f[8].split(":"), f[9].split(":")))
-            depths = sample["AD"].split(",")
-            for n, alt in enumerate(f[4].split(","), 1):
-                if str(n) not in re.split(r"[/|]", sample["GT"]) or not set(alt) <= set("ACGT"):
-                    continue
-                at, ref, new = plain(seq, int(f[1]) - 1, f[3], alt)
-                called.add((at, ref, new))
-                if molecules and len(ref) != len(new) and "," not in f[4]:
-                    support = [by_name[i] for i in sample["ALTREADS"].split(",")]
-                    if one_strand(support, {*support, *(x for x in molecules if x.covers(at))}):
-                        continue
-                if SMN["flank"] <= at and at + len(ref) <= SMN["flank"] + t - s:
-                    rows.append([gene, window(frame)[0] + at, ref, new, depths[n], sum(map(int, depths)),
-                                 sample["GT"], f[6]])
-        for (at, ref, new), n in counted_bases(seq, molecules, SMN["flank"], SMN["flank"] + t - s).items():
-            if (at, ref, new) not in called:
-                rows.append([gene, window(frame)[0] + at, ref, new, *n, "", "COUNTED"])
-    with open(a.out, "w", newline="") as f:
-        out = csv.writer(f, delimiter="\t", lineterminator="\n")
-        out.writerow(["gene", "position", "ref", "alt", "molecules", "molecules_here", "genotype", "filter"])
-        out.writerows(sorted(rows))
+        with open(path) as vcf:
+            rows += gene_rows(gene, seq, window(frame)[0], SMN["flank"], SMN["flank"] + t - s, vcf, molecules)
+    write_table(a.out, rows)
 
 
 def other_gene_reads_so(change, x, y):
@@ -425,22 +435,22 @@ def other_gene_reads_so(change, x, y):
 
 
 def as_predictions(calls, wins):
-    """Rows of `table` in the form match.py reads. An unnamed molecule's change has no copy and lies on SMN1's place.
+    """Rows of `table` in the form match.py reads. An unnamed molecule's change has no copy and lies on the first gene.
 
     Unnamed molecules only add what named ones do not show. Where the genes differ, their base says nothing new.
     """
-    out = []
+    out, first = [], next(iter(wins))
     for n, r in enumerate(calls):
-        at = int(r["position"])
+        at, contig = int(r["position"]), wins[first if r["gene"] == "unknown" else r["gene"]].contig
         if max(len(r["ref"]), len(r["alt"])) < v.SMALL:
             out.append({"prediction_key": f"{r['gene']}.{n:04d}", "endpoint": "smn.small_variant", "value": "present",
                         "status": "called", "dose": None, "phase_set": None, "haplotypes": None,
                         "copy_key": None if r["gene"] == "unknown" else r["gene"],
-                        "variant": {"build": "GRCh38", "contig": SMN["contig"], "start": at, "end": at + len(r["ref"]),
+                        "variant": {"build": "GRCh38", "contig": contig, "start": at, "end": at + len(r["ref"]),
                                     "ref": r["ref"], "alt": r["alt"], "strand": "+"}})
     image = {}
     for p in out:
-        w = wins[p["copy_key"] or "SMN1"]
+        w = wins[p["copy_key"] or first]
         change = match.trim(w, p["variant"])
         moved = {g: match.transfer(change, w, y) for g, y in wins.items()
                  if y is w or p["copy_key"] or not other_gene_reads_so(change, w, y)}

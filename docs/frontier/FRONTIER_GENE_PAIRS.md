@@ -58,11 +58,11 @@ For *PKD1*, *ABCC6*, *RPGR* and *SHOX* the 2026 study found all known variants w
 ## The naming rule, the same for every gene
 
 1. **One side names the copy.** It is the side where GRCh38's copies differ more within 10 kb. For three copies the closest two decide. For *SMN* this gives the 10 kb after the gene, which is the rule used so far.
-2. Each 10 kb is compared with the same 10 kb beside every copy in GRCh38. The score is matching bases minus differences, with an insertion or deletion counted once. Only alignments that lie within 2 kb of their place count.
+2. Each 10 kb is compared with the same 10 kb beside every copy in GRCh38. The score is matching bases minus differences, with an insertion or deletion counted once. A changed base therefore costs two points, one for the lost match and one for the difference. Only alignments that lie within 2 kb of their place count.
 3. **The best copy needs a lead of 10.** Otherwise there is no name.
 4. The gene itself never helps to name a copy, because a part of it can come from the other gene. The side that doesn't name it only raises a flag.
 
-The 10 kb and the lead of 10 are SMN's settings. Nothing is tuned per gene.
+The 10 kb and the 10 are SMN's settings. SMN's own program asks for 10 fewer differences, which is up to 20 points here, so the lead is easier to reach in this program. How that changes *SMN* is what the control shows. Nothing is tuned per gene.
 
 ## The count on assemblies
 
@@ -110,7 +110,20 @@ Wrong claims are changes on the wrong gene, on both genes when one has it, and c
 
 Reading the public files is what costs, so they are read once for all chosen genes. `gene_pairs.py targets` adds the windows of the chosen genes (each copy with 10 kb on both sides) to those of SMN, and `smn_long_reads.py keep` keeps every molecule with a part that fits one of them. The molecules are stored encrypted. The calling can then be worked out without opening the files again.
 
-*SMN* goes along as the control: the molecules kept for it must be those of the [first reading](FRONTIER_SMN_LONG_READS.md).
+*SMN* goes along as the control. The calls made for it here are compared with those of the [first reading](FRONTIER_SMN_LONG_READS.md) of the same people.
+
+## Naming and calling
+
+[`gene_pairs_reads.py`](../../pipeline/benchmark/frontier/gene_benchmark/gene_pairs_reads.py) does for every gene what `smn_long_reads.py` does for SMN.
+
+1. The molecules are aligned to the window of each copy by itself.
+2. A molecule can hold several copies, for example *HBA2* and *HBA1*, which lie 3.8 kb apart. Each part of it that covers a copy gets its own name, by the rule above. A part that ends too soon on the naming side has no name.
+3. longcallD calls each copy from its own molecules, with SMN's settings. Bases it leaves out are added by count, and insertions and deletions seen on one strand only are dropped.
+4. The calls are compared with the assemblies by the matching rules of the [gene benchmark](FRONTIER_GENE_SCORING.md#matching). Only people whose copies are all known count. Set aside are tandem repeats and runs of one base, stretches with a difference of 50 bases or more, and stretches the comparison with GRCh38 could not read.
+
+Unnamed molecules are placed on the disease gene, and a change that only they show counts as found without a gene.
+
+The naming was tried on invented molecules before any real one: pieces of up to 30 kb cut from the windows in GRCh38, with 1% of the bases changed. No piece got a wrong name at any of the eleven genes. Such pieces come from GRCh38 itself, so this tests the program and not the rule.
 
 ## What it can't show
 

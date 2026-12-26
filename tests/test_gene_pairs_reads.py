@@ -1,0 +1,146 @@
+"""Genes with near-identical copies from long reads: naming the molecules and judging the calls. Invented data only."""
+import json
+import os
+import random
+import sys
+from argparse import Namespace
+
+import pytest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline", "benchmark", "frontier"))
+from gene_benchmark import gene_pairs_reads as r, smn_long_reads as smn  # noqa: E402
+
+SIZE = 100          # of the copied part; the windows below have 200 bases on both sides of it
+
+
+@pytest.fixture(autouse=True)
+def small(monkeypatch):
+    monkeypatch.setattr(r, "NEAR", 200)
+    monkeypatch.setattr(r.g, "SHIFT", 50)
+
+
+def on(gene, cigar, start=0, name="m", flag=0):
+    return smn.Alignment(f"{name}\t{flag}\t{gene}\t{start + 1}\t60\t{cigar}\t*\t0\t0\t{'A' * 900}\t*")
+
+
+def names(found, side="right"):
+    return [(gene, sorted(best)) for gene, best in r.name_parts(found, dict.fromkeys(found, SIZE), side)]
+
+
+def test_the_side_names_a_molecule():
+    good, bad = on("A", "500="), on("B", "300=" + "9=1X" * 20)
+    assert names({"A": [good], "B": [bad]}) == [("A", ["A", "B"])]
+    assert names({"A": [bad], "B": [good]}, "left") == [(None, ["A", "B"])]            # both fit there equally well
+
+
+def test_a_molecule_that_ends_too_early_has_no_name():
+    assert names({"A": [on("A", "300=600S")], "B": [on("B", "300=600S")]}) == [(None, ["A", "B"])]
+    assert names({"A": [on("A", "309=591S")], "B": [on("B", "300=600S")]}) == [(None, ["A", "B"])]
+    assert names({"A": [on("A", "310=590S")], "B": [on("B", "300=600S")]}) == [("A", ["A", "B"])]
+
+
+def test_a_side_without_the_gene_is_no_part():
+    assert names({"A": [on("A", "150=", 350)], "B": []}) == []
+
+
+def test_two_copies_on_one_molecule_are_two_parts():
+    # the molecule holds copy A, 100 other bases and copy B; each window sees both, at another place
+    a, b = on("A", "700=", 100), on("B", "100S600=", 0)
+    assert sorted(names({"A": [a], "B": [b]})) == [("A", ["A"]), ("B", ["B"])]
+
+
+def test_only_alignments_in_place_count():
+    broken = [on("A", "300=600S"), on("A", "310S190=", 310)]
+    assert r.side_score(broken[0], broken, SIZE, "right") == 190
+    moved = [on("A", "300=600S"), on("A", "600S190=", 310)]
+    assert r.side_score(moved[0], moved, SIZE, "right") == 0
+
+
+rng = random.Random(3)
+SEQ = "".join(rng.choice("ACGT") for _ in range(600))
+OTHER = SEQ[:300] + {"A": "C", "C": "G", "G": "T", "T": "A"}[SEQ[300]] + SEQ[301:]
+
+
+def snv(at):
+    return [at, SEQ[at], {"A": "G", "C": "T", "G": "A", "T": "C"}[SEQ[at]]]
+
+
+def copy(gene, *changes, unread=()):
+    return {"gene": gene, "all": [list(c) for c in changes], "unread": list(unread)}
+
+
+def judged(copies, calls, repeats=()):
+    wins = r.windows({"HBA2": SEQ, "HBA1": OTHER})
+    rows, mask = r.truth(copies, wins, {"HBA2": list(repeats), "HBA1": []})
+    table = [{"gene": c, "position": str(at), "ref": a, "alt": b} for c, at, a, b in calls]
+    return sorted(x["class"] for x in r.match.match_window(wins, rows, smn.as_predictions(table, wins), mask))
+
+
+def test_calls_are_judged_against_every_copy():
+    copies = [copy("HBA2", snv(100)), copy("HBA1", snv(450))]
+    assert judged(copies, [("HBA2", *snv(100)), ("HBA1", *snv(450))]) == ["correct_copy"] * 2
+    assert judged(copies, [("HBA1", *snv(100))]) == ["missed.no_record", "wrong_copy"]
+    assert judged(copies, [("unknown", *snv(100))]) == ["missed.no_record", "unassigned"]
+    assert judged([copy("HBA2"), copy("HBA1")], [("HBA2", *snv(200))]) == ["false_call"]
+
+
+def test_what_the_reference_cannot_say_is_set_aside():
+    call = [("HBA2", *snv(100))]
+    assert judged([copy("HBA2", snv(100)), copy("HBA1")], call, [(90, 110)]) == ["out_of_scope", "out_of_scope"]
+    assert judged([copy("HBA2", unread=[(80, 120, 0)]), copy("HBA1")], call) == ["unverified_call"]
+    assert judged([copy("HBA2", [90, SEQ[90:150], ""]), copy("HBA1")], call) == ["unverified_call"]     # a long one
+    assert judged([copy("HBA2", [0, SEQ[:3], ""]), copy("HBA1")], []) == ["unresolved"]     # where the search ended
+
+
+def hap(*copies, why="complete"):
+    return {"why": why, "copies": list(copies)}
+
+
+def test_people_with_an_open_haplotype_are_left_out():
+    one = copy("HBA2")
+    haps = hap(one), hap(one), hap(why="no_copy_found"), hap(why="flagged")
+    rows = [{"loci": {"HBA2": h, "IKBKG": h}} for h in haps]
+    assert r.whole(rows[:2], "HBA2") == [one, one]
+    assert r.whole([rows[0], rows[2]], "HBA2") is None and r.whole([rows[0], rows[2]], "IKBKG") == [one]
+    assert r.whole([rows[0], rows[3]], "IKBKG") is None and r.whole([rows[2], rows[2]], "IKBKG") is None
+    assert r.whole([rows[0], {"missing_file": True}], "HBA2") is None
+    assert r.whole([rows[0], {"loci": {"HBA2": hap(copy(None))}}], "HBA2") is None
+
+
+def test_from_molecules_to_totals(tmp_path, capsys):
+    side = "".join(rng.choice("ACGT") for _ in range(200)), "".join(rng.choice("ACGT") for _ in range(200))
+    windows = {"HBA2": side[0] + SEQ + side[1], "HBA1": side[1] + OTHER + side[0]}
+    locus = tmp_path / "loci" / "HBA2.json"
+    locus.parent.mkdir()
+    locus.write_text(json.dumps({"side": "right", "windows": windows, "repeats": {"HBA2": [], "HBA1": []}}))
+    at, ref, alt = snv(100)
+    read = windows["HBA2"][:200 + at] + alt + windows["HBA2"][201 + at:]
+    lines = {"HBA2": f"{200 + at}=1X{799 - at}=", "HBA1": f"200S{at}=1X{299 - at}=1X299=200S"}
+    for c, cigar in lines.items():
+        start = 1 if c == "HBA2" else 201
+        (tmp_path / f"{c}.sam").write_text("".join(
+            f"m{i}\t{16 * (i % 2)}\t{c}\t{start}\t60\t{cigar}\t*\t0\t0\t{read}\t{'I' * 1000}\n" for i in range(20)))
+    here = tmp_path / "1"
+    (here / "HBA2").mkdir(parents=True)
+    r.smn.SHARED, keep = 500, r.smn.SHARED
+    try:
+        r.name(Namespace(locus=locus, out=tmp_path / "named", sam=[tmp_path / "HBA2.sam", tmp_path / "HBA1.sam"]))
+    finally:
+        r.smn.SHARED = keep
+    assert json.loads(capsys.readouterr().out)["parts_named"] == {"HBA2": 20}
+    for c in ("HBA2", "HBA1", "unknown"):
+        (tmp_path / f"{c}.vcf").write_text("#\n")
+    r.table(Namespace(locus=locus, named=tmp_path / "named", out=here / "HBA2" / "calls.tsv",
+                      vcf=[tmp_path / f"{c}.vcf" for c in ("HBA2", "HBA1", "unknown")]))
+    assert (here / "HBA2" / "calls.tsv").read_text().split("\n")[1] == f"HBA2\t100\t{ref}\t{alt}\t20\t20\t\tCOUNTED"
+    (here / "person.txt").write_text("P\n")
+    (tmp_path / "ids").write_text("P\n")
+    (tmp_path / "rows").mkdir()
+    for n in (1, 2):
+        (tmp_path / "rows" / f"{n}.json").write_text(json.dumps(
+            {"donor": "P", "loci": {"HBA2": hap(copy("HBA2", snv(100)), copy("HBA1"))}}))
+    r.compare(Namespace(loci=locus.parent, twelve=tmp_path / "ids", assemblies=tmp_path / "rows",
+                        out=tmp_path / "ledger", dir=[here]))
+    got = json.loads(capsys.readouterr().out)["HBA2"]
+    assert got["classes"] == {"disease gene": {"correct_copy": 1}, "other": {}}
+    assert got["all"]["found"] == 1 and got["disease_gene"]["judged_claims"] == 1
