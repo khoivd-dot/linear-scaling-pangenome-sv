@@ -47,7 +47,9 @@ The spread between regions is 6.9 points. The three development regions had show
 
 **The panels differ most where one of them has very large sites.** B07 and I looked for this after we had read the scores, and the cutoffs were chosen then too. It is a lead and no finding.
 
-In `chr15:34378802-34640716`, the largest loss, path-walk has one site that covers 179 kb of GRCh38 and has 38 alleles. PanGenie must pick two whole haplotypes there and cannot combine pieces of several. HPRC's route has no site over 10 kb in this region. In all five regions with the largest losses, sites over 10 kb cover 53 to 336 kb more of GRCh38 in path-walk's panel than in HPRC's.
+In `chr15:34378802-34640716`, the largest loss, path-walk has one site that covers 179 kb of GRCh38, and each of the 38 haplotypes has its own allele there. PanGenie must pick two whole haplotypes there and cannot combine pieces of several. HPRC's route has no site over 10 kb in this region. **The reason is one long deletion.** Two of the 38 haplotypes in this panel lack 146 kb, and this call joins all small sites under it into one. HPRC's route drops calls over 100 kb (`vcfbub -r 100000`), so the small sites stay separate and the two haplotypes count as missing there. Path-walk has no such step.
+
+In all five regions with the largest losses, sites over 10 kb cover 53 to 336 kb more of GRCh38 in path-walk's panel than in HPRC's.
 
 For the table, B07 added up the longest allele of every site that has an allele of 10 kb or more and at least 10 alleles. I got the same numbers with a program of my own.
 
@@ -62,7 +64,7 @@ For the table, B07 added up the longest allele of every site that has an allele 
 - **The number of sites shows the same.** In the six regions where path-walk has under 90% as many sites as HPRC's route it is 14.9 points behind on average.
 - **No sequence is missing in the largest loss:** path-walk's panel keeps every changed piece of the assemblies there. The scoring adds no loss of its own either. With the truth's alleles put in, every panel reached an F1 of at least 99.88 in every region.
 
-If this is right, path-walk could gain by cutting large sites into smaller ones wherever all haplotypes agree in between. Such a change has to be worked out on development people and tested on people and regions that this study has not used.
+If this is right, path-walk could gain by setting such long calls aside. The [rules for a trial](FRONTIER_DUPLICATED_REGIONS_SITES.md) on people already used are written. A claim would need people and regions that this study has not used.
 
 ## Described, not tested
 
