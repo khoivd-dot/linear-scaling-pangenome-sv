@@ -1,6 +1,6 @@
 # SMN with long reads alone (B02)
 
-Status: **the repaired steps have passed their check on people they had not seen (25 December 2026). Of 316 changes in nine people, 313 were found on the right gene, none on the wrong one, 1 without a gene, and 2 were missed. There was one false call.** Khoa approved the main run on 25 December on the condition that this check passes. It reads [32 people](#the-main-run) once, for about $6. This direction was chosen on 24 December, next to the study of [duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md).
+Status: **finished (26 December 2026). In 32 new people, long reads alone found 1,230 of 1,233 small changes on the right gene, none on the wrong one, and missed 3. As a mean over people that is 99.8% (95% interval 99.5 to 100%). There were 9 false calls.** The people were read once and [compared once](#result-in-32-new-people), with settings fixed before. An error seen in none of 32 people could still occur in up to 11% of people. Copies where the naming rule itself is wrong are not in these numbers. This direction was chosen on 24 December, next to the study of [duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md).
 
 ## The question
 
@@ -180,6 +180,35 @@ Of 20,000 random pairs of the 3,202 people, 0.8% are within 0.03 of each other, 
 - **Changes the reference does not settle**, most of them in repeats, count neither for nor against the method. Beside the result stands how many there are of each kind.
 
 **What the result can't contain, written before it was opened (26 December 2026).** The method and the reference use the same naming rule, so the error rate doesn't contain copies where that rule names the wrong gene. In other people already used, the exon 7 base points to the other gene in [8 of 180 copies](FRONTIER_GENE_REFERENCE.md#why-the-rule-changed-on-23-december-2026) (4%), and the 40 kb beyond the 10 kb do so in [5 of 69](FRONTIER_GENE_PAIRS.md#result-of-the-count) (7%). The two genes exchange sequence, so neither sign is always right, and neither number is an error rate of the method.
+
+## Result in 32 new people
+
+All 32 people were read without a failure and compared once, on 26 December 2026 ([data](../results/gene_benchmark/smn_long_reads_main.json)). Just before, the same program gave the numbers of the twelve people of the check again.
+
+**Who was left out.** One of 33 confirmed people, before any read was opened, because this person occurs in an earlier test of the project. Of the 76 runs 3 were left out, because somebody else's genotypes fit them better by more than the margin or too few places could be compared. Every person still had a usable run, and every person has an answer.
+
+| Reading | Right gene, mean over people | Right gene | Wrong gene | Gene unknown | Missed | False calls |
+|---|---|---|---|---|---|---|
+| **Molecules named first** | **99.8%** (99.5 to 100%) | **1,230 of 1,233** | **0** | 0 | 3 | 9 |
+| The same, thinned to 30x | 99.3% (98.3 to 99.9%) | 1,224 | 0 | 3 | 6 | 35 |
+| The same, thinned to 15x | 93.2% (87.7 to 97.4%) | 1,137 | 0 | 27 | 69 | 37 |
+| Ordinary mapping, no names | 88.5% (82.3 to 94.0%) | 1,052 | 70 | 2 | 109 | 136 |
+
+- **All 1,131 changed bases were found on the right gene.** The three missed changes are insertions or deletions outside runs of one base, where 38 of 41 were found. All three lie in a gene that the person has three or more times. In runs of one base all 61 were found.
+- **Nine false calls**, 2 changed bases and 7 insertions or deletions. That is 0.28 per person, or 0.06 per 10 kb that could be judged.
+- **24 of the 32 people have every change right and no false call.** With ordinary mapping it is 13.
+- **At 30x almost as many changes are found, but with four times as many false calls.** At 15x about one change in 13 is lost. The full reading has a median depth of 59x.
+- The 1,233 changes are 221 different ones, so they are not 1,233 independent tests. The assemblies hold 931 more differences from GRCh38 in places that are not judged, such as repeats, and 41 that the method also found but the reference could not confirm. None of these count for or against the method.
+- None of the 150 molecules named in people who lack one gene was named for it.
+
+**Counting copies works less well.** The number of SMN1 or SMN2 copies agrees with the assembly in 56 of 64 cases. The other eight are off by one copy, most of them one too many. The method takes the number from the depth of the reads, and that is uneven. The independent count from short reads agrees with the assembly in all 32 people, so the method is the likelier one to be wrong. The number of copies that carry a change is right for 1,094 of 1,176 changes (93%). A laboratory that needs the copy number should not take it from this step.
+
+### What the result does not show
+
+- **Whether the naming rule is right.** The method and the reference use the same naming rule, so this error rate does not contain copies where the rule names the wrong gene. In other people the exon 7 base points to the other gene in 8 of 180 copies (4%), and the next 40 kb do so in 5 of 69 (7%). Neither is an error rate of the method ([why](#how-the-totals-are-computed)).
+- **Rare errors.** If an error is seen in none of 32 people, up to 11% of people could still have it.
+- **Patients.** These people are not patients, and the study doesn't test the detection of spinal muscular atrophy. It says nothing about HiFi reads, older nanopore reads or other callers.
+- **An advantage over other methods.** Ordinary mapping is described beside the method and not tested against it. Programs made for SMN were not run.
 
 ## Cost
 
