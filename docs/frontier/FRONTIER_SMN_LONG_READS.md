@@ -198,14 +198,25 @@ All 32 people were read without a failure and compared once, on 26 December 2026
 - **Nine false calls**, 2 changed bases and 7 insertions or deletions. That is 0.28 per person, or 0.06 per 10 kb that could be judged.
 - **24 of the 32 people have every change right and no false call.** With ordinary mapping it is 13.
 - **At 30x almost as many changes are found, but with four times as many false calls.** At 15x about one change in 13 is lost. The full reading has a median depth of 59x.
-- The 1,233 changes are 221 different ones, so they are not 1,233 independent tests. The assemblies hold 931 more differences from GRCh38 in places that are not judged, such as repeats, and 41 that the method also found but the reference could not confirm. None of these count for or against the method.
+- The 1,233 changes are 221 different ones, so they are not 1,233 independent tests. The assemblies hold 931 more differences from GRCh38 in places that are not judged, such as repeats, and 41 that the method also found but the reference could not confirm. None of these count for or against the method. Neither do 409 other calls, because they lie where the reference can't show that the change is absent.
 - None of the 150 molecules named in people who lack one gene was named for it.
 
-**Counting copies works less well.** The number of SMN1 or SMN2 copies agrees with the assembly in 56 of 64 cases. The other eight are off by one copy, most of them one too many. The method takes the number from the depth of the reads, and that is uneven. The independent count from short reads agrees with the assembly in all 32 people, so the method is the likelier one to be wrong. The number of copies that carry a change is right for 1,094 of 1,176 changes (93%). A laboratory that needs the copy number should not take it from this step.
+**Counting copies works less well.** The number of SMN1 or SMN2 copies agrees with the assembly in 56 of 64 cases. The other eight are off by one copy, most of them one too many. The method takes the number from the depth of the reads, and that is uneven. The independent count from short reads can't tell the genes apart, but it agrees with the assembly's total of both genes in all 32 people. That was no condition for being among the 32: they were chosen before their short reads were counted, and nobody was closed for a wrong total. The correction of the short-read count was fitted on the same people. In all eight cases the method's total of both genes differs from the short-read count too, so the method is the likelier one to be wrong. The number of copies that carry a change is right for 1,094 of 1,176 changes (93%). A laboratory that needs the copy number should not take it from this step.
+
+### A second count
+
+B06 wrote a second program that uses none of the repository's code and compares changes letter for letter. I ran it once on the same files, after the result was known. It counts the changed bases the same: 1,131 of 1,131 on the right gene. Of the insertions and deletions it also finds 99 of 102, and the mean over people is again 99.8%.
+
+It counts 7 false calls instead of 9. I looked at each difference:
+
+- Three of the nine are calls that the method gives to neither gene, although neither gene has the change. The second program looks only at calls with a gene.
+- One of its seven is an insertion or deletion in a repeated stretch that can also be written at places outside the judged area. The first program doesn't judge such calls.
+
+The numbers above stay as they are.
 
 ### What the result does not show
 
-- **Whether the naming rule is right.** The method and the reference use the same naming rule, so this error rate does not contain copies where the rule names the wrong gene. In other people the exon 7 base points to the other gene in 8 of 180 copies (4%), and the next 40 kb do so in 5 of 69 (7%). Neither is an error rate of the method ([why](#how-the-totals-are-computed)).
+- **Whether the naming rule is right.** The method and the reference use the same naming rule, so this error rate does not contain copies where the rule names the wrong gene. In other people the exon 7 base points to the other gene in 8 of 180 copies (4%, 95% interval 2 to 9%), and the next 40 kb do so in 5 of 69 (7%, 2 to 16%). Neither is an error rate of the method ([why](#how-the-totals-are-computed)).
 - **Rare errors.** If an error is seen in none of 32 people, up to 11% of people could still have it.
 - **Patients.** These people are not patients, and the study doesn't test the detection of spinal muscular atrophy. It says nothing about HiFi reads, older nanopore reads or other callers.
 - **An advantage over other methods.** Ordinary mapping is described beside the method and not tested against it. Programs made for SMN were not run.
