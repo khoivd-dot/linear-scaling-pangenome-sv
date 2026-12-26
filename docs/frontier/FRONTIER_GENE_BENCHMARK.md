@@ -142,7 +142,7 @@ State on 2026-12-24, 00:30 UTC: every job is done except 21, which is running, a
 | 43 | B02: SMN from the new nanopore reads of 32 new people | It starts only if job 36 keeps its limits, which it did. Done on 26 December: 1,230 of 1,233 changes on the right gene, none on the wrong one, 9 false calls ([result](FRONTIER_SMN_LONG_READS.md#result-in-32-new-people)) |
 | 44 | B07: a fifth way to make the panel, `vg deconstruct -L 0.9` without vcfwave, in the three development regions with the ten people already used | It is known how much it keeps and how well it genotypes next to `--exact`. The first part has decided against `-L 0.9`. The export without it is being genotyped ([rules](FRONTIER_DUPLICATED_REGIONS_CLUSTER.md)) |
 | 45 | B02: the SMN method on other pairs of genes that look alike, with the twelve people of job 36 | First a count on assemblies, without reads, of which pairs a long molecule can tell apart. Then one pass over the reads, at most $5. Eight genes are being read since 26 December ([count](FRONTIER_GENE_PAIRS.md#result-of-the-count)) |
-| 46 | B07, B06: path-walk cuts a large site into smaller ones wherever its haplotypes agree in between | No sequence is lost, ordinary regions do not get worse, and the regions with large sites get better, in ten people already used. Rules are being written |
+| 46 | B07, B06: set rare long deletions aside, so that they no longer join the small sites under them in path-walk's panel | [Rules](FRONTIER_DUPLICATED_REGIONS_SITES.md) written before any genotype: no changed piece is lost, and a version is better only with a mean gain of at least 1 point and no region clearly worse, in ten people already used. Next: measure the panels of all 62 regions |
 
 #### Results of the first jobs
 
