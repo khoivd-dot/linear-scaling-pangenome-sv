@@ -25,8 +25,8 @@ This is research software in development. It is not validated for clinical use.
 | Can a graph be built in pieces? | **Yes** | On an arm of chromosome 21, accuracy is 0.976 in one go and 0.976 in pieces. Peak memory falls from 12.1 to 1.0 GB | [1](#part-1-a-graph-can-be-built-in-pieces) |
 | How are variants in duplicated DNA read best? | **From a graph built in pieces, or with path-walk** | Accuracy 0.87 in one go with the standard export, 0.95 in pieces, 0.94 in one go with path-walk (one region) | [2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path) |
 | Does path-walk also help to genotype new people? | **Yes in the second of two tests, at one region** | Better in 11 of 11 people. The first test, with 8 of 11, had missed its rule | [2](#part-2-variants-in-duplicated-dna-are-read-better-along-each-path) |
-| Can long reads put a change on the right one of two near-identical genes? | **Yes at *SMN1* and *SMN2*, in a small check** | 313 of 316 changes on the right gene, none on the wrong one, in 9 people | [3](#part-3-finding-the-right-gene-copy-under-way) |
-| Which method is best across many duplicated regions? | **Open** | The main test, 60 regions and 25 new people, is being scored | [3](#part-3-finding-the-right-gene-copy-under-way) |
+| Can long reads put a change on the right one of two near-identical genes? | **Yes at *SMN1* and *SMN2*** | 1,230 of 1,233 changes on the right gene, none on the wrong one, in 32 new people | [3](#part-3-long-reads-find-the-right-gene-copy-at-smn) |
+| Which method is best across many duplicated regions? | **Open** | The main test, 60 regions and 25 new people, is being scored | [3](#part-3-long-reads-find-the-right-gene-copy-at-smn) |
 <!-- glance:end -->
 
 "Accuracy" is the F1 score, from 0 (nothing right) to 1 (everything right). [All results in one table](docs/RESULTS.md#all-results-in-one-table) includes the experiments that failed.
@@ -59,16 +59,17 @@ Some long stretches of the human genome exist in two or more near-identical copi
 
 [Part 2 in detail](docs/RESULTS.md#part-2-reading-variants-inside-duplicated-dna) · [use path-walk on your own graph](docs/methods/PATHWALK_GUIDE.md)
 
-### Part 3. Finding the right gene copy: under way
+### Part 3. Long reads find the right gene copy at SMN
 
 *SMN1* and *SMN2* are almost the same gene, but only the loss of *SMN1* causes spinal muscular atrophy. We found no short sequence that tells them apart. Long reads also cover the sequence beside the gene, and that names the copy.
 
-![Two bar charts. Of 316 changes in SMN1 and SMN2, usual mapping puts 238 on the right gene and 23 on the wrong one; naming the copy first puts 313 on the right gene and none on the wrong one. The standard export loses 3.0% of the differences on the way to a panel, HPRC's route 0.9% and path-walk 0.4%.](docs/figures/part-3.png)
+![Two bar charts. Of 1,233 changes in SMN1 and SMN2, usual mapping puts 1,052 on the right gene and 70 on the wrong one; naming the copy first puts 1,230 on the right gene and none on the wrong one. The standard export loses 3.0% of the differences on the way to a panel, HPRC's route 0.9% and path-walk 0.4%.](docs/figures/part-3.png)
 
-*Two results so far. **a**, Long reads at SMN1 and SMN2, in nine people the method had not seen. **b**, Differences lost while a genotyping panel is made, over the 62 duplicated regions of our main test. No reads are used in **b**, so it does not show which panel genotypes people best.*
+*Two results so far. **a**, Long reads at SMN1 and SMN2, in 32 people the method had not seen. **b**, Differences lost while a genotyping panel is made, over the 62 duplicated regions of our main test. No reads are used in **b**, so it does not show which panel genotypes people best.*
 
-- **SMN with long reads passed its check.** The check was small, the people were not a random sample, and changes in repeats are not counted.
-- **For many duplicated regions the answer is open.** In a trial on ten people, path-walk was level with the route of the Human Pangenome Reference Consortium (HPRC) and about 1 point ahead of the standard export. That trial only shaped the main test.
+- **At SMN it works.** In 32 new people 1,230 of 1,233 changes were found on the right gene, none on the wrong one, with 9 false calls. No graph is needed for it.
+- **Limits at SMN:** if the sequence beside a gene names the wrong copy, this test can't see it. Changes in repeats are not counted. The number of gene copies was right in 56 of 64 cases, so don't take it from this method.
+- **For many duplicated regions, with short reads, the answer is open.** In a trial on ten people, path-walk was level with the route of the Human Pangenome Reference Consortium (HPRC) and about 1 point ahead of the standard export. That trial only shaped the main test.
 
 [Part 3 in detail](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
@@ -77,7 +78,6 @@ Some long stretches of the human genome exist in two or more near-identical copi
 | Study | Question | State |
 |---|---|---|
 | Duplicated regions, short reads | Is path-walk as good as HPRC's route, and better than the standard export? 60 random regions, 25 new people | Being scored, no result yet |
-| SMN with long reads | How many changes land on the right gene in 32 more people? | Running, no result yet |
 | Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Genes chosen, no read opened |
 | One standard command | Is `vg deconstruct` with other settings as good as path-walk? | Rules written, no result yet |
 
@@ -85,15 +85,15 @@ The rules of each study are written down before its results are opened, and resu
 
 ### Latest changes
 
-Covers every pull request merged up to #191 (2026-12-26, 19:24 UTC).
+Covers every pull request merged up to #196 (2026-12-26, 20:27 UTC).
 
 | Date | What changed |
 |---|---|
+| 26 Dec | **SMN has its main result.** In 32 new people, long reads alone put 1,230 of 1,233 changes on the right gene, none on the wrong one, with 9 false calls ([Figure 11](docs/RESULTS.md#figure-11)). Copies for which the naming rule itself is wrong are not in these numbers, and counting gene copies works less well |
 | 26 Dec | The scoring program can now score the people of a region side by side, because the last region of the main test was slow. The rules are the same, and a test on invented people gives the same result. A repeat on three finished regions with real data is still to come. No score has been opened |
 | 26 Dec | [Eight other disease genes](docs/frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) with a near-identical copy are chosen for the long-read method, by a count on assemblies ([Figure 10](docs/RESULTS.md#figure-10)). *HBA2* and *NCF1* are left out. No read of these genes has been opened |
 | 26 Dec | A limit of the SMN study is written down before its result is opened: method and reference name a copy by the same 10 kb. In 5 of 69 assembled copies the next 40 kb name the other gene, and the error rate leaves such copies out |
 | 26 Dec | All 107 cited DOIs were checked again. All exist and none is marked as retracted. Five new preprints also have a direct link, because their DOIs do not resolve yet |
-| 26 Dec | The first scoring run of the main test was stopped by the program's own check, before anybody had opened a score. The fault is repaired and all 62 regions are being scored again |
 
 [All changes](docs/CHANGES.md)
 
@@ -151,8 +151,8 @@ make test     # run the tests, about a minute
 | Short reads, long reads | Pieces of sequence of about 150 bases, and of tens of thousands of bases or more |
 | Pre-registered | The rule for success was fixed before the run |
 
-<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a>
-*Looking for Figure 1 to 10? They are now in [Results in detail](docs/RESULTS.md).*
+<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a>
+*Looking for Figure 1 to 11? They are now in [Results in detail](docs/RESULTS.md).*
 
 ## Team
 

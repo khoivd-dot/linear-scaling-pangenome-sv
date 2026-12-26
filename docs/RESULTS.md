@@ -5,7 +5,7 @@ Every finding, figure and failed test of the project, in the order in which the 
 - [All results in one table](#all-results-in-one-table)
 - [Part 1. Building a graph in pieces](#part-1-building-a-graph-in-pieces): Figure 1
 - [Part 2. Reading variants inside duplicated DNA](#part-2-reading-variants-inside-duplicated-dna): Figures 2 and 3
-- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 10
+- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 11
 - [Paper draft](#paper-draft)
 
 The figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files. Their full legends, with every source file named, are in [figures/README.md](figures/README.md), and the numbers behind each panel are CSV files in [figures/source-data/](figures/source-data/). Editable SVGs sit next to the PNGs.
@@ -28,7 +28,8 @@ SD means segmental duplication, and in-SD F1 is the accuracy of variant calls in
 | Does path-walk place CYP2D6 variants on the right gene copy more often? Pilot | Open: 4 people cannot show a gain | 166 variants on the correct copy against 165, a mean gain of 0.6 points | [4a](#figure-4) | [Pilot](frontier/FRONTIER_GENE_PILOT_GATE.md#result-at-cyp2d6) |
 | Can short reads place a variant on SMN1 or SMN2? | Not with this readout | No sequence of 31, 51 or 71 bases is in 90% of one gene's copies and in none of the other's (71 assembled copies) | [4b](#figure-4) | [Gene arms](frontier/FRONTIER_GENE_ARMS.md#no-k-mer-inside-the-genes-tells-smn1-from-smn2) |
 | Does the graph help place SMN variants when reads are long? Simulated | No, long reads name the gene without it | Molecules with N50 100 kb place 99.98% of variants with no panel; the path-walk panel places at most 0.02% that the standard panel does not (cut from the assembled copies of 20 people, no real read opened) | [5a-b](#figure-5) | [Long-read arms](frontier/FRONTIER_GENE_LONG_READS_ARMS.md) |
-| Do real long reads put SMN variants on the right gene, without a graph? Limits fixed before the reads were opened | Yes, in a check on people the steps had not seen | 313 of 316 checkable changes on the right gene and 0 on the wrong one in 9 people; ordinary mapping of the same reads: 238 and 23. Changes in repeats are not counted, and the people are not a random sample. In 5 of 69 assembled copies the wider surroundings name the other gene, an uncertainty that this error rate leaves out. The main run on 32 others has no result yet | [8](#figure-8) | [SMN long reads](frontier/FRONTIER_SMN_LONG_READS.md#result-pass) |
+| Do real long reads put SMN variants on the right gene, without a graph? Main result, compared once by rules fixed before | Yes, in 32 new people | 1,230 of 1,233 checkable changes on the right gene, 0 on the wrong one, 9 false calls. Mean over people 99.8%, 95% interval 99.5 to 100%. Ordinary mapping of the same reads: 1,052 right and 70 wrong. In 5 of 69 assembled copies of other people the wider surroundings name the other gene, an uncertainty that these numbers leave out | [11](#figure-11) | [SMN long reads](frontier/FRONTIER_SMN_LONG_READS.md#result-in-32-new-people) |
+| The check before it, on people the steps had not seen. Limits fixed before the reads were opened | Passed | 313 of 316 checkable changes on the right gene and 0 on the wrong one in 9 people; ordinary mapping of the same reads: 238 and 23. Changes in repeats are not counted, and the people are not a random sample | [8](#figure-8) | [SMN long reads](frontier/FRONTIER_SMN_LONG_READS.md#result-pass) |
 | Which duplicated regions can short reads test at all? Rule fixed before the run | Most, judged by the reference alone | 226 of 273 regions have a readable share of at least 20%; all 4 places with a known answer came out as expected. It does not show whether path-walk helps there | [6](#figure-6) | [Region screen](frontier/FRONTIER_DUPLICATED_REGIONS.md) |
 | Which panel keeps most of what the assemblies carry in duplicated regions? 62 regions of the main test | Path-walk with `--exact` and HPRC's route keep nearly the same; the standard export loses more | Changed pieces spelled exactly: 99.6% (path-walk `--exact`), 99.1% (HPRC's route), 97.0% (standard export). Counted without reads, so this does not show which one genotypes best | [7c](#figure-7) | [Region panels](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test) |
 | Which panel genotypes duplicated regions best from short reads? Development only, three regions | Path-walk with `--exact` and HPRC's route are level; no evidence for a panel yet | Mean F1 difference over ten people: -0.1 points against HPRC's route and +1.0 against the standard export. The main test, 60 regions and 25 new people, has no result yet | [9](#figure-9) | [Region scoring](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show) |
@@ -157,7 +158,7 @@ Green: the pre-registered claim held. Orange: it was dropped. Grey: descriptive,
 
 ## Part 3. Putting a change on the right copy
 
-This part asks whether a change that a method reports really belongs to the gene copy it is reported on. It is in development. Nothing is registered, no final case has been opened, and neither SMN nor CYP2D6 has a main result yet. The protocol, the job list and every change to the plan are in [FRONTIER_GENE_BENCHMARK.md](frontier/FRONTIER_GENE_BENCHMARK.md).
+This part asks whether a change that a method reports really belongs to the gene copy it is reported on. SMN has its main result, with long reads and without a graph. The rest is in development: nothing is registered, and neither the duplicated regions nor CYP2D6 has a main result yet. The protocol, the job list and every change to the plan are in [FRONTIER_GENE_BENCHMARK.md](frontier/FRONTIER_GENE_BENCHMARK.md).
 
 ```mermaid
 flowchart LR
@@ -168,11 +169,11 @@ flowchart LR
     L --> A["SMN with long reads alone:<br/>check on new people passed"]
     L --> K["Duplicated regions, short reads:<br/>scored on 10 development people,<br/>main test approved"]
     C --> D["CYP2D6 final cases: need an<br/>independent copy count"]
-    A --> R["SMN main run: 32 people,<br/>running, no result yet"]
+    A --> R["SMN main result, 32 people:<br/>1,230 of 1,233 changes right,<br/>none on the wrong gene"]
     K --> T["Main test: 60 regions,<br/>25 new people, genotyped,<br/>being scored"]
-    class S,G,C,A,K done
+    class S,G,C,A,K,R done
     class M,L stop
-    class T,R now
+    class T now
     class D todo
     classDef done fill:#d9f2e6,stroke:#009E73
     classDef stop fill:#fbe3d6,stroke:#D55E00
@@ -185,7 +186,7 @@ Green: done. Orange: stopped by the finding. Blue: in progress. Grey: not starte
 | Study | Reads | State | Section |
 |---|---|---|---|
 | Many duplicated regions | short | The main test, 60 regions and 25 new people, is being scored | [3.1](#31-many-duplicated-regions-with-short-reads) |
-| SMN1 and SMN2 | long | Passed its check. The main run on 32 people has no result yet | [3.2](#32-smn1-and-smn2-with-long-reads) |
+| SMN1 and SMN2 | long | Done. In 32 new people 1,230 of 1,233 changes were on the right gene and none on the wrong one | [3.2](#32-smn1-and-smn2-with-long-reads) |
 | Eight other disease genes | long | Chosen by a count on assemblies. No read has been opened | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
 | CYP2D6 | short | A pilot on four people. The final cases wait for an independent copy count | [3.4](#34-cyp2d6-pilot) |
 
@@ -270,15 +271,32 @@ A [trial on people already used](frontier/FRONTIER_DUPLICATED_REGIONS_CLUSTER.md
 
 ### 3.2 SMN1 and SMN2 with long reads
 
-SMN1 and SMN2 are near-identical genes, and losing SMN1 causes spinal muscular atrophy. The study describes how many verified variants public nanopore reads find on the right gene, without a graph. Its [rules](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) are fixed.
+SMN1 and SMN2 are near-identical genes, and losing SMN1 causes spinal muscular atrophy. The study describes how many verified variants public nanopore reads find on the right gene, without a graph. Its [rules](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) were fixed before.
 
-#### Main run
+#### Main result: 32 new people
 
-**No result yet.** The [main run](frontier/FRONTIER_SMN_LONG_READS.md#the-main-run) on 32 people was approved after the check below had passed. It costs about $6 ([cost data](results/gene_benchmark/smn_long_reads_cost.json)) and has been running since 25 December. [How its totals are computed](frontier/FRONTIER_SMN_LONG_READS.md#how-the-totals-are-computed) was fixed before any of the 32 was compared with an assembly.
+<a id="figure-11"></a>
 
-**One limit was [written down](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) beforehand too.** The method and the reference name a copy by the same 10 kb beside it, so a copy with the wrong name in both goes unseen. In people used before, the next 40 kb name the other gene in 5 of 69 copies, and the exon 7 base that doctors use does so in 8 of 180. Neither sign is always right, so these are no error rates of the method, but both numbers will stand beside the result.
+![Figure 11: SMN1 and SMN2 read with long reads in 32 new people](figures/figure-11.png)
 
-#### The check on new people
+**Figure 11. SMN1 and SMN2 read with long reads in 32 new people.** Totals over people, read once and compared once with their assemblies, by rules and settings fixed before. **a**, What became of the 1,233 changes that can be checked. Naming each molecule SMN1 or SMN2 first puts none on the wrong gene; ordinary mapping of the same reads puts 70 there. **b**, Calls that are not in the assemblies. **c**, Share on the right gene as a mean over people, with 95% intervals (the axis starts at 80%). **d**, Counting copies works less well: how often the number of SMN1 or SMN2 copies, and the number of copies that carry a change, are the same as in the assembly. Ordinary mapping is described beside the method and not tested against it.
+
+- **The result.** Long reads alone [found 1,230 of 1,233 changes](frontier/FRONTIER_SMN_LONG_READS.md#result-in-32-new-people) on the right gene and missed 3. As a mean over people that is 99.8% (95% interval 99.5 to 100%). All 1,131 changed bases were found. The three missed changes are insertions or deletions in a gene that the person has three or more times.
+- **False calls.** There were 9, or 0.28 per person. 24 of the 32 people have every change right and no false call; with ordinary mapping it is 13.
+- **Less sequencing.** The full reading has a median depth of 59x. At 30x almost as many changes are found, with four times as many false calls. At 15x about one change in 13 is lost.
+- **Counting copies.** The number of SMN1 or SMN2 copies agrees with the assembly in 56 of 64 cases, and the other eight are off by one. A laboratory that needs the copy number should not take it from this method.
+- **A second count.** [Another program](frontier/FRONTIER_SMN_LONG_READS.md#a-second-count), written without this repository's code, was run after the result was known. It gives the same mean of 99.8%, and 7 false calls instead of 9.
+
+What the result [does not show](frontier/FRONTIER_SMN_LONG_READS.md#what-the-result-does-not-show):
+
+- **Whether the naming rule is right.** The method and the reference name a copy by the same 10 kb beside it, so a copy with the wrong name in both goes unseen. This was [written down](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) before the result was opened. In other people the next 40 kb name the other gene in 5 of 69 copies, and the exon 7 base that doctors use does so in 8 of 180. Neither sign is always right, so these are no error rates of the method.
+- **Rare errors.** An error seen in none of 32 people could still occur in up to 11% of people.
+- **Changes in difficult places.** 931 more differences from GRCh38 lie in places that are not judged, such as repeats. The 1,233 changes are 221 different ones, so they are not 1,233 independent tests.
+- **Patients, or other methods.** These people are not patients, and the detection of spinal muscular atrophy was not tested. Programs made for SMN were not run.
+
+32 of 33 confirmed people were read. One was left out before any read was opened, because of an earlier test in this project. Three of the 76 runs were left out by the rule that a run has to belong to its person. The run was approved after the check below had passed and was planned at about $6 ([cost data](results/gene_benchmark/smn_long_reads_cost.json)).
+
+#### The check before it, on nine other people
 
 <a id="figure-8"></a>
 

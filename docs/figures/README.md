@@ -11,7 +11,7 @@ figure set in [`docs/paper/figures/`](../paper/figures/).
 | [overview.png](overview.png) | The two ideas of the project. An illustration without data | none |
 | [part-1.png](part-1.png) | Memory and accuracy of the 31 Mb arm of chromosome 21, built in one go and in 29 pieces (F1 of all variants at 6 haplotypes) | `docs/results/tier4_runs/tier4_arm_n{6,20,40}_p90_rep1.json` |
 | [part-2.png](part-2.png) | In-SD F1 at 22q11.2 (`-p 98`) by build and caller, and in-SD genotype F1 of the 11 people of realistic test 2 | `docs/results/tier4_runs/tier4_hard_n6_p98_repe1.json`, `docs/results/frontier_runs/frontier_realistic_rept2.json` |
-| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the share of changed pieces that three panels lose over 62 regions | `docs/results/gene_benchmark/smn_long_reads_check.json`, `docs/results/region_panels_main.json` |
+| [part-3.png](part-3.png) | Where the checkable changes at SMN1 and SMN2 end up, and the share of changed pieces that three panels lose over 62 regions | `docs/results/gene_benchmark/smn_long_reads_main.json`, `docs/results/region_panels_main.json` |
 
 ## Figure 1. Chunk seams and the cost of building a chromosome arm
 
@@ -219,3 +219,17 @@ could name the same wrong gene, and no comparison between them would show it. **
 **c**, Differences from GRCh38 outside repeats in the twelve of the 20 people whose reads can be used. At least 60 are needed (filled points), and *HBA2* has 5. The other limits, on complete assemblies and named copies, are met by all eleven.
 Twenty people are few, and none is known to have a disease of these genes.
 Data: `docs/results/gene_benchmark/gene_pairs_count.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count).
+
+## Figure 11. SMN1 and SMN2 read with long reads in 32 new people
+
+![Figure 11](figure-11.png)
+
+The main result at SMN. 32 people who had not been used in this project were read once with public nanopore reads (HPRC, R10.4.1) and compared once with their
+assemblies, with steps and settings fixed before. In the first three rows each molecule is first named SMN1 or SMN2 by the sequence beside the gene, and changes are then called gene by gene. The last row maps the same
+reads in the ordinary way. It is described beside the method and not tested against it. **a**, What became of the 1,233 changes from GRCh38 that can be checked. They are 221 different ones, so they are not 1,233
+independent tests. With all reads 3 are missed, all of them insertions or deletions in genes that the person has three or more times. **b**, Changes that were called and are not in the assemblies.
+**c**, Share of the changes on the right gene as a mean over people, with 95% intervals. The axis starts at 80%. **d**, Counting copies works less well: how often the number of SMN1 or SMN2 copies, and the number of copies that carry a
+change, are the same as in the assembly.
+**What this does not show.** The method and the reference name a copy by the same 10 kb, so copies for which this rule gives the wrong name are not in these numbers. An error seen in none of 32 people could still occur in up to
+11% of people. 931 more differences from GRCh38 lie in places that are not judged, such as repeats. The people are not patients.
+Data: `docs/results/gene_benchmark/smn_long_reads_main.json`. Write-up: [FRONTIER_SMN_LONG_READS.md](../frontier/FRONTIER_SMN_LONG_READS.md#result-in-32-new-people).
