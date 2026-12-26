@@ -47,7 +47,7 @@ The spread between regions is 6.9 points. The three development regions had show
 
 **The panels differ most where one of them has very large sites.** B07 and I looked for this after we had read the scores, and the cutoffs were chosen then too. It is a lead and no finding.
 
-In `chr15:34378802-34640716`, the largest loss, path-walk has one site that covers 179 kb of GRCh38, and each of the 38 haplotypes has its own allele there. PanGenie must pick two whole haplotypes there and cannot combine pieces of several. HPRC's route has no site over 10 kb in this region. **The reason is one long deletion.** Two of the 38 haplotypes in this panel lack 146 kb, and this call joins all small sites under it into one. HPRC's route drops calls over 100 kb (`vcfbub -r 100000`), so the small sites stay separate and the two haplotypes count as missing there. Path-walk has no such step.
+In `chr15:34378802-34640716`, the largest loss, path-walk has one site that covers 179 kb of GRCh38, and each of the 38 haplotypes has its own allele there. PanGenie must pick two whole haplotypes there and cannot combine pieces of several. HPRC's route has no site over 10 kb in this region. **The reason is a rare long deletion.** Two of the 38 haplotypes in this panel lack about 146 kb each, and these two calls join all small sites under them into one. HPRC's route drops calls over 100 kb (`vcfbub -r 100000`), so the small sites stay separate and the two haplotypes count as missing there. Path-walk has no such step.
 
 In all five regions with the largest losses, sites over 10 kb cover 53 to 336 kb more of GRCh38 in path-walk's panel than in HPRC's.
 
