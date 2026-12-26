@@ -1,0 +1,55 @@
+"""The rules of the trial of vg's own option against path-walk (pipeline/benchmark/frontier/region_screen/region_cluster.py), on invented numbers."""
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "pipeline/benchmark/frontier/region_screen"))
+import region_cluster as rc  # noqa: E402
+
+
+def region(tmp_path, name, **kept):
+    (tmp_path / name).mkdir()
+    arms = {rc.LETTERS[a]: {"segments": {"matches_source": n, "altered": 1}} for a, n in kept.items()}
+    (tmp_path / name / "reconstruct.json").write_text(json.dumps({"totals": {"segments_source_differs": 1000}, "arms": arms}))
+    return str(tmp_path / name)
+
+
+def test_a_panel_is_genotyped_if_it_keeps_nearly_as_much_as_path_walk_and_nowhere_less_than_the_standard(tmp_path):
+    dirs = [region(tmp_path, "r1", standard=980, cluster=979, plain=985, pathwalk_exact=1000),
+            region(tmp_path, "r2", standard=930, cluster=1000, plain=990, pathwalk_exact=1000),
+            region(tmp_path, "r3", standard=950, cluster=1000, plain=995, pathwalk_exact=1000)]
+    got = rc.gate(dirs)
+    assert got["kept_percent"] == {"standard": 95.33, "cluster": 99.3, "plain": 99.0, "pathwalk_exact": 100.0}
+    assert got["genotype"] == ["plain"]      # cluster keeps more in all, but one piece less than the standard export in r1
+    with pytest.raises(SystemExit):
+        rc.gate(dirs[:2])
+
+
+@pytest.mark.parametrize("wrong, answer", [((0, 0, 0), "as good here"), ((2, 2, 2), "worse here"), ((0, 1, 1), "open")])
+def test_the_answer_needs_the_mean_and_every_region(tmp_path, wrong, answer):
+    """n wrong and n missed changes among 100 cost n points of F1."""
+    paths = []
+    for i, n in enumerate(wrong):
+        paths.append(tmp_path / f"{i}.tsv")
+        rows = [(f"r{i}", p, a, "called", t, t - k, k, t - k, k) for p, t in (("S1", 100), ("S2", 100), ("few", 10))
+                for a, k in (("pathwalk_exact", 0), ("standard", 5), ("cluster", n))]
+        paths[-1].write_text("\n".join("\t".join(map(str, r)) for r in [("region", "person", "arm", "status", "truth_records", "tp_truth", "fn", "tp_call", "fp"), *rows]) + "\n")
+    got = rc.verdict(paths)
+    assert got["against_pathwalk"]["cluster"]["answer"] == answer and got["people"] == {"r0": 2, "r1": 2, "r2": 2}
+    assert got["against_pathwalk"]["standard"] == {"mean": -5, "by_region": {"r0": -5, "r1": -5, "r2": -5}}
+
+
+def test_the_standard_export_is_still_the_same_command(tmp_path, monkeypatch):
+    sys.path.insert(0, str(ROOT / "pipeline/benchmark/tier3"))
+    import score_vs_truth as sv
+    ran = []
+    monkeypatch.setattr(sv, "docker", lambda cmd, mounts: ran.append(" ".join(cmd.split())) or "")
+    gfa = str(tmp_path / "g.gfa")
+    sv.graph_vcf(gfa, str(tmp_path / "a.vcf"), "chr1", 0, None)
+    rc.main(["export", gfa, str(tmp_path / "b.vcf"), "chr1", "0", "--cluster", "0.9"])
+    rc.main(["export", gfa, str(tmp_path / "c.vcf"), "chr1", "0"])
+    vg = "vg deconstruct -P GRCh38 -a {}" + gfa + " 2>/dev/null > /tmp/d.vcf && vcfbub -l 0 -a {} --input /tmp/d.vcf > /tmp/b.vcf && {} /tmp/b.vcf 2>/dev/null"
+    assert ran == [vg.format("", 100000, "vcfwave -I 1000"), vg.format("-L 0.9 ", 10000, "cat"), vg.format("", 10000, "cat")]

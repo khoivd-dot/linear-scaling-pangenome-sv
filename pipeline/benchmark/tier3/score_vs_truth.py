@@ -24,14 +24,14 @@ def docker(cmd, mounts):
     return subprocess.run(args + [IMG, "bash", "-c", cmd], check=True, capture_output=True, text=True).stdout
 
 
-def graph_vcf(gfa, out, chrom, region_start, ref, bub="-l 0 -a 100000", vcf=False):
+def graph_vcf(gfa, out, chrom, region_start, ref, bub="-l 0 -a 100000", vcf=False, options="", wave=True):
     d = os.path.dirname(os.path.abspath(gfa))
     if vcf:   # an already deconstructed VCF (Frontier E2): bub "none" keeps every record; drop the alleles no sample carries
         bubs = f"cat {os.path.abspath(gfa)}" if bub == "none" else f"vcfbub {bub} --input {os.path.abspath(gfa)}"
         raw = docker(f"{bubs} | bcftools view -a -c 1 -Ov - > /tmp/b.vcf && vcfwave -I 1000 /tmp/b.vcf 2>/dev/null", [d])
     else:
-        raw = docker(f"vg deconstruct -P GRCh38 -a {os.path.abspath(gfa)} 2>/dev/null > /tmp/d.vcf && "
-                     f"vcfbub {bub} --input /tmp/d.vcf > /tmp/b.vcf && vcfwave -I 1000 /tmp/b.vcf 2>/dev/null", [d])
+        raw = docker(f"vg deconstruct -P GRCh38 -a {options} {os.path.abspath(gfa)} 2>/dev/null > /tmp/d.vcf && "
+                     f"vcfbub {bub} --input /tmp/d.vcf > /tmp/b.vcf && {'vcfwave -I 1000' if wave else 'cat'} /tmp/b.vcf 2>/dev/null", [d])
     with open(out, "w") as fh:
         for line in raw.splitlines():
             if line.startswith("##contig"):
