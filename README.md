@@ -85,15 +85,15 @@ The rules of each study are written down before its results are opened, and resu
 
 ### Latest changes
 
-Covers every pull request merged up to #188 (2026-12-26, 15:44 UTC).
+Covers every pull request merged up to #191 (2026-12-26, 19:24 UTC).
 
 | Date | What changed |
 |---|---|
+| 26 Dec | The scoring program can now score the people of a region side by side, because the last region of the main test was slow. The rules are the same, and a test on invented people gives the same result. A repeat on three finished regions with real data is still to come. No score has been opened |
 | 26 Dec | [Eight other disease genes](docs/frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) with a near-identical copy are chosen for the long-read method, by a count on assemblies ([Figure 10](docs/RESULTS.md#figure-10)). *HBA2* and *NCF1* are left out. No read of these genes has been opened |
 | 26 Dec | A limit of the SMN study is written down before its result is opened: method and reference name a copy by the same 10 kb. In 5 of 69 assembled copies the next 40 kb name the other gene, and the error rate leaves such copies out |
 | 26 Dec | All 107 cited DOIs were checked again. All exist and none is marked as retracted. Five new preprints also have a direct link, because their DOIs do not resolve yet |
 | 26 Dec | The first scoring run of the main test was stopped by the program's own check, before anybody had opened a score. The fault is repaired and all 62 regions are being scored again |
-| 26 Dec | Locityper's first start on the main test stopped before any person was run: four regions hold 50,000 unknown bases of GRCh38 each. That is repaired, and its part should now cost $3 to $5. The regions hold 211 whole genes; the 214 given before was the count before one region was replaced |
 
 [All changes](docs/CHANGES.md)
 
@@ -172,4 +172,3 @@ Paper authors, in order: Nhat Quang Tran, Dang Khoi Vu, Michael Olufemi, Alexand
 MIT, see [LICENSE](LICENSE). One file is not covered by it: `pipeline/benchmark/frontier/gene_benchmark/cyp2d6_pharmvar.tsv` is adapted from the [PharmVar](https://www.pharmvar.org) database and is under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). PharmVar's terms also limit the data to research use and forbid selling it.
 
 This project is also at [collaborativebioinformatics/linear-scaling-pangenome-sv](https://github.com/collaborativebioinformatics/linear-scaling-pangenome-sv).
-
