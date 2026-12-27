@@ -73,6 +73,21 @@ chrT	1102	.	A	G	60	PASS	.	GT	1|0
 | `--refill-ends` | A haplotype skips part of the reference, as at 17q21.31. It helped there, in the region it was developed on, and changed nothing at 22q11.2 ([E1](../frontier/FRONTIER_E1.md)) |
 | `--exact` | Applying the records has to give each haplotype's sequence back. It cannot be combined with `--refill-ends` |
 
+## Rare long deletions
+
+If one or two haplotypes lack a long stretch, every small site under it can end up in one very large site when the VCF is made into a panel for PanGenie. PanGenie then genotypes that place badly. [`region_cut.py`](../../pipeline/benchmark/frontier/region_screen/region_cut.py) sets such calls aside:
+
+```bash
+python3 pipeline/benchmark/frontier/region_screen/region_cut.py compare example.vcf example.fa work totals.json --longer-than 10000
+```
+
+- `example.fa` is the reference in the VCF's coordinates. The program needs `pysam`.
+- `work/uncut.vcf` is the panel without the step, and `work/cut10000.vcf` the one with it.
+- `work/cut10000.second.vcf` has what the second panel no longer holds. **Use it too.** Genotype `work/uncut.vcf` as well and read the calls set aside from there.
+- **The two can contradict each other.** On a chromosome that lacks the stretch, PanGenie can report small changes from `work/cut10000.vcf`. They are wrong.
+
+In a [trial on 21 regions picked for it](../frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result) F1 rose by 10.1 points on average, with seven regions carrying nearly all of it and one losing 7.6. It has not been tested on other regions or people.
+
 ## Known limits
 
 - An inversion gets no record of its own. The variants inside it are called, or it comes out as one replacement record.

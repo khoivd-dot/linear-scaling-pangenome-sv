@@ -1,6 +1,84 @@
 # Duplicated regions: a trial of smaller sites in path-walk's panel
 
-Status: **rules written on 26 December 2026, before any of the new panels was genotyped.** This is a trial on ten people whom the project has used before. It changes nothing in the [result of the main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and supports no claim about other people or regions.
+Status: **finished on 27 December 2026. By the rules, setting rare calls over 10 kb aside (version B) makes path-walk's panel better in these regions.** Mean F1 rises by 10.1 points. HPRC's panel gains from the same step too. The rules below were written on 26 December 2026, before any of the new panels was genotyped, and have not changed since.
+
+This is a trial on ten people whom the project has used before, in regions picked after their scores were known. It changes nothing in the [result of the main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and supports no claim about other people or regions.
+
+## Result
+
+Seven of the 21 regions gain 12 to 50 points with version B and carry nearly all of its mean. All regions were scored, every check passed and no genotyping run failed.
+
+| | Version A (over 100 kb) | Version B (over 10 kb) |
+|---|---|---|
+| Panels that change, of 21 | 5 | 21 |
+| Mean gain in F1 over `pathwalk_exact` | +4.91 | **+10.07** |
+| 95% interval over the ten people | +4.10 to +5.72 | +9.11 to +11.03 |
+| Median over the regions | 0 | +1.40 |
+| 95% interval over the regions | -0.66 to +10.48 | +2.54 to +17.61 |
+| Regions that lose more than 1 point | none | 3, none of them clearly |
+
+- **Rule 1 holds.** In the six listed regions where path-walk was more than 1 point behind HPRC's route in the main test, it is 22.2 points behind with these ten people.
+- **Rule 2 holds for both versions**, and both ways of counting give the same mean.
+- **Rule 4 takes B**, which is 5.16 points above A.
+- **B is no trade, but only just.** Of the 100 changes over 10 kb, `pathwalk_exact` finds 47 and B with its second file 45. The limit is a loss of more than 2 points. One more missed change would have turned B down and left A.
+
+| Changes found | 1 to 10 kb (212 in all) | Over 10 kb (100 in all) |
+|---|---|---|
+| `pathwalk_exact` | 163 | 47 |
+| version A, with or without its second file | 186 | 47 |
+| version B alone | 197 | 36 |
+| version B with its second file | 197 | 45 |
+| `mc` | 173 | 45 |
+| `mc` with B's step, alone | 191 | 37 |
+| `mc` with B's step and its second file | 192 | 46 |
+
+The seven largest gains and the three losses over 1 point, F1 as the mean over people:
+
+| Region | `pathwalk_exact` | Version A | Version B | `mc` | `mc` with B's step | B's gain |
+|---|---|---|---|---|---|---|
+| `chr11:4217830-4341822` | 38.4 | 38.4 | 88.5 | 39.5 | 81.5 | +50.1 |
+| `chr15:34378802-34640716` | 42.4 | 86.3 | 86.3 | 87.3 | 87.3 | +43.9 |
+| `chr16:14687148-15398378` | 35.3 | 69.0 | 69.9 | 67.5 | 67.8 | +34.7 |
+| `chr1:161442834-161677104` | 44.5 | 44.5 | 75.4 | 64.8 | 71.7 | +30.9 |
+| `chr15:30076789-30844901` | 48.3 | 68.9 | 70.2 | 67.2 | 64.9 | +21.9 |
+| `chr1:1464080-1752193` | 68.1 | 68.1 | 85.8 | 81.5 | 85.7 | +17.7 |
+| `chr1:12780115-13393767` | 56.6 | 60.0 | 68.4 | 56.7 | 65.5 | +11.8 |
+| `chr1:207504629-207718405` | 89.5 | 89.5 | 88.5 | 89.7 | 89.7 | -1.0 |
+| `chr16:2534142-2691053` | 68.1 | 68.1 | 67.0 | 68.1 | 67.0 | -1.1 |
+| `chr3:129999066-130212775` | 90.5 | 90.5 | 82.9 | 90.7 | 83.0 | -7.6 |
+
+### The step costs something in carriers of a deletion
+
+`chr3:129999066-130212775` loses 7.6 points with B. It isn't clearly worse by rule 2, because its interval at 5% divided by 21 is -20.1 to +4.8. The loss is probably real all the same. The ordinary 95% interval is -14.4 to -0.9, and HPRC's panel loses 7.8 points there with the same step. With ten people the rule sees only very large losses, so "none clearly worse" is weak evidence that B does no harm.
+
+The cause is the one that the rules warned of. B sets aside one deletion of 43 kb, and PanGenie then reports small changes on chromosomes that lack the stretch. B07 compared the calls with the truth by exact match and split them by place. In carriers, wrong small calls under the deletion rise from 43 to 1,163. In the other people they go from 37 to 38, and in the rest of the region from 275 to 274.
+
+**So the two files can contradict each other.** The second file can say that a chromosome lacks a stretch while the first gives small changes on it. Whoever uses the option has to read both.
+
+### Against HPRC's route
+
+This decides nothing by rule 5.
+
+| Difference in F1 | Mean | 95% over people | 95% over regions | Median region |
+|---|---|---|---|---|
+| `pathwalk_exact` minus `mc` | -4.92 | -6.77 to -3.07 | -11.18 to +1.34 | 0.00 |
+| version A minus `mc` | -0.01 | -1.71 to +1.69 | -3.07 to +3.06 | +0.04 |
+| version B minus `mc` | +5.16 | +3.83 to +6.48 | +0.04 to +10.27 | +2.77 |
+| version B minus `mc` with B's step | +1.51 | +0.82 to +2.21 | +0.17 to +2.86 | +0.06 |
+
+- **Version A closes the gap and no more.** It repeats HPRC's own limit, and this is what I expected.
+- **B's step also helps HPRC's panel**, by 3.62 points (people +2.30 to +4.95, regions -0.83 to +8.08). The gain belongs to the step and not to path-walk.
+- **One region carries nearly half of B's lead over HPRC's route.** In `chr11:4217830-4341822` it is 49 points, and HPRC's panel gains 42 there from the same step.
+- **These regions favour path-walk.** They were picked because the step changes path-walk's panel, and path-walk had lost in some of them. None of these numbers says that path-walk beats HPRC's route.
+
+### What follows
+
+- **The step becomes an option, off by default**: [how to run it](../methods/PATHWALK_GUIDE.md#rare-long-deletions).
+- The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) stays as it is: not settled.
+- A new test needs unused people and regions, and Khoa's yes. It should give HPRC's panel the same step, because otherwise it would test the step and not path-walk.
+- A lead for later, not tested: where the second file calls a deletion on a chromosome, small changes under it could be removed.
+
+The trial took two starts, 6.1 hours together and about $2.60 (an estimate from the machine's price, not the bill). The first start genotyped everyone and stopped on a fault in the cloud script before any scoring. B06 and B07 each computed the result again from the tables with programs of their own. All totals are in [`region_cut_development.json`](../results/region_cut_development.json).
 
 ## Why
 
