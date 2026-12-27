@@ -175,6 +175,26 @@ The setting was fixed beforehand and stays. A gain over `standard_keep` in these
 
 All numbers: [`region_panels_main.json`](../results/region_panels_main.json).
 
+### Sites that the last step drops
+
+*Counted on 27 December 2026, after the main result was known, from the saved reports of these panels. It describes the panels and tests nothing.*
+
+The [trial of one `vg` command](FRONTIER_DUPLICATED_REGIONS_CLUSTER.md#seen-after-the-result) pointed to the rule that drops a site when more than 20% of the haplotypes have no genotype there. This is how often it acted in the 62 regions:
+
+| Panel | Regions | Regions with a dropped site | Sites dropped | Share of sites | Share of all changes in the haplotypes |
+|---|---|---|---|---|---|
+| `standard` | 62 | 62 | 3,572 of 153,491 | 2.3% | 6.2% |
+| `standard_keep` | 59 | 59 | 3,315 of 133,041 | 2.5% | 8.1% |
+| `mc` | 62 | 7 | 3,183 of 143,562 | 2.2% | 2.5% |
+| `pathwalk_exact` | 62 | 0 | 0 of 137,323 | 0% | 0% |
+
+- **The rule never touches path-walk's panel, and that is partly a habit of writing.** Path-walk writes a genotype for every haplotype. Where it could not compare a haplotype with GRCh38, it writes GRCh38, while `vg` leaves the genotype out. In three regions this hides real changes: 2,521 of the 1.28 million changed pieces, 2,383 of them in `chr16:14687148-15398378`. So a zero here does not mean that nothing is lost.
+- The rule takes something out of the standard export in every region.
+- **In `mc` the losses sit in few places.** Four regions hold 2,941 of its 3,183 dropped sites: `chr4:68504931-69457722`, `chr4:8941476-9800170`, `chr15:84045983-84596420` and `chr16:14687148-15398378`.
+- **It explains little of the scores.** Over the random regions, the share of changes dropped from a panel and path-walk's lead over that panel have a rank correlation of 0.19 for `standard`, 0.28 for `mc` and 0.56 for `standard_keep`. In `chr16:14687148-15398378` both `standard` and `mc` lose sites in this way and still do far better than path-walk.
+
+The rule is HPRC's as well and was fixed before any panel was built. It stays as it is for the main test. Numbers of each region: [`region_panels_dropped_sites.json`](../results/region_panels_dropped_sites.json).
+
 ## Running it
 
 `region_people.py` does step 1 and writes each region's input. `region_panels.sh IN.fa WORK RESULTS` does step 2 for one region. Both are in [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/). Sequences and calls of single people stay in private storage. Only totals are published.
