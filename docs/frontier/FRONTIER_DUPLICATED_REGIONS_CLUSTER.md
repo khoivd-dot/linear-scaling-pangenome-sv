@@ -20,7 +20,7 @@ This is a trial on the three development regions and ten people that this projec
 | F1 on duplicated bases, mean of ten people | chr15 | chr16 | chr22 | Mean |
 |---|---|---|---|---|
 | `standard` | 73.2 | 91.2 | 91.0 | 85.1 |
-| `plain` | 74.1 | 91.5 | 93.2 | 86.3 |
+| `plain` | 74.1 | 91.6 | 93.2 | 86.3 |
 | `pathwalk_exact` | 75.2 | 91.5 | 93.0 | 86.5 |
 | `mc` (HPRC's route) | 75.8 | 90.9 | 93.3 | 86.7 |
 | **`plain` minus `pathwalk_exact`** | **-1.09** | **+0.06** | **+0.25** | **-0.26** |
