@@ -433,7 +433,7 @@ def other_gene_reads_so(change, x, y, others=()):
     others: changes that are made as well where they lie in the 15 bases on either side."""
     lo, hi = max(0, change[0] - 15), change[0] + len(change[1]) + 15
     here = sorted({change, *(c for c in others if lo <= c[0] and c[0] + len(c[1]) <= hi)})
-    if any(b[0] < a[0] + len(a[1]) or b[0] == a[0] for a, b in zip(here, here[1:])):
+    if any(b[0] < a[0] + len(a[1]) or b[0] == a[0] and not b[1] for a, b in zip(here, here[1:])):
         return False          # two of them can't stand on one molecule
     while others and lo and y.from_frame.get(x.to_frame.get(lo)) is None:
         lo -= 1               # the place itself is missing in the other gene

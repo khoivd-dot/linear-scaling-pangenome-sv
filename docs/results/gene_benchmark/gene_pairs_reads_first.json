@@ -53,6 +53,21 @@
      0.9178,
      1.0
     ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 301,
+    "wrong": 0.0033,
+    "wrong_interval": [
+     0.0,
+     0.0105
+    ],
+    "found": 0.9682,
+    "found_interval": [
+     0.9178,
+     1.0
+    ]
    }
   },
   "CYP2D6": {
@@ -102,6 +117,21 @@
      0.975,
      1.0
     ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 182,
+    "wrong": 0.0165,
+    "wrong_interval": [
+     0.0,
+     0.0503
+    ],
+    "found": 0.9917,
+    "found_interval": [
+     0.975,
+     1.0
+    ]
    }
   },
   "CYP21A2": {
@@ -136,6 +166,21 @@
     "people_with_three_copies_of_a_gene": "too few to say"
    },
    "disease_gene": {
+    "result": "fail",
+    "people": 12,
+    "judged_claims": 153,
+    "wrong": 0.1111,
+    "wrong_interval": [
+     0.0698,
+     0.1479
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
     "result": "pass",
     "people": 12,
     "judged_claims": 136,
@@ -181,6 +226,21 @@
     "people_with_three_copies_of_a_gene": "too few to say"
    },
    "disease_gene": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 171,
+    "wrong": 0.0351,
+    "wrong_interval": [
+     0.0148,
+     0.0604
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
     "result": "pass",
     "people": 12,
     "judged_claims": 165,
@@ -233,6 +293,21 @@
    "disease_gene": {
     "result": "pass",
     "people": 12,
+    "judged_claims": 496,
+    "wrong": 0.0222,
+    "wrong_interval": [
+     0.0129,
+     0.0337
+    ],
+    "found": 0.9958,
+    "found_interval": [
+     0.9912,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
     "judged_claims": 488,
     "wrong": 0.0061,
     "wrong_interval": [
@@ -279,6 +354,21 @@
     "people_with_three_copies_of_a_gene": "too few to say"
    },
    "disease_gene": {
+    "result": "fail",
+    "people": 12,
+    "judged_claims": 246,
+    "wrong": 0.1504,
+    "wrong_interval": [
+     0.1161,
+     0.213
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
     "result": "pass",
     "people": 12,
     "judged_claims": 209,
@@ -332,6 +422,21 @@
    "disease_gene": {
     "result": "pass",
     "people": 11,
+    "judged_claims": 595,
+    "wrong": 0.0202,
+    "wrong_interval": [
+     0.0144,
+     0.0331
+    ],
+    "found": 0.9977,
+    "found_interval": [
+     0.9943,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 11,
     "judged_claims": 583,
     "wrong": 0.0,
     "wrong_interval": [
@@ -379,6 +484,21 @@
    "disease_gene": {
     "result": "pass",
     "people": 11,
+    "judged_claims": 68,
+    "wrong": 0.0147,
+    "wrong_interval": [
+     0.0,
+     0.0455
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 11,
     "judged_claims": 67,
     "wrong": 0.0,
     "wrong_interval": [
@@ -423,6 +543,21 @@
     "people_with_three_copies_of_a_gene": "too few to say"
    },
    "disease_gene": {
+    "result": "fail",
+    "people": 12,
+    "judged_claims": 135,
+    "wrong": 0.3259,
+    "wrong_interval": [
+     0.2098,
+     0.4234
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
     "result": "pass",
     "people": 12,
     "judged_claims": 91,

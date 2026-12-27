@@ -1,6 +1,6 @@
 # Other genes with near-identical copies: can the SMN method be used there? (B02)
 
-Status: **the reads of twelve development people were compared once (27 December 2026). By the limits set before, the method works at *TNXB*, *PMS2*, *OTOA* and *IKBKG* and does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*.** Most of the wrong claims at these four come from [two faults in my programs](#two-faults-in-my-programs), which are being repaired. On the disease gene alone, and without the calls that have no gene name, all eight genes keep the limits. The rules were written and agreed with B06 before any assembly was counted. They are Claude's proposals.
+Status: **the reads of twelve development people were compared once (27 December 2026). By the limits set before, the method works at *TNXB*, *PMS2*, *OTOA* and *IKBKG* and does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*.** Most of the wrong claims at these four come from [two faults in my programs](#two-faults-in-my-programs), which are being repaired. The rules were written and agreed with B06 before any assembly was counted. They are Claude's proposals.
 
 ## The question
 
@@ -185,19 +185,19 @@ The reads were opened once, on 26 and 27 December 2026 (commit db4c63b, 7.3 hour
 |---|---|---|---|---|---|---|---|
 | *SMN1* (control) | 12 | 488 | 0.4% (0 to 0.9%) | 97.2% (92.6 to 100%) | 0.3% (0 to 1.1%) | 96.8% (91.8 to 100%) | works |
 | *CYP2D6* | 12 | 654 | **6.3% (1.3 to 17.1%)** | 97.9% (96.3 to 98.9%) | 1.7% (0 to 5%) | 99.2% (97.5 to 100%) | **does not work** |
-| *CYP21A2* | 12 | 287 | **6.3% (3.8 to 8.5%)** | 99.7% (99 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | **does not work** |
-| *TNXB* | 12 | 421 | 2.1% (1.1 to 3.3%) | 100% (100 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | works |
-| *PMS2* | 12 | 1,340 | 1.3% (0.9 to 1.8%) | 98.6% (97.6 to 99.3%) | 0.6% (0 to 1.1%) | 99.6% (99.1 to 100%) | works |
-| *STRC* | 12 | 633 | **6% (3.5 to 10.8%)** | 100% (100 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | **does not work** |
-| *OTOA* | 11 | 1,460 | 1% (0.8 to 1.2%) | 98.5% (97.6 to 99.4%) | 0% (0 to 0%) | 99.8% (99.4 to 100%) | works |
-| *IKBKG* | 11 | 155 | 1.3% (0 to 4%) | 100% (100 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | works |
-| *GBA1* | 12 | 203 | **21.7% (13.6 to 28%)** | 100% (100 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | **does not work** |
+| *CYP21A2* | 12 | 287 | **6.3% (3.8 to 8.5%)** | 99.7% (99 to 100%) | **11.1% (7 to 14.8%)** | 100% (100 to 100%) | **does not work** |
+| *TNXB* | 12 | 421 | 2.1% (1.1 to 3.3%) | 100% (100 to 100%) | 3.5% (1.5 to 6%) | 100% (100 to 100%) | works |
+| *PMS2* | 12 | 1,340 | 1.3% (0.9 to 1.8%) | 98.6% (97.6 to 99.3%) | 2.2% (1.3 to 3.4%) | 99.6% (99.1 to 100%) | works |
+| *STRC* | 12 | 633 | **6% (3.5 to 10.8%)** | 100% (100 to 100%) | **15% (11.6 to 21.3%)** | 100% (100 to 100%) | **does not work** |
+| *OTOA* | 11 | 1,460 | 1% (0.8 to 1.2%) | 98.5% (97.6 to 99.4%) | 2% (1.4 to 3.3%) | 99.8% (99.4 to 100%) | works |
+| *IKBKG* | 11 | 155 | 1.3% (0 to 4%) | 100% (100 to 100%) | 1.5% (0 to 4.5%) | 100% (100 to 100%) | works |
+| *GBA1* | 12 | 203 | **21.7% (13.6 to 28%)** | 100% (100 to 100%) | **32.6% (21 to 42.3%)** | 100% (100 to 100%) | **does not work** |
 
-**By the limits, the method works at *TNXB*, *PMS2*, *OTOA* and *IKBKG*, and does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*.** All four miss the limit for wrong claims. Their changes were found (98 to 100%), and on the disease gene alone every gene keeps both limits. That last number has a gap: a claim without a gene name is not counted for the disease gene, but a laboratory would see it. An interval of 0 to 0% only says that no error was seen. An error seen in none of 12 people could still occur in up to 26% of people.
+**By the limits, the method works at *TNXB*, *PMS2*, *OTOA* and *IKBKG*, and does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*.** All four miss the limit for wrong claims. Their changes were found (98 to 100%). On the disease gene alone *CYP21A2*, *STRC* and *GBA1* miss the same limit by more: 11%, 15% and 33% of the claims made there are wrong. Calls without a gene name count there, because their molecules are placed on the disease gene. Without them no gene has more than 2% wrong claims on the disease gene ([data](../results/gene_benchmark/gene_pairs_reads_first.json)). So I looked at each wrong claim. An interval of 100 to 100% only says that nothing was missed here. An error seen in none of 12 people could still occur in up to 26% of people.
 
 ### Two faults in my programs
 
-**1. Molecules without a name.** They are placed on the disease gene, although many come from its copy. A base that only shows where the two genes differ should be dropped. The program asked this for one change at a time. It failed where such differences lie close together and longcallD spells them in another way than the comparison of the two genes does. Molecules without a name made 37 of the 38 wrong claims at *STRC*, all 44 at *GBA1* and 17 of 18 at *CYP21A2*. Nearly all lie at a few such places, which came up again in most people. The repair asks for all unnamed changes within 15 bases together.
+**1. Molecules without a name.** They are placed on the disease gene, although many come from its copy. A base that only shows where the two genes differ should be dropped. The program asked this for one change at a time. It failed where such differences lie close together and longcallD spells them in another way than the comparison of the two genes does. Molecules without a name made 37 of the 38 wrong claims at *STRC*, all 44 at *GBA1* and 17 of 18 at *CYP21A2*. Nearly all lie at a few such places, which came up again in most people. The repair asks for all unnamed changes within 15 bases together. **It has a price:** if the disease gene really carries its copy's bases at such a place, and only molecules without a name show it, the call is dropped too. Such conversions cause disease at *GBA1* and *CYP21A2*, so these cases are counted.
 
 **2. Missing copies in the reference.** [The count](#result-of-the-count) looked for copies with the sequence of the disease gene only. Where *CYP2D6* occurs twice on a chromosome, minimap2 doesn't report the less similar copies. **In three of the 40 haplotypes *CYP2D7* and *CYP2D8P* were missed, and the haplotype was still called complete.** The reads show both copies, and the published gene annotation of these haplotypes confirms *CYP2D7*. About 30 of the 41 wrong claims at *CYP2D6* come from there. The repair looks for every copy that GRCh38 has. The numbers of the count, those of *CYP2D6* at least, are therefore not right yet.
 
@@ -207,7 +207,11 @@ Written on 27 December 2026, after the first comparison and before any other:
 
 - The copies are counted again in the same 20 people, with the repaired program. The rule for choosing genes is applied again, and a changed answer is reported.
 - The same calls are compared once more with the new reference and the first repair. No read is opened again. Naming, calling and limits stay as they are.
-- **The first result stays on this page beside the second.** The repairs were made after the errors had been seen in the same people. The second result can therefore show whether these two faults explain the errors. It can't show how well the method does in new people.
+- **What the second result may decide.** A gene that failed first and passes then is "within the limits after a repair made on the same people". It does not count as "works". A gene that passed first and fails then counts as failed. If the new count no longer chooses a gene that was read, its numbers stay, without a verdict. If it chooses another gene, that gene is named as not read.
+- **A check of the reference by the reads.** `complete()` can't notice a copy that minimap2 doesn't report. So for each person and gene the genes that the named molecules show (at least five molecules) are compared with those of the reference. The number of people who disagree is given before and after the repair. This finds a gene that is missing in both haplotypes, and not one that is missing in only one of them.
+- **How much of the reference changes.** The ends of each copy now come from the copy that fits best, so other places can move too. The number of added and removed changes is given for each gene, and how many of the added ones lie on a gene that the person lacked before.
+- **The price of the first repair:** the number of dropped calls that the reference has on the disease gene.
+- **The first result stays on this page beside the second.** The repairs were made after the errors had been seen in the same people. The second result can therefore show whether these two faults explain the errors. It can't show how well the method does in new people. That needs people who were not used to find the faults.
 - The [SMN study](FRONTIER_SMN_LONG_READS.md#result-in-32-new-people) keeps its program and its numbers. The first repair is switched on for this page only.
 
 ### What else can be seen
