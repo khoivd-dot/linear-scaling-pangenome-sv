@@ -317,7 +317,7 @@ These are development results and no evidence for a panel. The main test came la
 - **It was a close call for large changes.** F1 skips changes over 1,000 bases. Of 100 changes over 10 kb, path-walk's panel finds 47, and with the step and its second file 45. One more missed change would have turned the step down.
 - **What follows.** The step is an [option](methods/PATHWALK_GUIDE.md#rare-long-deletions), off by default. Its two files can contradict each other, so whoever uses it has to read both. [Joining them](#two-trials-that-change-nothing) did not help. A claim needs a new test on unused people and regions, with the step in HPRC's panel as well.
 - **How many regions a new test could have.** [94](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#further-regions-without-a-gene) that the main test did not use: 45 left from the first draw, and 49 of 75 further ones that passed the same check on assemblies. None has a panel or a score yet, but for 11 of the 45 the truth of the 25 people was already made and judged, as spares. Only 5 of the 94 are in the hardest group, where short reads can read 20 to 40% of the region. The main test had 15 there.
-- **The new test is [designed](frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) and not approved.** On 75 of these regions and 25 unused people it asks first whether path-walk with the step is no more than 1 point worse than HPRC's route with the step. It would cost about $24 to $36. The answer would hold for regions where short reads can read at least 40%. The five hardest regions would only be described. The main test's answer for the old method stays "not settled".
+- **The new test is [designed](frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) and not approved.** On 75 of these regions and 25 unused people it asks first whether path-walk with the step is no more than 1 point worse than HPRC's route with the step. It would cost about $24 to $36. The answer would hold for regions where short reads can read at least 40%. The five hardest regions would only be described. The [regions](results/region_new_test_regions.json) are drawn, and nothing is built for them. The main test's answer for the old method stays "not settled".
 
 #### Is one standard command enough?
 
@@ -361,6 +361,21 @@ Both used ten people from earlier work, with rules written before. They support 
 - **Missing genotypes: [open](frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result).** Without the limit the standard export gains 0.88 points on average (-0.05 to +1.81), and the median region 0.03. Five of the 19 regions carry more than the whole gain, which was seen only afterwards. More true changes come back, 2,586, and also 2,232 more false calls. The limit stays, as a possible reason for part of the distance between the two panels.
 - **Joining the two files: [not taken](frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result).** The step removes small changes under a deletion that the same person is called to carry. In `chr3:129999066-130212775`, the region it was made for, 5.9 points come back. In `chr16:14687148-15398378` it costs 6.9, because none of the three called deletions that can be judged there is in the truth. The rules allowed no region to lose more than 1 point.
 - **What they cost.** About $2.40 for the first and under $1 for the second.
+
+#### Would other panel haplotypes help?
+
+Genotyping can only find a change that some haplotype of the panel has. We [counted](frontier/FRONTIER_DUPLICATED_REGIONS_HAPLOTYPES.md) single-base changes in saved genotypes of the ten people and 21 regions of the trial of smaller sites. They were used several times before, so this is a guide and no result.
+
+| Of 152,148 true changes | Path-walk | HPRC's route |
+|---|---|---|
+| No panel haplotype has the change | 9.3% | 11.3% |
+| A panel haplotype has it, but it was missed | 5.2% | 4.8% |
+| Found with the wrong number of copies | 4.7% | 4.6% |
+
+- **Choosing haplotypes for each person is not worth a run of its own.** It can't help with the first row, which is almost twice the second.
+- **A larger panel may reach further.** In smaller panels drawn from path-walk's own, 20 haplotypes lack 12.6% of the changes and all 36 to 40 lack 9.3%. If that goes on, which is a guess, 100 would lack about 6%.
+- **Some sites can't be told apart by short words.** 22% of the sites have no word of 31 bases that occurs nowhere else. Errors are about twice as common there.
+- **What comes next.** A count without a graph, for at most $1. Its [rules](frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md) are written: panels of 100 haplotypes are worth building only if the missing share falls by at least 2 points in the mean over the regions and 1 point in the median region. Nothing is counted yet.
 
 ### 3.2 SMN1 and SMN2 with long reads
 
