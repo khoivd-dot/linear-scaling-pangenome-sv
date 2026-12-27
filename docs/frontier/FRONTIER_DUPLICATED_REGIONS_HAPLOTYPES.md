@@ -1,6 +1,6 @@
 # Duplicated regions: should each person get their own panel haplotypes?
 
-Status: **answered on paper on 27 December 2026. Not worth a run of its own.** A larger panel promises more, and with it PanGenie chooses haplotypes anyway. The two steps [below](#proposal-a-larger-panel) are a proposal. Nothing of it has run, and its rules are not written yet.
+Status: **answered on paper on 27 December 2026. Not worth a run of its own.** A larger panel promises more, and PanGenie's choice can be tried along with it. The two steps [below](#proposal-a-larger-panel) are a proposal. Nothing of it has run, and its rules are not written yet.
 
 The idea was to pick, from a person's own reads, the panel haplotypes closest to theirs, and to genotype with those only. It would be done the same way for path-walk and for HPRC's route.
 
@@ -47,7 +47,7 @@ I drew smaller panels from our own at random, ten of each size, in the 17 region
 | Path-walk | 25.8% | 17.1% | 12.6% | 9.3% |
 | HPRC's route | 26.6% | 18.1% | 13.6% | 10.7% |
 
-The last doubling took away about a quarter in path-walk's panel. If the next ones do the same, which is a guess, 100 haplotypes would leave about 6% in path-walk's panel. That would bring about 3 of 100 true changes within reach. PanGenie then chooses 15 by itself, unless told otherwise.
+The last doubling took away about a quarter in path-walk's panel. If the next ones do the same, which is a guess, 100 haplotypes would leave about 6% in path-walk's panel. That would bring about 3 of 100 true changes within reach. PanGenie's own choice starts only when it counts more than 100 haplotypes, GRCh38 included. A region that lacks one of the 50 people would stay below that, so `-x` has to be set by hand.
 
 Two warnings. In [one earlier test](FRONTIER_E6.md) of a single region the graph of 100 haplotypes gave slightly worse calls than that of 40, for path-walk (0.951 to 0.957 against 0.965) and for `vg deconstruct`. The mapping setting differed too, so the cause is open. And building took six to seven times as long for 2.5 times the haplotypes.
 
