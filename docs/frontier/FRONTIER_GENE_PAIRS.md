@@ -1,6 +1,6 @@
 # Other genes with near-identical copies: can the SMN method be used there? (B02)
 
-Status: **the count on assemblies is done (26 December 2026). [Eight genes](#result-of-the-count) are read next, with *SMN* as the control.** The rules were written and agreed with B06 before any assembly was counted. They are Claude's proposals. No read has been opened for these genes yet, so nothing here says how well the method works on reads.
+Status: **the reads of twelve development people were compared once (27 December 2026). By the limits set before, the method works at *TNXB*, *PMS2*, *OTOA* and *IKBKG* and does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*.** Most of the wrong claims at these four come from [two faults in my programs](#two-faults-in-my-programs), which are being repaired. On the disease gene alone, and without the calls that have no gene name, all eight genes keep the limits. The rules were written and agreed with B06 before any assembly was counted. They are Claude's proposals.
 
 ## The question
 
@@ -97,6 +97,8 @@ Written before the count. B06 asked for the points per person, the spread of the
 
 ## Result of the count
 
+**Correction, 27 December 2026: the program missed copies in at least three haplotypes at *CYP2D6* ([why](#two-faults-in-my-programs)). The count is repeated. The numbers below are the first ones.**
+
 Run on 26 December 2026 at commit ae17dd4 on Google Cloud, in one hour ([all numbers](../results/gene_benchmark/gene_pairs_count.json)). 40 haplotypes of the 20 panel people.
 
 **Eight genes meet every point and are read:** *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*.
@@ -171,9 +173,47 @@ Reading the public files is what costs, so they are read once for all chosen gen
 3. longcallD calls each copy from its own molecules, with SMN's settings. Bases it leaves out are added by count, and insertions and deletions seen on one strand only are dropped.
 4. The calls are compared with the assemblies by the matching rules of the [gene benchmark](FRONTIER_GENE_SCORING.md#matching). Only people whose copies are all known count. Set aside are tandem repeats and runs of one base, stretches with a difference of 50 bases or more, and stretches the comparison with GRCh38 could not read.
 
-Unnamed molecules are placed on the disease gene, and a change that only they show counts as found without a gene.
+Unnamed molecules are placed on the disease gene, and a change that only they show counts as found without a gene. A base that only shows where two genes differ is dropped.
 
 The naming was tried on invented molecules before any real one: pieces of up to 30 kb cut from the windows in GRCh38, with 1% of the bases changed. No piece got a wrong name at any of the eleven genes. Such pieces come from GRCh38 itself, so this tests the program and not the rule.
+
+## First comparison, as run
+
+The reads were opened once, on 26 and 27 December 2026 (commit db4c63b, 7.3 hours, about $2.75). All twelve people were read without a failure, all 30 runs belong to their person, and no gene is missing in anybody. The calls were compared once by the limits above ([data](../results/gene_benchmark/gene_pairs_reads_first.json)). At *OTOA* and *IKBKG* not everybody has a complete reference.
+
+| Disease gene | People | Judged claims | Wrong | Found on the right gene | Disease gene alone: wrong | Disease gene alone: found | By the limits |
+|---|---|---|---|---|---|---|---|
+| *SMN1* (control) | 12 | 488 | 0.4% (0 to 0.9%) | 97.2% (92.6 to 100%) | 0.3% (0 to 1.1%) | 96.8% (91.8 to 100%) | works |
+| *CYP2D6* | 12 | 654 | **6.3% (1.3 to 17.1%)** | 97.9% (96.3 to 98.9%) | 1.7% (0 to 5%) | 99.2% (97.5 to 100%) | **does not work** |
+| *CYP21A2* | 12 | 287 | **6.3% (3.8 to 8.5%)** | 99.7% (99 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | **does not work** |
+| *TNXB* | 12 | 421 | 2.1% (1.1 to 3.3%) | 100% (100 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | works |
+| *PMS2* | 12 | 1,340 | 1.3% (0.9 to 1.8%) | 98.6% (97.6 to 99.3%) | 0.6% (0 to 1.1%) | 99.6% (99.1 to 100%) | works |
+| *STRC* | 12 | 633 | **6% (3.5 to 10.8%)** | 100% (100 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | **does not work** |
+| *OTOA* | 11 | 1,460 | 1% (0.8 to 1.2%) | 98.5% (97.6 to 99.4%) | 0% (0 to 0%) | 99.8% (99.4 to 100%) | works |
+| *IKBKG* | 11 | 155 | 1.3% (0 to 4%) | 100% (100 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | works |
+| *GBA1* | 12 | 203 | **21.7% (13.6 to 28%)** | 100% (100 to 100%) | 0% (0 to 0%) | 100% (100 to 100%) | **does not work** |
+
+**By the limits, the method works at *TNXB*, *PMS2*, *OTOA* and *IKBKG*, and does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*.** All four miss the limit for wrong claims. Their changes were found (98 to 100%), and on the disease gene alone every gene keeps both limits. That last number has a gap: a claim without a gene name is not counted for the disease gene, but a laboratory would see it. An interval of 0 to 0% only says that no error was seen. An error seen in none of 12 people could still occur in up to 26% of people.
+
+### Two faults in my programs
+
+**1. Molecules without a name.** They are placed on the disease gene, although many come from its copy. A base that only shows where the two genes differ should be dropped. The program asked this for one change at a time. It failed where such differences lie close together and longcallD spells them in another way than the comparison of the two genes does. Molecules without a name made 37 of the 38 wrong claims at *STRC*, all 44 at *GBA1* and 17 of 18 at *CYP21A2*. Nearly all lie at a few such places, which came up again in most people. The repair asks for all unnamed changes within 15 bases together.
+
+**2. Missing copies in the reference.** [The count](#result-of-the-count) looked for copies with the sequence of the disease gene only. Where *CYP2D6* occurs twice on a chromosome, minimap2 doesn't report the less similar copies. **In three of the 40 haplotypes *CYP2D7* and *CYP2D8P* were missed, and the haplotype was still called complete.** The reads show both copies, and the published gene annotation of these haplotypes confirms *CYP2D7*. About 30 of the 41 wrong claims at *CYP2D6* come from there. The repair looks for every copy that GRCh38 has. The numbers of the count, those of *CYP2D6* at least, are therefore not right yet.
+
+### What happens next
+
+Written on 27 December 2026, after the first comparison and before any other:
+
+- The copies are counted again in the same 20 people, with the repaired program. The rule for choosing genes is applied again, and a changed answer is reported.
+- The same calls are compared once more with the new reference and the first repair. No read is opened again. Naming, calling and limits stay as they are.
+- **The first result stays on this page beside the second.** The repairs were made after the errors had been seen in the same people. The second result can therefore show whether these two faults explain the errors. It can't show how well the method does in new people.
+- The [SMN study](FRONTIER_SMN_LONG_READS.md#result-in-32-new-people) keeps its program and its numbers. The first repair is switched on for this page only.
+
+### What else can be seen
+
+- **Some changes are found and still count as wrong.** At one place of *CYP2D7* and one of *PMS2CL*, calls and reference write the same group of neighbouring changes in two ways. Each time this gives one missed change and one false call. It is not repaired.
+- **The control finds a little less than SMN's own program**, 97.2% against 99.4% in the same people, with a reference that is made a little differently. Inside the gene and outside repeats 447 calls are the same, 15 of the first reading are missing and 5 are new. The lead of 20 points gives fewer molecules a name (1,174 against 1,349). Where a person has several copies of *SMN1*, one of them can lose its molecules and with them its changes. A general rule has this price at *SMN*.
 
 ## What it can't show
 

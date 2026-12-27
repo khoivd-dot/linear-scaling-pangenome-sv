@@ -97,18 +97,19 @@ def tract(sites, copy):
 
 
 def copies_of(hits):
-    """[(contig, start, end, strand)] from minimap2 lines of the genes against an assembly, overlapping hits joined."""
+    """[(contig, start, end, strand)] from minimap2 lines of all GRCh38 copies of a gene against an assembly. Of hits
+    that overlap the one with the most matching bases stays."""
     out = []
     for f in sorted((x.split("\t") for x in hits), key=lambda f: (f[5], int(f[7]))):
-        size, a, b, s, e = (int(f[i]) for i in (1, 2, 3, 7, 8))
+        size, a, b, s, e, same = (int(f[i]) for i in (1, 2, 3, 7, 8, 9))
         if b - a < COVERED * size or float(next(x for x in f if x.startswith("de:f:"))[5:]) > 1 - IDENTITY:
             continue
         if out and out[-1][0] == f[5] and s < out[-1][2]:
-            if e - s > out[-1][2] - out[-1][1]:
-                out[-1] = (f[5], s, e, f[4])
+            if same > out[-1][4]:
+                out[-1] = (f[5], s, e, f[4], same)
         else:
-            out.append((f[5], s, e, f[4]))
-    return out
+            out.append((f[5], s, e, f[4], same))
+    return [x[:4] for x in out]
 
 
 def complete(copies, sizes, marks, span):
@@ -236,7 +237,8 @@ def count(a):
     side = {x: grch38(r)["named_by"] for x, r in ref.items()}
     sites = {x: {(g, h): v.differences(r[g][0], r[h][0])[0] for g in r for h in r if g != h} for x, r in ref.items()}
     repeats = repeats_of(LOCI)
-    units = write_fasta(a.out / "units.fa", {x: next(iter(r.values()))[0] for x, r in ref.items()})
+    # every copy is looked for: where a gene occurs twice, minimap2 leaves out its less similar copies
+    units = write_fasta(a.out / "units.fa", {f"{x}/{g}": body for x, r in ref.items() for g, (body, _) in r.items()})
     for donor in sorted(set(a.donors.read_text().split())):
         for hap in (1, 2):
             done = a.out / f"{donor}.{hap}.json"
@@ -257,7 +259,7 @@ def count(a):
                 found = {}
                 for line in run("minimap2", "-cx", "asm20", "-I", "1g", "-t", a.threads, "-N", 50, "-p", 0.1,
                                 fasta, units).splitlines():
-                    found.setdefault(line.split("\t")[0], []).append(line)
+                    found.setdefault(line.split("/")[0], []).append(line)
                 rows = {}
                 for x, (_, genes) in LOCI.items():
                     copies = copies_of(found.get(x, []))

@@ -217,7 +217,7 @@ def compare(a):
                     raise ValueError(f"{d.name}: no calls at {x}")
                 rows, mask = truth(copies, wins, locus["repeats"])
                 with open(d / x / "calls.tsv") as t:
-                    calls = smn.as_predictions(csv.DictReader(t, delimiter="\t"), wins)
+                    calls = smn.as_predictions(csv.DictReader(t, delimiter="\t"), wins, together=True)
                 gene = {r[k]: r["copy_key"] for k, rs in (("unit_key", rows), ("prediction_key", calls)) for r in rs}
                 got = match.match_window(wins, rows, calls, mask)
                 for r in got:

@@ -6,9 +6,9 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline", "be
 from gene_benchmark import gene_pairs as g  # noqa: E402
 
 
-def paf(q, t, cigar, strand="+", gene="SMN", size=1000, end=1000, contig="c1", at=(0, 1000), de=0.01):
+def paf(q, t, cigar, strand="+", gene="SMN", size=1000, end=1000, contig="c1", at=(0, 1000), de=0.01, same=None):
     return "\t".join(map(str, (gene, size, q, end, strand, contig, 10**7, *(at if t is None else (t, t + 1000)),
-                               0, 0, 0, f"de:f:{de}", f"cg:Z:{cigar}")))
+                               end - q if same is None else same, 0, 0, f"de:f:{de}", f"cg:Z:{cigar}")))
 
 
 def test_a_side_is_scored_by_matches_minus_differences_and_only_in_place():
@@ -46,6 +46,8 @@ def test_copies_are_long_similar_and_counted_once():
             paf(0, None, "", "-", at=(5000, 6000)), paf(300, None, "", at=(8000, 8700)),       # too short
             paf(0, None, "", at=(9000, 10000), de=0.2)]                                        # too different
     assert g.copies_of(hits) == [("c1", 100, 1100, "+"), ("c1", 5000, 6000, "-")]
+    weaker = paf(0, None, "", at=(90, 1190), same=900)     # another copy's longer hit on the first one's place
+    assert g.copies_of([weaker, hits[0]]) == [("c1", 100, 1100, "+")]
 
 
 def test_a_haplotype_is_complete_only_if_a_missing_copy_would_have_been_seen():
