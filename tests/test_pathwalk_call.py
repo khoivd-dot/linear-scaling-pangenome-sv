@@ -195,3 +195,25 @@ def test_audit_counts_visits_like_the_filter(tmp_path):
         out = tmp_path / "a.json"
         pathwalk_call.main([str(gfa), str(tmp_path / "a.vcf"), "--audit", str(out), "--max-ref-visits", str(limit)])
         assert json.load(open(out))["counts"]["reference_nodes_over_max_visits"] == n
+
+
+def test_missing_outside_what_was_compared(tmp_path, capsys):
+    """The second haplotype starts behind node 2, so nobody looked at its first bases. Only its 0 there changes."""
+    segs = {"1": "ACGTACGTAC", "2": "T", "3": "G", "4": "CCATGGATCC", "5": "A", "6": "C", "7": "GGATTACAGG"}
+    paths = {REF: "1+,2+,4+,5+,7+", "S#1#a": "1+,3+,4+,6+,7+", "S#2#b": "4+,5+,7+"}
+    plain = call(tmp_path, segs, paths)
+    assert plain[1] == [["chr1", "1011", "T", "G", "1|0"], ["chr1", "1022", "A", "C", "1|0"]]
+    assert "1 of 2 haplotypes, 11 bases in all. A 0 there means not looked at" in capsys.readouterr().err
+    assert call(tmp_path, segs, paths, "--missing-outside")[1] == [["chr1", "1011", "T", "G", "1|."], ["chr1", "1022", "A", "C", "1|0"]]
+    assert capsys.readouterr().err.rstrip().endswith("1 of 2 haplotypes, 11 bases in all")
+
+
+def test_a_record_at_the_edge_is_outside(tmp_path):
+    """The deletion begins one base before the second haplotype does."""
+    segs = {"1": "ACGTACGTAG", "2": "C", "3": "CATT", "4": "GGATTACAGG"}
+    paths = {REF: "1+,2+,3+,4+", "S#1#a": "1+,2+,4+", "S#2#b": "3+,4+"}
+    assert call(tmp_path, segs, paths, "--missing-outside")[1] == [["chr1", "1011", "CCATT", "C", "1|."]]
+
+
+def test_stretches_that_touch_are_one():
+    assert pathwalk_call.merged([(5, 9), (0, 5), (12, 14), (6, 8)]) == [[0, 9], [12, 14]]

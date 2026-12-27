@@ -197,6 +197,19 @@ The [trial of one `vg` command](FRONTIER_DUPLICATED_REGIONS_CLUSTER.md#seen-afte
 
 The rule is HPRC's as well and was fixed before any panel was built. It stays as it is for the main test. Numbers of each region: [`region_panels_dropped_sites.json`](../results/region_panels_dropped_sites.json).
 
+**An option of path-walk for these stretches.** Since 27 December 2026 `--missing-outside` writes a missing genotype, and not GRCh38, where a haplotype was not compared. It is off by default, so path-walk's output stays the same. In any case path-walk now prints how many haplotypes and bases it did not compare. I ran it on the three regions that have such stretches inside the region itself, from the saved graphs and without reads:
+
+| Region | Haplotypes with such a stretch | Bases not compared, region alone | Sites of the panel | Sites that the 20% limit would then drop |
+|---|---|---|---|---|
+| `chr16:14687148-15398378` | 23 of 36 | 6.4% | 1,918 | 311, of them 60 in the region and the rest beside it |
+| `chr1:12780115-13393767` | 1 of 40 | 0.9% | 2,350 | 1, beside the region |
+| `chr7:128464296-128659852` | 1 of 40 | 0.06% | 1,427 | 0 |
+
+- **Without the option each output is the file of the main test, byte for byte.** With it, the only edit is that a 0 becomes a missing genotype. No change that the export spells right is lost at this step.
+- **It hides less, but it also takes back genotypes that were right.** In chr16 6,908 pieces of the haplotypes become missing. Of these 2,205 were real changes given as GRCh38, 4,682 were GRCh38 and given correctly, and 21 were spelled wrongly. Path-walk can't tell these apart, because it did not look. In that export 168 real changes stay given as GRCh38, because there is no record to mark. These counts are of path-walk's own output, before sites are joined, so they differ a little from the 2,383 above.
+- **The 20% limit then makes it cost more.** The 60 sites in `chr16:14687148-15398378` would go for everybody. They hold 184 of the 16,908 non-GRCh38 genotypes that the panel has in the region (1.1%, counted once per haplotype). The 251 sites beside the region hold 1,081 more.
+- **There is no test with reads.** Only one region could change by more than a little, and one region says nothing about others. The option is for an honest file and not for a better score.
+
 ## Running it
 
 `region_people.py` does step 1 and writes each region's input. `region_panels.sh IN.fa WORK RESULTS` does step 2 for one region. Both are in [`region_screen/`](../../pipeline/benchmark/frontier/region_screen/). Sequences and calls of single people stay in private storage. Only totals are published.
