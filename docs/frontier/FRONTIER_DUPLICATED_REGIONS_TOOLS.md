@@ -1,6 +1,6 @@
 # Duplicated regions: what the other tools cost
 
-Status: **27 December 2026. Locityper has run on the 25 people of the main test, and Parascopy on ten development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). What each tool will be compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper has run on one person, whom its database holds.
+Status: **27 December 2026. Locityper has run on the 25 people of the main test, and Parascopy on ten development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). How Locityper does on the genes is [here](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md), and what each tool is compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper has run on one person, whom its database holds.
 
 ## Locityper
 
@@ -55,7 +55,7 @@ Locityper names two haplotypes per locus. Its command `paf-vcf` lists how each d
 - **It answers only at its loci.** It never puts a change into a similar copy outside its loci, such as a pseudogene. Its wrong copies are undercounted there.
 - **Its quality is not PanGenie's.** Values went from 3 to 369, one for a whole locus. The limit is set by the same rule, on the ten development people of the rehearsal. No value on the list brings Locityper's wrong findings down to 5%, so [it gets no limit](FRONTIER_DUPLICATED_REGIONS_SCORING.md#locityper-on-the-same-people).
 
-Nearly all changes now get the [spelling that all arms share](FRONTIER_DUPLICATED_REGIONS_SCORING.md#matching-one-spelling-for-all-arms): 255 of 13,181 kept Locityper's own in the rehearsal, 200 of them on chr15. In the first run it was 1,004 of 4,086, in the second 60 of 4,292. The step that checks the spelling was changed in between. In the main run 103,619 of 724,148 kept their own, 14%, and two thirds of those lie in three regions (`chr11:4217830-4341822`, `chr1:12780115-13393767`, `chr11:89570068-90117839`). Why has not been looked into. On chr16 the loci and the 2,649 changes were the same in these two runs, and there the number fell from 468 to 17.
+Nearly all changes now get the [spelling that all arms share](FRONTIER_DUPLICATED_REGIONS_SCORING.md#matching-one-spelling-for-all-arms): 255 of 13,181 kept Locityper's own in the rehearsal, 200 of them on chr15. In the first run it was 1,004 of 4,086, in the second 60 of 4,292. The step that checks the spelling was changed in between. In the main run 103,619 of 724,148 kept their own, 14%, and two thirds of those lie in three regions (`chr11:4217830-4341822`, `chr1:12780115-13393767`, `chr11:89570068-90117839`). In the genes this is 3.4% of the findings, 92% of these are wrong, and [three genes](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md#why-the-share-of-wrong-findings-is-given-twice) hold most of them: some haplotypes there differ too much from GRCh38 to be aligned. On chr16 the loci and the 2,649 changes were the same in these two runs, and there the number fell from 468 to 17.
 
 ### What the first run showed, and the repair
 
