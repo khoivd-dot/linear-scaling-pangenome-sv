@@ -460,7 +460,8 @@
    "minutes_once": 56,
    "hours_for_25_people": 13.3,
    "dollars_for_25_people": 4.64
-  }
+  },
+  "measured": "main_run"
  },
  "rehearsal": {
   "date": "2026-12-25",
@@ -658,6 +659,534 @@
    "loci": 452,
    "copies": 57,
    "target": 352
+  }
+ },
+ "main_run": {
+  "date": "2026-12-27",
+  "commit": "3f84dc913dc383e63558a1f3d6a96d88f8fe0a4a",
+  "machine": "c2d-highmem-4 (4 processors, 32 GB)",
+  "people": 25,
+  "regions": 62,
+  "job_seconds": 41630,
+  "dollars_per_hour": 0.35,
+  "dollars": 4.05,
+  "loci": 147,
+  "answers": 3675,
+  "failed": 0,
+  "locus_bases": 9307294,
+  "longest_locus": 309933,
+  "loci_with_every_haplotype": 103,
+  "genes_whole_in_a_window": {
+   "all": 211,
+   "random": 188,
+   "disease": 35
+  },
+  "genes_covered": {
+   "all": 200,
+   "random": 188,
+   "disease": 24
+  },
+  "regions_with_a_covered_gene": {
+   "all": 58,
+   "random": 57,
+   "disease": 3
+  },
+  "genes_without_a_locus": {
+   "chr4:8941476-9800170": {
+    "USP17L11": "no panel haplotype could be cut out",
+    "USP17L12": "no panel haplotype could be cut out",
+    "USP17L13": "no panel haplotype could be cut out",
+    "USP17L15": "no panel haplotype could be cut out",
+    "USP17L17": "no panel haplotype could be cut out",
+    "USP17L18": "no panel haplotype could be cut out",
+    "USP17L19": "no panel haplotype could be cut out",
+    "USP17L20": "no panel haplotype could be cut out",
+    "USP17L21": "no panel haplotype could be cut out",
+    "USP17L22": "no panel haplotype could be cut out",
+    "USP17L23": "no panel haplotype could be cut out"
+   },
+   "chr11:88833861-89420204": {
+    "NOX4": "reaches beyond the window"
+   },
+   "chr2:111252926-111615296": {
+    "ANAPC1": "reaches beyond the window"
+   },
+   "chr16:70811384-71168670": {
+    "HYDIN": "reaches beyond the window"
+   },
+   "chr17:62411420-62561492": {
+    "TLK2": "reaches beyond the window"
+   },
+   "chr3:93808617-93932902": {
+    "PROS1": "reaches beyond the window"
+   }
+  },
+  "loci_with_under_90_percent_of_the_haplotypes": {
+   "UGT2B17-UGT2B15": {
+    "region": "chr4:68504931-69457722",
+    "genes": [
+     "UGT2B17",
+     "UGT2B15"
+    ],
+    "bases": 172697,
+    "haplotypes": 20,
+    "of": 40,
+    "left_out": {
+     "under half or over twice as long as GRCh38": 20
+    }
+   },
+   "FAM90A26": {
+    "region": "chr4:8941476-9800170",
+    "genes": [
+     "FAM90A26"
+    ],
+    "bases": 31300,
+    "haplotypes": 2,
+    "of": 38,
+    "left_out": {
+     "an end is missing or there twice": 25,
+     "under half or over twice as long as GRCh38": 11
+    }
+   },
+   "USP17L10": {
+    "region": "chr4:8941476-9800170",
+    "genes": [
+     "USP17L10"
+    ],
+    "bases": 9385,
+    "haplotypes": 2,
+    "of": 38,
+    "left_out": {
+     "an end is missing or there twice": 34,
+     "under half or over twice as long as GRCh38": 2
+    }
+   },
+   "USP17L24-to-DEFB131A": {
+    "region": "chr4:8941476-9800170",
+    "genes": [
+     "USP17L24",
+     "USP17L25",
+     "USP17L26",
+     "USP17L5",
+     "USP17L27",
+     "USP17L28",
+     "USP17L29",
+     "USP17L30",
+     "DEFB131A"
+    ],
+    "bases": 136156,
+    "haplotypes": 6,
+    "of": 38,
+    "left_out": {
+     "an end is missing or there twice": 31,
+     "under half or over twice as long as GRCh38": 1
+    }
+   },
+   "NPIPA1-PDXDC1-RRN3": {
+    "region": "chr16:14687148-15398378",
+    "genes": [
+     "NPIPA1",
+     "PDXDC1",
+     "RRN3"
+    ],
+    "bases": 309933,
+    "haplotypes": 13,
+    "of": 36,
+    "left_out": {
+     "under half or over twice as long as GRCh38": 19,
+     "an end is missing or there twice": 4
+    }
+   },
+   "GOLGA6L4": {
+    "region": "chr15:84045983-84596420",
+    "genes": [
+     "GOLGA6L4"
+    ],
+    "bases": 30546,
+    "haplotypes": 27,
+    "of": 36,
+    "left_out": {
+     "an end is missing or there twice": 9
+    }
+   },
+   "NPIPB15-CLEC18B": {
+    "region": "chr16:74328242-74556263",
+    "genes": [
+     "NPIPB15",
+     "CLEC18B"
+    ],
+    "bases": 69475,
+    "haplotypes": 21,
+    "of": 36,
+    "left_out": {
+     "under half or over twice as long as GRCh38": 14,
+     "an end is missing or there twice": 1
+    }
+   },
+   "ALG1L2": {
+    "region": "chr3:129999066-130212775",
+    "genes": [
+     "ALG1L2"
+    ],
+    "bases": 51397,
+    "haplotypes": 32,
+    "of": 40,
+    "left_out": {
+     "an end is missing or there twice": 8
+    }
+   }
+  },
+  "fetched_from": {
+   "places": 280,
+   "bases": 15112697
+  },
+  "changes_on_grch38": {
+   "chr10_4925933-5031863": {
+    "bubbles": 53500,
+    "edits": 8756,
+    "edits_in_own_spelling": 0
+   },
+   "chr10_49845539-50200897": {
+    "bubbles": 41400,
+    "edits": 17541,
+    "edits_in_own_spelling": 270
+   },
+   "chr10_80018240-80258685": {
+    "bubbles": 12300,
+    "edits": 5520,
+    "edits_in_own_spelling": 0
+   },
+   "chr11_4217830-4341822": {
+    "bubbles": 97950,
+    "edits": 45701,
+    "edits_in_own_spelling": 28826
+   },
+   "chr11_89570068-90117839": {
+    "bubbles": 46925,
+    "edits": 26775,
+    "edits_in_own_spelling": 16109
+   },
+   "chr12_31042402-31201044": {
+    "bubbles": 11250,
+    "edits": 7184,
+    "edits_in_own_spelling": 0
+   },
+   "chr12_33936581-34263890": {
+    "bubbles": 3400,
+    "edits": 772,
+    "edits_in_own_spelling": 0
+   },
+   "chr12_38057136-38361819": {
+    "bubbles": 7025,
+    "edits": 3416,
+    "edits_in_own_spelling": 45
+   },
+   "chr15_30076789-30844901": {
+    "bubbles": 204500,
+    "edits": 17699,
+    "edits_in_own_spelling": 0
+   },
+   "chr15_34378802-34640716": {
+    "bubbles": 45675,
+    "edits": 18750,
+    "edits_in_own_spelling": 0
+   },
+   "chr15_84045983-84596420": {
+    "bubbles": 21625,
+    "edits": 6331,
+    "edits_in_own_spelling": 2864
+   },
+   "chr16_14687148-15398378": {
+    "bubbles": 161125,
+    "edits": 8406,
+    "edits_in_own_spelling": 821
+   },
+   "chr16_2534142-2691053": {
+    "bubbles": 8650,
+    "edits": 1152,
+    "edits_in_own_spelling": 49
+   },
+   "chr16_29035180-29638675": {
+    "bubbles": 16850,
+    "edits": 6168,
+    "edits_in_own_spelling": 0
+   },
+   "chr16_31579775-31781364": {
+    "bubbles": 9100,
+    "edits": 5695,
+    "edits_in_own_spelling": 0
+   },
+   "chr16_5077670-5295784": {
+    "bubbles": 6925,
+    "edits": 4151,
+    "edits_in_own_spelling": 0
+   },
+   "chr16_55724332-55871007": {
+    "bubbles": 10600,
+    "edits": 5122,
+    "edits_in_own_spelling": 558
+   },
+   "chr16_69943596-70249674": {
+    "bubbles": 27425,
+    "edits": 11054,
+    "edits_in_own_spelling": 0
+   },
+   "chr16_74328242-74556263": {
+    "bubbles": 8000,
+    "edits": 3382,
+    "edits_in_own_spelling": 0
+   },
+   "chr16_87856140-88277048": {
+    "bubbles": 23250,
+    "edits": 7371,
+    "edits_in_own_spelling": 238
+   },
+   "chr17_15519640-15880697": {
+    "bubbles": 51950,
+    "edits": 18126,
+    "edits_in_own_spelling": 2
+   },
+   "chr17_18384910-18848096": {
+    "bubbles": 136525,
+    "edits": 19145,
+    "edits_in_own_spelling": 3061
+   },
+   "chr17_31936302-32104799": {
+    "bubbles": 18975,
+    "edits": 3763,
+    "edits_in_own_spelling": 0
+   },
+   "chr17_47444174-47594070": {
+    "bubbles": 10025,
+    "edits": 3935,
+    "edits_in_own_spelling": 0
+   },
+   "chr17_59921944-60221224": {
+    "bubbles": 2800,
+    "edits": 1182,
+    "edits_in_own_spelling": 0
+   },
+   "chr17_62411420-62561492": {
+    "bubbles": 8550,
+    "edits": 2422,
+    "edits_in_own_spelling": 0
+   },
+   "chr19_40808992-41137775": {
+    "bubbles": 33475,
+    "edits": 15331,
+    "edits_in_own_spelling": 278
+   },
+   "chr19_42702203-43397766": {
+    "bubbles": 78675,
+    "edits": 29549,
+    "edits_in_own_spelling": 23
+   },
+   "chr19_54622824-54868186": {
+    "bubbles": 89425,
+    "edits": 38840,
+    "edits_in_own_spelling": 8465
+   },
+   "chr1_12780115-13393767": {
+    "bubbles": 190875,
+    "edits": 60659,
+    "edits_in_own_spelling": 23815
+   },
+   "chr1_1464080-1752193": {
+    "bubbles": 32125,
+    "edits": 11302,
+    "edits_in_own_spelling": 1080
+   },
+   "chr1_161442834-161677104": {
+    "bubbles": 10575,
+    "edits": 4530,
+    "edits_in_own_spelling": 28
+   },
+   "chr1_202368480-202646058": {
+    "bubbles": 18475,
+    "edits": 8132,
+    "edits_in_own_spelling": 0
+   },
+   "chr1_207504629-207718405": {
+    "bubbles": 15350,
+    "edits": 7827,
+    "edits_in_own_spelling": 1
+   },
+   "chr1_242801336-243212177": {
+    "bubbles": 13575,
+    "edits": 5163,
+    "edits_in_own_spelling": 0
+   },
+   "chr2_106215832-106515037": {
+    "bubbles": 18275,
+    "edits": 7752,
+    "edits_in_own_spelling": 2
+   },
+   "chr2_112347167-112449874": {
+    "bubbles": 12350,
+    "edits": 3221,
+    "edits_in_own_spelling": 0
+   },
+   "chr2_113283971-113672162": {
+    "bubbles": 21125,
+    "edits": 8666,
+    "edits_in_own_spelling": 0
+   },
+   "chr2_86708834-87995626": {
+    "bubbles": 32625,
+    "edits": 12446,
+    "edits_in_own_spelling": 29
+   },
+   "chr2_94571014-94947869": {
+    "bubbles": 7950,
+    "edits": 1406,
+    "edits_in_own_spelling": 0
+   },
+   "chr2_97005694-97643144": {
+    "bubbles": 43450,
+    "edits": 18169,
+    "edits_in_own_spelling": 1
+   },
+   "chr3_129999066-130212775": {
+    "bubbles": 14275,
+    "edits": 6925,
+    "edits_in_own_spelling": 0
+   },
+   "chr4_68504931-69457722": {
+    "bubbles": 74275,
+    "edits": 35473,
+    "edits_in_own_spelling": 11562
+   },
+   "chr4_8941476-9800170": {
+    "bubbles": 23225,
+    "edits": 17722,
+    "edits_in_own_spelling": 3393
+   },
+   "chr5_175902457-176301975": {
+    "bubbles": 39050,
+    "edits": 20488,
+    "edits_in_own_spelling": 275
+   },
+   "chr5_177620794-178055248": {
+    "bubbles": 49900,
+    "edits": 23273,
+    "edits_in_own_spelling": 0
+   },
+   "chr5_50379841-50689026": {
+    "bubbles": 7775,
+    "edits": 2581,
+    "edits_in_own_spelling": 0
+   },
+   "chr7_128464296-128659852": {
+    "bubbles": 7875,
+    "edits": 4490,
+    "edits_in_own_spelling": 169
+   },
+   "chr7_142633439-142770298": {
+    "bubbles": 6700,
+    "edits": 2794,
+    "edits_in_own_spelling": 0
+   },
+   "chr7_149889694-150306674": {
+    "bubbles": 19525,
+    "edits": 4571,
+    "edits_in_own_spelling": 0
+   },
+   "chr7_35841535-35981126": {
+    "bubbles": 11075,
+    "edits": 4744,
+    "edits_in_own_spelling": 0
+   },
+   "chr7_5722274-6010798": {
+    "bubbles": 39250,
+    "edits": 16994,
+    "edits_in_own_spelling": 50
+   },
+   "chr7_63017297-64457301": {
+    "bubbles": 18050,
+    "edits": 9203,
+    "edits_in_own_spelling": 0
+   },
+   "chr7_66395484-67339302": {
+    "bubbles": 78625,
+    "edits": 34231,
+    "edits_in_own_spelling": 110
+   },
+   "chr7_76433861-77179654": {
+    "bubbles": 46400,
+    "edits": 25898,
+    "edits_in_own_spelling": 666
+   },
+   "chr9_83808961-83916090": {
+    "bubbles": 13700,
+    "edits": 3000,
+    "edits_in_own_spelling": 62
+   },
+   "chr9_94306787-94547629": {
+    "bubbles": 31275,
+    "edits": 11792,
+    "edits_in_own_spelling": 767
+   },
+   "chr9_96897114-97270343": {
+    "bubbles": 22400,
+    "edits": 7457,
+    "edits_in_own_spelling": 0
+   }
+  },
+  "cost": {
+   "count_words": {
+    "runs": 1,
+    "seconds": 309,
+    "processor_seconds": 1232,
+    "most_mb": 17372
+   },
+   "loci": {
+    "runs": 1,
+    "seconds": 412,
+    "processor_seconds": 415,
+    "most_mb": 4202
+   },
+   "copies": {
+    "runs": 1,
+    "seconds": 56,
+    "processor_seconds": 129,
+    "most_mb": 13696
+   },
+   "target": {
+    "runs": 1,
+    "seconds": 293,
+    "processor_seconds": 309,
+    "most_mb": 360
+   },
+   "augment": {
+    "runs": 1,
+    "seconds": 357,
+    "processor_seconds": 1118,
+    "most_mb": 2287
+   },
+   "check": {
+    "runs": 1,
+    "seconds": 8,
+    "processor_seconds": 9,
+    "most_mb": 172
+   },
+   "fetch": {
+    "runs": 25,
+    "seconds": 99,
+    "processor_seconds": 62,
+    "most_mb": 207
+   },
+   "background": {
+    "runs": 25,
+    "seconds": 7,
+    "processor_seconds": 7,
+    "most_mb": 440
+   },
+   "genotype": {
+    "runs": 25,
+    "seconds": 1376,
+    "processor_seconds": 4086,
+    "most_mb": 4374
+   }
   }
  }
 }
