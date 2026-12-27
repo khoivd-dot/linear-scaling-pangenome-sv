@@ -31,10 +31,22 @@ The mean is good enough, but chr15 is below the limit of -1.0 for a single regio
 
 These readings were not planned. They are leads for a later test, not findings.
 
-- **The loss in chr15 is larger than the mean over people suggests.** `plain` finds 72.0% of the true changes there and path-walk 83.0%, while `plain` makes fewer false calls (176 against 391). Counted over all ten people together, its F1 is 80.8 against 84.5. In chr16 and chr22 the two find nearly the same.
-- **Where it comes from.** In some places `vg deconstruct` gives many haplotypes no genotype. If more than 20% of them have none at a site, this project's last step drops the site. That took 16 sites out of `plain`'s panel in chr15, 2 in chr16 and 1 in chr22, and none out of path-walk's. Of all true changes in duplicated bases, scored or not, 12.6% lie where path-walk's panel has a site and `plain` has none in chr15, against 0.2% and 0.7% in the other two. That is close to the 11 points missing in chr15.
-- **`plain` beat `standard` in all three regions**, by 1.15 points on average (95% interval over the ten people 0.73 to 1.57). The only difference is `vcfwave`, which splits long alleles into small changes. In these three regions the shorter command was the better one. Whether that holds elsewhere has not been tested.
-- **How sure is the main comparison?** The 95% interval over the ten people is -1.55 to +1.02, so the two could well be equal or a point apart.
+- **The loss in chr15 is larger than the mean over people suggests.** `plain` finds 72.0% of the true changes there and path-walk 83.0%, while `plain` makes fewer false calls (176 against 391). Counted over all ten people together, its F1 is 80.8 against 84.5. The mean over people looks milder because `plain` is ahead in exactly the five people with the fewest true changes there. In chr16 and chr22 the two find nearly the same.
+- **Where it comes from: places where the panel has no site.** Path-walk's panel has 83 sites in chr15, in 13 groups, that overlap no site of `plain`. In chr16 there are 4 and in chr22 7. The more true changes lie in such places, the more a panel misses:
+
+  | | True changes at a path-walk site where this panel has none | Changes found, less than path-walk |
+  |---|---|---|
+  | `plain`, chr15 | 12.6% | 11.0 points |
+  | `plain`, chr16 | 0.2% | 0.2 points |
+  | `plain`, chr22 | 0.7% | 0.1 points |
+  | `standard`, chr15 | 14.1% | 11.8 points |
+  | `standard`, chr16 | 2.4% | 1.7 points |
+  | `standard`, chr22 | 4.7% | 4.8 points |
+
+  The first column counts all true changes in duplicated bases, the second only those that were scored.
+- **Why those sites are missing: probable cause, not checked site by site.** In some places `vg deconstruct` gives many haplotypes no genotype. If more than 20% of them have none at a site, this project's last step drops the site. That took 16 sites out of `plain`'s panel in chr15, 2 in chr16 and 1 in chr22, and none out of path-walk's. Whether these cover all of the places above, or whether `vg` or `vcfbub` never wrote some of them, is not known.
+- **`plain` beat `standard` in all three regions**, by 1.15 points on average (95% interval over the ten people 0.73 to 1.57). The two commands differ only in `vcfwave`, which splits long alleles into small changes. But `standard` also loses more sites in this project's own last step: 37, 14 and 24, against 16, 2 and 1. So the gain may come from that 20% limit and not from the splitting itself. **This is no advice to leave out `vcfwave`.** It has not been tested on other regions or people.
+- **How sure is the main comparison?** The 95% interval over the ten people is -1.55 to +1.02. `plain` could be up to about 1.5 points behind path-walk, or 1 point ahead.
 - **Building the graphs again changed little.** `pathwalk_exact` moved by at most 0.04 points from the [scoring rehearsal](FRONTIER_DUPLICATED_REGIONS_SCORING.md) and `standard` by at most 0.49. `mc`, whose panel was the same file, did not move.
 
 The trial took 6 hours and 15 minutes on one machine with 4 processors, about $1.60 (an estimate from the machine's price, not the bill). All totals are in [`region_cluster_development.json`](../results/region_cluster_development.json).

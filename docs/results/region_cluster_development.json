@@ -103,6 +103,11 @@
     "chr15_43558938-43749512": 75.79,
     "chr16_20411068-20607534": 90.9,
     "chr22_23306926-23644932": 93.27
+   },
+   "plain": {
+    "chr15_43558938-43749512": 74.05,
+    "chr16_20411068-20607534": 91.55,
+    "chr22_23306926-23644932": 93.24
    }
   }
  },
@@ -345,6 +350,19 @@
     ]
    }
   },
-  "counted": "per haplotype, first base of the change, scored or not"
+  "counted": "per haplotype, first base of the change, scored or not",
+  "f1_of_plain": "part_2.f1.plain was added here from the same tables; the program's own output has only the difference",
+  "pathwalk_exact_sites_that_overlap_no_site_of": {
+   "plain": {
+    "chr15_43558938-43749512": 83,
+    "chr16_20411068-20607534": 4,
+    "chr22_23306926-23644932": 7
+   },
+   "standard": {
+    "chr15_43558938-43749512": 98,
+    "chr16_20411068-20607534": 18,
+    "chr22_23306926-23644932": 26
+   }
+  }
  }
 }
