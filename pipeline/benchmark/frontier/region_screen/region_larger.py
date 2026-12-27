@@ -178,7 +178,9 @@ def check(regions, haps, panels, truth, out):
     at_40 = statistics.mean(r["percent_in_none"][40] for r in rows.values())
     write(out, {"panel_people_who_cross_percent": 100 * crossing, "mean_percent_in_none_at_40": at_40,
                 "regions": {r: {"panel_people": x["haplotypes"][40] // 2, "cross": x["panel_people_who_cross_by_the_alignments"],
-                                "true": x["true"], "percent_in_none": x["percent_in_none"][40]} for r, x in rows.items()}})
+                                "true": x["true"], "percent_in_none": x["percent_in_none"][40],
+                                "true_in_the_trial": x["with_the_trials_truth"]["true"],
+                                "percent_in_none_with_the_trials_truth": x["with_the_trials_truth"]["percent_in_none"][40]} for r, x in rows.items()}})
     if crossing < CROSS or not FIRST[0] <= at_40 <= FIRST[1]:
         sys.exit(f"stopped: {100 * crossing:.1f}% of our panel people cross, and {at_40:.2f}% of the changes are in none of the 40 haplotypes")
 

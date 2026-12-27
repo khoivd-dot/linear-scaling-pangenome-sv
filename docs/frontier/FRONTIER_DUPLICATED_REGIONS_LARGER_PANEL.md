@@ -25,7 +25,7 @@ PanGenie can only find a change that some panel haplotype has. In the 21 regions
 The page with the result also gives, without deciding anything on them:
 
 - each region's share at 40 and 100, how many haplotypes it had, and how many of our panel people would cross by the reading of rule 5;
-- the same count with the trial's own truth files in place of rule 4;
+- the same count with the trial's own truth files in place of rule 4. The trial made them by aligning each person's own sequence of the window, not from HPRC's alignments, so the two can differ;
 - how many single-base changes the 40 and the 100 haplotypes offer that none of the ten people has, over the whole region, also where a person could not be judged. More of them means more ways for PanGenie to be wrong.
 
 B07 writes the program and tests it on invented data. I count again with my own program before the answer is used. Nothing about a single person is published.
