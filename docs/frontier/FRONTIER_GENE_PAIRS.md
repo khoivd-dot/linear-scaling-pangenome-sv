@@ -237,7 +237,7 @@ Written on 27 December 2026, after the first comparison and before any other:
 
 **The two faults explain most of the errors.** *CYP2D6*, *CYP21A2*, *STRC* and *GBA1* are now within the limits in total. That doesn't mean that the method works there: the faults were found in these people, and the same people can't confirm the repair. The four genes that worked before still do.
 
-***GBA1* stays doubtful.** In total 4.8% of its claims are wrong, just under the limit of 5%, and the interval reaches 8.6%. Of the claims on the disease gene itself 8 in 99 are wrong, which is 8.1% and over the limit. All eight come from molecules without a gene name, and most lie at places where the two genes differ and a neighbouring change was called in another way. A laboratory would have to leave out calls without a gene name. Without them no wrong claim is left on *GBA1*, and all its changes are still found.
+***GBA1* stays doubtful.** In total 4.8% of its claims are wrong, just under the limit of 5%, and the interval reaches 8.6%. Of the claims on the disease gene itself 8 in 99 are wrong, which is 8.1% and over the limit. All eight come from molecules without a gene name. Six of them lie within five bases of a place where *GBA1* and *GBAP1* differ, so they may be the same fault in a form that the repair doesn't catch. That is a guess: I haven't shown it, and the other two lie 13 and 85 bases away. A laboratory would have to leave out calls without a gene name. Without them no wrong claim is left on *GBA1*, and all its changes are still found.
 
 ### The checks
 
