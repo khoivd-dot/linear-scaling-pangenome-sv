@@ -149,6 +149,8 @@ State on 2026-12-24, 00:30 UTC: every job is done except 21, which is running, a
 | 50 | Done, B07 and B06, 27 December: remove small changes under a deletion that the same person is called to carry | [Not taken](FRONTIER_DUPLICATED_REGIONS_JOINED.md#result). It gives one region 5.9 points back and costs another 6.9, where the deletions themselves were called wrongly. The step of job 46 keeps its two files |
 | 51 | B06, B07: a test of path-walk with the step of job 46 on people and regions that are not used yet | [Designed](FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md): 75 regions and 25 people, about $24 to $36, HPRC's route with the same step included. It opens new people's reads, so nothing starts without the owner's yes |
 | 52 | B02, B06: test seven of the gene pairs of job 45 once in the 32 people of the SMN study | [Rules](FRONTIER_GENE_PAIRS_NEW_PEOPLE.md) and program are merged. About $6.35. Nothing is opened before the owner's yes, and the people are used up for these genes afterwards |
+| 53 | Done, B07 and B06, 27 December: choose the panel haplotypes for each person from their reads | [Not worth a run](FRONTIER_DUPLICATED_REGIONS_HAPLOTYPES.md), answered from saved genotypes. A choice can't bring back the 9% of true single-base changes that no panel haplotype has |
+| 54 | B06, B07: how many of these changes would a panel of 100 haplotypes hold? | [Rules](FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md) for a count without a graph, at most $1. Larger panels are built only if the missing share falls by at least 2 points in the mean and 1 in the median region |
 
 #### Results of the first jobs
 
