@@ -17,10 +17,13 @@ from the overlap-aware stitch) with a phased genotype per sample from its SAMPLE
 
     pathwalk_call.py GRAPH.gfa OUT.vcf [--ref-prefix GRCh38] [--region-start N] [--refill-ends]
                      [--audit AUDIT.json] [--covered COVERED.tsv] [--exact]
+                     [--missing-outside]
 
 --audit counts what the walk could not call or wrote as reference without comparing it (no names or positions).
 --covered lists the GRCh38 interval each haplotype was compared over (chrom, start0, end0, sample, hap): outside
 it a 0 in the VCF means "not looked at". It names samples, so keep it with the VCF. Neither changes the VCF.
+--missing-outside writes . in place of these 0s: at every record of which a base lies outside what the haplotype was
+compared over. How many haplotypes and bases were not compared is printed at the end in any case.
 --exact (gene benchmark arm D) keeps each haplotype's edits where the alignment put them and joins edits that touch
 into one record, so that applying a haplotype's records gives its sequence back. The default moves every indel left
 along GRCh38 on its own, which can carry it past the haplotype's own SNV, and can write two records at one base.
@@ -300,6 +303,17 @@ AUDIT_COUNTS = (   # all written, so that a zero is never confused with a count 
     "haplotypes", "records")
 
 
+def merged(spans):
+    """The same stretches, sorted, with those that overlap or touch joined."""
+    out = []
+    for x, y in sorted(spans):
+        if out and x <= out[-1][1]:
+            out[-1][1] = max(out[-1][1], y)
+        else:
+            out.append([x, y])
+    return out
+
+
 def zero_audit(recs, calls, covered, haps, rlen, audit):
     """Reference genotypes written where the haplotype was never compared, reference walked twice, clashing calls."""
     for key, spans in covered.items():
@@ -334,6 +348,8 @@ def main(argv=None):
                     help="also call GRCh38 outside the chain from the haplotype's traversal of the same nodes")
     ap.add_argument("--audit", help="write aggregate counts of what was not called")
     ap.add_argument("--covered", help="write the reference interval each haplotype was compared over")
+    ap.add_argument("--missing-outside", action="store_true",
+                    help="write . and not 0 where a haplotype was not compared with every base of a record")
     ap.add_argument("--exact", action="store_true",
                     help="write records that give the haplotype's sequence back (arm D); not with --refill-ends")
     a = ap.parse_args(argv)
@@ -381,14 +397,22 @@ def main(argv=None):
     samples = sorted(haps)
     cols = {s: ["1", "2"] if haps[s] <= {"1", "2"} else sorted(haps[s]) for s in samples}
     recs = sorted(set().union(*calls.values())) if calls else []
+    compared = {k: merged(v) for k, v in covered.items()}
+
+    def genotype(s, h, r):
+        if h not in haps[s]:
+            return "."
+        if r in calls[(s, h)]:
+            return "1"
+        looked = not a.missing_outside or any(x <= r[0] and r[0] + len(r[1]) <= y for x, y in compared[(s, h)])
+        return "0" if looked else "."
     with open(a.out, "w") as fh:
         fh.write("##fileformat=VCFv4.2\n##source=pathwalk_call.py\n")
         fh.write(f"##contig=<ID={chrom}>\n")
         fh.write('##FORMAT=<ID=GT,Number=1,Type=String,Description="Phased genotype from the haplotype paths">\n')
         fh.write("\t".join(["#CHROM", "POS", "ID", "REF", "ALT", "QUAL", "FILTER", "INFO", "FORMAT"] + samples) + "\n")
         for r in recs:
-            gts = ["|".join("." if h not in haps[s] else "1" if r in calls[(s, h)] else "0" for h in cols[s])
-                   for s in samples]
+            gts = ["|".join(genotype(s, h, r) for h in cols[s]) for s in samples]
             fh.write("\t".join([chrom, str(offset + r[0] + 1), ".", r[1], r[2], "60", "PASS", ".", "GT"] + gts) + "\n")
     if a.covered:
         with open(a.covered, "w") as fh:
@@ -403,6 +427,9 @@ def main(argv=None):
                                                         "exact": a.exact},
                        "counts": {k: int(v) for k, v in sorted(audit.items())}}, fh, indent=1)
     print(f"{a.out}: {len(recs)} records, {len(samples)} samples", file=sys.stderr)
+    gone = [n for n in (len(R) - sum(y - x for x, y in v) for v in compared.values()) if n]
+    print(f"not compared with all of the reference: {len(gone)} of {len(compared)} haplotypes, {sum(gone)} bases in all"
+          + ("" if a.missing_outside or not gone else ". A 0 there means not looked at (--missing-outside writes . instead)"), file=sys.stderr)
 
 
 if __name__ == "__main__":

@@ -68,6 +68,7 @@ chrT	1102	.	A	G	60	PASS	.	GT	1|0
 | Option | Use it when |
 |---|---|
 | `--covered FILE` | Always, for real data. It lists the stretch of the reference that each haplotype was compared over. Outside it, a 0 in the VCF means "not looked at" |
+| `--missing-outside` | You want `.` in place of these 0s. A record counts as outside if any of its bases is. Off by default. At its end path-walk always prints how many haplotypes and bases were not compared |
 | `--audit FILE` | You want counts of what the walk could not call |
 | `--refill-ends` | A haplotype skips part of the reference, as at 17q21.31. It helped there, in the region it was developed on, and changed nothing at 22q11.2 ([E1](../frontier/FRONTIER_E1.md)) |
 | `--exact` | Applying the records has to give each haplotype's sequence back. It cannot be combined with `--refill-ends` |
