@@ -1,10 +1,27 @@
 {
  "what": "Copies of eleven gene groups in the HPRC Release 2 assemblies of the 20 people of the old graph panel (40 haplotypes). Counts only, no reads. The rules were written and agreed before the count (docs/frontier/FRONTIER_GENE_PAIRS.md).",
  "run": {
-  "date": "2026-12-26",
+  "date": "2026-12-27",
   "backend": "gcp",
-  "commit": "ae17dd4a5c16600808570716fefbbde2f39af19c",
+  "commit": "d0d1818f62f90a4f5b9395251952ac8492e48191",
   "script": "pipeline/benchmark/frontier/gene_benchmark/gene_pairs.py"
+ },
+ "correction": {
+  "what": "The first count of 26 December 2026 (commit ae17dd4) missed CYP2D7 and CYP2D8P in three haplotypes with two copies of CYP2D6. Only the numbers of CYP2D6 changed. These were the first ones:",
+  "CYP2D6": {
+   "haplotypes_by_number_of_copies": {
+    "2": 3,
+    "3": 37
+   },
+   "copies": 117,
+   "named_by_10_kb": 117,
+   "named_by_the_next_40_kb_too": 117,
+   "same_name_there": 117,
+   "named_copies_with_a_converted_stretch": 26,
+   "changes_per_person_median": 50.5,
+   "their_changes": 624,
+   "different_changes": 169
+  }
  },
  "haplotypes_without_a_file": 0,
  "grch38": {
@@ -197,25 +214,25 @@
    },
    "copies_in_grch38": 3,
    "haplotypes_by_number_of_copies": {
-    "2": 3,
-    "3": 37
+    "3": 37,
+    "4": 3
    },
    "haplotypes_without_the_disease_gene": 0,
    "haplotypes_with_one_of_each": 37,
-   "copies": 117,
-   "named_by_10_kb": 117,
-   "named_by_the_next_40_kb_too": 117,
-   "same_name_there": 117,
+   "copies": 123,
+   "named_by_10_kb": 123,
+   "named_by_the_next_40_kb_too": 123,
+   "same_name_there": 123,
    "disease_gene_named_twice": 43,
    "disease_gene_same_name": 43,
    "other_side_names_another_gene": 3,
-   "named_copies_with_a_converted_stretch": 26,
+   "named_copies_with_a_converted_stretch": 29,
    "copies_named_as_the_disease_gene_with_one": 15,
-   "changes_per_person_median": 50.5,
+   "changes_per_person_median": 52.0,
    "of_the_twelve_people": 12,
    "with_a_change": 12,
-   "their_changes": 624,
-   "different_changes": 169,
+   "their_changes": 662,
+   "different_changes": 170,
    "different_in_the_disease_gene": 60,
    "meets": {
     "complete": true,
