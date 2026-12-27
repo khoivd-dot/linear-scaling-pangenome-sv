@@ -181,17 +181,19 @@ All numbers: [`region_panels_main.json`](../results/region_panels_main.json).
 
 The [trial of one `vg` command](FRONTIER_DUPLICATED_REGIONS_CLUSTER.md#seen-after-the-result) pointed to the rule that drops a site when more than 20% of the haplotypes have no genotype there. This is how often it acted in the 62 regions:
 
-| Panel | Regions | Regions with a dropped site | Sites dropped | Share of sites | Share of all changes in the haplotypes |
+| Panel | Regions | Regions with a dropped site | Sites dropped | Share of sites | Share of the panel's changes dropped with them |
 |---|---|---|---|---|---|
 | `standard` | 62 | 62 | 3,572 of 153,491 | 2.3% | 6.2% |
 | `standard_keep` | 59 | 59 | 3,315 of 133,041 | 2.5% | 8.1% |
 | `mc` | 62 | 7 | 3,183 of 143,562 | 2.2% | 2.5% |
 | `pathwalk_exact` | 62 | 0 | 0 of 137,323 | 0% | 0% |
 
-- **The rule never touches path-walk's panel, and that is partly a habit of writing.** Path-walk writes a genotype for every haplotype. Where it could not compare a haplotype with GRCh38, it writes GRCh38, while `vg` leaves the genotype out. In three regions this hides real changes: 2,521 of the 1.28 million changed pieces, 2,383 of them in `chr16:14687148-15398378`. So a zero here does not mean that nothing is lost.
+- **The last column counts what the panel itself still had.** Each change counts once for every haplotype that carries it. Haplotypes without a genotype are not in it, and a dropped site has more than 20% of them. So the 6.2% is too low as a measure of what the haplotypes lose.
+- **The rule never touches path-walk's panel. A small part of that is a habit of writing.** Path-walk writes a genotype for every haplotype. Where it could not compare a haplotype with GRCh38, it writes GRCh38, while `vg` leaves the genotype out. That hides 2,521 real changes, 0.2% of the 1.28 million changed pieces, and 2,383 of them are in one region, `chr16:14687148-15398378`.
 - The rule takes something out of the standard export in every region.
 - **In `mc` the losses sit in few places.** Four regions hold 2,941 of its 3,183 dropped sites: `chr4:68504931-69457722`, `chr4:8941476-9800170`, `chr15:84045983-84596420` and `chr16:14687148-15398378`.
-- **It explains little of the scores.** Over the random regions, the share of changes dropped from a panel and path-walk's lead over that panel have a rank correlation of 0.19 for `standard`, 0.28 for `mc` and 0.56 for `standard_keep`. In `chr16:14687148-15398378` both `standard` and `mc` lose sites in this way and still do far better than path-walk.
+- **Does it go with the scores?** Over the random regions I compared the share of changes dropped from a panel with path-walk's lead over that panel. The two go together clearly for `standard_keep` (rank correlation 0.56, 57 regions) and weakly for `standard` (0.19, 60 regions). For `mc` it is 0.28, but only 6 of the 60 regions have any loss, too few to say. The cause is open, because hard regions may both lose sites and score worse. None of this shows how much the scores would change without the rule.
+- **That was tested directly once, in one person at 22q11.2.** [Without the rule](FRONTIER_HELDOUT.md#fairness-rerun-without-the-missing-haplotype-filter-run-46350486301), the standard export rose from 0.854 to 0.914 F1 inside duplications, about two thirds of its gap to path-walk (0.947). That run used reads of the region only, which make genotyping easier.
 
 The rule is HPRC's as well and was fixed before any panel was built. It stays as it is for the main test. Numbers of each region: [`region_panels_dropped_sites.json`](../results/region_panels_dropped_sites.json).
 

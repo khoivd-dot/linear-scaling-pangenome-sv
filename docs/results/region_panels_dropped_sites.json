@@ -3,7 +3,7 @@
  "date": "2026-12-27",
  "status": "Counted after the main result was known, from the saved reports of the panels. A description, not a test.",
  "rule": "heldout.py bubbles drops a site when more than 20% of the haplotypes have no genotype there",
- "unit": "[sites dropped, sites before that step, uses dropped with them, uses before that step]; a use is one change in one haplotype",
+ "unit": "[sites dropped, sites before that step, uses dropped with them, uses before that step]; a use is one change in one haplotype that the panel still had, so haplotypes without a genotype are not counted",
  "regions": {
   "chr10:4925933-5031863": {
    "standard": [10, 1442, 294, 23076],
