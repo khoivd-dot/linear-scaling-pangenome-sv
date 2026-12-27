@@ -88,15 +88,15 @@ The rules of each study are written down before its results are opened, and resu
 
 ### Latest changes
 
-Covers every pull request merged up to #232 (2026-12-27, 17:59 UTC).
+Covers every pull request merged up to #234 (2026-12-27, 18:39 UTC).
 
 | Date | What changed |
 |---|---|
+| 27 Dec | **A new test of path-walk could use 94 regions that have no score yet,** but only 5 of them in the hardest group, where short reads can read 20 to 40%. 49 of 75 [further regions](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#further-regions-without-a-gene) passed the check on assemblies, and 45 are left from the first draw. Such a test is not decided |
 | 27 Dec | **Locityper against path-walk on 188 genes of the main test.** With each method's own quality limit, Locityper puts 6.5 points more changes on the right copy, but 17.0% of its findings are wrong against 6.2%. Without a limit the two are about level (+0.5 points; 17.0% wrong against 8.7%). That is no sign that Locityper is better ([Figure 15](docs/RESULTS.md#figure-15)). ctyper and Parascopy are still to come |
 | 27 Dec | [Rules](docs/frontier/FRONTIER_GENE_PAIRS_NEW_PEOPLE.md) and program for a test of the long-read method at seven more disease genes, in 32 people who played no part there. Nothing is opened, and the test runs only if it is approved |
 | 27 Dec | **Eight other disease genes, after the repair of two program faults:** all eight are now within the limits in the same twelve people, with 0.3 to 4.8% wrong claims. On *GBA1* itself 8.1% are still wrong, over the limit of 5%. The faults were found in these people, so this doesn't show that the method works in others ([Figure 13](docs/RESULTS.md#figure-13)). A count of gene copies was corrected at *CYP2D6*; the choice of genes stays the same |
 | 27 Dec | Two steps for the duplicated regions, nothing scored yet: the [program](pipeline/benchmark/frontier/region_screen/region_joined.py) that joins the two files of the trial of smaller sites, and a [list of 75 more regions](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#further-regions-without-a-gene) to check, in case a new test on unused people and regions is approved |
-| 27 Dec | **Setting rare long deletions aside repairs most of path-walk's large losses.** In a trial on ten people already used, F1 rose by 10.1 points on average in 21 regions picked for it, and one region lost 7.6. HPRC's panel gains 3.6 from the same step ([Figure 14](docs/RESULTS.md#figure-14)). The step is an [option](docs/methods/PATHWALK_GUIDE.md#rare-long-deletions), and the main test stays not settled. [Rules](docs/frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md) for joining its two files are written |
 
 [All changes](docs/CHANGES.md)
 
