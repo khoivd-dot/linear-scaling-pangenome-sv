@@ -1,6 +1,6 @@
 # Pangenome graphs in pieces, and the right gene copy
 
-[![Tests](https://img.shields.io/badge/tests-929%20passed%2C%2016%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-938%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -56,6 +56,7 @@ Some long stretches of the human genome exist in two or more near-identical copi
 - **At one region it helped.** Building in pieces and path-walk reach about the same accuracy there. Genotyping improved for all 11 people in the second of two tests. The first test had missed the rule set beforehand; we found a setup fault, repaired it and tested again on other people.
 - **Across 60 regions no gain is shown.** The first question was whether path-walk is no worse than the route of the Human Pangenome Reference Consortium (HPRC). It is 0.8 points behind on average, and the 95% interval, from 2.6 behind to 1.0 ahead, is too wide to say so. We don't claim a gain over the standard export either.
 - **A few regions decide it.** In 42 of the 60, path-walk and HPRC's route are within 1 point. Its large losses shrink when rare long deletions, which join many small variants into one, are set aside. In a trial on ten people already used this raised accuracy by 10.1 points on average in 21 regions picked for it. HPRC's panel gains from the step too, so a new test on unused people and regions is needed ([details](docs/RESULTS.md#trial-of-smaller-sites)).
+- **Another program, Locityper, shows no clear lead.** In 188 genes of the main test it puts 6.5 points more changes on the right copy than path-walk with its quality limit, but 17.0% of its findings are wrong against 6.2%. Without a limit the two find about the same, and Locityper is still wrong more often ([details](docs/RESULTS.md#other-programs-on-the-genes)).
 - **Outside duplicated DNA** path-walk is slightly worse, so keep the standard export there.
 
 [Part 2 in detail](docs/RESULTS.md#part-2-reading-variants-inside-duplicated-dna) · [the main test in detail](docs/RESULTS.md#main-test) · [use path-walk on your own graph](docs/methods/PATHWALK_GUIDE.md)
@@ -79,23 +80,23 @@ Some long stretches of the human genome exist in two or more near-identical copi
 | Study | Question | State |
 |---|---|---|
 | Smaller sites, short reads | Setting rare long deletions aside gives two files that can contradict each other. Does joining them help? | Rules and program written, nothing scored |
-| Other tools, short reads | How do Locityper, ctyper and Parascopy compare in the genes of the main test? | Locityper has run on all 25 people, no comparison yet |
+| Other tools, short reads | How do ctyper and Parascopy compare in the genes of the main test? | Locityper is compared. The other two have not run on these people yet |
 | Missing genotypes, short reads | How much accuracy does the standard export lose because we drop sites with many missing genotypes? | Running since 27 December |
-| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Compared twice in people already used. New people are needed for an answer |
+| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Rules for a test of seven genes in 32 new people are written. It needs approval, and nothing is opened |
 
 The rules of each study are written down before its results are opened, and results that miss their rule are reported too. [How each one works](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
 ### Latest changes
 
-Covers every pull request merged up to #228 (2026-12-27, 16:55 UTC).
+Covers every pull request merged up to #232 (2026-12-27, 17:59 UTC).
 
 | Date | What changed |
 |---|---|
+| 27 Dec | **Locityper against path-walk on 188 genes of the main test.** With each method's own quality limit, Locityper puts 6.5 points more changes on the right copy, but 17.0% of its findings are wrong against 6.2%. Without a limit the two are about level (+0.5 points; 17.0% wrong against 8.7%). That is no sign that Locityper is better ([Figure 15](docs/RESULTS.md#figure-15)). ctyper and Parascopy are still to come |
+| 27 Dec | [Rules](docs/frontier/FRONTIER_GENE_PAIRS_NEW_PEOPLE.md) and program for a test of the long-read method at seven more disease genes, in 32 people who played no part there. Nothing is opened, and the test runs only if it is approved |
 | 27 Dec | **Eight other disease genes, after the repair of two program faults:** all eight are now within the limits in the same twelve people, with 0.3 to 4.8% wrong claims. On *GBA1* itself 8.1% are still wrong, over the limit of 5%. The faults were found in these people, so this doesn't show that the method works in others ([Figure 13](docs/RESULTS.md#figure-13)). A count of gene copies was corrected at *CYP2D6*; the choice of genes stays the same |
 | 27 Dec | Two steps for the duplicated regions, nothing scored yet: the [program](pipeline/benchmark/frontier/region_screen/region_joined.py) that joins the two files of the trial of smaller sites, and a [list of 75 more regions](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#further-regions-without-a-gene) to check, in case a new test on unused people and regions is approved |
 | 27 Dec | **Setting rare long deletions aside repairs most of path-walk's large losses.** In a trial on ten people already used, F1 rose by 10.1 points on average in 21 regions picked for it, and one region lost 7.6. HPRC's panel gains 3.6 from the same step ([Figure 14](docs/RESULTS.md#figure-14)). The step is an [option](docs/methods/PATHWALK_GUIDE.md#rare-long-deletions), and the main test stays not settled. [Rules](docs/frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md) for joining its two files are written |
-| 27 Dec | Locityper has run on the 25 people of the main test: every place answered, for about $4. It covers all 188 genes of the random regions. [Time, memory and coverage](docs/frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run) are known; how good its answers are is not yet |
-| 27 Dec | **First look at eight other disease genes with long reads,** in twelve people already used. The method kept its limits at *TNXB*, *PMS2*, *OTOA* and *IKBKG* and missed them at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1* ([Figure 13](docs/RESULTS.md#figure-13)). Two faults in our programs explain most of the errors. After their repair the same calls are compared once more, and the first result stays |
 
 [All changes](docs/CHANGES.md)
 
@@ -153,8 +154,8 @@ make test     # run the tests, about a minute
 | Short reads, long reads | Pieces of sequence of about 150 bases, and of tens of thousands of bases or more |
 | Pre-registered | The rule for success was fixed before the run |
 
-<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a><a id="figure-12"></a><a id="figure-13"></a><a id="figure-14"></a>
-*Looking for Figure 1 to 14? They are now in [Results in detail](docs/RESULTS.md).*
+<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a><a id="figure-12"></a><a id="figure-13"></a><a id="figure-14"></a><a id="figure-15"></a>
+*Looking for Figure 1 to 15? They are now in [Results in detail](docs/RESULTS.md).*
 
 ## Team
 

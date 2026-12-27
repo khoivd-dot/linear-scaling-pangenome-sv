@@ -5,7 +5,7 @@ Every finding, figure and failed test of the project, in the order in which the 
 - [All results in one table](#all-results-in-one-table)
 - [Part 1. Building a graph in pieces](#part-1-building-a-graph-in-pieces): Figure 1
 - [Part 2. Reading variants inside duplicated DNA](#part-2-reading-variants-inside-duplicated-dna): Figures 2 and 3
-- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 14
+- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 15
 - [Paper draft](#paper-draft)
 
 The figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files. Their full legends, with every source file named, are in [figures/README.md](figures/README.md), and the numbers behind each panel are CSV files in [figures/source-data/](figures/source-data/). Editable SVGs sit next to the PNGs.
@@ -33,6 +33,7 @@ SD means segmental duplication, and in-SD F1 is the accuracy of variant calls in
 | Which duplicated regions can short reads test at all? Rule fixed before the run | Most, judged by the reference alone | 226 of 273 regions have a readable share of at least 20%; all 4 places with a known answer came out as expected. It does not show whether path-walk helps there | [6](#figure-6) | [Region screen](frontier/FRONTIER_DUPLICATED_REGIONS.md) |
 | Which panel keeps most of what the assemblies carry in duplicated regions? 62 regions of the main test | Path-walk with `--exact` and HPRC's route keep nearly the same; the standard export loses more | Changed pieces spelled exactly: 99.6% (path-walk `--exact`), 99.1% (HPRC's route), 97.0% (standard export). Counted without reads, so this does not show which one genotypes best | [7c](#figure-7) | [Region panels](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test) |
 | Is a path-walk panel no worse than HPRC's route for short reads, across 60 random duplicated regions? Main test, rules fixed before | Not settled, so not shown | Mean F1 difference over 25 new people -0.8 points, 95% interval -2.6 to +1.0; the whole interval had to lie above -1. Path-walk is ahead in 25 regions and behind in 31. Against the standard export, described only: -0.4 (-2.5 to +1.6), so no gain may be claimed | [12](#figure-12) | [Main test](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md) |
+| Does another program, Locityper, do better than path-walk in the genes of the main test? 188 genes, 25 people | No sign that it is better | Locityper puts more changes on the right copy when each method has its own quality limit (+6.5 points, 17.0% wrong findings against 6.2%), and about as many without a limit (+0.5 points, 17.0% wrong findings against 8.7%). ctyper and Parascopy are still to come | [15](#figure-15) | [Other tools](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md) |
 | Does path-walk's panel gain if rare calls over 10 kb are set aside? Development only: ten people used before, 21 regions picked for it | Yes there, and HPRC's panel gains too | Mean F1 +10.1 points for path-walk's panel (95% interval over regions +2.5 to +17.6) and +3.6 for HPRC's. One region loses 7.6 points. It does not change the main test and supports no claim about other regions or people | [14](#figure-14) | [Smaller sites](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result) |
 | Which panel genotypes duplicated regions best from short reads? Development only, three regions | Path-walk with `--exact` and HPRC's route were level; no evidence for a panel | Mean F1 difference over ten people: -0.1 points against HPRC's route and +1.0 against the standard export. The main test did not confirm the lead over the export | [9](#figure-9) | [Region scoring](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show) |
 | At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count | 8 of 10, judged by assemblies alone | *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. *HBA2* has only 5 changes to check, and at *NCF1* the surroundings disagree about the gene's name. This count does not show how well the method works there | [10](#figure-10) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) |
@@ -192,7 +193,7 @@ Green: done. Orange: stopped or not shown. Grey: not started or not approved.
 |---|---|---|---|
 | Many duplicated regions | short | Done, not settled. Over 60 regions path-walk is 0.8 points behind HPRC's route, 95% interval 2.6 behind to 1.0 ahead | [3.1](#31-many-duplicated-regions-with-short-reads) |
 | SMN1 and SMN2 | long | Done. In 32 new people 1,230 of 1,233 changes were on the right gene and none on the wrong one | [3.2](#32-smn1-and-smn2-with-long-reads) |
-| Eight other disease genes | long | Twelve people used before: limits kept at four genes, and at the other four only after a repair made on the same people. New people are needed | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
+| Eight other disease genes | long | Twelve people used before: limits kept at four genes, and at the other four only after a repair made on the same people. A test in new people is planned and needs approval | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
 | CYP2D6 | short | A pilot on four people. The final cases wait for an independent copy count | [3.4](#34-cyp2d6-pilot) |
 
 ### 3.1 Many duplicated regions with short reads
@@ -224,7 +225,7 @@ Four steps were to be tested in this order, and testing ends at the first one th
 - **Regions with a disease gene.** The [six](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#regions-with-a-disease-gene) were chosen for their genes and are not averaged with the random ones. Path-walk is level with HPRC's route in three, 2.5 points ahead in one, and 8.9 and 15.0 behind in the regions of *FCGR3A* and *ATAD3A*.
 - **What had been expected.** A gain of 1 to 5 points over the standard export, which was wrong, and less than 1 point of difference to HPRC's route, which the wide interval can't confirm.
 - **How it was run.** The size was [approved](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#the-final-size) on 25 December 2026, before any assembly or read of these people had been opened. All 25 people were [genotyped](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#the-main-test-are-the-genotypes-complete) in all 62 regions (60 random ones and two only for their disease gene) without a failed run. PanGenie dropped one site from path-walk's panel for everybody; without that region the result is the same. The first scoring run [stopped](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#the-first-scoring-run-stopped) by its own safety check before anybody opened a score. After the repair all regions were scored again; of the 50 finished before, 6 differ, and no F1 moved by more than 0.22 points. A [second program](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#the-second-computation), written from the rules alone, gives the same gains and answers.
-- **Still missing.** The comparison of the genes with Locityper, which has [run on all 25 people](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run), ctyper and Parascopy, and the F1 with each panel's own spelling, which the rules had promised and the program did not compute.
+- **Still missing.** The comparison of the genes with ctyper and Parascopy ([Locityper](#other-programs-on-the-genes) is done), and the F1 with each panel's own spelling, which the rules had promised and the program did not compute.
 
 The result speaks for duplicated regions that assemblies cross in one piece and that short reads can partly read. The first step used to be the standard export. It [was changed](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#why-the-main-comparison-changed) after the first panels were built and before any read was opened.
 
@@ -281,6 +282,22 @@ These are development results and no evidence for a panel. The main test came la
 | Locityper | [about $4](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run) | measured: all 25 people in 11.6 hours. It covers 200 of the 211 genes that lie whole inside a window |
 | ctyper | [about $3](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#ctyper) | |
 | Parascopy | [$14 to $17](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#parascopy) | with its fit on 60 people outside the test |
+
+#### Other programs on the genes
+
+**Locityper puts 6.5 points more changes on the right copy than path-walk (+5.4 to +7.7), and 17.0% of its findings are wrong against 6.2%.** That is the main reading of the [rules](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool), with each method's own quality limit. Without any limit the difference is +0.5 points (-0.6 to +1.6), with 17.0% wrong findings against 8.7%. This is no sign that Locityper is better: it answers nearly everywhere, and more of its answers are wrong. ctyper and Parascopy have not run on these people yet.
+
+<a id="figure-15"></a>
+
+![Figure 15: Locityper and path-walk on the genes of the main test](figures/figure-15.png)
+
+**Figure 15. Locityper and path-walk on the genes of the main test.** 188 genes that lie whole inside a window, in 57 random regions, with 25 people. Path-walk's panel is read by PanGenie. **a**, Changes put on the right gene copy (the axis does not start at 0), and findings that are wrong. **b**, Difference on the right copy. The first row is the main reading of the rules. Lines are intervals over people at 5% divided by three tools. **c**, The same difference in each region, without a limit. The intervals speak for these regions and not for others.
+
+- **The regions differ a lot.** Without a limit the two are within 1 point in 25 of the 57 regions. Locityper is ahead by more in 15 and behind by more in 17, from 44 points behind to 37 ahead.
+- **Few usable haplotypes may be one reason for its losses, and not the only one.** At eight places under 90% of the panel's haplotypes could be cut out for Locityper. In the nine genes there it has 49.5% of the changes on the right copy, and path-walk 75.0%. This split was made after the result.
+- **Part of its wrong findings come from stretches that can't be aligned base by base.** Without them 14.3% are wrong, still well above path-walk's 8.7%.
+- **Regions with a disease gene.** In the three that Locityper covers it puts 77.6% on the right copy and path-walk 66.4%, with 17.7% against 13.6% wrong findings, without a limit. Three regions chosen for their genes say nothing about others. Locityper has no answer for 11 genes, all *USP17L* copies in one region.
+- **What this does not say.** It compares two whole ways of working, with 32 to 40 panel haplotypes, and not how Locityper does with a larger panel. Large changes and copy numbers are not judged ([full result](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md)).
 
 #### Trial of smaller sites
 
@@ -410,7 +427,7 @@ The public long reads of twelve people were read once for all eight genes, with 
 - **[The two faults](frontier/FRONTIER_GENE_PAIRS.md#two-faults-in-my-programs).** Molecules without a gene name are placed on the disease gene, and bases that only show where the two genes differ were not always dropped. At *CYP2D6* the reference missed copies.
 - **Finding the changes is not the problem.** At all eight genes 98 to 100% of them were found on the right gene, both times.
 - **The repair could have a price that this test hardly measures.** Where a disease gene really carries its copy's bases, and only molecules without a name show it, the repaired program drops the call. No change on a disease gene was lost that way here. But such conversions cause disease at *GBA1* and *CYP21A2*, and none of the 39 *GBA1* copies in the count has one.
-- **What comes next.** A gene is shown to work, or not to, only when its limits are applied once to people who took no part here, with the programs as they are now.
+- **What comes next.** [Rules](frontier/FRONTIER_GENE_PAIRS_NEW_PEOPLE.md) are written for a test of seven of these genes, without *CYP2D6*, in the 32 people of the SMN study. They played no part at these genes. Nothing is opened, and the test needs approval first. *GBA1* is not expected to pass its main verdict.
 - **The SMN result does not change.** That study keeps its program and its numbers.
 
 ### 3.4 CYP2D6 pilot
