@@ -36,7 +36,7 @@ SD means segmental duplication, and in-SD F1 is the accuracy of variant calls in
 | Does path-walk's panel gain if rare calls over 10 kb are set aside? Development only: ten people used before, 21 regions picked for it | Yes there, and HPRC's panel gains too | Mean F1 +10.1 points for path-walk's panel (95% interval over regions +2.5 to +17.6) and +3.6 for HPRC's. One region loses 7.6 points. It does not change the main test and supports no claim about other regions or people | [14](#figure-14) | [Smaller sites](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result) |
 | Which panel genotypes duplicated regions best from short reads? Development only, three regions | Path-walk with `--exact` and HPRC's route were level; no evidence for a panel | Mean F1 difference over ten people: -0.1 points against HPRC's route and +1.0 against the standard export. The main test did not confirm the lead over the export | [9](#figure-9) | [Region scoring](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show) |
 | At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count | 8 of 10, judged by assemblies alone | *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. *HBA2* has only 5 changes to check, and at *NCF1* the surroundings disagree about the gene's name. This count does not show how well the method works there | [10](#figure-10) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) |
-| Does the long-read method of SMN work at these eight genes? Development only, twelve people, first comparison | Limits kept at 4, missed at 4 | Wrong claims 1.0 to 2.1% at *TNXB*, *PMS2*, *OTOA*, *IKBKG*; 6.0 to 21.7% at *CYP2D6*, *CYP21A2*, *STRC*, *GBA1* (limit 5%). Two program faults explain most errors at the second group; the comparison will be repeated once after their repair | [13](#figure-13) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run) |
+| Does the long-read method of SMN work at these eight genes? Development only, twelve people, before and after two repairs | At 4 yes, in these people. The other 4 are within the limits only after the repairs | Wrong claims, first: 1.0 to 2.1% at *TNXB*, *PMS2*, *OTOA*, *IKBKG*; 6.0 to 21.7% at *CYP2D6*, *CYP21A2*, *STRC*, *GBA1* (limit 5%). After the repairs: 0.3 to 4.8%, but 8.1% on *GBA1* itself. The faults were found in the same people, so new people are needed | [13](#figure-13) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair) |
 <!-- glance:end -->
 
 ## Part 1. Building a graph in pieces
@@ -192,7 +192,7 @@ Green: done. Orange: stopped or not shown. Grey: not started or not approved.
 |---|---|---|---|
 | Many duplicated regions | short | Done, not settled. Over 60 regions path-walk is 0.8 points behind HPRC's route, 95% interval 2.6 behind to 1.0 ahead | [3.1](#31-many-duplicated-regions-with-short-reads) |
 | SMN1 and SMN2 | long | Done. In 32 new people 1,230 of 1,233 changes were on the right gene and none on the wrong one | [3.2](#32-smn1-and-smn2-with-long-reads) |
-| Eight other disease genes | long | First comparison in twelve people used before: limits kept at four genes, missed at four. It is repeated after a repair | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
+| Eight other disease genes | long | Twelve people used before: limits kept at four genes, and at the other four only after a repair made on the same people. New people are needed | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
 | CYP2D6 | short | A pilot on four people. The final cases wait for an independent copy count | [3.4](#34-cyp2d6-pilot) |
 
 ### 3.1 Many duplicated regions with short reads
@@ -392,24 +392,25 @@ This [trial](frontier/FRONTIER_GENE_PAIRS.md) asks whether the SMN long-read met
 
 A count on assemblies [chose eight of ten](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count): *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*.
 
-**Correction, 27 December 2026.** The program that counted the copies missed some in at least three haplotypes at *CYP2D6*. The count is being repeated, so Figure 10 shows the first numbers, and those of *CYP2D6* at least are not right yet.
+**Corrected on 27 December 2026.** The first count missed *CYP2D7* and *CYP2D8P* in three haplotypes that have *CYP2D6* twice. The repeated count changes only the numbers of *CYP2D6*, and Figure 10 shows the new ones. The choice of genes is the same.
 
-#### First comparison on reads
+#### Two comparisons on reads
 
-The public long reads of twelve people were read once for all eight genes, with SMN as the control, and compared once with the assemblies.
+The public long reads of twelve people were read once for all eight genes, with SMN as the control, and compared with the assemblies. The first comparison showed two faults in our programs. After their repair the same calls were compared once more.
 
 <a id="figure-13"></a>
 
-![Figure 13: long reads at eight other disease genes, first comparison](figures/figure-13.png)
+![Figure 13: long reads at eight other disease genes, before and after two repairs](figures/figure-13.png)
 
-**Figure 13. Long reads at eight other disease genes, first comparison.** Twelve people used before (11 at *OTOA* and *IKBKG*), by limits set before. In brackets: the claims that can be judged, on the disease gene and its copies together. **a**, Wrong claims: changes on the wrong gene, on both genes when one has it, and changes that no copy has. **b**, Changes found on the right gene. Lines are 95% intervals over people. Filled points count the disease gene and its copies, open points the disease gene alone. An error seen in none of 12 people could still occur in up to 26% of people.
+**Figure 13. Long reads at eight other disease genes, before and after two repairs.** Twelve people used before (11 at *OTOA* and *IKBKG*), by limits set before. Open points are the first comparison, as run. Filled points are the same calls after the repair of faults that were found in these same people. **a**, Wrong claims on the disease gene and its copies together: changes on the wrong gene, on both genes when one has it, and changes that no copy has. The limits were set for these. **b**, The same on the disease gene alone. Lines are 95% intervals over people. An error seen in none of 12 people could still occur in up to 26% of people.
 
-- **By the limits,** at most 5% wrong claims and at least 80% of the changes found, the method works in these people at *TNXB*, *PMS2*, *OTOA* and *IKBKG*. It does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*, where 6.0 to 21.7% of the claims are wrong.
-- **Finding the changes is not the problem.** At all eight genes 98 to 100% of them were found on the right gene.
-- **[Two faults](frontier/FRONTIER_GENE_PAIRS.md#two-faults-in-my-programs) in our programs explain most of the errors at these four.** Molecules without a gene name are placed on the disease gene, and bases that only show where the two genes differ were not always dropped. At *CYP2D6* the reference missed copies.
-- **On the disease gene alone, three genes miss the limit by more:** 11.1% of the claims made there are wrong at *CYP21A2*, 15.0% at *STRC* and 32.6% at *GBA1*. Calls without a gene name count there. Without them no gene has more than 2% wrong claims on the disease gene.
-- **The repair has a price.** Where a disease gene really carries its copy's bases, and only molecules without a name show it, the repaired program drops the call too. Such conversions cause disease at *GBA1* and *CYP21A2*, so these cases will be counted.
-- **What comes next.** The copies are counted again, and the same calls are compared once more. The first result stays beside the second. Because the repairs were made after the errors had been seen in the same people, the second result can't show how well the method does in new people. A gene that failed first and passes then will not count as "works".
+- **Four genes kept the limits at once:** *TNXB*, *PMS2*, *OTOA* and *IKBKG*, with at most 5% wrong claims and at least 80% of the changes found. They still keep them after the repair. The method works there in these people.
+- **Four genes missed the limit first:** *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*, with 6.0 to 21.7% wrong claims. After the repair they have 0.5 to 4.8%. That doesn't show that the method works there, because the same people can't confirm a repair made on them.
+- ***GBA1* stays doubtful.** On the disease gene itself 8 of 99 claims are still wrong, which is 8.1% (95% interval 2.9 to 14.8%). All eight come from molecules without a gene name. Without such calls no wrong claim is left on *GBA1*, and all its changes are still found.
+- **[The two faults](frontier/FRONTIER_GENE_PAIRS.md#two-faults-in-my-programs).** Molecules without a gene name are placed on the disease gene, and bases that only show where the two genes differ were not always dropped. At *CYP2D6* the reference missed copies.
+- **Finding the changes is not the problem.** At all eight genes 98 to 100% of them were found on the right gene, both times.
+- **The repair could have a price that this test hardly measures.** Where a disease gene really carries its copy's bases, and only molecules without a name show it, the repaired program drops the call. No change on a disease gene was lost that way here. But such conversions cause disease at *GBA1* and *CYP21A2*, and none of the 39 *GBA1* copies in the count has one.
+- **What comes next.** A gene is shown to work, or not to, only when its limits are applied once to people who took no part here, with the programs as they are now.
 - **The SMN result does not change.** That study keeps its program and its numbers.
 
 ### 3.4 CYP2D6 pilot

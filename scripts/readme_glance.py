@@ -189,11 +189,15 @@ def rows():
     kept, missed = ([g for g in d if d[g]["all"]["result"] == r] for r in ("pass", "fail"))
     assert len(kept) + len(missed) == len(d) == 8  # the answer below
     wrong = {g: 100 * d[g]["all"]["wrong"] for g in d}
-    yield ("Does the long-read method of SMN work at these eight genes? Development only, twelve people, first comparison",
-           f"Limits kept at {len(kept)}, missed at {len(missed)}",
-           f"Wrong claims {min(wrong[g] for g in kept):.1f} to {max(wrong[g] for g in kept):.1f}% at {', '.join(f'*{g}*' for g in kept)}; {min(wrong[g] for g in missed):.1f} to "
-           f"{max(wrong[g] for g in missed):.1f}% at {', '.join(f'*{g}*' for g in missed)} (limit 5%). Two program faults explain most errors at the second group; "
-           "the comparison will be repeated once after their repair", "[13](#figure-13)", "[Gene pairs](docs/frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run)")
+    after = {g: load("gene_benchmark/gene_pairs_reads_second.json")["genes"][g] for g in d}
+    alone = [g for g in d if after[g]["disease_gene"]["result"] != "pass"]
+    assert all(after[g]["all"]["result"] == "pass" for g in d) and alone == ["GBA1"]  # the answer below
+    yield ("Does the long-read method of SMN work at these eight genes? Development only, twelve people, before and after two repairs",
+           f"At {len(kept)} yes, in these people. The other {len(missed)} are within the limits only after the repairs",
+           f"Wrong claims, first: {min(wrong[g] for g in kept):.1f} to {max(wrong[g] for g in kept):.1f}% at {', '.join(f'*{g}*' for g in kept)}; {min(wrong[g] for g in missed):.1f} to "
+           f"{max(wrong[g] for g in missed):.1f}% at {', '.join(f'*{g}*' for g in missed)} (limit 5%). After the repairs: {min(100 * after[g]['all']['wrong'] for g in d):.1f} to "
+           f"{max(100 * after[g]['all']['wrong'] for g in d):.1f}%, but {100 * after['GBA1']['disease_gene']['wrong']:.1f}% on *GBA1* itself. The faults were found in the same people, so new people are needed",
+           "[13](#figure-13)", "[Gene pairs](docs/frontier/FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair)")
 
 
 def headlines():

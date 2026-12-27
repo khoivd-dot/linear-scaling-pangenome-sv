@@ -1250,44 +1250,47 @@ PLAIN = 140 * MM  # narrower than the numbered figures, so the same 6 to 7 pt te
 
 
 def figure13():
-    """Long reads at other gene pairs: the first comparison, development people."""
-    d = load("gene_benchmark/gene_pairs_reads_first.json")["genes"]
+    """Long reads at other gene pairs: before and after two repairs, the same development people."""
+    runs = {"first": load("gene_benchmark/gene_pairs_reads_first.json")["genes"], "second": load("gene_benchmark/gene_pairs_reads_second.json")["genes"]}
+    d = runs["first"]
+    assert list(d) == list(runs["second"])
     genes = [g for g in d if g == "SMN"] + sorted((g for g in d if g != "SMN"), key=lambda g: d[g]["all"]["wrong"])
     label = {g: "SMN1" if g == "SMN" else g for g in genes}
     limits = {"wrong": 5, "found": 80}
-    for g in genes:
-        for part in ("all", "disease_gene"):
-            x = d[g][part]
-            assert (x["result"] == "pass") == (100 * x["wrong"] <= limits["wrong"] and 100 * x["found"] >= limits["found"])
-    write_csv("fig13_gene_pairs_reads.csv", ["disease_gene", "counted", "people", "judged_claims", "result", "wrong", "wrong_low", "wrong_high", "found", "found_low", "found_high"],
-              [[label[g], part, x["people"], x["judged_claims"], x["result"], x["wrong"], *x["wrong_interval"], x["found"], *x["found_interval"]]
-               for g in genes for part, x in (("all copies", d[g]["all"]), ("disease gene alone", d[g]["disease_gene"]))])
+    parts = (("all", "all copies"), ("disease_gene", "disease gene alone"))
+    for run in runs.values():
+        for g in genes:
+            for part, _ in parts:
+                x = run[g][part]
+                assert (x["result"] == "pass") == (100 * x["wrong"] <= limits["wrong"] and 100 * x["found"] >= limits["found"])
+                assert 100 * x["found"] >= 96  # the legend says so
+    write_csv("fig13_gene_pairs_reads.csv", ["comparison", "disease_gene", "counted", "people", "judged_claims", "result", "wrong", "wrong_low", "wrong_high", "found", "found_low", "found_high"],
+              [[name, label[g], lab, x["people"], x["judged_claims"], x["result"], x["wrong"], *x["wrong_interval"], x["found"], *x["found_interval"]]
+               for name, run in runs.items() for g in genes for part, lab in parts for x in [run[g][part]]])
 
     ys = {g: i + 0.5 * (i > 0) for i, g in enumerate(genes)}  # the control stands apart
     fig = plt.figure(figsize=(WIDTH, 80 * MM))
-    gs = fig.add_gridspec(1, 2, left=0.155, right=0.985, top=0.86, bottom=0.13, wspace=0.08)
+    gs = fig.add_gridspec(1, 2, left=0.105, right=0.985, top=0.86, bottom=0.13, wspace=0.08)
     axes = [fig.add_subplot(g) for g in gs]
-    for ax, key in zip(axes, ("wrong", "found")):
+    for ax, (part, _) in zip(axes, parts):
         for g, y in ys.items():
-            for part, dy, face in (("all", -0.15, None), ("disease_gene", 0.2, "white")):
-                x = d[g][part]
+            for name, dy, face in (("first", -0.17, "white"), ("second", 0.17, None)):
+                x = runs[name][g][part]
                 col = C["nopanel"] if x["result"] == "pass" else C["limit"]
-                ax.plot([100 * v for v in x[key + "_interval"]], [y + dy] * 2, color=col, lw=1.1, zorder=2)
-                ax.plot(100 * x[key], y + dy, "o", ms=4, mec=col, mfc=face or col, zorder=3)
-        ax.axvline(limits[key], color="#444444", lw=0.7, ls=(0, (4, 2)), zorder=1)
+                ax.plot([100 * v for v in x["wrong_interval"]], [y + dy] * 2, color=col, lw=1.1, zorder=2)
+                ax.plot(100 * x["wrong"], y + dy, "o", ms=4, mec=col, mfc=face or col, zorder=3)
+        ax.axvline(limits["wrong"], color="#444444", lw=0.7, ls=(0, (4, 2)), zorder=1)
         ax.set_ylim(max(ys.values()) + 0.7, -0.7)
         ax.set_yticks(list(ys.values()))
-        ax.set_yticklabels([f"{label[g]} ({d[g]['all']['judged_claims']:,})" for g in genes] if key == "wrong" else [])
-    axes[0].set_xlim(-0.8, 45)
-    axes[0].set_xlabel("Wrong claims (% of the claims that can be judged)")
-    axes[1].set_xlim(78, 100.6)
-    axes[1].set_xlabel("Changes found on the right gene (mean over people, %)")
-    axes[0].text(5.7, -0.45, "limit: at most 5%", fontsize=5.5, color="#444444", va="center")
-    axes[1].text(80.3, -0.45, "limit: at least 80%", fontsize=5.5, color="#444444", va="center")
+        ax.set_yticklabels([label[g] for g in genes] if part == "all" else [])
+        ax.set_xlim(-0.8, 45)
+        ax.text(5.7, -0.45, "limit: at most 5%", fontsize=5.5, color="#444444", va="center")
+    axes[0].set_xlabel("Wrong claims, disease gene and its copies (%)")
+    axes[1].set_xlabel("Wrong claims, disease gene alone (%)")
     dot = lambda col, face, lab: plt.Line2D([], [], ls="", marker="o", ms=4, mec=col, mfc=face, label=lab)
-    fig.legend(handles=[dot(C["nopanel"], C["nopanel"], "both limits kept"), dot(C["limit"], C["limit"], "a limit missed"),
-                        dot("#666666", "white", "open: the disease gene alone")], ncol=3, loc="upper left", bbox_to_anchor=(0.148, 0.995))
-    letter(axes[0], "a", -0.29)
+    fig.legend(handles=[dot("#666666", "white", "open: first comparison"), dot("#666666", "#666666", "filled: after two repairs, same people"),
+                        dot(C["nopanel"], C["nopanel"], "within the limit"), dot(C["limit"], C["limit"], "over the limit")], ncol=4, loc="upper left", bbox_to_anchor=(0.098, 0.995))
+    letter(axes[0], "a", -0.19)
     letter(axes[1], "b", -0.04)
     save(fig, "figure-13")
     return d, genes
@@ -1805,16 +1808,16 @@ by the tolerant rule of the study. The standard export leaves out sites over 10 
 speaks for duplicated regions that assemblies cross in one piece and that short reads can partly read.
 Data: `docs/results/region_scores_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md).
 
-## Figure 13. Long reads at eight other disease genes, first comparison
+## Figure 13. Long reads at eight other disease genes, before and after two repairs
 
 ![Figure 13](figure-13.png)
 
-**Development people only.** Public long reads of twelve people used before (11 at *OTOA* and *IKBKG*), compared once with their assemblies by limits set before. *SMN1* is the control. In brackets: claims that can be judged, on the disease gene
-and its copies together. **a**, Wrong claims: changes on the wrong gene, on both genes when one has it, and changes that no copy has. **b**, Changes found on the right gene. Lines are 95% intervals over people. Filled points count the disease gene and its copies,
-open points the disease gene alone. Calls without a gene name count for the disease gene, because their molecules are placed there.
-**As run, with two faults of the programs that were found afterwards** and explain most of the wrong claims at {", ".join(f"*{g}*" for g in f13[1] if f13[0][g]["all"]["result"] != "pass")}. The same calls will be compared once more after the repair, and this first result stays.
-A point at 100% without an interval only says that nothing was missed: an error seen in none of 12 people could still occur in up to 26% of people.
-Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run).
+**Development people only.** Public long reads of twelve people used before (11 at *OTOA* and *IKBKG*), compared with their assemblies by limits set before. *SMN1* is the control. Open points are the first comparison, as run. Filled points are the same calls
+after the repair of two faults in the programs. **The faults were found in these same people, so the filled points cannot show how well the method does in new people.**
+**a**, Wrong claims on the disease gene and its copies together: changes on the wrong gene, on both genes when one has it, and changes that no copy has. The limits were set for these. **b**, The same on the disease gene alone. Calls without a gene name count there, because their molecules are placed there.
+Lines are 95% intervals over people. The second limit, at least 80% of the changes found on the right gene, was kept everywhere: at least 96% were found in both comparisons.
+A point at 0% without an interval only says that nothing wrong was seen: an error seen in none of 12 people could still occur in up to 26% of people.
+Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json` and `gene_pairs_reads_second.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair).
 
 ## Figure 14. The trial of smaller sites
 
