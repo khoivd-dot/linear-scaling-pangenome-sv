@@ -62,6 +62,23 @@ Written on 25 December 2026, before any further region was looked at. Khoa decid
 
 Every region's counts are in [`region_people_all.json`](../results/region_people_all.json).
 
+### Further regions, without a gene
+
+Written on 27 December 2026, before any of these regions was looked at in an assembly. A [test on unused people and regions](FRONTIER_DUPLICATED_REGIONS_SITES.md#what-follows) may follow, and the first draw has only 44 passing regions left that nobody has used (B06's count). Khoa has not decided on that test. This check only shows how many regions there would be.
+
+- **The first draw asked for a protein-coding gene that is at least half duplicated.** Without that condition 75 more regions of the [screen](../results/region_screen.json) can be used: all that pass the screen, are at most 1.5 Mb long and are in neither draw.
+- Two more would fit the rule and are left out, because this project has worked on these places: `chr22:20141037-20377695` (22q11.2) and `chr17:45414927-45627799` (beside 17q21.31).
+- **The check and its rule are the same as for the drawn regions**, on the same 40 haplotypes. No Release 3 assembly is opened, and no reads.
+- The two controls are measured again and must come out as before.
+
+| Readable share on GRCh38 | Regions |
+|---|---|
+| 20 to 40% | 15 |
+| 40 to 60% | 26 |
+| 60% or more | 34 |
+
+The list is in [`region_further_regions.json`](../results/region_further_regions.json), in order of position. It is no draw.
+
 **The final list has 15, 20 and 25 random regions, as planned.** The truth of the 25 new people was made on 25 December 2026, before any panel was built for these regions and before any of their short reads were opened. 74 regions were judged by [the rule](FRONTIER_DUPLICATED_REGIONS_SCORING.md): at least 15 people who count, and half of the duplicated bases judged.
 
 - **One region failed and was replaced.** In `chr1:248420939-248670880` only 47% of the duplicated bases can be judged. The next of its group (40 to 60%), `chr7:76433861-77179654`, took its place.
