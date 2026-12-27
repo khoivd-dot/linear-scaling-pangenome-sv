@@ -1,6 +1,6 @@
 # Pangenome graphs in pieces, and the right gene copy
 
-[![Tests](https://img.shields.io/badge/tests-941%20passed%2C%2016%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-953%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -80,6 +80,7 @@ Some long stretches of the human genome exist in two or more near-identical copi
 | Study | Question | State |
 |---|---|---|
 | New test of path-walk, short reads | Is path-walk as good as HPRC's route when both get the repair for smaller sites? | [Designed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) for 75 unused regions and 25 unused people. It needs approval, and nothing is opened |
+| Larger panel, short reads | How many of the changes that no panel haplotype has would 100 haplotypes hold? | Rules and program written, nothing counted |
 | Other tools, short reads | How do ctyper and Parascopy compare in the genes of the main test? | Locityper is compared. The other two have not run on these people yet |
 | Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Rules for a test of seven genes in 32 new people are written. It needs approval, and nothing is opened |
 
@@ -87,15 +88,15 @@ The rules of each study are written down before its results are opened, and resu
 
 ### Latest changes
 
-Covers every pull request merged up to #238 (2026-12-27, 21:39 UTC).
+Covers every pull request merged up to #243 (2026-12-27, 22:08 UTC).
 
 | Date | What changed |
 |---|---|
+| 27 Dec | **Would a larger panel help genotyping?** 9% of the true single-base changes of ten people already used are in no haplotype of path-walk's panel, so genotyping can't find them. [Choosing haplotypes for each person](docs/frontier/FRONTIER_DUPLICATED_REGIONS_HAPLOTYPES.md) can't bring them back and is not worth a run. [Rules](docs/frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md) and program for counting what 100 haplotypes would add are written, and nothing is counted yet |
+| 27 Dec | The [regions of the proposed new test](docs/results/region_new_test_regions.json) are drawn: 75 and their spares, with the first and only seed tried. The test still waits for approval, and nothing is built for it |
 | 27 Dec | **A new test of path-walk is [designed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) and waits for approval.** On 75 unused regions and 25 unused people it would ask whether path-walk is as good as HPRC's route when both get the repair for smaller sites. It would cost about $24 to $36 and says nothing general about the hardest regions |
 | 27 Dec | **Two trials are finished and change nothing** ([Figure 16](docs/RESULTS.md#figure-16)). Joining the two files of the repair for smaller sites is not taken: one region gains 5.9 points and another loses 6.9. Whether the standard export loses accuracy because we drop sites with many missing genotypes stays open: +0.9 points without the limit on average, with an interval that reaches just below zero |
 | 27 Dec | **A new test of path-walk could use 94 regions that have no score yet,** but only 5 of them in the hardest group, where short reads can read 20 to 40%. 49 of 75 [further regions](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#further-regions-without-a-gene) passed the check on assemblies, and 45 are left from the first draw. Such a test is not decided |
-| 27 Dec | **Locityper against path-walk on 188 genes of the main test.** With each method's own quality limit, Locityper puts 6.5 points more changes on the right copy, but 17.0% of its findings are wrong against 6.2%. Without a limit the two are about level (+0.5 points; 17.0% wrong against 8.7%). That is no sign that Locityper is better ([Figure 15](docs/RESULTS.md#figure-15)). ctyper and Parascopy are still to come |
-| 27 Dec | [Rules](docs/frontier/FRONTIER_GENE_PAIRS_NEW_PEOPLE.md) and program for a test of the long-read method at seven more disease genes, in 32 people who played no part there. Nothing is opened, and the test runs only if it is approved |
 
 [All changes](docs/CHANGES.md)
 
