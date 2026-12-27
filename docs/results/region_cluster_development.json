@@ -1,0 +1,368 @@
+{
+ "schema_version": "1",
+ "status": "Trial on three development regions and ten people used before. No evidence for a claim about other regions or people. Rules: docs/frontier/FRONTIER_DUPLICATED_REGIONS_CLUSTER.md",
+ "part_1": {
+  "changed_pieces": {
+   "chr15_43558938-43749512": 5736,
+   "chr16_20411068-20607534": 12060,
+   "chr22_23306926-23644932": 28403
+  },
+  "kept": {
+   "standard": {
+    "chr15_43558938-43749512": 5369,
+    "chr16_20411068-20607534": 11716,
+    "chr22_23306926-23644932": 27801
+   },
+   "cluster": {
+    "chr15_43558938-43749512": 5419,
+    "chr16_20411068-20607534": 11873,
+    "chr22_23306926-23644932": 28072
+   },
+   "plain": {
+    "chr15_43558938-43749512": 5456,
+    "chr16_20411068-20607534": 12033,
+    "chr22_23306926-23644932": 28320
+   },
+   "pathwalk_exact": {
+    "chr15_43558938-43749512": 5736,
+    "chr16_20411068-20607534": 12060,
+    "chr22_23306926-23644932": 28403
+   }
+  },
+  "kept_percent": {
+   "standard": 97.16,
+   "cluster": 98.19,
+   "plain": 99.16,
+   "pathwalk_exact": 100.0
+  },
+  "genotype": [
+   "plain"
+  ]
+ },
+ "check_passes": {
+  "chr15_43558938-43749512": true,
+  "chr16_20411068-20607534": true,
+  "chr22_23306926-23644932": true
+ },
+ "part_2": {
+  "people": {
+   "chr15_43558938-43749512": 10,
+   "chr16_20411068-20607534": 10,
+   "chr22_23306926-23644932": 10
+  },
+  "new": {
+   "plain": {
+    "answer": "open",
+    "against_pathwalk": {
+     "mean": -0.262,
+     "by_region": {
+      "chr15_43558938-43749512": -1.093,
+      "chr16_20411068-20607534": 0.058,
+      "chr22_23306926-23644932": 0.25
+     },
+     "answer": "open"
+    },
+    "with_records_gone_as_missed": {
+     "mean": -0.262,
+     "by_region": {
+      "chr15_43558938-43749512": -1.093,
+      "chr16_20411068-20607534": 0.058,
+      "chr22_23306926-23644932": 0.25
+     },
+     "answer": "open"
+    },
+    "truth_records": {
+     "chr15_43558938-43749512": 2887,
+     "chr16_20411068-20607534": 6239,
+     "chr22_23306926-23644932": 9133
+    },
+    "truth_records_gone": {
+     "chr15_43558938-43749512": 0,
+     "chr16_20411068-20607534": 0,
+     "chr22_23306926-23644932": 0
+    },
+    "truth_records_gained": {
+     "chr15_43558938-43749512": 0,
+     "chr16_20411068-20607534": 0,
+     "chr22_23306926-23644932": 0
+    }
+   }
+  },
+  "f1": {
+   "standard": {
+    "chr15_43558938-43749512": 73.19,
+    "chr16_20411068-20607534": 91.18,
+    "chr22_23306926-23644932": 91.04
+   },
+   "pathwalk_exact": {
+    "chr15_43558938-43749512": 75.15,
+    "chr16_20411068-20607534": 91.49,
+    "chr22_23306926-23644932": 92.99
+   },
+   "mc": {
+    "chr15_43558938-43749512": 75.79,
+    "chr16_20411068-20607534": 90.9,
+    "chr22_23306926-23644932": 93.27
+   },
+   "plain": {
+    "chr15_43558938-43749512": 74.05,
+    "chr16_20411068-20607534": 91.55,
+    "chr22_23306926-23644932": 93.24
+   }
+  }
+ },
+ "found": {
+  "chr15_43558938-43749512": {
+   "standard": {
+    "tp_base": 2055,
+    "fn": 832,
+    "tp_call": 2054,
+    "fp": 194
+   },
+   "pathwalk_exact": {
+    "tp_base": 2396,
+    "fn": 491,
+    "tp_call": 2394,
+    "fp": 391
+   },
+   "mc": {
+    "tp_base": 2390,
+    "fn": 497,
+    "tp_call": 2344,
+    "fp": 392
+   },
+   "plain": {
+    "tp_base": 2078,
+    "fn": 809,
+    "tp_call": 2077,
+    "fp": 176
+   }
+  },
+  "chr16_20411068-20607534": {
+   "standard": {
+    "tp_base": 5477,
+    "fn": 762,
+    "tp_call": 5482,
+    "fp": 274
+   },
+   "pathwalk_exact": {
+    "tp_base": 5582,
+    "fn": 657,
+    "tp_call": 5587,
+    "fp": 349
+   },
+   "mc": {
+    "tp_base": 5542,
+    "fn": 697,
+    "tp_call": 5564,
+    "fp": 371
+   },
+   "plain": {
+    "tp_base": 5572,
+    "fn": 667,
+    "tp_call": 5577,
+    "fp": 332
+   }
+  },
+  "chr22_23306926-23644932": {
+   "standard": {
+    "tp_base": 7965,
+    "fn": 1168,
+    "tp_call": 7966,
+    "fp": 422
+   },
+   "pathwalk_exact": {
+    "tp_base": 8402,
+    "fn": 731,
+    "tp_call": 8392,
+    "fp": 549
+   },
+   "mc": {
+    "tp_base": 8425,
+    "fn": 708,
+    "tp_call": 8420,
+    "fp": 521
+   },
+   "plain": {
+    "tp_base": 8392,
+    "fn": 741,
+    "tp_call": 8388,
+    "fp": 492
+   }
+  }
+ },
+ "panel_sites": {
+  "chr15_43558938-43749512": {
+   "standard": {
+    "sites_before_the_last_step": 938,
+    "dropped_because_over_20_percent_missing": 37,
+    "uses_of_a_change_in_them": 1017,
+    "uses_kept": 11879
+   },
+   "plain": {
+    "sites_before_the_last_step": 909,
+    "dropped_because_over_20_percent_missing": 16,
+    "uses_of_a_change_in_them": 569,
+    "uses_kept": 11900
+   },
+   "pathwalk_exact": {
+    "sites_before_the_last_step": 982,
+    "dropped_because_over_20_percent_missing": 0,
+    "uses_of_a_change_in_them": 0,
+    "uses_kept": 13882
+   }
+  },
+  "chr16_20411068-20607534": {
+   "standard": {
+    "sites_before_the_last_step": 1627,
+    "dropped_because_over_20_percent_missing": 14,
+    "uses_of_a_change_in_them": 1381,
+    "uses_kept": 22119
+   },
+   "plain": {
+    "sites_before_the_last_step": 1624,
+    "dropped_because_over_20_percent_missing": 2,
+    "uses_of_a_change_in_them": 66,
+    "uses_kept": 23157
+   },
+   "pathwalk_exact": {
+    "sites_before_the_last_step": 1627,
+    "dropped_because_over_20_percent_missing": 0,
+    "uses_of_a_change_in_them": 0,
+    "uses_kept": 23632
+   }
+  },
+  "chr22_23306926-23644932": {
+   "standard": {
+    "sites_before_the_last_step": 2918,
+    "dropped_because_over_20_percent_missing": 24,
+    "uses_of_a_change_in_them": 1226,
+    "uses_kept": 35708
+   },
+   "plain": {
+    "sites_before_the_last_step": 2905,
+    "dropped_because_over_20_percent_missing": 1,
+    "uses_of_a_change_in_them": 13,
+    "uses_kept": 36128
+   },
+   "pathwalk_exact": {
+    "sites_before_the_last_step": 2902,
+    "dropped_because_over_20_percent_missing": 0,
+    "uses_of_a_change_in_them": 0,
+    "uses_kept": 37480
+   }
+  }
+ },
+ "f1_in_the_scoring_rehearsal_and_now": {
+  "chr15_43558938-43749512": {
+   "standard": [
+    73.68,
+    73.19
+   ],
+   "pathwalk_exact": [
+    75.15,
+    75.15
+   ],
+   "mc": [
+    75.79,
+    75.79
+   ]
+  },
+  "chr16_20411068-20607534": {
+   "standard": [
+    91.18,
+    91.18
+   ],
+   "pathwalk_exact": [
+    91.49,
+    91.49
+   ],
+   "mc": [
+    90.9,
+    90.9
+   ]
+  },
+  "chr22_23306926-23644932": {
+   "standard": [
+    90.83,
+    91.04
+   ],
+   "pathwalk_exact": [
+    93.03,
+    92.99
+   ],
+   "mc": [
+    93.27,
+    93.27
+   ]
+  }
+ },
+ "after_the_result": {
+  "mean_difference_and_95_percent_interval_over_ten_people": {
+   "plain minus pathwalk_exact": [
+    -0.26,
+    -1.55,
+    1.02
+   ],
+   "plain minus standard": [
+    1.15,
+    0.73,
+    1.57
+   ],
+   "standard minus pathwalk_exact": [
+    -1.41,
+    -2.78,
+    -0.04
+   ]
+  },
+  "by_region_plain_minus_standard": {
+   "chr15_43558938-43749512": 0.86,
+   "chr16_20411068-20607534": 0.38,
+   "chr22_23306926-23644932": 2.2
+  },
+  "true_changes_in_duplications_where_pathwalk_exact_has_a_site_and_the_other_none": {
+   "plain": {
+    "chr15_43558938-43749512": [
+     455,
+     3620
+    ],
+    "chr16_20411068-20607534": [
+     16,
+     9350
+    ],
+    "chr22_23306926-23644932": [
+     88,
+     12197
+    ]
+   },
+   "standard": {
+    "chr15_43558938-43749512": [
+     512,
+     3620
+    ],
+    "chr16_20411068-20607534": [
+     226,
+     9350
+    ],
+    "chr22_23306926-23644932": [
+     572,
+     12197
+    ]
+   }
+  },
+  "counted": "per haplotype, first base of the change, scored or not",
+  "f1_of_plain": "part_2.f1.plain was added here from the same tables; the program's own output has only the difference",
+  "pathwalk_exact_sites_that_overlap_no_site_of": {
+   "plain": {
+    "chr15_43558938-43749512": 83,
+    "chr16_20411068-20607534": 4,
+    "chr22_23306926-23644932": 7
+   },
+   "standard": {
+    "chr15_43558938-43749512": 98,
+    "chr16_20411068-20607534": 18,
+    "chr22_23306926-23644932": 26
+   }
+  }
+ }
+}
