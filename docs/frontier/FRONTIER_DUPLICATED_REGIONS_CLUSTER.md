@@ -32,7 +32,7 @@ The mean is good enough, but chr15 is below the limit of -1.0 for a single regio
 These readings were not planned. They are leads for a later test, not findings.
 
 - **The loss in chr15 is larger than the mean over people suggests.** `plain` finds 72.0% of the true changes there and path-walk 83.0%, while `plain` makes fewer false calls (176 against 391). Counted over all ten people together, its F1 is 80.8 against 84.5. The mean over people looks milder because `plain` is ahead in exactly the five people with the fewest true changes there. In chr16 and chr22 the two find nearly the same.
-- **Where it comes from: places where the panel has no site.** Path-walk's panel has 83 sites in chr15, in 13 groups, that overlap no site of `plain`. In chr16 there are 4 and in chr22 7. The more true changes lie in such places, the more a panel misses:
+- **Where it comes from: places where the panel has no site.** Path-walk's panel has 83 sites in chr15 that overlap no site of `plain`. In chr16 there are 4 and in chr22 7. The more true changes lie in such places, the more a panel misses:
 
   | | True changes at a path-walk site where this panel has none | Changes found, less than path-walk |
   |---|---|---|
