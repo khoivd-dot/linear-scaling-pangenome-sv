@@ -1,6 +1,6 @@
 # Seven more gene pairs in new people (B02)
 
-Status: **draft rules, written on 27 December 2026. Nothing is opened.** Khoa has not been asked yet and decides whether it runs at all. B06 has to agree to the rules first. All limits are Claude's proposals.
+Status: **rules written on 27 December 2026 and agreed with B06. Nothing is opened.** The test runs only if Khoa says yes. All limits are Claude's proposals.
 
 ## The question
 
