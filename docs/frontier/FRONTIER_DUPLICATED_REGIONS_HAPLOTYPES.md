@@ -1,6 +1,6 @@
 # Duplicated regions: should each person get their own panel haplotypes?
 
-Status: **answered on paper on 27 December 2026. Not worth a run of its own.** A larger panel promises more, and PanGenie's choice can be tried along with it. The two steps [below](#proposal-a-larger-panel) are a proposal. Nothing of it has run, and its rules are not written yet.
+Status: **answered on paper on 27 December 2026. Not worth a run of its own.** A larger panel promises more, and PanGenie's choice can be tried along with it. The two steps [below](#proposal-a-larger-panel) are a proposal. Nothing of it has run. The [rules of the first step](FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md) are written.
 
 The idea was to pick, from a person's own reads, the panel haplotypes closest to theirs, and to genotype with those only. It would be done the same way for path-walk and for HPRC's route.
 
@@ -53,9 +53,9 @@ Two warnings. In [one earlier test](FRONTIER_E6.md) of a single region the graph
 
 ## Proposal: a larger panel
 
-1. **Count first, without a graph.** Take HPRC's published alignments of 30 more Release 2 people, none of them related to the ten. Count in the 21 regions which true changes of the ten people are in none of 40, and in none of 100 haplotypes. Both numbers come from the same kind of file. About $1 (estimate, from the $0.75 that the main test's truth cost).
+1. **Count first, without a graph.** Take HPRC's published alignments of 30 more Release 2 people, none of them related to the ten. Count in the 21 regions which true changes of the ten people are in none of 40, and in none of 100 haplotypes. Both numbers come from the same kind of file. About $0.20, at most $0.70 (estimate).
 2. **Only if the share falls by enough:** build both panels with 100 haplotypes and genotype the ten people, once with PanGenie's choice of 15 and once with all. About $10 to $16. This is a rough estimate: these regions hold 8.5 Mb, the main test's 30.9 Mb cost $6.60 to build with 40 haplotypes, and PGGB's time grows as said above.
 
-I suggest 2 points as "enough". B06 writes the rules before step 1 starts. Both steps use development people and regions only, so they can't support a claim. They would also not change the [proposed new test](FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md), which compares the routes with 40 haplotypes.
+What is "enough" was fixed before the count, in the [rules](FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md). Both steps use development people and regions only, so they can't support a claim. They would also not change the [proposed new test](FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md), which compares the routes with 40 haplotypes.
 
 Program: [`region_words.py`](../../pipeline/benchmark/frontier/region_screen/region_words.py). Counts: [`region_words_development.json`](../results/region_words_development.json). The share in the main test's genes comes from [`region_scores_main.json`](../results/region_scores_main.json).
