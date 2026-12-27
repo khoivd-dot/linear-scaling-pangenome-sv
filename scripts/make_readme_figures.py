@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-15 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-16 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -1423,6 +1423,54 @@ def figure15():
     return r
 
 
+def figure16():
+    """Two trials on people used before: no limit on missing genotypes, and the two files of the smaller sites joined."""
+    free, joined = load("region_missing_development.json"), load("region_joined_development.json")
+    run = free["standard_without_the_limit"]["same_run"]
+    gain = run["by_region"]
+    assert run["answer"] == "open" and len(gain) == free["regions_of_the_sample"] and not joined["taken"]
+    order = sorted(gain, key=gain.get)
+    write_csv("fig16a_no_limit.csv", ["region", "f1_with_the_limit", "f1_without", "difference"], [[g, free["f1"]["standard"][g], free["f1"]["standard_all"][g], gain[g]] for g in order])
+    arms = [(joined["arms"][k], lab, C[c]) for k, lab, c in (("cut10000_joined", "path-walk's panel", "pathwalk"), ("mc_cut10000_joined", "HPRC's panel", "mc"))]
+    changed = sorted(arms[0][0]["regions_with_a_changed_genotype"], key=lambda g: arms[0][0]["same_run"]["by_region"][g])
+    write_csv("fig16b_joined.csv", ["region", "pathwalk_difference", "hprc_difference"], [[g] + [a["same_run"]["by_region"][g] for a, _, _ in arms] for g in arms[0][0]["same_run"]["by_region"]])
+    write_csv("fig16_means.csv", ["trial", "mean", "low", "high", "interval_over"],
+              [["standard export without the limit", run["mean"], *run["interval_over_regions"], "regions"]] + [[f"joined file, {lab}", a["same_run"]["mean"], *a["same_run"]["interval_over_people"], "people"] for a, lab, _ in arms])
+
+    fig = plt.figure(figsize=(WIDTH, 68 * MM))
+    ax = fig.add_axes([0.075, 0.17, 0.40, 0.74])
+    n = len(order)
+    ax.axhline(0, color="#999999", lw=0.5, zorder=1)
+    ax.bar(range(1, n + 1), [gain[g] for g in order], 0.68, color=C["mono"], zorder=2)
+    ax.plot([n + 2.5] * 2, run["interval_over_regions"], color=C["limit"], lw=1.2, zorder=2)
+    ax.plot(n + 2.5, run["mean"], "o", ms=4.5, color=C["limit"], zorder=3)
+    ax.text(n + 2.5, run["interval_over_regions"][1] + 0.2, f"{run['mean']:+.1f}", ha="center", va="bottom", fontsize=5.5)
+    ax.set_xlim(0.3, n + 3.6)
+    ax.set_xticks([1, 5, 10, 15, n, n + 2.5])
+    ax.set_xticklabels(["1", "5", "10", "15", str(n), "mean"])
+    ax.set_xlabel(f"The {n} regions, in order of the change")
+    ax.set_ylabel("Standard export without the 20% limit\nminus with it (points of F1)")
+    letter(ax, "a", -0.17)
+    bx = fig.add_axes([0.70, 0.17, 0.285, 0.74])
+    bx.axvline(0, color="#999999", lw=0.5, zorder=1)
+    for i, g in enumerate(changed + [None]):
+        y = i + 0.6 * (g is None)
+        for (a, lab, col), dy in zip(arms, (-0.14, 0.14)):
+            r = a["same_run"]
+            if g is None:
+                bx.plot(r["interval_over_people"], [y + dy] * 2, color=col, lw=1.2, zorder=2)
+            bx.plot(r["mean"] if g is None else r["by_region"][g], y + dy, "o", ms=4, color=col, mec="white", mew=0.4, zorder=3, label=lab if g is None else None)
+    bx.set_yticks([*range(len(changed)), len(changed) + 0.6])
+    bx.set_yticklabels([*changed, f"mean of all {arms[0][0]['regions']}"])
+    bx.set_ylim(len(changed) + 1.2, -0.7)
+    bx.set_xlim(-8, 8)
+    bx.set_xlabel("Joined file minus two files\n(points of F1)")
+    bx.legend(loc="upper right", bbox_to_anchor=(1.04, 1.0))
+    letter(bx, "b", -0.66)
+    save(fig, "figure-16")
+    return free, joined
+
+
 def overview():
     """Illustration without data: building in pieces (a), and why near-identical copies are hard (b)."""
     from matplotlib.patches import FancyBboxPatch
@@ -1619,7 +1667,7 @@ def part3():
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1903,6 +1951,16 @@ Data: `docs/results/region_cut_development.json`. Write-up: [FRONTIER_DUPLICATED
 **The 6.5 points are no sign that Locityper is better,** because it answers nearly everywhere and more of its answers are wrong. The intervals speak for these regions and not for others. There is no test of which tool is best.
 Six genes of these regions with a change in fewer than five people have no counts of their own in the file, so **c** leaves them out.
 Data: `docs/results/region_tools_genes_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md).
+
+## Figure 16. Two trials that change nothing
+
+![Figure 16](figure-16.png)
+
+**Development only: ten people used before.** Neither trial changes the main test or supports a claim about other people or regions.
+**a**, How much F1 the standard export gains in each of {f16[0]["regions_of_the_sample"]} regions if sites with over 20% missing genotypes are kept. Red: the mean with its 95% interval over regions, which reaches just below zero. By the rules the answer is open.
+**b**, The two files of the trial of smaller sites joined into one, against the two files. Shown are the {len(f16[1]["arms"]["cut10000_joined"]["regions_with_a_changed_genotype"])} of {f16[1]["arms"]["cut10000_joined"]["regions"]} regions where joining changes a genotype of path-walk's panel. The mean is over all {f16[1]["arms"]["cut10000_joined"]["regions"]}, with its 95% interval over people.
+The rules asked for a gain and for no region that loses more than 1 point, so the joined file is not taken. HPRC's panel is described only.
+Data: `docs/results/region_missing_development.json`, `docs/results/region_joined_development.json`. Write-ups: [FRONTIER_DUPLICATED_REGIONS_MISSING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result), [FRONTIER_DUPLICATED_REGIONS_JOINED.md](../frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result).
 """
 
 
@@ -1915,7 +1973,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14(), figure15()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14(), figure15(), figure16()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

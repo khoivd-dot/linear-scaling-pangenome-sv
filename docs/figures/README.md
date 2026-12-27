@@ -277,3 +277,13 @@ Data: `docs/results/region_cut_development.json`. Write-up: [FRONTIER_DUPLICATED
 **The 6.5 points are no sign that Locityper is better,** because it answers nearly everywhere and more of its answers are wrong. The intervals speak for these regions and not for others. There is no test of which tool is best.
 Six genes of these regions with a change in fewer than five people have no counts of their own in the file, so **c** leaves them out.
 Data: `docs/results/region_tools_genes_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md).
+
+## Figure 16. Two trials that change nothing
+
+![Figure 16](figure-16.png)
+
+**Development only: ten people used before.** Neither trial changes the main test or supports a claim about other people or regions.
+**a**, How much F1 the standard export gains in each of 19 regions if sites with over 20% missing genotypes are kept. Red: the mean with its 95% interval over regions, which reaches just below zero. By the rules the answer is open.
+**b**, The two files of the trial of smaller sites joined into one, against the two files. Shown are the 8 of 21 regions where joining changes a genotype of path-walk's panel. The mean is over all 21, with its 95% interval over people.
+The rules asked for a gain and for no region that loses more than 1 point, so the joined file is not taken. HPRC's panel is described only.
+Data: `docs/results/region_missing_development.json`, `docs/results/region_joined_development.json`. Write-ups: [FRONTIER_DUPLICATED_REGIONS_MISSING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result), [FRONTIER_DUPLICATED_REGIONS_JOINED.md](../frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result).
