@@ -5,7 +5,7 @@ Every finding, figure and failed test of the project, in the order in which the 
 - [All results in one table](#all-results-in-one-table)
 - [Part 1. Building a graph in pieces](#part-1-building-a-graph-in-pieces): Figure 1
 - [Part 2. Reading variants inside duplicated DNA](#part-2-reading-variants-inside-duplicated-dna): Figures 2 and 3
-- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 15
+- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 16
 - [Paper draft](#paper-draft)
 
 The figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files. Their full legends, with every source file named, are in [figures/README.md](figures/README.md), and the numbers behind each panel are CSV files in [figures/source-data/](figures/source-data/). Editable SVGs sit next to the PNGs.
@@ -35,6 +35,8 @@ SD means segmental duplication, and in-SD F1 is the accuracy of variant calls in
 | Is a path-walk panel no worse than HPRC's route for short reads, across 60 random duplicated regions? Main test, rules fixed before | Not settled, so not shown | Mean F1 difference over 25 new people -0.8 points, 95% interval -2.6 to +1.0; the whole interval had to lie above -1. Path-walk is ahead in 25 regions and behind in 31. Against the standard export, described only: -0.4 (-2.5 to +1.6), so no gain may be claimed | [12](#figure-12) | [Main test](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md) |
 | Does another program, Locityper, do better than path-walk in the genes of the main test? 188 genes, 25 people | No sign that it is better | Locityper puts more changes on the right copy when each method has its own quality limit (+6.5 points, 17.0% wrong findings against 6.2%), and about as many without a limit (+0.5 points, 17.0% wrong findings against 8.7%). ctyper and Parascopy are still to come | [15](#figure-15) | [Other tools](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md) |
 | Does path-walk's panel gain if rare calls over 10 kb are set aside? Development only: ten people used before, 21 regions picked for it | Yes there, and HPRC's panel gains too | Mean F1 +10.1 points for path-walk's panel (95% interval over regions +2.5 to +17.6) and +3.6 for HPRC's. One region loses 7.6 points. It does not change the main test and supports no claim about other regions or people | [14](#figure-14) | [Smaller sites](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result) |
+| Does it help to join the two files of that step into one? Same people and regions | No, not taken | One region gains 5.9 points and another loses 6.9, where the deletions themselves were called wrongly. Mean -0.1 points | [16](#figure-16) | [Joined file](frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result) |
+| Does the standard export lose accuracy because sites with over 20% missing genotypes are dropped? Development only: ten people used before, 19 regions | Open | Without the limit it gains 0.88 points of F1 on average (95% interval -0.05 to +1.81), but the median region gains 0.03. The limit stays | [16](#figure-16) | [Missing genotypes](frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result) |
 | Which panel genotypes duplicated regions best from short reads? Development only, three regions | Path-walk with `--exact` and HPRC's route were level; no evidence for a panel | Mean F1 difference over ten people: -0.1 points against HPRC's route and +1.0 against the standard export. The main test did not confirm the lead over the export | [9](#figure-9) | [Region scoring](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show) |
 | At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count | 8 of 10, judged by assemblies alone | *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. *HBA2* has only 5 changes to check, and at *NCF1* the surroundings disagree about the gene's name. This count does not show how well the method works there | [10](#figure-10) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) |
 | Does the long-read method of SMN work at these eight genes? Development only, twelve people, before and after two repairs | At 4 yes, in these people. The other 4 are within the limits only after the repairs | Wrong claims, first: 1.0 to 2.1% at *TNXB*, *PMS2*, *OTOA*, *IKBKG*; 6.0 to 21.7% at *CYP2D6*, *CYP21A2*, *STRC*, *GBA1* (limit 5%). After the repairs: 0.3 to 4.8%, but 8.1% on *GBA1* itself. The faults were found in the same people, so new people are needed | [13](#figure-13) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair) |
@@ -313,8 +315,9 @@ These are development results and no evidence for a panel. The main test came la
 - **The gain belongs to the step.** HPRC's panel gains 3.6 points from it. With the step in both, path-walk is 1.5 points ahead, in regions that favour it. None of this says that path-walk beats HPRC's route.
 - **It costs something.** At `chr3:129999066-130212775` F1 falls by 7.6 points, and HPRC's panel loses 7.8 there. In people who carry a 43 kb deletion, PanGenie reports small changes on the chromosome that lacks the stretch: 1,163 wrong small calls under it, up from 43. With ten people the rules see only very large losses.
 - **It was a close call for large changes.** F1 skips changes over 1,000 bases. Of 100 changes over 10 kb, path-walk's panel finds 47, and with the step and its second file 45. One more missed change would have turned the step down.
-- **What follows.** The step is an [option](methods/PATHWALK_GUIDE.md#rare-long-deletions), off by default. Its two files can contradict each other, so whoever uses it has to read both. [Rules](frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md) for joining them into one are written, and nothing is scored yet. A claim needs a new test on unused people and regions, with the step in HPRC's panel as well. Such a test is not decided.
+- **What follows.** The step is an [option](methods/PATHWALK_GUIDE.md#rare-long-deletions), off by default. Its two files can contradict each other, so whoever uses it has to read both. [Joining them](#two-trials-that-change-nothing) did not help. A claim needs a new test on unused people and regions, with the step in HPRC's panel as well.
 - **How many regions a new test could have.** [94](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#further-regions-without-a-gene) that the main test did not use: 45 left from the first draw, and 49 of 75 further ones that passed the same check on assemblies. None has a panel or a score yet, but for 11 of the 45 the truth of the 25 people was already made and judged, as spares. Only 5 of the 94 are in the hardest group, where short reads can read 20 to 40% of the region. The main test had 15 there.
+- **The new test is [designed](frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) and not approved.** On 75 of these regions and 25 unused people it asks first whether path-walk with the step is no more than 1 point worse than HPRC's route with the step. It would cost about $24 to $36. The answer would hold for regions where short reads can read at least 40%. The five hardest regions would only be described. The main test's answer for the old method stays "not settled".
 
 #### Is one standard command enough?
 
@@ -343,7 +346,21 @@ Before genotyping, this project drops every site where more than 20% of the hapl
 | HPRC's route | 7 of 62 | 3,183 of 143,562 | 2.5% |
 | Path-walk `--exact` | 0 of 62 | 0 of 137,323 | 0% |
 
-So a part of the distance between path-walk and the standard export may come from this limit. A small part of path-walk's zero is a habit of writing: it writes GRCh38 where it could not compare a haplotype, while `vg` leaves the genotype out. The count doesn't show how the scores would change. A [trial](frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md) in 23 regions with ten people already used will measure it. It is running since 27 December, and the main result stays as it is whatever it finds.
+So a part of the distance between path-walk and the standard export may come from this limit. A small part of path-walk's zero is a habit of writing: it writes GRCh38 where it could not compare a haplotype, while `vg` leaves the genotype out. The count doesn't show how the scores would change. A [trial](#two-trials-that-change-nothing) has since measured that, and its answer is open.
+
+#### Two trials that change nothing
+
+Both used ten people from earlier work, with rules written before. They support no claim about other people or regions.
+
+<a id="figure-16"></a>
+
+![Figure 16: two trials that change nothing](figures/figure-16.png)
+
+**Figure 16. Two trials that change nothing.** **a**, How much F1 the standard export gains in each of 19 regions if sites with over 20% missing genotypes are kept. Red: the mean with its 95% interval over regions. **b**, The two files of the trial of smaller sites joined into one, against the two files. Shown are the 8 of 21 regions where joining changes a genotype of path-walk's panel. The mean is over all 21, with its 95% interval over people.
+
+- **Missing genotypes: [open](frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result).** Without the limit the standard export gains 0.88 points on average (-0.05 to +1.81), and the median region 0.03. Five of the 19 regions carry more than the whole gain, which was seen only afterwards. More true changes come back, 2,586, and also 2,232 more false calls. The limit stays, as a possible reason for part of the distance between the two panels.
+- **Joining the two files: [not taken](frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result).** The step removes small changes under a deletion that the same person is called to carry. In `chr3:129999066-130212775`, the region it was made for, 5.9 points come back. In `chr16:14687148-15398378` it costs 6.9, because none of the three called deletions that can be judged there is in the truth. The rules allowed no region to lose more than 1 point.
+- **What they cost.** About $2.40 for the first and under $1 for the second.
 
 ### 3.2 SMN1 and SMN2 with long reads
 

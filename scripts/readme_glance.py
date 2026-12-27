@@ -177,6 +177,21 @@ def rows():
            "It does not change the main test and supports no claim about other regions or people", "[14](#figure-14)",
            "[Smaller sites](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result)")
 
+    d = load("region_joined_development.json")
+    d, by = d["arms"]["cut10000_joined"], d["arms"]["cut10000_joined"]["same_run"]["by_region"]
+    assert not d["holds"]  # the answer below
+    yield ("Does it help to join the two files of that step into one? Same people and regions", "No, not taken",
+           f"One region gains {max(by.values()):.1f} points and another loses {-min(by.values()):.1f}, where the deletions themselves were called wrongly. Mean {d['same_run']['mean']:+.1f} points",
+           "[16](#figure-16)", "[Joined file](docs/frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result)")
+
+    d = load("region_missing_development.json")
+    run = d["standard_without_the_limit"]["same_run"]
+    assert run["answer"] == "open"  # the answer below
+    yield (f"Does the standard export lose accuracy because sites with over 20% missing genotypes are dropped? Development only: ten people used before, {d['regions_of_the_sample']} regions",
+           "Open",
+           f"Without the limit it gains {run['mean']:.2f} points of F1 on average (95% interval {run['interval_over_regions'][0]:+.2f} to {run['interval_over_regions'][1]:+.2f}), "
+           f"but the median region gains {run['median_region']:.2f}. The limit stays", "[16](#figure-16)", "[Missing genotypes](docs/frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result)")
+
     d = load("region_scores_development.json")["spelling_in_small_groups"]
     gain = {o: d["differences"][f"pathwalk_exact minus {o}"] for o in ("mc", "standard")}
     assert abs(gain["mc"]["mean"]) < 0.5 < gain["standard"]["mean"] < 1.5  # the answer below
