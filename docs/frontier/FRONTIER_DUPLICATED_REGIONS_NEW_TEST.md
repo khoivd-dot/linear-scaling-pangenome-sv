@@ -29,6 +29,10 @@ I expect step 1 to hold. Step 2 is less likely than not, because most of the rep
 
 **"The step" is version B of the trial, unchanged:** rare calls over 10 kb are set aside into a second file. PanGenie gives two files, and F1 is computed from the first. The large changes found with the second file are given beside it. The 20% limit on missing genotypes stays in every panel. Both panels get the same step.
 
+**"HPRC's route" is our own Minigraph-Cactus graph of the 20 panel people,** prepared with HPRC's settings by our program. It is not HPRC's published panel.
+
+**Before the first panel is built, these are on main:** the seed and the list of regions, the commit of the programs, the scoring in one run with all four panels, and the rule for exchanging a region. Two counts from the panels are reported before any read is opened, because they could move step 1 a little: the sites that the 20% limit takes from HPRC's route, and the places where path-walk writes GRCh38 because it did not compare a haplotype.
+
 ## What I would propose after each answer
 
 | Answer | What changes |
@@ -56,8 +60,9 @@ I expect step 1 to hold. Step 2 is less likely than not, because most of the rep
 - **The hardest group is described only.** The draft of this page said before the check: with fewer than six regions, no test. There are five. Each is shown by itself, with no mean and no interval, and none of the four steps uses it. More hard regions would need a looser rule, and in the first draw nearly all that failed had no clear end in GRCh38 or were crossed by too few people.
 - **The first draw asked for a protein-coding gene that is at least half duplicated.** The further regions don't have that condition. The answer then speaks for duplicated regions with or without a gene. The two kinds are also given apart, without a test.
 - **For 11 of the 45 regions left in the first draw (2, 4 and 5 by group) the truth of the main test's 25 people was already made and judged,** because they were spares. None has a panel, a genotype or a score. The new people's truth is untouched everywhere.
-- **A few more can still fall out** when the truth of the new people is made: 1 of 74 did in the main test. The next of the same group takes its place, and no group fills a gap in another.
+- **A few more can still fall out** when the truth of the new people is made: 1 of 74 did in the main test. The next of the same group takes its place, and no group fills a gap in another. The middle group has only one spare, so if two regions fall out there, the test goes on with fewer.
 - **The new regions are drawn by a seed** inside each group, before any panel is built. The two groups are weighted by the 31 and 58 regions they are drawn from.
+- **At most one of `chr10:36840102-37202237` and `chr10:37389295-37721721` is drawn,** because their windows share 10.6 kb. No other two windows overlap, also not with regions used before.
 - 22q11.2, 17q21.31 and every region that has been used or passed over stay out. The counts above already leave them out.
 
 ## People
