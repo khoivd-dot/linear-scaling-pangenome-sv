@@ -136,7 +136,7 @@ The plain mean over the six is -3.6 against HPRC's route and -6.1 against the st
 
 **One number that the rules promise is missing.** The F1 with each panel's own spelling, as in Test 2, was not computed. The program only counts how many changes kept their own spelling: 14,540 of 1.6 million for path-walk, 33,604 of 1.65 million for HPRC's route and 636 of 1.7 million for the standard export.
 
-**Still to come:** the comparison of the genes with Locityper, ctyper and Parascopy.
+**Other tools:** [Locityper](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md) finds about as many changes in the genes as path-walk's panel, with about twice the share of wrong findings. ctyper and Parascopy are still to come.
 
 ### The second computation
 

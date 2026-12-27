@@ -1,0 +1,6334 @@
+{
+ "schema_version": "1",
+ "date": "2026-12-27",
+ "what": "locityper against path-walk (--exact) in the genes of the main test, 25 people. Totals over people, nobody is named. Tested: the share of changes on the right copy in the random regions, at 5% divided by three tools. Everything else is described.",
+ "commit_of_the_run": "f5466cc4aed197f5acc17ff4acd3e746ecc6a13f",
+ "comparison": {
+  "tools": 3,
+  "sets": {
+   "random regions": {
+    "without a limit": {
+     "genes_that_all_cover": 175,
+     "arms": {
+      "locityper": {
+       "limit": null,
+       "genes": 188,
+       "right copy": 0.8379,
+       "wrong copy": 0.004,
+       "missed": 0.1563,
+       "cannot tell": 0.0018,
+       "right copy and genotype": 0.777,
+       "found on any copy": 0.8436,
+       "wrong share of the findings": 0.1695,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.8397,
+        "wrong copy": 0.0038,
+        "missed": 0.1546,
+        "cannot tell": 0.002,
+        "right copy and genotype": 0.7807,
+        "found on any copy": 0.8453,
+        "wrong share of the findings": 0.1691
+       },
+       "against_path_walk": {
+        "genes": 188,
+        "people": 25,
+        "difference": 0.0054,
+        "level": 0.0167,
+        "interval": [
+         -0.0058,
+         0.0163
+        ]
+       }
+      },
+      "mc": {
+       "limit": null,
+       "genes": 190,
+       "right copy": 0.843,
+       "wrong copy": 0.0031,
+       "missed": 0.146,
+       "cannot tell": 0.008,
+       "right copy and genotype": 0.805,
+       "found on any copy": 0.8481,
+       "wrong share of the findings": 0.0891,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.8454,
+        "wrong copy": 0.003,
+        "missed": 0.144,
+        "cannot tell": 0.0077,
+        "right copy and genotype": 0.8107,
+        "found on any copy": 0.8507,
+        "wrong share of the findings": 0.0795
+       }
+      },
+      "pathwalk_exact": {
+       "limit": null,
+       "genes": 190,
+       "right copy": 0.8335,
+       "wrong copy": 0.003,
+       "missed": 0.1541,
+       "cannot tell": 0.0094,
+       "right copy and genotype": 0.791,
+       "found on any copy": 0.8386,
+       "wrong share of the findings": 0.0873,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.836,
+        "wrong copy": 0.0029,
+        "missed": 0.1512,
+        "cannot tell": 0.0099,
+        "right copy and genotype": 0.7974,
+        "found on any copy": 0.8413,
+        "wrong share of the findings": 0.0814
+       }
+      },
+      "standard": {
+       "limit": null,
+       "genes": 190,
+       "right copy": 0.7973,
+       "wrong copy": 0.0055,
+       "missed": 0.1924,
+       "cannot tell": 0.0048,
+       "right copy and genotype": 0.7665,
+       "found on any copy": 0.8073,
+       "wrong share of the findings": 0.0861,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.7941,
+        "wrong copy": 0.0056,
+        "missed": 0.195,
+        "cannot tell": 0.0053,
+        "right copy and genotype": 0.7668,
+        "found on any copy": 0.8047,
+        "wrong share of the findings": 0.0816
+       }
+      },
+      "standard_keep": {
+       "limit": null,
+       "genes": 177,
+       "right copy": 0.737,
+       "wrong copy": 0.0052,
+       "missed": 0.2531,
+       "cannot tell": 0.0048,
+       "right copy and genotype": 0.7129,
+       "found on any copy": 0.7467,
+       "wrong share of the findings": 0.076,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.731,
+        "wrong copy": 0.0055,
+        "missed": 0.2585,
+        "cannot tell": 0.005,
+        "right copy and genotype": 0.7077,
+        "found on any copy": 0.7413,
+        "wrong share of the findings": 0.0752
+       }
+      }
+     }
+    },
+    "with each method's own limit": {
+     "genes_that_all_cover": 175,
+     "arms": {
+      "locityper": {
+       "limit": null,
+       "genes": 188,
+       "right copy": 0.8379,
+       "wrong copy": 0.004,
+       "missed": 0.1563,
+       "cannot tell": 0.0018,
+       "right copy and genotype": 0.777,
+       "found on any copy": 0.8436,
+       "wrong share of the findings": 0.1695,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.8397,
+        "wrong copy": 0.0038,
+        "missed": 0.1546,
+        "cannot tell": 0.002,
+        "right copy and genotype": 0.7807,
+        "found on any copy": 0.8453,
+        "wrong share of the findings": 0.1691
+       },
+       "against_path_walk": {
+        "genes": 188,
+        "people": 25,
+        "difference": 0.0648,
+        "level": 0.0167,
+        "interval": [
+         0.0538,
+         0.0765
+        ]
+       }
+      },
+      "mc": {
+       "limit": 10.0,
+       "genes": 190,
+       "right copy": 0.7999,
+       "wrong copy": 0.0022,
+       "missed": 0.1185,
+       "cannot tell": 0.0794,
+       "right copy and genotype": 0.7716,
+       "found on any copy": 0.8041,
+       "wrong share of the findings": 0.0675,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.8046,
+        "wrong copy": 0.0022,
+        "missed": 0.1181,
+        "cannot tell": 0.0752,
+        "right copy and genotype": 0.7786,
+        "found on any copy": 0.809,
+        "wrong share of the findings": 0.0595
+       }
+      },
+      "pathwalk_exact": {
+       "limit": 10.0,
+       "genes": 190,
+       "right copy": 0.7753,
+       "wrong copy": 0.0019,
+       "missed": 0.1168,
+       "cannot tell": 0.106,
+       "right copy and genotype": 0.749,
+       "found on any copy": 0.7791,
+       "wrong share of the findings": 0.062,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.7838,
+        "wrong copy": 0.002,
+        "missed": 0.1161,
+        "cannot tell": 0.0981,
+        "right copy and genotype": 0.7589,
+        "found on any copy": 0.7878,
+        "wrong share of the findings": 0.0586
+       }
+      },
+      "standard": {
+       "limit": 0.0,
+       "genes": 190,
+       "right copy": 0.7973,
+       "wrong copy": 0.0055,
+       "missed": 0.1924,
+       "cannot tell": 0.0048,
+       "right copy and genotype": 0.7665,
+       "found on any copy": 0.8073,
+       "wrong share of the findings": 0.0861,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.7941,
+        "wrong copy": 0.0056,
+        "missed": 0.195,
+        "cannot tell": 0.0053,
+        "right copy and genotype": 0.7668,
+        "found on any copy": 0.8047,
+        "wrong share of the findings": 0.0816
+       }
+      },
+      "standard_keep": {
+       "limit": 0.0,
+       "genes": 177,
+       "right copy": 0.737,
+       "wrong copy": 0.0052,
+       "missed": 0.2531,
+       "cannot tell": 0.0048,
+       "right copy and genotype": 0.7129,
+       "found on any copy": 0.7467,
+       "wrong share of the findings": 0.076,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.731,
+        "wrong copy": 0.0055,
+        "missed": 0.2585,
+        "cannot tell": 0.005,
+        "right copy and genotype": 0.7077,
+        "found on any copy": 0.7413,
+        "wrong share of the findings": 0.0752
+       }
+      }
+     }
+    }
+   },
+   "regions with a disease gene": {
+    "without a limit": {
+     "genes_that_all_cover": 18,
+     "arms": {
+      "locityper": {
+       "limit": null,
+       "genes": 24,
+       "right copy": 0.7761,
+       "wrong copy": 0.0048,
+       "missed": 0.2191,
+       "cannot tell": 0.0,
+       "right copy and genotype": 0.6817,
+       "found on any copy": 0.7809,
+       "wrong share of the findings": 0.1766,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.7461,
+        "wrong copy": 0.0025,
+        "missed": 0.2514,
+        "cannot tell": 0.0,
+        "right copy and genotype": 0.6618,
+        "found on any copy": 0.7486,
+        "wrong share of the findings": 0.1884
+       },
+       "against_path_walk": {
+        "genes": 24,
+        "people": 25,
+        "difference": 0.1117,
+        "level": 0.0167,
+        "interval": [
+         0.0711,
+         0.1623
+        ]
+       }
+      },
+      "mc": {
+       "limit": null,
+       "genes": 37,
+       "right copy": 0.717,
+       "wrong copy": 0.0027,
+       "missed": 0.2737,
+       "cannot tell": 0.0067,
+       "right copy and genotype": 0.6609,
+       "found on any copy": 0.7197,
+       "wrong share of the findings": 0.1351,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.6891,
+        "wrong copy": 0.0026,
+        "missed": 0.3083,
+        "cannot tell": 0.0,
+        "right copy and genotype": 0.6365,
+        "found on any copy": 0.6917,
+        "wrong share of the findings": 0.0703
+       }
+      },
+      "pathwalk_exact": {
+       "limit": null,
+       "genes": 37,
+       "right copy": 0.7228,
+       "wrong copy": 0.0061,
+       "missed": 0.256,
+       "cannot tell": 0.0151,
+       "right copy and genotype": 0.6304,
+       "found on any copy": 0.7289,
+       "wrong share of the findings": 0.1353,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.6151,
+        "wrong copy": 0.0041,
+        "missed": 0.3528,
+        "cannot tell": 0.0281,
+        "right copy and genotype": 0.5313,
+        "found on any copy": 0.6191,
+        "wrong share of the findings": 0.099
+       }
+      },
+      "standard": {
+       "limit": null,
+       "genes": 37,
+       "right copy": 0.7437,
+       "wrong copy": 0.0035,
+       "missed": 0.2529,
+       "cannot tell": 0.0,
+       "right copy and genotype": 0.6961,
+       "found on any copy": 0.7471,
+       "wrong share of the findings": 0.0933,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.7234,
+        "wrong copy": 0.0032,
+        "missed": 0.2734,
+        "cannot tell": 0.0,
+        "right copy and genotype": 0.6936,
+        "found on any copy": 0.7266,
+        "wrong share of the findings": 0.0719
+       }
+      },
+      "standard_keep": {
+       "limit": null,
+       "genes": 31,
+       "right copy": 0.5651,
+       "wrong copy": 0.0051,
+       "missed": 0.4297,
+       "cannot tell": 0.0,
+       "right copy and genotype": 0.5389,
+       "found on any copy": 0.5703,
+       "wrong share of the findings": 0.1063,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.3735,
+        "wrong copy": 0.0101,
+        "missed": 0.6164,
+        "cannot tell": 0.0001,
+        "right copy and genotype": 0.3604,
+        "found on any copy": 0.3835,
+        "wrong share of the findings": 0.1356
+       }
+      }
+     }
+    },
+    "with each method's own limit": {
+     "genes_that_all_cover": 18,
+     "arms": {
+      "locityper": {
+       "limit": null,
+       "genes": 24,
+       "right copy": 0.7761,
+       "wrong copy": 0.0048,
+       "missed": 0.2191,
+       "cannot tell": 0.0,
+       "right copy and genotype": 0.6817,
+       "found on any copy": 0.7809,
+       "wrong share of the findings": 0.1766,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.7461,
+        "wrong copy": 0.0025,
+        "missed": 0.2514,
+        "cannot tell": 0.0,
+        "right copy and genotype": 0.6618,
+        "found on any copy": 0.7486,
+        "wrong share of the findings": 0.1884
+       },
+       "against_path_walk": {
+        "genes": 24,
+        "people": 25,
+        "difference": 0.3316,
+        "level": 0.0167,
+        "interval": [
+         0.2601,
+         0.4017
+        ]
+       }
+      },
+      "mc": {
+       "limit": 10.0,
+       "genes": 37,
+       "right copy": 0.6669,
+       "wrong copy": 0.0015,
+       "missed": 0.243,
+       "cannot tell": 0.0886,
+       "right copy and genotype": 0.6244,
+       "found on any copy": 0.6686,
+       "wrong share of the findings": 0.1109,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.6331,
+        "wrong copy": 0.0014,
+        "missed": 0.274,
+        "cannot tell": 0.0916,
+        "right copy and genotype": 0.5958,
+        "found on any copy": 0.6345,
+        "wrong share of the findings": 0.05
+       }
+      },
+      "pathwalk_exact": {
+       "limit": 10.0,
+       "genes": 37,
+       "right copy": 0.5788,
+       "wrong copy": 0.0017,
+       "missed": 0.1737,
+       "cannot tell": 0.2458,
+       "right copy and genotype": 0.541,
+       "found on any copy": 0.5805,
+       "wrong share of the findings": 0.08,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.4537,
+        "wrong copy": 0.0013,
+        "missed": 0.2539,
+        "cannot tell": 0.2912,
+        "right copy and genotype": 0.4261,
+        "found on any copy": 0.4549,
+        "wrong share of the findings": 0.0574
+       }
+      },
+      "standard": {
+       "limit": 0.0,
+       "genes": 37,
+       "right copy": 0.7437,
+       "wrong copy": 0.0035,
+       "missed": 0.2529,
+       "cannot tell": 0.0,
+       "right copy and genotype": 0.6961,
+       "found on any copy": 0.7471,
+       "wrong share of the findings": 0.0933,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.7234,
+        "wrong copy": 0.0032,
+        "missed": 0.2734,
+        "cannot tell": 0.0,
+        "right copy and genotype": 0.6936,
+        "found on any copy": 0.7266,
+        "wrong share of the findings": 0.0719
+       }
+      },
+      "standard_keep": {
+       "limit": 0.0,
+       "genes": 31,
+       "right copy": 0.5651,
+       "wrong copy": 0.0051,
+       "missed": 0.4297,
+       "cannot tell": 0.0,
+       "right copy and genotype": 0.5389,
+       "found on any copy": 0.5703,
+       "wrong share of the findings": 0.1063,
+       "on_the_genes_that_all_cover": {
+        "right copy": 0.3735,
+        "wrong copy": 0.0101,
+        "missed": 0.6164,
+        "cannot tell": 0.0001,
+        "right copy and genotype": 0.3604,
+        "found on any copy": 0.3835,
+        "wrong share of the findings": 0.1356
+       }
+      }
+     }
+    }
+   }
+  }
+ },
+ "computed_a_second_time_and_described": {
+  "random regions": {
+   "genes": 188,
+   "path-walk with limit 0": {
+    "right copy": {
+     "locityper": 0.8379,
+     "path-walk": 0.8325,
+     "difference": 0.0054,
+     "interval": [
+      -0.0058,
+      0.0161
+     ]
+    },
+    "right copy and genotype": {
+     "locityper": 0.777,
+     "path-walk": 0.7898,
+     "difference": -0.0128,
+     "interval": [
+      -0.0305,
+      0.0026
+     ]
+    },
+    "wrong share of findings": {
+     "locityper": 0.1695,
+     "path-walk": 0.087,
+     "difference": 0.0825,
+     "interval": [
+      0.0618,
+      0.1042
+     ]
+    },
+    "wrong findings for every 100 changes": {
+     "locityper": 0.1716,
+     "path-walk": 0.0795,
+     "difference": 0.0921,
+     "interval": [
+      0.0684,
+      0.1171
+     ]
+    },
+    "by region, points": {
+     "regions": 57,
+     "ahead by over 1": 15,
+     "behind by over 1": 17,
+     "median": -0.29,
+     "mean, each region once": 0.94,
+     "sd": 10.42,
+     "largest": [
+      [
+       -44.2,
+       "chr16:14687148-15398378"
+      ],
+      [
+       37.0,
+       "chr15:84045983-84596420"
+      ],
+      [
+       29.3,
+       "chr15:34378802-34640716"
+      ],
+      [
+       21.0,
+       "chr1:12780115-13393767"
+      ],
+      [
+       16.0,
+       "chr11:4217830-4341822"
+      ],
+      [
+       14.9,
+       "chr19:42702203-43397766"
+      ],
+      [
+       -12.8,
+       "chr16:87856140-88277048"
+      ],
+      [
+       -11.7,
+       "chr7:5722274-6010798"
+      ]
+     ]
+    }
+   },
+   "path-walk with limit 10": {
+    "right copy": {
+     "locityper": 0.8379,
+     "path-walk": 0.7731,
+     "difference": 0.0648,
+     "interval": [
+      0.0536,
+      0.0765
+     ]
+    },
+    "right copy and genotype": {
+     "locityper": 0.777,
+     "path-walk": 0.747,
+     "difference": 0.0301,
+     "interval": [
+      0.0121,
+      0.0459
+     ]
+    },
+    "wrong share of findings": {
+     "locityper": 0.1695,
+     "path-walk": 0.0616,
+     "difference": 0.1079,
+     "interval": [
+      0.0873,
+      0.1305
+     ]
+    },
+    "wrong findings for every 100 changes": {
+     "locityper": 0.1716,
+     "path-walk": 0.0508,
+     "difference": 0.1207,
+     "interval": [
+      0.0973,
+      0.1467
+     ]
+    },
+    "by region, points": {
+     "regions": 57,
+     "ahead by over 1": 40,
+     "behind by over 1": 10,
+     "median": 2.0,
+     "mean, each region once": 6.57,
+     "sd": 14.43,
+     "largest": [
+      [
+       55.7,
+       "chr15:34378802-34640716"
+      ],
+      [
+       43.2,
+       "chr11:4217830-4341822"
+      ],
+      [
+       40.7,
+       "chr1:161442834-161677104"
+      ],
+      [
+       -38.1,
+       "chr16:14687148-15398378"
+      ],
+      [
+       37.0,
+       "chr15:84045983-84596420"
+      ],
+      [
+       31.7,
+       "chr1:1464080-1752193"
+      ],
+      [
+       26.9,
+       "chr1:12780115-13393767"
+      ],
+      [
+       25.0,
+       "chr16:74328242-74556263"
+      ]
+     ]
+    }
+   },
+   "wrong findings and spelling, no limit": {
+    "locityper": {
+     "findings": 314647,
+     "wrong": 53338,
+     "kept their own spelling": 10853,
+     "of these wrong": 9968,
+     "wrong share": 0.1695,
+     "wrong share without own spelling": 0.1428
+    },
+    "pathwalk_exact": {
+     "findings": 283972,
+     "wrong": 24705,
+     "kept their own spelling": 378,
+     "of these wrong": 156,
+     "wrong share": 0.087,
+     "wrong share without own spelling": 0.0866
+    }
+   },
+   "regions": 57
+  },
+  "regions with a disease gene": {
+   "genes": 24,
+   "path-walk with limit 0": {
+    "right copy": {
+     "locityper": 0.7761,
+     "path-walk": 0.6644,
+     "difference": 0.1117,
+     "interval": [
+      0.0703,
+      0.1596
+     ]
+    },
+    "right copy and genotype": {
+     "locityper": 0.6817,
+     "path-walk": 0.5477,
+     "difference": 0.134,
+     "interval": [
+      0.0809,
+      0.1873
+     ]
+    },
+    "wrong share of findings": {
+     "locityper": 0.1766,
+     "path-walk": 0.1364,
+     "difference": 0.0402,
+     "interval": [
+      0.0037,
+      0.0821
+     ]
+    },
+    "wrong findings for every 100 changes": {
+     "locityper": 0.1673,
+     "path-walk": 0.1054,
+     "difference": 0.062,
+     "interval": [
+      0.022,
+      0.1087
+     ]
+    },
+    "by region, points": {
+     "regions": 3,
+     "ahead by over 1": 3,
+     "behind by over 1": 0,
+     "median": 11.2,
+     "mean, each region once": 12.9,
+     "sd": 6.49,
+     "largest": [
+      [
+       20.1,
+       "chr4:8941476-9800170"
+      ],
+      [
+       11.2,
+       "chr1:1464080-1752193"
+      ],
+      [
+       7.4,
+       "chr1:161442834-161677104"
+      ]
+     ]
+    }
+   },
+   "path-walk with limit 10": {
+    "right copy": {
+     "locityper": 0.7761,
+     "path-walk": 0.4446,
+     "difference": 0.3316,
+     "interval": [
+      0.2604,
+      0.3993
+     ]
+    },
+    "right copy and genotype": {
+     "locityper": 0.6817,
+     "path-walk": 0.4098,
+     "difference": 0.2719,
+     "interval": [
+      0.2107,
+      0.3316
+     ]
+    },
+    "wrong share of findings": {
+     "locityper": 0.1766,
+     "path-walk": 0.0778,
+     "difference": 0.0989,
+     "interval": [
+      0.0475,
+      0.1544
+     ]
+    },
+    "wrong findings for every 100 changes": {
+     "locityper": 0.1673,
+     "path-walk": 0.0375,
+     "difference": 0.1298,
+     "interval": [
+      0.0817,
+      0.1879
+     ]
+    },
+    "by region, points": {
+     "regions": 3,
+     "ahead by over 1": 3,
+     "behind by over 1": 0,
+     "median": 31.69,
+     "mean, each region once": 30.92,
+     "sd": 10.22,
+     "largest": [
+      [
+       40.7,
+       "chr1:161442834-161677104"
+      ],
+      [
+       31.7,
+       "chr1:1464080-1752193"
+      ],
+      [
+       20.3,
+       "chr4:8941476-9800170"
+      ]
+     ]
+    }
+   },
+   "wrong findings and spelling, no limit": {
+    "locityper": {
+     "findings": 16650,
+     "wrong": 2941,
+     "kept their own spelling": 6,
+     "of these wrong": 6,
+     "wrong share": 0.1766,
+     "wrong share without own spelling": 0.1763
+    },
+    "pathwalk_exact": {
+     "findings": 13578,
+     "wrong": 1852,
+     "kept their own spelling": 0,
+     "of these wrong": 0,
+     "wrong share": 0.1364,
+     "wrong share without own spelling": 0.1364
+    }
+   },
+   "regions": 3
+  }
+ },
+ "genes_no_limit": {
+  "without_counts_because_under_5_people_have_a_change": [
+   "chr16:29035180-29638675 BOLA2",
+   "chr1:12780115-13393767 PRAMEF15",
+   "chr1:12780115-13393767 PRAMEF18",
+   "chr1:12780115-13393767 PRAMEF33",
+   "chr1:12780115-13393767 PRAMEF5",
+   "chr1:12780115-13393767 PRAMEF8",
+   "chr4:8941476-9800170 FAM90A26"
+  ],
+  "each": {
+   "chr10:4925933-5031863": {
+    "AKR1C1": {
+     "locityper": {
+      "changes": 931,
+      "right copy": 858,
+      "right copy and genotype": 841,
+      "wrong copy": 3,
+      "missed": 70,
+      "missed, not in the panel": 36,
+      "cannot tell": 0,
+      "findings": 908,
+      "wrong findings": 47,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 931,
+      "right copy": 868,
+      "right copy and genotype": 866,
+      "wrong copy": 11,
+      "missed": 52,
+      "missed, not in the panel": 34,
+      "cannot tell": 0,
+      "findings": 959,
+      "wrong findings": 87,
+      "findings in own spelling": 1,
+      "of these wrong": 1
+     }
+    },
+    "AKR1C2": {
+     "locityper": {
+      "changes": 3466,
+      "right copy": 3084,
+      "right copy and genotype": 2842,
+      "wrong copy": 5,
+      "missed": 373,
+      "missed, not in the panel": 91,
+      "cannot tell": 4,
+      "findings": 3292,
+      "wrong findings": 203,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3466,
+      "right copy": 3334,
+      "right copy and genotype": 3276,
+      "wrong copy": 1,
+      "missed": 131,
+      "missed, not in the panel": 88,
+      "cannot tell": 0,
+      "findings": 3482,
+      "wrong findings": 147,
+      "findings in own spelling": 21,
+      "of these wrong": 21
+     }
+    }
+   },
+   "chr10:49845539-50200897": {
+    "AGAP6": {
+     "locityper": {
+      "changes": 1149,
+      "right copy": 1026,
+      "right copy and genotype": 1008,
+      "wrong copy": 0,
+      "missed": 123,
+      "missed, not in the panel": 98,
+      "cannot tell": 0,
+      "findings": 1170,
+      "wrong findings": 144,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1149,
+      "right copy": 1006,
+      "right copy and genotype": 983,
+      "wrong copy": 0,
+      "missed": 143,
+      "missed, not in the panel": 98,
+      "cannot tell": 0,
+      "findings": 1087,
+      "wrong findings": 81,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PARG": {
+     "locityper": {
+      "changes": 3173,
+      "right copy": 2474,
+      "right copy and genotype": 2394,
+      "wrong copy": 0,
+      "missed": 699,
+      "missed, not in the panel": 496,
+      "cannot tell": 0,
+      "findings": 3025,
+      "wrong findings": 551,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3173,
+      "right copy": 2504,
+      "right copy and genotype": 2449,
+      "wrong copy": 0,
+      "missed": 661,
+      "missed, not in the panel": 492,
+      "cannot tell": 8,
+      "findings": 2743,
+      "wrong findings": 238,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TIMM23B": {
+     "locityper": {
+      "changes": 854,
+      "right copy": 662,
+      "right copy and genotype": 646,
+      "wrong copy": 0,
+      "missed": 192,
+      "missed, not in the panel": 135,
+      "cannot tell": 0,
+      "findings": 803,
+      "wrong findings": 141,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 854,
+      "right copy": 678,
+      "right copy and genotype": 664,
+      "wrong copy": 0,
+      "missed": 176,
+      "missed, not in the panel": 135,
+      "cannot tell": 0,
+      "findings": 737,
+      "wrong findings": 59,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TIMM23B-AGAP6": {
+     "locityper": {
+      "changes": 2250,
+      "right copy": 1863,
+      "right copy and genotype": 1819,
+      "wrong copy": 0,
+      "missed": 387,
+      "missed, not in the panel": 284,
+      "cannot tell": 0,
+      "findings": 2193,
+      "wrong findings": 330,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2250,
+      "right copy": 1860,
+      "right copy and genotype": 1811,
+      "wrong copy": 0,
+      "missed": 390,
+      "missed, not in the panel": 284,
+      "cannot tell": 0,
+      "findings": 2039,
+      "wrong findings": 179,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "WASHC2A": {
+     "locityper": {
+      "changes": 4888,
+      "right copy": 4433,
+      "right copy and genotype": 4203,
+      "wrong copy": 4,
+      "missed": 451,
+      "missed, not in the panel": 288,
+      "cannot tell": 0,
+      "findings": 4917,
+      "wrong findings": 481,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4888,
+      "right copy": 4497,
+      "right copy and genotype": 4428,
+      "wrong copy": 0,
+      "missed": 391,
+      "missed, not in the panel": 289,
+      "cannot tell": 0,
+      "findings": 4627,
+      "wrong findings": 130,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr10:80018240-80258685": {
+    "PLAC9": {
+     "locityper": {
+      "changes": 870,
+      "right copy": 730,
+      "right copy and genotype": 666,
+      "wrong copy": 0,
+      "missed": 140,
+      "missed, not in the panel": 82,
+      "cannot tell": 0,
+      "findings": 872,
+      "wrong findings": 142,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 870,
+      "right copy": 755,
+      "right copy and genotype": 733,
+      "wrong copy": 0,
+      "missed": 115,
+      "missed, not in the panel": 75,
+      "cannot tell": 0,
+      "findings": 788,
+      "wrong findings": 33,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TMEM254": {
+     "locityper": {
+      "changes": 595,
+      "right copy": 563,
+      "right copy and genotype": 548,
+      "wrong copy": 0,
+      "missed": 32,
+      "missed, not in the panel": 25,
+      "cannot tell": 0,
+      "findings": 590,
+      "wrong findings": 27,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 595,
+      "right copy": 566,
+      "right copy and genotype": 561,
+      "wrong copy": 0,
+      "missed": 29,
+      "missed, not in the panel": 25,
+      "cannot tell": 0,
+      "findings": 568,
+      "wrong findings": 2,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr11:4217830-4341822": {
+    "SSU72L1": {
+     "locityper": {
+      "changes": 47,
+      "right copy": 34,
+      "right copy and genotype": 27,
+      "wrong copy": 3,
+      "missed": 10,
+      "missed, not in the panel": 4,
+      "cannot tell": 0,
+      "findings": 38,
+      "wrong findings": 4,
+      "findings in own spelling": 4,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 47,
+      "right copy": 33,
+      "right copy and genotype": 20,
+      "wrong copy": 5,
+      "missed": 9,
+      "missed, not in the panel": 5,
+      "cannot tell": 0,
+      "findings": 52,
+      "wrong findings": 15,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SSU72L2": {
+     "locityper": {
+      "changes": 101,
+      "right copy": 93,
+      "right copy and genotype": 79,
+      "wrong copy": 4,
+      "missed": 4,
+      "missed, not in the panel": 1,
+      "cannot tell": 0,
+      "findings": 106,
+      "wrong findings": 9,
+      "findings in own spelling": 19,
+      "of these wrong": 5
+     },
+     "pathwalk_exact": {
+      "changes": 101,
+      "right copy": 65,
+      "right copy and genotype": 47,
+      "wrong copy": 4,
+      "missed": 32,
+      "missed, not in the panel": 1,
+      "cannot tell": 0,
+      "findings": 78,
+      "wrong findings": 9,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SSU72L3": {
+     "locityper": {
+      "changes": 72,
+      "right copy": 35,
+      "right copy and genotype": 30,
+      "wrong copy": 5,
+      "missed": 32,
+      "missed, not in the panel": 28,
+      "cannot tell": 0,
+      "findings": 50,
+      "wrong findings": 12,
+      "findings in own spelling": 4,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 72,
+      "right copy": 28,
+      "right copy and genotype": 19,
+      "wrong copy": 1,
+      "missed": 42,
+      "missed, not in the panel": 30,
+      "cannot tell": 1,
+      "findings": 42,
+      "wrong findings": 14,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SSU72L4": {
+     "locityper": {
+      "changes": 105,
+      "right copy": 52,
+      "right copy and genotype": 38,
+      "wrong copy": 6,
+      "missed": 43,
+      "missed, not in the panel": 43,
+      "cannot tell": 4,
+      "findings": 70,
+      "wrong findings": 14,
+      "findings in own spelling": 6,
+      "of these wrong": 2
+     },
+     "pathwalk_exact": {
+      "changes": 105,
+      "right copy": 42,
+      "right copy and genotype": 21,
+      "wrong copy": 8,
+      "missed": 51,
+      "missed, not in the panel": 45,
+      "cannot tell": 4,
+      "findings": 56,
+      "wrong findings": 9,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SSU72L5": {
+     "locityper": {
+      "changes": 126,
+      "right copy": 120,
+      "right copy and genotype": 95,
+      "wrong copy": 3,
+      "missed": 3,
+      "missed, not in the panel": 0,
+      "cannot tell": 0,
+      "findings": 143,
+      "wrong findings": 20,
+      "findings in own spelling": 21,
+      "of these wrong": 6
+     },
+     "pathwalk_exact": {
+      "changes": 126,
+      "right copy": 94,
+      "right copy and genotype": 66,
+      "wrong copy": 2,
+      "missed": 30,
+      "missed, not in the panel": 0,
+      "cannot tell": 0,
+      "findings": 106,
+      "wrong findings": 10,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr11:89570068-90117839": {
+    "TRIM49": {
+     "locityper": {
+      "changes": 439,
+      "right copy": 142,
+      "right copy and genotype": 122,
+      "wrong copy": 52,
+      "missed": 241,
+      "missed, not in the panel": 144,
+      "cannot tell": 4,
+      "findings": 291,
+      "wrong findings": 135,
+      "findings in own spelling": 31,
+      "of these wrong": 7
+     },
+     "pathwalk_exact": {
+      "changes": 439,
+      "right copy": 154,
+      "right copy and genotype": 126,
+      "wrong copy": 43,
+      "missed": 240,
+      "missed, not in the panel": 146,
+      "cannot tell": 2,
+      "findings": 240,
+      "wrong findings": 80,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TRIM49C": {
+     "locityper": {
+      "changes": 734,
+      "right copy": 557,
+      "right copy and genotype": 492,
+      "wrong copy": 39,
+      "missed": 138,
+      "missed, not in the panel": 21,
+      "cannot tell": 0,
+      "findings": 717,
+      "wrong findings": 139,
+      "findings in own spelling": 78,
+      "of these wrong": 25
+     },
+     "pathwalk_exact": {
+      "changes": 734,
+      "right copy": 541,
+      "right copy and genotype": 473,
+      "wrong copy": 23,
+      "missed": 170,
+      "missed, not in the panel": 20,
+      "cannot tell": 0,
+      "findings": 631,
+      "wrong findings": 83,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TRIM49D1": {
+     "locityper": {
+      "changes": 372,
+      "right copy": 298,
+      "right copy and genotype": 272,
+      "wrong copy": 6,
+      "missed": 56,
+      "missed, not in the panel": 22,
+      "cannot tell": 12,
+      "findings": 2075,
+      "wrong findings": 1776,
+      "findings in own spelling": 1764,
+      "of these wrong": 1738
+     },
+     "pathwalk_exact": {
+      "changes": 372,
+      "right copy": 275,
+      "right copy and genotype": 186,
+      "wrong copy": 2,
+      "missed": 91,
+      "missed, not in the panel": 14,
+      "cannot tell": 4,
+      "findings": 323,
+      "wrong findings": 46,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TRIM49D2": {
+     "locityper": {
+      "changes": 124,
+      "right copy": 111,
+      "right copy and genotype": 110,
+      "wrong copy": 2,
+      "missed": 11,
+      "missed, not in the panel": 4,
+      "cannot tell": 0,
+      "findings": 120,
+      "wrong findings": 9,
+      "findings in own spelling": 16,
+      "of these wrong": 1
+     },
+     "pathwalk_exact": {
+      "changes": 124,
+      "right copy": 30,
+      "right copy and genotype": 5,
+      "wrong copy": 1,
+      "missed": 93,
+      "missed, not in the panel": 10,
+      "cannot tell": 0,
+      "findings": 34,
+      "wrong findings": 3,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TRIM64": {
+     "locityper": {
+      "changes": 811,
+      "right copy": 755,
+      "right copy and genotype": 702,
+      "wrong copy": 3,
+      "missed": 53,
+      "missed, not in the panel": 11,
+      "cannot tell": 0,
+      "findings": 822,
+      "wrong findings": 66,
+      "findings in own spelling": 132,
+      "of these wrong": 13
+     },
+     "pathwalk_exact": {
+      "changes": 811,
+      "right copy": 667,
+      "right copy and genotype": 605,
+      "wrong copy": 7,
+      "missed": 137,
+      "missed, not in the panel": 26,
+      "cannot tell": 0,
+      "findings": 702,
+      "wrong findings": 30,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TRIM64B": {
+     "locityper": {
+      "changes": 208,
+      "right copy": 135,
+      "right copy and genotype": 131,
+      "wrong copy": 2,
+      "missed": 71,
+      "missed, not in the panel": 15,
+      "cannot tell": 0,
+      "findings": 168,
+      "wrong findings": 31,
+      "findings in own spelling": 30,
+      "of these wrong": 5
+     },
+     "pathwalk_exact": {
+      "changes": 208,
+      "right copy": 76,
+      "right copy and genotype": 55,
+      "wrong copy": 7,
+      "missed": 125,
+      "missed, not in the panel": 15,
+      "cannot tell": 0,
+      "findings": 184,
+      "wrong findings": 107,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TRIM77": {
+     "locityper": {
+      "changes": 254,
+      "right copy": 223,
+      "right copy and genotype": 217,
+      "wrong copy": 0,
+      "missed": 31,
+      "missed, not in the panel": 18,
+      "cannot tell": 0,
+      "findings": 244,
+      "wrong findings": 21,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 254,
+      "right copy": 214,
+      "right copy and genotype": 209,
+      "wrong copy": 0,
+      "missed": 40,
+      "missed, not in the panel": 18,
+      "cannot tell": 0,
+      "findings": 237,
+      "wrong findings": 23,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "UBTFL1": {
+     "locityper": {
+      "changes": 72,
+      "right copy": 64,
+      "right copy and genotype": 60,
+      "wrong copy": 0,
+      "missed": 8,
+      "missed, not in the panel": 6,
+      "cannot tell": 0,
+      "findings": 66,
+      "wrong findings": 3,
+      "findings in own spelling": 13,
+      "of these wrong": 1
+     },
+     "pathwalk_exact": {
+      "changes": 72,
+      "right copy": 63,
+      "right copy and genotype": 63,
+      "wrong copy": 0,
+      "missed": 9,
+      "missed, not in the panel": 6,
+      "cannot tell": 0,
+      "findings": 63,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr12:31042402-31201044": {
+    "DDX11": {
+     "locityper": {
+      "changes": 3096,
+      "right copy": 2907,
+      "right copy and genotype": 2880,
+      "wrong copy": 0,
+      "missed": 189,
+      "missed, not in the panel": 140,
+      "cannot tell": 0,
+      "findings": 3110,
+      "wrong findings": 203,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3096,
+      "right copy": 2908,
+      "right copy and genotype": 2889,
+      "wrong copy": 0,
+      "missed": 183,
+      "missed, not in the panel": 138,
+      "cannot tell": 5,
+      "findings": 2971,
+      "wrong findings": 63,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr12:33936581-34263890": {
+    "ALG10": {
+     "locityper": {
+      "changes": 160,
+      "right copy": 149,
+      "right copy and genotype": 149,
+      "wrong copy": 0,
+      "missed": 11,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 152,
+      "wrong findings": 3,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 160,
+      "right copy": 151,
+      "right copy and genotype": 151,
+      "wrong copy": 0,
+      "missed": 9,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 151,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr12:38057136-38361819": {
+    "ALG10B": {
+     "locityper": {
+      "changes": 666,
+      "right copy": 648,
+      "right copy and genotype": 646,
+      "wrong copy": 0,
+      "missed": 18,
+      "missed, not in the panel": 16,
+      "cannot tell": 0,
+      "findings": 665,
+      "wrong findings": 17,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 666,
+      "right copy": 650,
+      "right copy and genotype": 649,
+      "wrong copy": 0,
+      "missed": 16,
+      "missed, not in the panel": 16,
+      "cannot tell": 0,
+      "findings": 650,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr15:30076789-30844901": {
+    "CHRFAM7A": {
+     "locityper": {
+      "changes": 779,
+      "right copy": 658,
+      "right copy and genotype": 507,
+      "wrong copy": 11,
+      "missed": 110,
+      "missed, not in the panel": 40,
+      "cannot tell": 0,
+      "findings": 962,
+      "wrong findings": 293,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 779,
+      "right copy": 552,
+      "right copy and genotype": 396,
+      "wrong copy": 34,
+      "missed": 193,
+      "missed, not in the panel": 95,
+      "cannot tell": 0,
+      "findings": 710,
+      "wrong findings": 126,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "GOLGA8H": {
+     "locityper": {
+      "changes": 661,
+      "right copy": 595,
+      "right copy and genotype": 587,
+      "wrong copy": 13,
+      "missed": 51,
+      "missed, not in the panel": 42,
+      "cannot tell": 2,
+      "findings": 651,
+      "wrong findings": 43,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 661,
+      "right copy": 586,
+      "right copy and genotype": 546,
+      "wrong copy": 12,
+      "missed": 60,
+      "missed, not in the panel": 41,
+      "cannot tell": 3,
+      "findings": 615,
+      "wrong findings": 17,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "GOLGA8J": {
+     "locityper": {
+      "changes": 795,
+      "right copy": 304,
+      "right copy and genotype": 271,
+      "wrong copy": 13,
+      "missed": 420,
+      "missed, not in the panel": 293,
+      "cannot tell": 58,
+      "findings": 537,
+      "wrong findings": 228,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 795,
+      "right copy": 317,
+      "right copy and genotype": 254,
+      "wrong copy": 13,
+      "missed": 435,
+      "missed, not in the panel": 326,
+      "cannot tell": 30,
+      "findings": 509,
+      "wrong findings": 188,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "GOLGA8Q": {
+     "locityper": {
+      "changes": 233,
+      "right copy": 170,
+      "right copy and genotype": 168,
+      "wrong copy": 24,
+      "missed": 39,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 246,
+      "wrong findings": 59,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 233,
+      "right copy": 97,
+      "right copy and genotype": 90,
+      "wrong copy": 10,
+      "missed": 126,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 144,
+      "wrong findings": 40,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "GOLGA8R": {
+     "locityper": {
+      "changes": 379,
+      "right copy": 308,
+      "right copy and genotype": 210,
+      "wrong copy": 28,
+      "missed": 43,
+      "missed, not in the panel": 7,
+      "cannot tell": 0,
+      "findings": 468,
+      "wrong findings": 134,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 379,
+      "right copy": 280,
+      "right copy and genotype": 209,
+      "wrong copy": 16,
+      "missed": 83,
+      "missed, not in the panel": 20,
+      "cannot tell": 0,
+      "findings": 364,
+      "wrong findings": 71,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "GOLGA8T": {
+     "locityper": {
+      "changes": 532,
+      "right copy": 259,
+      "right copy and genotype": 223,
+      "wrong copy": 16,
+      "missed": 250,
+      "missed, not in the panel": 77,
+      "cannot tell": 7,
+      "findings": 391,
+      "wrong findings": 123,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 532,
+      "right copy": 241,
+      "right copy and genotype": 167,
+      "wrong copy": 14,
+      "missed": 270,
+      "missed, not in the panel": 107,
+      "cannot tell": 7,
+      "findings": 581,
+      "wrong findings": 334,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr15:34378802-34640716": {
+    "GOLGA8A": {
+     "locityper": {
+      "changes": 6654,
+      "right copy": 5483,
+      "right copy and genotype": 4859,
+      "wrong copy": 32,
+      "missed": 1096,
+      "missed, not in the panel": 502,
+      "cannot tell": 43,
+      "findings": 6524,
+      "wrong findings": 1016,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 6654,
+      "right copy": 3645,
+      "right copy and genotype": 2812,
+      "wrong copy": 3,
+      "missed": 2481,
+      "missed, not in the panel": 562,
+      "cannot tell": 525,
+      "findings": 3807,
+      "wrong findings": 162,
+      "findings in own spelling": 66,
+      "of these wrong": 8
+     }
+    },
+    "GOLGA8B": {
+     "locityper": {
+      "changes": 4310,
+      "right copy": 3849,
+      "right copy and genotype": 3698,
+      "wrong copy": 104,
+      "missed": 357,
+      "missed, not in the panel": 191,
+      "cannot tell": 0,
+      "findings": 4312,
+      "wrong findings": 364,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4310,
+      "right copy": 2471,
+      "right copy and genotype": 1986,
+      "wrong copy": 19,
+      "missed": 1629,
+      "missed, not in the panel": 468,
+      "cannot tell": 191,
+      "findings": 2567,
+      "wrong findings": 86,
+      "findings in own spelling": 6,
+      "of these wrong": 2
+     }
+    }
+   },
+   "chr15:84045983-84596420": {
+    "GOLGA6L4": {
+     "locityper": {
+      "changes": 343,
+      "right copy": 127,
+      "right copy and genotype": 78,
+      "wrong copy": 0,
+      "missed": 216,
+      "missed, not in the panel": 117,
+      "cannot tell": 0,
+      "findings": 276,
+      "wrong findings": 149,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 343,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 120,
+      "missed": 219,
+      "missed, not in the panel": 219,
+      "cannot tell": 4,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:14687148-15398378": {
+    "NOMO1": {
+     "locityper": {
+      "changes": 1079,
+      "right copy": 174,
+      "right copy and genotype": 131,
+      "wrong copy": 0,
+      "missed": 905,
+      "missed, not in the panel": 818,
+      "cannot tell": 0,
+      "findings": 460,
+      "wrong findings": 286,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1079,
+      "right copy": 804,
+      "right copy and genotype": 777,
+      "wrong copy": 0,
+      "missed": 275,
+      "missed, not in the panel": 181,
+      "cannot tell": 0,
+      "findings": 964,
+      "wrong findings": 160,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "NPIPA1": {
+     "locityper": {
+      "changes": 707,
+      "right copy": 136,
+      "right copy and genotype": 76,
+      "wrong copy": 1,
+      "missed": 563,
+      "missed, not in the panel": 229,
+      "cannot tell": 7,
+      "findings": 354,
+      "wrong findings": 218,
+      "findings in own spelling": 57,
+      "of these wrong": 20
+     },
+     "pathwalk_exact": {
+      "changes": 707,
+      "right copy": 457,
+      "right copy and genotype": 406,
+      "wrong copy": 5,
+      "missed": 236,
+      "missed, not in the panel": 83,
+      "cannot tell": 9,
+      "findings": 545,
+      "wrong findings": 87,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "NPIPA2": {
+     "locityper": {
+      "changes": 110,
+      "right copy": 71,
+      "right copy and genotype": 64,
+      "wrong copy": 9,
+      "missed": 29,
+      "missed, not in the panel": 15,
+      "cannot tell": 1,
+      "findings": 112,
+      "wrong findings": 33,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 110,
+      "right copy": 23,
+      "right copy and genotype": 13,
+      "wrong copy": 21,
+      "missed": 62,
+      "missed, not in the panel": 27,
+      "cannot tell": 4,
+      "findings": 636,
+      "wrong findings": 609,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "NPIPA3": {
+     "locityper": {
+      "changes": 140,
+      "right copy": 80,
+      "right copy and genotype": 65,
+      "wrong copy": 8,
+      "missed": 49,
+      "missed, not in the panel": 23,
+      "cannot tell": 3,
+      "findings": 145,
+      "wrong findings": 59,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 140,
+      "right copy": 26,
+      "right copy and genotype": 18,
+      "wrong copy": 8,
+      "missed": 89,
+      "missed, not in the panel": 43,
+      "cannot tell": 17,
+      "findings": 794,
+      "wrong findings": 768,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "NPIPA5": {
+     "locityper": {
+      "changes": 208,
+      "right copy": 137,
+      "right copy and genotype": 131,
+      "wrong copy": 6,
+      "missed": 64,
+      "missed, not in the panel": 32,
+      "cannot tell": 1,
+      "findings": 174,
+      "wrong findings": 33,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 208,
+      "right copy": 101,
+      "right copy and genotype": 88,
+      "wrong copy": 21,
+      "missed": 80,
+      "missed, not in the panel": 37,
+      "cannot tell": 6,
+      "findings": 782,
+      "wrong findings": 676,
+      "findings in own spelling": 49,
+      "of these wrong": 42
+     }
+    },
+    "PDXDC1": {
+     "locityper": {
+      "changes": 6768,
+      "right copy": 1816,
+      "right copy and genotype": 699,
+      "wrong copy": 19,
+      "missed": 4892,
+      "missed, not in the panel": 2156,
+      "cannot tell": 41,
+      "findings": 2577,
+      "wrong findings": 755,
+      "findings in own spelling": 6,
+      "of these wrong": 4
+     },
+     "pathwalk_exact": {
+      "changes": 6768,
+      "right copy": 4673,
+      "right copy and genotype": 4108,
+      "wrong copy": 13,
+      "missed": 2018,
+      "missed, not in the panel": 510,
+      "cannot tell": 64,
+      "findings": 5275,
+      "wrong findings": 606,
+      "findings in own spelling": 99,
+      "of these wrong": 4
+     }
+    },
+    "RRN3": {
+     "locityper": {
+      "changes": 1028,
+      "right copy": 165,
+      "right copy and genotype": 39,
+      "wrong copy": 0,
+      "missed": 863,
+      "missed, not in the panel": 387,
+      "cannot tell": 0,
+      "findings": 234,
+      "wrong findings": 69,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1028,
+      "right copy": 935,
+      "right copy and genotype": 929,
+      "wrong copy": 0,
+      "missed": 93,
+      "missed, not in the panel": 75,
+      "cannot tell": 0,
+      "findings": 957,
+      "wrong findings": 22,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:2534142-2691053": {
+    "PDPK1": {
+     "locityper": {
+      "changes": 888,
+      "right copy": 428,
+      "right copy and genotype": 327,
+      "wrong copy": 0,
+      "missed": 460,
+      "missed, not in the panel": 303,
+      "cannot tell": 0,
+      "findings": 788,
+      "wrong findings": 360,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 888,
+      "right copy": 360,
+      "right copy and genotype": 322,
+      "wrong copy": 6,
+      "missed": 522,
+      "missed, not in the panel": 302,
+      "cannot tell": 0,
+      "findings": 481,
+      "wrong findings": 118,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:29035180-29638675": {
+    "BOLA2-SMG1P6": {
+     "locityper": {
+      "changes": 371,
+      "right copy": 281,
+      "right copy and genotype": 229,
+      "wrong copy": 0,
+      "missed": 90,
+      "missed, not in the panel": 44,
+      "cannot tell": 0,
+      "findings": 406,
+      "wrong findings": 125,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 371,
+      "right copy": 280,
+      "right copy and genotype": 228,
+      "wrong copy": 0,
+      "missed": 91,
+      "missed, not in the panel": 38,
+      "cannot tell": 0,
+      "findings": 374,
+      "wrong findings": 94,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "NPIPB11": {
+     "locityper": {
+      "changes": 1422,
+      "right copy": 1131,
+      "right copy and genotype": 1058,
+      "wrong copy": 24,
+      "missed": 267,
+      "missed, not in the panel": 122,
+      "cannot tell": 0,
+      "findings": 1339,
+      "wrong findings": 184,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1422,
+      "right copy": 1131,
+      "right copy and genotype": 1053,
+      "wrong copy": 14,
+      "missed": 276,
+      "missed, not in the panel": 121,
+      "cannot tell": 1,
+      "findings": 1349,
+      "wrong findings": 209,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "NPIPB12": {
+     "locityper": {
+      "changes": 922,
+      "right copy": 632,
+      "right copy and genotype": 527,
+      "wrong copy": 12,
+      "missed": 278,
+      "missed, not in the panel": 142,
+      "cannot tell": 0,
+      "findings": 973,
+      "wrong findings": 331,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 922,
+      "right copy": 641,
+      "right copy and genotype": 571,
+      "wrong copy": 21,
+      "missed": 260,
+      "missed, not in the panel": 142,
+      "cannot tell": 0,
+      "findings": 850,
+      "wrong findings": 194,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SLX1B": {
+     "locityper": {
+      "changes": 79,
+      "right copy": 57,
+      "right copy and genotype": 49,
+      "wrong copy": 0,
+      "missed": 22,
+      "missed, not in the panel": 8,
+      "cannot tell": 0,
+      "findings": 82,
+      "wrong findings": 25,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 79,
+      "right copy": 63,
+      "right copy and genotype": 55,
+      "wrong copy": 0,
+      "missed": 16,
+      "missed, not in the panel": 8,
+      "cannot tell": 0,
+      "findings": 76,
+      "wrong findings": 13,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SULT1A4": {
+     "locityper": {
+      "changes": 77,
+      "right copy": 47,
+      "right copy and genotype": 35,
+      "wrong copy": 0,
+      "missed": 30,
+      "missed, not in the panel": 6,
+      "cannot tell": 0,
+      "findings": 137,
+      "wrong findings": 90,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 77,
+      "right copy": 68,
+      "right copy and genotype": 60,
+      "wrong copy": 0,
+      "missed": 9,
+      "missed, not in the panel": 6,
+      "cannot tell": 0,
+      "findings": 88,
+      "wrong findings": 20,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:31579775-31781364": {
+    "KRBOX5": {
+     "locityper": {
+      "changes": 3298,
+      "right copy": 3093,
+      "right copy and genotype": 3070,
+      "wrong copy": 0,
+      "missed": 205,
+      "missed, not in the panel": 182,
+      "cannot tell": 0,
+      "findings": 3262,
+      "wrong findings": 169,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3298,
+      "right copy": 3086,
+      "right copy and genotype": 3054,
+      "wrong copy": 0,
+      "missed": 212,
+      "missed, not in the panel": 182,
+      "cannot tell": 0,
+      "findings": 3135,
+      "wrong findings": 49,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:5077670-5295784": {
+    "EEF2KMT": {
+     "locityper": {
+      "changes": 1248,
+      "right copy": 1099,
+      "right copy and genotype": 961,
+      "wrong copy": 0,
+      "missed": 149,
+      "missed, not in the panel": 66,
+      "cannot tell": 0,
+      "findings": 1207,
+      "wrong findings": 108,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1248,
+      "right copy": 1164,
+      "right copy and genotype": 1143,
+      "wrong copy": 0,
+      "missed": 81,
+      "missed, not in the panel": 66,
+      "cannot tell": 3,
+      "findings": 1181,
+      "wrong findings": 17,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:55724332-55871007": {
+    "CES1": {
+     "locityper": {
+      "changes": 2345,
+      "right copy": 1813,
+      "right copy and genotype": 1660,
+      "wrong copy": 0,
+      "missed": 530,
+      "missed, not in the panel": 239,
+      "cannot tell": 2,
+      "findings": 2061,
+      "wrong findings": 248,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2345,
+      "right copy": 1917,
+      "right copy and genotype": 1774,
+      "wrong copy": 16,
+      "missed": 409,
+      "missed, not in the panel": 236,
+      "cannot tell": 3,
+      "findings": 2082,
+      "wrong findings": 157,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:69943596-70249674": {
+    "CLEC18A": {
+     "locityper": {
+      "changes": 1165,
+      "right copy": 1028,
+      "right copy and genotype": 978,
+      "wrong copy": 13,
+      "missed": 124,
+      "missed, not in the panel": 68,
+      "cannot tell": 0,
+      "findings": 1144,
+      "wrong findings": 103,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1165,
+      "right copy": 1005,
+      "right copy and genotype": 943,
+      "wrong copy": 7,
+      "missed": 153,
+      "missed, not in the panel": 68,
+      "cannot tell": 0,
+      "findings": 1056,
+      "wrong findings": 45,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "CLEC18C": {
+     "locityper": {
+      "changes": 1726,
+      "right copy": 1603,
+      "right copy and genotype": 1423,
+      "wrong copy": 15,
+      "missed": 107,
+      "missed, not in the panel": 43,
+      "cannot tell": 1,
+      "findings": 1848,
+      "wrong findings": 231,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1726,
+      "right copy": 1601,
+      "right copy and genotype": 1519,
+      "wrong copy": 18,
+      "missed": 107,
+      "missed, not in the panel": 43,
+      "cannot tell": 0,
+      "findings": 1664,
+      "wrong findings": 46,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "EXOSC6": {
+     "locityper": {
+      "changes": 113,
+      "right copy": 85,
+      "right copy and genotype": 72,
+      "wrong copy": 0,
+      "missed": 28,
+      "missed, not in the panel": 17,
+      "cannot tell": 0,
+      "findings": 95,
+      "wrong findings": 10,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 113,
+      "right copy": 86,
+      "right copy and genotype": 73,
+      "wrong copy": 0,
+      "missed": 27,
+      "missed, not in the panel": 17,
+      "cannot tell": 0,
+      "findings": 94,
+      "wrong findings": 8,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PDPR": {
+     "locityper": {
+      "changes": 1846,
+      "right copy": 1612,
+      "right copy and genotype": 1339,
+      "wrong copy": 0,
+      "missed": 234,
+      "missed, not in the panel": 112,
+      "cannot tell": 0,
+      "findings": 2221,
+      "wrong findings": 609,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1846,
+      "right copy": 1610,
+      "right copy and genotype": 1349,
+      "wrong copy": 0,
+      "missed": 236,
+      "missed, not in the panel": 112,
+      "cannot tell": 0,
+      "findings": 2082,
+      "wrong findings": 472,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:74328242-74556263": {
+    "CLEC18B": {
+     "locityper": {
+      "changes": 696,
+      "right copy": 543,
+      "right copy and genotype": 468,
+      "wrong copy": 0,
+      "missed": 153,
+      "missed, not in the panel": 55,
+      "cannot tell": 0,
+      "findings": 713,
+      "wrong findings": 170,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 696,
+      "right copy": 541,
+      "right copy and genotype": 406,
+      "wrong copy": 0,
+      "missed": 155,
+      "missed, not in the panel": 31,
+      "cannot tell": 0,
+      "findings": 750,
+      "wrong findings": 209,
+      "findings in own spelling": 5,
+      "of these wrong": 5
+     }
+    },
+    "NPIPB15": {
+     "locityper": {
+      "changes": 1118,
+      "right copy": 753,
+      "right copy and genotype": 592,
+      "wrong copy": 0,
+      "missed": 365,
+      "missed, not in the panel": 163,
+      "cannot tell": 0,
+      "findings": 1366,
+      "wrong findings": 613,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1118,
+      "right copy": 771,
+      "right copy and genotype": 602,
+      "wrong copy": 0,
+      "missed": 347,
+      "missed, not in the panel": 79,
+      "cannot tell": 0,
+      "findings": 1028,
+      "wrong findings": 257,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr16:87856140-88277048": {
+    "CA5A": {
+     "locityper": {
+      "changes": 4156,
+      "right copy": 3204,
+      "right copy and genotype": 2732,
+      "wrong copy": 0,
+      "missed": 951,
+      "missed, not in the panel": 216,
+      "cannot tell": 1,
+      "findings": 4083,
+      "wrong findings": 878,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4156,
+      "right copy": 3737,
+      "right copy and genotype": 3663,
+      "wrong copy": 0,
+      "missed": 419,
+      "missed, not in the panel": 217,
+      "cannot tell": 0,
+      "findings": 3936,
+      "wrong findings": 200,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr17:15519640-15880697": {
+    "FBXW10B": {
+     "locityper": {
+      "changes": 4015,
+      "right copy": 3398,
+      "right copy and genotype": 3010,
+      "wrong copy": 0,
+      "missed": 617,
+      "missed, not in the panel": 180,
+      "cannot tell": 0,
+      "findings": 4052,
+      "wrong findings": 654,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4015,
+      "right copy": 3704,
+      "right copy and genotype": 3580,
+      "wrong copy": 0,
+      "missed": 311,
+      "missed, not in the panel": 180,
+      "cannot tell": 0,
+      "findings": 3915,
+      "wrong findings": 211,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TBC1D26": {
+     "locityper": {
+      "changes": 516,
+      "right copy": 444,
+      "right copy and genotype": 430,
+      "wrong copy": 0,
+      "missed": 72,
+      "missed, not in the panel": 45,
+      "cannot tell": 0,
+      "findings": 489,
+      "wrong findings": 45,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 516,
+      "right copy": 437,
+      "right copy and genotype": 429,
+      "wrong copy": 0,
+      "missed": 79,
+      "missed, not in the panel": 45,
+      "cannot tell": 0,
+      "findings": 535,
+      "wrong findings": 98,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TRIM16": {
+     "locityper": {
+      "changes": 2904,
+      "right copy": 2188,
+      "right copy and genotype": 2010,
+      "wrong copy": 0,
+      "missed": 716,
+      "missed, not in the panel": 229,
+      "cannot tell": 0,
+      "findings": 2540,
+      "wrong findings": 352,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2904,
+      "right copy": 2529,
+      "right copy and genotype": 2474,
+      "wrong copy": 0,
+      "missed": 375,
+      "missed, not in the panel": 229,
+      "cannot tell": 0,
+      "findings": 3003,
+      "wrong findings": 474,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TVP23C": {
+     "locityper": {
+      "changes": 2821,
+      "right copy": 2680,
+      "right copy and genotype": 2634,
+      "wrong copy": 0,
+      "missed": 140,
+      "missed, not in the panel": 72,
+      "cannot tell": 1,
+      "findings": 3044,
+      "wrong findings": 364,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2821,
+      "right copy": 2674,
+      "right copy and genotype": 2631,
+      "wrong copy": 0,
+      "missed": 147,
+      "missed, not in the panel": 72,
+      "cannot tell": 0,
+      "findings": 2788,
+      "wrong findings": 114,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "ZNF286A": {
+     "locityper": {
+      "changes": 1665,
+      "right copy": 1457,
+      "right copy and genotype": 1269,
+      "wrong copy": 0,
+      "missed": 208,
+      "missed, not in the panel": 85,
+      "cannot tell": 0,
+      "findings": 1711,
+      "wrong findings": 254,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1665,
+      "right copy": 1521,
+      "right copy and genotype": 1475,
+      "wrong copy": 0,
+      "missed": 144,
+      "missed, not in the panel": 85,
+      "cannot tell": 0,
+      "findings": 1620,
+      "wrong findings": 99,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "ZNF286A-TBC1D26": {
+     "locityper": {
+      "changes": 2952,
+      "right copy": 2438,
+      "right copy and genotype": 2171,
+      "wrong copy": 0,
+      "missed": 514,
+      "missed, not in the panel": 199,
+      "cannot tell": 0,
+      "findings": 2866,
+      "wrong findings": 428,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2952,
+      "right copy": 2589,
+      "right copy and genotype": 2493,
+      "wrong copy": 0,
+      "missed": 363,
+      "missed, not in the panel": 199,
+      "cannot tell": 0,
+      "findings": 2917,
+      "wrong findings": 328,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr17:18384910-18848096": {
+    "FBXW10": {
+     "locityper": {
+      "changes": 1232,
+      "right copy": 1114,
+      "right copy and genotype": 1057,
+      "wrong copy": 0,
+      "missed": 118,
+      "missed, not in the panel": 65,
+      "cannot tell": 0,
+      "findings": 1287,
+      "wrong findings": 173,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1232,
+      "right copy": 1138,
+      "right copy and genotype": 1118,
+      "wrong copy": 0,
+      "missed": 94,
+      "missed, not in the panel": 60,
+      "cannot tell": 0,
+      "findings": 1194,
+      "wrong findings": 56,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "FOXO3B": {
+     "locityper": {
+      "changes": 842,
+      "right copy": 728,
+      "right copy and genotype": 656,
+      "wrong copy": 0,
+      "missed": 114,
+      "missed, not in the panel": 35,
+      "cannot tell": 0,
+      "findings": 795,
+      "wrong findings": 67,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 842,
+      "right copy": 792,
+      "right copy and genotype": 784,
+      "wrong copy": 0,
+      "missed": 50,
+      "missed, not in the panel": 29,
+      "cannot tell": 0,
+      "findings": 812,
+      "wrong findings": 20,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "LGALS9C": {
+     "locityper": {
+      "changes": 113,
+      "right copy": 57,
+      "right copy and genotype": 55,
+      "wrong copy": 0,
+      "missed": 56,
+      "missed, not in the panel": 32,
+      "cannot tell": 0,
+      "findings": 141,
+      "wrong findings": 84,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 113,
+      "right copy": 15,
+      "right copy and genotype": 15,
+      "wrong copy": 0,
+      "missed": 93,
+      "missed, not in the panel": 31,
+      "cannot tell": 5,
+      "findings": 51,
+      "wrong findings": 36,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TBC1D28": {
+     "locityper": {
+      "changes": 886,
+      "right copy": 832,
+      "right copy and genotype": 719,
+      "wrong copy": 0,
+      "missed": 54,
+      "missed, not in the panel": 12,
+      "cannot tell": 0,
+      "findings": 863,
+      "wrong findings": 31,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 886,
+      "right copy": 872,
+      "right copy and genotype": 861,
+      "wrong copy": 0,
+      "missed": 14,
+      "missed, not in the panel": 12,
+      "cannot tell": 0,
+      "findings": 875,
+      "wrong findings": 3,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TVP23B": {
+     "locityper": {
+      "changes": 1111,
+      "right copy": 1013,
+      "right copy and genotype": 987,
+      "wrong copy": 0,
+      "missed": 98,
+      "missed, not in the panel": 61,
+      "cannot tell": 0,
+      "findings": 1079,
+      "wrong findings": 66,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1111,
+      "right copy": 1000,
+      "right copy and genotype": 966,
+      "wrong copy": 0,
+      "missed": 111,
+      "missed, not in the panel": 59,
+      "cannot tell": 0,
+      "findings": 1072,
+      "wrong findings": 72,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr17:31936302-32104799": {
+    "LRRC37B": {
+     "locityper": {
+      "changes": 777,
+      "right copy": 595,
+      "right copy and genotype": 559,
+      "wrong copy": 0,
+      "missed": 182,
+      "missed, not in the panel": 105,
+      "cannot tell": 0,
+      "findings": 772,
+      "wrong findings": 177,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 777,
+      "right copy": 603,
+      "right copy and genotype": 579,
+      "wrong copy": 2,
+      "missed": 172,
+      "missed, not in the panel": 105,
+      "cannot tell": 0,
+      "findings": 725,
+      "wrong findings": 120,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SUZ12": {
+     "locityper": {
+      "changes": 1499,
+      "right copy": 1239,
+      "right copy and genotype": 1201,
+      "wrong copy": 0,
+      "missed": 259,
+      "missed, not in the panel": 145,
+      "cannot tell": 1,
+      "findings": 1504,
+      "wrong findings": 265,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1499,
+      "right copy": 1236,
+      "right copy and genotype": 1197,
+      "wrong copy": 0,
+      "missed": 263,
+      "missed, not in the panel": 149,
+      "cannot tell": 0,
+      "findings": 1454,
+      "wrong findings": 218,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr17:47444174-47594070": {
+    "NPEPPS": {
+     "locityper": {
+      "changes": 2970,
+      "right copy": 2517,
+      "right copy and genotype": 2470,
+      "wrong copy": 0,
+      "missed": 452,
+      "missed, not in the panel": 269,
+      "cannot tell": 1,
+      "findings": 2917,
+      "wrong findings": 400,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2970,
+      "right copy": 2464,
+      "right copy and genotype": 2423,
+      "wrong copy": 0,
+      "missed": 483,
+      "missed, not in the panel": 268,
+      "cannot tell": 23,
+      "findings": 2709,
+      "wrong findings": 245,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr17:59921944-60221224": {
+    "RNFT1": {
+     "locityper": {
+      "changes": 349,
+      "right copy": 327,
+      "right copy and genotype": 318,
+      "wrong copy": 0,
+      "missed": 22,
+      "missed, not in the panel": 19,
+      "cannot tell": 0,
+      "findings": 344,
+      "wrong findings": 17,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 349,
+      "right copy": 328,
+      "right copy and genotype": 326,
+      "wrong copy": 0,
+      "missed": 21,
+      "missed, not in the panel": 19,
+      "cannot tell": 0,
+      "findings": 331,
+      "wrong findings": 3,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr17:62411420-62561492": {
+    "METTL2A": {
+     "locityper": {
+      "changes": 834,
+      "right copy": 732,
+      "right copy and genotype": 705,
+      "wrong copy": 0,
+      "missed": 102,
+      "missed, not in the panel": 68,
+      "cannot tell": 0,
+      "findings": 855,
+      "wrong findings": 123,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 834,
+      "right copy": 732,
+      "right copy and genotype": 718,
+      "wrong copy": 0,
+      "missed": 102,
+      "missed, not in the panel": 68,
+      "cannot tell": 0,
+      "findings": 775,
+      "wrong findings": 43,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr19:40808992-41137775": {
+    "CYP2A13": {
+     "locityper": {
+      "changes": 207,
+      "right copy": 145,
+      "right copy and genotype": 136,
+      "wrong copy": 2,
+      "missed": 60,
+      "missed, not in the panel": 34,
+      "cannot tell": 0,
+      "findings": 200,
+      "wrong findings": 55,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 207,
+      "right copy": 140,
+      "right copy and genotype": 135,
+      "wrong copy": 2,
+      "missed": 65,
+      "missed, not in the panel": 34,
+      "cannot tell": 0,
+      "findings": 185,
+      "wrong findings": 45,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "CYP2A6": {
+     "locityper": {
+      "changes": 359,
+      "right copy": 243,
+      "right copy and genotype": 214,
+      "wrong copy": 3,
+      "missed": 113,
+      "missed, not in the panel": 58,
+      "cannot tell": 0,
+      "findings": 347,
+      "wrong findings": 101,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 359,
+      "right copy": 239,
+      "right copy and genotype": 209,
+      "wrong copy": 3,
+      "missed": 97,
+      "missed, not in the panel": 49,
+      "cannot tell": 20,
+      "findings": 316,
+      "wrong findings": 75,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "CYP2A7": {
+     "locityper": {
+      "changes": 1286,
+      "right copy": 1116,
+      "right copy and genotype": 993,
+      "wrong copy": 7,
+      "missed": 163,
+      "missed, not in the panel": 108,
+      "cannot tell": 0,
+      "findings": 1215,
+      "wrong findings": 93,
+      "findings in own spelling": 9,
+      "of these wrong": 9
+     },
+     "pathwalk_exact": {
+      "changes": 1286,
+      "right copy": 1104,
+      "right copy and genotype": 1085,
+      "wrong copy": 7,
+      "missed": 147,
+      "missed, not in the panel": 93,
+      "cannot tell": 28,
+      "findings": 1155,
+      "wrong findings": 44,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "CYP2B6": {
+     "locityper": {
+      "changes": 1827,
+      "right copy": 1686,
+      "right copy and genotype": 1592,
+      "wrong copy": 0,
+      "missed": 141,
+      "missed, not in the panel": 67,
+      "cannot tell": 0,
+      "findings": 1869,
+      "wrong findings": 187,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1827,
+      "right copy": 1732,
+      "right copy and genotype": 1711,
+      "wrong copy": 1,
+      "missed": 93,
+      "missed, not in the panel": 66,
+      "cannot tell": 1,
+      "findings": 1765,
+      "wrong findings": 32,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "CYP2F1": {
+     "locityper": {
+      "changes": 829,
+      "right copy": 628,
+      "right copy and genotype": 580,
+      "wrong copy": 0,
+      "missed": 201,
+      "missed, not in the panel": 109,
+      "cannot tell": 0,
+      "findings": 838,
+      "wrong findings": 210,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 829,
+      "right copy": 649,
+      "right copy and genotype": 633,
+      "wrong copy": 0,
+      "missed": 180,
+      "missed, not in the panel": 109,
+      "cannot tell": 0,
+      "findings": 747,
+      "wrong findings": 98,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr19:42702203-43397766": {
+    "CD177": {
+     "locityper": {
+      "changes": 1701,
+      "right copy": 1447,
+      "right copy and genotype": 1245,
+      "wrong copy": 0,
+      "missed": 254,
+      "missed, not in the panel": 86,
+      "cannot tell": 0,
+      "findings": 1634,
+      "wrong findings": 187,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1701,
+      "right copy": 1511,
+      "right copy and genotype": 1429,
+      "wrong copy": 22,
+      "missed": 163,
+      "missed, not in the panel": 86,
+      "cannot tell": 5,
+      "findings": 1575,
+      "wrong findings": 45,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG1": {
+     "locityper": {
+      "changes": 956,
+      "right copy": 891,
+      "right copy and genotype": 887,
+      "wrong copy": 3,
+      "missed": 62,
+      "missed, not in the panel": 49,
+      "cannot tell": 0,
+      "findings": 917,
+      "wrong findings": 23,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 956,
+      "right copy": 886,
+      "right copy and genotype": 881,
+      "wrong copy": 6,
+      "missed": 64,
+      "missed, not in the panel": 48,
+      "cannot tell": 0,
+      "findings": 909,
+      "wrong findings": 18,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG11": {
+     "locityper": {
+      "changes": 1621,
+      "right copy": 1530,
+      "right copy and genotype": 1476,
+      "wrong copy": 13,
+      "missed": 78,
+      "missed, not in the panel": 60,
+      "cannot tell": 0,
+      "findings": 1568,
+      "wrong findings": 33,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1621,
+      "right copy": 1533,
+      "right copy and genotype": 1505,
+      "wrong copy": 15,
+      "missed": 73,
+      "missed, not in the panel": 60,
+      "cannot tell": 0,
+      "findings": 1558,
+      "wrong findings": 15,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG2": {
+     "locityper": {
+      "changes": 1463,
+      "right copy": 1278,
+      "right copy and genotype": 1108,
+      "wrong copy": 8,
+      "missed": 177,
+      "missed, not in the panel": 135,
+      "cannot tell": 0,
+      "findings": 1460,
+      "wrong findings": 178,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1463,
+      "right copy": 1264,
+      "right copy and genotype": 1125,
+      "wrong copy": 8,
+      "missed": 191,
+      "missed, not in the panel": 134,
+      "cannot tell": 0,
+      "findings": 1353,
+      "wrong findings": 86,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG3": {
+     "locityper": {
+      "changes": 413,
+      "right copy": 293,
+      "right copy and genotype": 288,
+      "wrong copy": 0,
+      "missed": 120,
+      "missed, not in the panel": 104,
+      "cannot tell": 0,
+      "findings": 363,
+      "wrong findings": 70,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 413,
+      "right copy": 284,
+      "right copy and genotype": 271,
+      "wrong copy": 0,
+      "missed": 129,
+      "missed, not in the panel": 104,
+      "cannot tell": 0,
+      "findings": 325,
+      "wrong findings": 41,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG4": {
+     "locityper": {
+      "changes": 1805,
+      "right copy": 1586,
+      "right copy and genotype": 1501,
+      "wrong copy": 15,
+      "missed": 204,
+      "missed, not in the panel": 160,
+      "cannot tell": 0,
+      "findings": 1776,
+      "wrong findings": 175,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1805,
+      "right copy": 916,
+      "right copy and genotype": 662,
+      "wrong copy": 13,
+      "missed": 801,
+      "missed, not in the panel": 151,
+      "cannot tell": 75,
+      "findings": 995,
+      "wrong findings": 70,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG5": {
+     "locityper": {
+      "changes": 1888,
+      "right copy": 1658,
+      "right copy and genotype": 1583,
+      "wrong copy": 5,
+      "missed": 224,
+      "missed, not in the panel": 188,
+      "cannot tell": 1,
+      "findings": 1887,
+      "wrong findings": 225,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1888,
+      "right copy": 1664,
+      "right copy and genotype": 1591,
+      "wrong copy": 8,
+      "missed": 215,
+      "missed, not in the panel": 187,
+      "cannot tell": 1,
+      "findings": 1745,
+      "wrong findings": 73,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG6": {
+     "locityper": {
+      "changes": 1223,
+      "right copy": 1119,
+      "right copy and genotype": 1108,
+      "wrong copy": 6,
+      "missed": 98,
+      "missed, not in the panel": 71,
+      "cannot tell": 0,
+      "findings": 1179,
+      "wrong findings": 56,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1223,
+      "right copy": 1121,
+      "right copy and genotype": 1099,
+      "wrong copy": 10,
+      "missed": 92,
+      "missed, not in the panel": 71,
+      "cannot tell": 0,
+      "findings": 1179,
+      "wrong findings": 54,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG7": {
+     "locityper": {
+      "changes": 956,
+      "right copy": 843,
+      "right copy and genotype": 835,
+      "wrong copy": 7,
+      "missed": 106,
+      "missed, not in the panel": 72,
+      "cannot tell": 0,
+      "findings": 941,
+      "wrong findings": 94,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 956,
+      "right copy": 837,
+      "right copy and genotype": 822,
+      "wrong copy": 4,
+      "missed": 103,
+      "missed, not in the panel": 66,
+      "cannot tell": 12,
+      "findings": 906,
+      "wrong findings": 67,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG8": {
+     "locityper": {
+      "changes": 483,
+      "right copy": 394,
+      "right copy and genotype": 384,
+      "wrong copy": 4,
+      "missed": 85,
+      "missed, not in the panel": 62,
+      "cannot tell": 0,
+      "findings": 485,
+      "wrong findings": 88,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 483,
+      "right copy": 375,
+      "right copy and genotype": 373,
+      "wrong copy": 3,
+      "missed": 105,
+      "missed, not in the panel": 61,
+      "cannot tell": 0,
+      "findings": 411,
+      "wrong findings": 35,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PSG9": {
+     "locityper": {
+      "changes": 3765,
+      "right copy": 3259,
+      "right copy and genotype": 3096,
+      "wrong copy": 7,
+      "missed": 499,
+      "missed, not in the panel": 357,
+      "cannot tell": 0,
+      "findings": 3707,
+      "wrong findings": 441,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3765,
+      "right copy": 1481,
+      "right copy and genotype": 1082,
+      "wrong copy": 14,
+      "missed": 2090,
+      "missed, not in the panel": 263,
+      "cannot tell": 180,
+      "findings": 1669,
+      "wrong findings": 181,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr19:54622824-54868186": {
+    "KIR2DL1": {
+     "locityper": {
+      "changes": 722,
+      "right copy": 604,
+      "right copy and genotype": 589,
+      "wrong copy": 21,
+      "missed": 68,
+      "missed, not in the panel": 38,
+      "cannot tell": 29,
+      "findings": 1357,
+      "wrong findings": 736,
+      "findings in own spelling": 50,
+      "of these wrong": 40
+     },
+     "pathwalk_exact": {
+      "changes": 722,
+      "right copy": 618,
+      "right copy and genotype": 610,
+      "wrong copy": 3,
+      "missed": 101,
+      "missed, not in the panel": 62,
+      "cannot tell": 0,
+      "findings": 719,
+      "wrong findings": 103,
+      "findings in own spelling": 26,
+      "of these wrong": 0
+     }
+    },
+    "KIR2DL3": {
+     "locityper": {
+      "changes": 2213,
+      "right copy": 1619,
+      "right copy and genotype": 1594,
+      "wrong copy": 98,
+      "missed": 480,
+      "missed, not in the panel": 57,
+      "cannot tell": 16,
+      "findings": 2687,
+      "wrong findings": 1023,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2213,
+      "right copy": 1711,
+      "right copy and genotype": 1692,
+      "wrong copy": 21,
+      "missed": 474,
+      "missed, not in the panel": 48,
+      "cannot tell": 7,
+      "findings": 2019,
+      "wrong findings": 287,
+      "findings in own spelling": 22,
+      "of these wrong": 22
+     }
+    },
+    "KIR2DL4": {
+     "locityper": {
+      "changes": 939,
+      "right copy": 891,
+      "right copy and genotype": 881,
+      "wrong copy": 5,
+      "missed": 43,
+      "missed, not in the panel": 21,
+      "cannot tell": 0,
+      "findings": 944,
+      "wrong findings": 48,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 939,
+      "right copy": 890,
+      "right copy and genotype": 843,
+      "wrong copy": 0,
+      "missed": 46,
+      "missed, not in the panel": 21,
+      "cannot tell": 3,
+      "findings": 932,
+      "wrong findings": 42,
+      "findings in own spelling": 8,
+      "of these wrong": 5
+     }
+    },
+    "KIR2DS4": {
+     "locityper": {
+      "changes": 2492,
+      "right copy": 2011,
+      "right copy and genotype": 1921,
+      "wrong copy": 70,
+      "missed": 365,
+      "missed, not in the panel": 239,
+      "cannot tell": 46,
+      "findings": 3442,
+      "wrong findings": 1407,
+      "findings in own spelling": 915,
+      "of these wrong": 894
+     },
+     "pathwalk_exact": {
+      "changes": 2492,
+      "right copy": 2305,
+      "right copy and genotype": 2296,
+      "wrong copy": 5,
+      "missed": 179,
+      "missed, not in the panel": 64,
+      "cannot tell": 3,
+      "findings": 2349,
+      "wrong findings": 40,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "KIR3DL1": {
+     "locityper": {
+      "changes": 2358,
+      "right copy": 2282,
+      "right copy and genotype": 2209,
+      "wrong copy": 11,
+      "missed": 63,
+      "missed, not in the panel": 55,
+      "cannot tell": 2,
+      "findings": 2801,
+      "wrong findings": 509,
+      "findings in own spelling": 82,
+      "of these wrong": 82
+     },
+     "pathwalk_exact": {
+      "changes": 2358,
+      "right copy": 1840,
+      "right copy and genotype": 1795,
+      "wrong copy": 1,
+      "missed": 500,
+      "missed, not in the panel": 436,
+      "cannot tell": 17,
+      "findings": 1966,
+      "wrong findings": 125,
+      "findings in own spelling": 2,
+      "of these wrong": 0
+     }
+    },
+    "KIR3DL2": {
+     "locityper": {
+      "changes": 1238,
+      "right copy": 1025,
+      "right copy and genotype": 990,
+      "wrong copy": 24,
+      "missed": 188,
+      "missed, not in the panel": 144,
+      "cannot tell": 1,
+      "findings": 1120,
+      "wrong findings": 72,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1238,
+      "right copy": 1077,
+      "right copy and genotype": 1061,
+      "wrong copy": 2,
+      "missed": 158,
+      "missed, not in the panel": 146,
+      "cannot tell": 1,
+      "findings": 1091,
+      "wrong findings": 13,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "KIR3DL3": {
+     "locityper": {
+      "changes": 1597,
+      "right copy": 1442,
+      "right copy and genotype": 1283,
+      "wrong copy": 5,
+      "missed": 146,
+      "missed, not in the panel": 74,
+      "cannot tell": 4,
+      "findings": 1692,
+      "wrong findings": 246,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1597,
+      "right copy": 1510,
+      "right copy and genotype": 1493,
+      "wrong copy": 1,
+      "missed": 84,
+      "missed, not in the panel": 73,
+      "cannot tell": 2,
+      "findings": 1515,
+      "wrong findings": 4,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "LILRB1": {
+     "locityper": {
+      "changes": 1417,
+      "right copy": 1247,
+      "right copy and genotype": 1224,
+      "wrong copy": 0,
+      "missed": 170,
+      "missed, not in the panel": 93,
+      "cannot tell": 0,
+      "findings": 1452,
+      "wrong findings": 205,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1417,
+      "right copy": 1293,
+      "right copy and genotype": 1260,
+      "wrong copy": 0,
+      "missed": 123,
+      "missed, not in the panel": 93,
+      "cannot tell": 1,
+      "findings": 1335,
+      "wrong findings": 42,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr1:12780115-13393767": {
+    "HNRNPCL2": {
+     "locityper": {
+      "changes": 79,
+      "right copy": 46,
+      "right copy and genotype": 39,
+      "wrong copy": 1,
+      "missed": 32,
+      "missed, not in the panel": 10,
+      "cannot tell": 0,
+      "findings": 1644,
+      "wrong findings": 1597,
+      "findings in own spelling": 1592,
+      "of these wrong": 1591
+     },
+     "pathwalk_exact": {
+      "changes": 79,
+      "right copy": 60,
+      "right copy and genotype": 59,
+      "wrong copy": 0,
+      "missed": 19,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 66,
+      "wrong findings": 6,
+      "findings in own spelling": 2,
+      "of these wrong": 0
+     }
+    },
+    "HNRNPCL3": {
+     "locityper": {
+      "changes": 58,
+      "right copy": 53,
+      "right copy and genotype": 40,
+      "wrong copy": 0,
+      "missed": 5,
+      "missed, not in the panel": 3,
+      "cannot tell": 0,
+      "findings": 78,
+      "wrong findings": 26,
+      "findings in own spelling": 34,
+      "of these wrong": 16
+     },
+     "pathwalk_exact": {
+      "changes": 58,
+      "right copy": 49,
+      "right copy and genotype": 23,
+      "wrong copy": 0,
+      "missed": 9,
+      "missed, not in the panel": 3,
+      "cannot tell": 0,
+      "findings": 65,
+      "wrong findings": 16,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "HNRNPCL4": {
+     "locityper": {
+      "changes": 10,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 6,
+      "missed, not in the panel": 1,
+      "cannot tell": 4,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 10,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 6,
+      "missed, not in the panel": 6,
+      "cannot tell": 4,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF1": {
+     "locityper": {
+      "changes": 453,
+      "right copy": 323,
+      "right copy and genotype": 313,
+      "wrong copy": 1,
+      "missed": 129,
+      "missed, not in the panel": 107,
+      "cannot tell": 0,
+      "findings": 370,
+      "wrong findings": 46,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 453,
+      "right copy": 341,
+      "right copy and genotype": 332,
+      "wrong copy": 0,
+      "missed": 112,
+      "missed, not in the panel": 107,
+      "cannot tell": 0,
+      "findings": 369,
+      "wrong findings": 28,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF10": {
+     "locityper": {
+      "changes": 316,
+      "right copy": 261,
+      "right copy and genotype": 231,
+      "wrong copy": 0,
+      "missed": 55,
+      "missed, not in the panel": 20,
+      "cannot tell": 0,
+      "findings": 352,
+      "wrong findings": 91,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 316,
+      "right copy": 203,
+      "right copy and genotype": 141,
+      "wrong copy": 5,
+      "missed": 102,
+      "missed, not in the panel": 19,
+      "cannot tell": 6,
+      "findings": 268,
+      "wrong findings": 65,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF11": {
+     "locityper": {
+      "changes": 528,
+      "right copy": 463,
+      "right copy and genotype": 435,
+      "wrong copy": 18,
+      "missed": 47,
+      "missed, not in the panel": 30,
+      "cannot tell": 0,
+      "findings": 522,
+      "wrong findings": 43,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 528,
+      "right copy": 478,
+      "right copy and genotype": 454,
+      "wrong copy": 10,
+      "missed": 40,
+      "missed, not in the panel": 30,
+      "cannot tell": 0,
+      "findings": 521,
+      "wrong findings": 36,
+      "findings in own spelling": 2,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF13": {
+     "locityper": {
+      "changes": 188,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 185,
+      "missed, not in the panel": 172,
+      "cannot tell": 3,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 188,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 186,
+      "missed, not in the panel": 173,
+      "cannot tell": 2,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF14": {
+     "locityper": {
+      "changes": 230,
+      "right copy": 136,
+      "right copy and genotype": 133,
+      "wrong copy": 0,
+      "missed": 94,
+      "missed, not in the panel": 90,
+      "cannot tell": 0,
+      "findings": 217,
+      "wrong findings": 83,
+      "findings in own spelling": 36,
+      "of these wrong": 23
+     },
+     "pathwalk_exact": {
+      "changes": 230,
+      "right copy": 58,
+      "right copy and genotype": 57,
+      "wrong copy": 0,
+      "missed": 172,
+      "missed, not in the panel": 162,
+      "cannot tell": 0,
+      "findings": 100,
+      "wrong findings": 49,
+      "findings in own spelling": 55,
+      "of these wrong": 38
+     }
+    },
+    "PRAMEF17": {
+     "locityper": {
+      "changes": 228,
+      "right copy": 217,
+      "right copy and genotype": 217,
+      "wrong copy": 1,
+      "missed": 10,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 228,
+      "wrong findings": 10,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 228,
+      "right copy": 218,
+      "right copy and genotype": 218,
+      "wrong copy": 0,
+      "missed": 10,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 223,
+      "wrong findings": 5,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF19": {
+     "locityper": {
+      "changes": 182,
+      "right copy": 170,
+      "right copy and genotype": 167,
+      "wrong copy": 0,
+      "missed": 10,
+      "missed, not in the panel": 8,
+      "cannot tell": 2,
+      "findings": 173,
+      "wrong findings": 3,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 182,
+      "right copy": 169,
+      "right copy and genotype": 169,
+      "wrong copy": 0,
+      "missed": 13,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 169,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF2": {
+     "locityper": {
+      "changes": 360,
+      "right copy": 328,
+      "right copy and genotype": 282,
+      "wrong copy": 0,
+      "missed": 32,
+      "missed, not in the panel": 16,
+      "cannot tell": 0,
+      "findings": 355,
+      "wrong findings": 27,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 360,
+      "right copy": 222,
+      "right copy and genotype": 133,
+      "wrong copy": 0,
+      "missed": 137,
+      "missed, not in the panel": 16,
+      "cannot tell": 1,
+      "findings": 311,
+      "wrong findings": 89,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF25": {
+     "locityper": {
+      "changes": 1097,
+      "right copy": 531,
+      "right copy and genotype": 332,
+      "wrong copy": 51,
+      "missed": 344,
+      "missed, not in the panel": 239,
+      "cannot tell": 171,
+      "findings": 842,
+      "wrong findings": 298,
+      "findings in own spelling": 326,
+      "of these wrong": 140
+     },
+     "pathwalk_exact": {
+      "changes": 1097,
+      "right copy": 489,
+      "right copy and genotype": 312,
+      "wrong copy": 19,
+      "missed": 183,
+      "missed, not in the panel": 61,
+      "cannot tell": 406,
+      "findings": 759,
+      "wrong findings": 268,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF26": {
+     "locityper": {
+      "changes": 167,
+      "right copy": 12,
+      "right copy and genotype": 2,
+      "wrong copy": 27,
+      "missed": 114,
+      "missed, not in the panel": 43,
+      "cannot tell": 14,
+      "findings": 36,
+      "wrong findings": 24,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 167,
+      "right copy": 20,
+      "right copy and genotype": 15,
+      "wrong copy": 34,
+      "missed": 100,
+      "missed, not in the panel": 64,
+      "cannot tell": 13,
+      "findings": 38,
+      "wrong findings": 18,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF27": {
+     "locityper": {
+      "changes": 1044,
+      "right copy": 829,
+      "right copy and genotype": 492,
+      "wrong copy": 9,
+      "missed": 202,
+      "missed, not in the panel": 71,
+      "cannot tell": 4,
+      "findings": 1315,
+      "wrong findings": 481,
+      "findings in own spelling": 309,
+      "of these wrong": 140
+     },
+     "pathwalk_exact": {
+      "changes": 1044,
+      "right copy": 36,
+      "right copy and genotype": 16,
+      "wrong copy": 8,
+      "missed": 981,
+      "missed, not in the panel": 641,
+      "cannot tell": 19,
+      "findings": 72,
+      "wrong findings": 36,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF4": {
+     "locityper": {
+      "changes": 503,
+      "right copy": 454,
+      "right copy and genotype": 389,
+      "wrong copy": 7,
+      "missed": 42,
+      "missed, not in the panel": 27,
+      "cannot tell": 0,
+      "findings": 543,
+      "wrong findings": 83,
+      "findings in own spelling": 4,
+      "of these wrong": 4
+     },
+     "pathwalk_exact": {
+      "changes": 503,
+      "right copy": 296,
+      "right copy and genotype": 193,
+      "wrong copy": 5,
+      "missed": 199,
+      "missed, not in the panel": 29,
+      "cannot tell": 3,
+      "findings": 405,
+      "wrong findings": 107,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF6": {
+     "locityper": {
+      "changes": 691,
+      "right copy": 546,
+      "right copy and genotype": 495,
+      "wrong copy": 8,
+      "missed": 130,
+      "missed, not in the panel": 80,
+      "cannot tell": 7,
+      "findings": 720,
+      "wrong findings": 170,
+      "findings in own spelling": 32,
+      "of these wrong": 16
+     },
+     "pathwalk_exact": {
+      "changes": 691,
+      "right copy": 391,
+      "right copy and genotype": 263,
+      "wrong copy": 1,
+      "missed": 299,
+      "missed, not in the panel": 134,
+      "cannot tell": 0,
+      "findings": 750,
+      "wrong findings": 359,
+      "findings in own spelling": 2,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF7": {
+     "locityper": {
+      "changes": 117,
+      "right copy": 95,
+      "right copy and genotype": 73,
+      "wrong copy": 0,
+      "missed": 12,
+      "missed, not in the panel": 6,
+      "cannot tell": 10,
+      "findings": 131,
+      "wrong findings": 36,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 117,
+      "right copy": 92,
+      "right copy and genotype": 65,
+      "wrong copy": 0,
+      "missed": 14,
+      "missed, not in the panel": 5,
+      "cannot tell": 11,
+      "findings": 115,
+      "wrong findings": 23,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRAMEF9": {
+     "locityper": {
+      "changes": 152,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 15,
+      "missed": 111,
+      "missed, not in the panel": 106,
+      "cannot tell": 26,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 152,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 3,
+      "missed": 146,
+      "missed, not in the panel": 139,
+      "cannot tell": 3,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr1:1464080-1752193": {
+    "ATAD3A": {
+     "locityper": {
+      "changes": 1333,
+      "right copy": 1086,
+      "right copy and genotype": 1008,
+      "wrong copy": 1,
+      "missed": 246,
+      "missed, not in the panel": 175,
+      "cannot tell": 0,
+      "findings": 1323,
+      "wrong findings": 237,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1333,
+      "right copy": 1070,
+      "right copy and genotype": 1033,
+      "wrong copy": 6,
+      "missed": 257,
+      "missed, not in the panel": 176,
+      "cannot tell": 0,
+      "findings": 1160,
+      "wrong findings": 84,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "ATAD3B": {
+     "locityper": {
+      "changes": 1366,
+      "right copy": 1068,
+      "right copy and genotype": 1020,
+      "wrong copy": 0,
+      "missed": 298,
+      "missed, not in the panel": 228,
+      "cannot tell": 0,
+      "findings": 1193,
+      "wrong findings": 125,
+      "findings in own spelling": 6,
+      "of these wrong": 6
+     },
+     "pathwalk_exact": {
+      "changes": 1366,
+      "right copy": 436,
+      "right copy and genotype": 248,
+      "wrong copy": 2,
+      "missed": 928,
+      "missed, not in the panel": 276,
+      "cannot tell": 0,
+      "findings": 514,
+      "wrong findings": 76,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "CDK11A": {
+     "locityper": {
+      "changes": 3187,
+      "right copy": 3069,
+      "right copy and genotype": 2945,
+      "wrong copy": 19,
+      "missed": 99,
+      "missed, not in the panel": 64,
+      "cannot tell": 0,
+      "findings": 3476,
+      "wrong findings": 390,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3187,
+      "right copy": 2358,
+      "right copy and genotype": 1691,
+      "wrong copy": 6,
+      "missed": 497,
+      "missed, not in the panel": 53,
+      "cannot tell": 326,
+      "findings": 2708,
+      "wrong findings": 347,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "CDK11B": {
+     "locityper": {
+      "changes": 1053,
+      "right copy": 718,
+      "right copy and genotype": 626,
+      "wrong copy": 2,
+      "missed": 333,
+      "missed, not in the panel": 95,
+      "cannot tell": 0,
+      "findings": 1283,
+      "wrong findings": 564,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1053,
+      "right copy": 839,
+      "right copy and genotype": 812,
+      "wrong copy": 4,
+      "missed": 210,
+      "missed, not in the panel": 94,
+      "cannot tell": 0,
+      "findings": 1014,
+      "wrong findings": 172,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "MMP23B": {
+     "locityper": {
+      "changes": 66,
+      "right copy": 37,
+      "right copy and genotype": 29,
+      "wrong copy": 1,
+      "missed": 28,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 94,
+      "wrong findings": 56,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 66,
+      "right copy": 41,
+      "right copy and genotype": 35,
+      "wrong copy": 3,
+      "missed": 22,
+      "missed, not in the panel": 8,
+      "cannot tell": 0,
+      "findings": 62,
+      "wrong findings": 19,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SLC35E2B": {
+     "locityper": {
+      "changes": 2100,
+      "right copy": 1701,
+      "right copy and genotype": 1432,
+      "wrong copy": 1,
+      "missed": 398,
+      "missed, not in the panel": 121,
+      "cannot tell": 0,
+      "findings": 2151,
+      "wrong findings": 449,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2100,
+      "right copy": 1915,
+      "right copy and genotype": 1871,
+      "wrong copy": 2,
+      "missed": 183,
+      "missed, not in the panel": 121,
+      "cannot tell": 0,
+      "findings": 2001,
+      "wrong findings": 84,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr1:161442834-161677104": {
+    "FCGR2A": {
+     "locityper": {
+      "changes": 945,
+      "right copy": 702,
+      "right copy and genotype": 526,
+      "wrong copy": 6,
+      "missed": 237,
+      "missed, not in the panel": 67,
+      "cannot tell": 0,
+      "findings": 966,
+      "wrong findings": 261,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 945,
+      "right copy": 684,
+      "right copy and genotype": 575,
+      "wrong copy": 4,
+      "missed": 238,
+      "missed, not in the panel": 67,
+      "cannot tell": 19,
+      "findings": 859,
+      "wrong findings": 173,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "FCGR2B": {
+     "locityper": {
+      "changes": 961,
+      "right copy": 782,
+      "right copy and genotype": 638,
+      "wrong copy": 30,
+      "missed": 149,
+      "missed, not in the panel": 28,
+      "cannot tell": 0,
+      "findings": 1022,
+      "wrong findings": 211,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 961,
+      "right copy": 851,
+      "right copy and genotype": 792,
+      "wrong copy": 14,
+      "missed": 96,
+      "missed, not in the panel": 28,
+      "cannot tell": 0,
+      "findings": 908,
+      "wrong findings": 45,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "FCGR2C": {
+     "locityper": {
+      "changes": 2085,
+      "right copy": 1692,
+      "right copy and genotype": 1496,
+      "wrong copy": 16,
+      "missed": 377,
+      "missed, not in the panel": 67,
+      "cannot tell": 0,
+      "findings": 1989,
+      "wrong findings": 286,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2085,
+      "right copy": 1440,
+      "right copy and genotype": 959,
+      "wrong copy": 9,
+      "missed": 553,
+      "missed, not in the panel": 60,
+      "cannot tell": 83,
+      "findings": 1874,
+      "wrong findings": 427,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "FCGR3A": {
+     "locityper": {
+      "changes": 263,
+      "right copy": 183,
+      "right copy and genotype": 159,
+      "wrong copy": 0,
+      "missed": 80,
+      "missed, not in the panel": 15,
+      "cannot tell": 0,
+      "findings": 252,
+      "wrong findings": 69,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 263,
+      "right copy": 131,
+      "right copy and genotype": 89,
+      "wrong copy": 0,
+      "missed": 126,
+      "missed, not in the panel": 15,
+      "cannot tell": 6,
+      "findings": 217,
+      "wrong findings": 86,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "FCGR3B": {
+     "locityper": {
+      "changes": 1641,
+      "right copy": 1549,
+      "right copy and genotype": 1426,
+      "wrong copy": 3,
+      "missed": 89,
+      "missed, not in the panel": 26,
+      "cannot tell": 0,
+      "findings": 1635,
+      "wrong findings": 83,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1641,
+      "right copy": 1370,
+      "right copy and genotype": 1005,
+      "wrong copy": 9,
+      "missed": 193,
+      "missed, not in the panel": 14,
+      "cannot tell": 69,
+      "findings": 1675,
+      "wrong findings": 296,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "HSPA6": {
+     "locityper": {
+      "changes": 85,
+      "right copy": 81,
+      "right copy and genotype": 62,
+      "wrong copy": 0,
+      "missed": 4,
+      "missed, not in the panel": 1,
+      "cannot tell": 0,
+      "findings": 99,
+      "wrong findings": 18,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 85,
+      "right copy": 69,
+      "right copy and genotype": 46,
+      "wrong copy": 0,
+      "missed": 13,
+      "missed, not in the panel": 1,
+      "cannot tell": 3,
+      "findings": 108,
+      "wrong findings": 39,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr1:202368480-202646058": {
+    "PPP1R12B": {
+     "locityper": {
+      "changes": 5408,
+      "right copy": 4843,
+      "right copy and genotype": 4742,
+      "wrong copy": 0,
+      "missed": 561,
+      "missed, not in the panel": 341,
+      "cannot tell": 4,
+      "findings": 5411,
+      "wrong findings": 568,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 5408,
+      "right copy": 4839,
+      "right copy and genotype": 4750,
+      "wrong copy": 0,
+      "missed": 562,
+      "missed, not in the panel": 340,
+      "cannot tell": 7,
+      "findings": 5125,
+      "wrong findings": 284,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr1:207504629-207718405": {
+    "CR1": {
+     "locityper": {
+      "changes": 5332,
+      "right copy": 4111,
+      "right copy and genotype": 3684,
+      "wrong copy": 0,
+      "missed": 1214,
+      "missed, not in the panel": 799,
+      "cannot tell": 7,
+      "findings": 4901,
+      "wrong findings": 790,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 5332,
+      "right copy": 4151,
+      "right copy and genotype": 3921,
+      "wrong copy": 0,
+      "missed": 1175,
+      "missed, not in the panel": 799,
+      "cannot tell": 6,
+      "findings": 4573,
+      "wrong findings": 420,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr1:242801336-243212177": {
+    "CEP170": {
+     "locityper": {
+      "changes": 3608,
+      "right copy": 3237,
+      "right copy and genotype": 3140,
+      "wrong copy": 0,
+      "missed": 368,
+      "missed, not in the panel": 236,
+      "cannot tell": 3,
+      "findings": 3586,
+      "wrong findings": 348,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3608,
+      "right copy": 3265,
+      "right copy and genotype": 3221,
+      "wrong copy": 0,
+      "missed": 340,
+      "missed, not in the panel": 236,
+      "cannot tell": 3,
+      "findings": 3416,
+      "wrong findings": 151,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr2:106215832-106515037": {
+    "RGPD3": {
+     "locityper": {
+      "changes": 4741,
+      "right copy": 4053,
+      "right copy and genotype": 3748,
+      "wrong copy": 0,
+      "missed": 688,
+      "missed, not in the panel": 306,
+      "cannot tell": 0,
+      "findings": 4953,
+      "wrong findings": 900,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4741,
+      "right copy": 4087,
+      "right copy and genotype": 3858,
+      "wrong copy": 0,
+      "missed": 654,
+      "missed, not in the panel": 304,
+      "cannot tell": 0,
+      "findings": 4650,
+      "wrong findings": 563,
+      "findings in own spelling": 1,
+      "of these wrong": 1
+     }
+    }
+   },
+   "chr2:112347167-112449874": {
+    "RGPD8": {
+     "locityper": {
+      "changes": 1897,
+      "right copy": 1590,
+      "right copy and genotype": 1468,
+      "wrong copy": 0,
+      "missed": 307,
+      "missed, not in the panel": 160,
+      "cannot tell": 0,
+      "findings": 2330,
+      "wrong findings": 740,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1897,
+      "right copy": 1576,
+      "right copy and genotype": 1479,
+      "wrong copy": 0,
+      "missed": 321,
+      "missed, not in the panel": 160,
+      "cannot tell": 0,
+      "findings": 2181,
+      "wrong findings": 605,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr2:113283971-113672162": {
+    "FOXD4L1": {
+     "locityper": {
+      "changes": 290,
+      "right copy": 282,
+      "right copy and genotype": 279,
+      "wrong copy": 0,
+      "missed": 8,
+      "missed, not in the panel": 7,
+      "cannot tell": 0,
+      "findings": 290,
+      "wrong findings": 8,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 290,
+      "right copy": 280,
+      "right copy and genotype": 279,
+      "wrong copy": 0,
+      "missed": 10,
+      "missed, not in the panel": 7,
+      "cannot tell": 0,
+      "findings": 284,
+      "wrong findings": 4,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "RABL2A": {
+     "locityper": {
+      "changes": 777,
+      "right copy": 745,
+      "right copy and genotype": 731,
+      "wrong copy": 0,
+      "missed": 32,
+      "missed, not in the panel": 23,
+      "cannot tell": 0,
+      "findings": 772,
+      "wrong findings": 27,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 777,
+      "right copy": 750,
+      "right copy and genotype": 743,
+      "wrong copy": 0,
+      "missed": 27,
+      "missed, not in the panel": 23,
+      "cannot tell": 0,
+      "findings": 761,
+      "wrong findings": 11,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "ZNG1B": {
+     "locityper": {
+      "changes": 2639,
+      "right copy": 2514,
+      "right copy and genotype": 2495,
+      "wrong copy": 0,
+      "missed": 125,
+      "missed, not in the panel": 90,
+      "cannot tell": 0,
+      "findings": 2631,
+      "wrong findings": 117,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2639,
+      "right copy": 2506,
+      "right copy and genotype": 2467,
+      "wrong copy": 0,
+      "missed": 133,
+      "missed, not in the panel": 90,
+      "cannot tell": 0,
+      "findings": 2601,
+      "wrong findings": 95,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr2:86708834-87995626": {
+    "CD8B": {
+     "locityper": {
+      "changes": 2248,
+      "right copy": 1952,
+      "right copy and genotype": 1825,
+      "wrong copy": 0,
+      "missed": 296,
+      "missed, not in the panel": 147,
+      "cannot tell": 0,
+      "findings": 2266,
+      "wrong findings": 314,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2248,
+      "right copy": 2043,
+      "right copy and genotype": 1987,
+      "wrong copy": 0,
+      "missed": 205,
+      "missed, not in the panel": 147,
+      "cannot tell": 0,
+      "findings": 2133,
+      "wrong findings": 89,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PLGLB1": {
+     "locityper": {
+      "changes": 1265,
+      "right copy": 1160,
+      "right copy and genotype": 1104,
+      "wrong copy": 6,
+      "missed": 99,
+      "missed, not in the panel": 46,
+      "cannot tell": 0,
+      "findings": 1275,
+      "wrong findings": 109,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1265,
+      "right copy": 1126,
+      "right copy and genotype": 1037,
+      "wrong copy": 7,
+      "missed": 132,
+      "missed, not in the panel": 45,
+      "cannot tell": 0,
+      "findings": 1175,
+      "wrong findings": 43,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PLGLB2": {
+     "locityper": {
+      "changes": 163,
+      "right copy": 89,
+      "right copy and genotype": 60,
+      "wrong copy": 2,
+      "missed": 72,
+      "missed, not in the panel": 32,
+      "cannot tell": 0,
+      "findings": 139,
+      "wrong findings": 50,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 163,
+      "right copy": 88,
+      "right copy and genotype": 77,
+      "wrong copy": 2,
+      "missed": 73,
+      "missed, not in the panel": 32,
+      "cannot tell": 0,
+      "findings": 154,
+      "wrong findings": 66,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "RGPD1": {
+     "locityper": {
+      "changes": 5085,
+      "right copy": 4090,
+      "right copy and genotype": 3818,
+      "wrong copy": 39,
+      "missed": 956,
+      "missed, not in the panel": 510,
+      "cannot tell": 0,
+      "findings": 4668,
+      "wrong findings": 542,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 5085,
+      "right copy": 3840,
+      "right copy and genotype": 3547,
+      "wrong copy": 48,
+      "missed": 1196,
+      "missed, not in the panel": 509,
+      "cannot tell": 1,
+      "findings": 4536,
+      "wrong findings": 664,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "RGPD2": {
+     "locityper": {
+      "changes": 917,
+      "right copy": 545,
+      "right copy and genotype": 337,
+      "wrong copy": 17,
+      "missed": 355,
+      "missed, not in the panel": 143,
+      "cannot tell": 0,
+      "findings": 896,
+      "wrong findings": 341,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 917,
+      "right copy": 573,
+      "right copy and genotype": 465,
+      "wrong copy": 12,
+      "missed": 332,
+      "missed, not in the panel": 145,
+      "cannot tell": 0,
+      "findings": 1106,
+      "wrong findings": 529,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr2:94571014-94947869": {
+    "AQP7B": {
+     "locityper": {
+      "changes": 357,
+      "right copy": 230,
+      "right copy and genotype": 217,
+      "wrong copy": 0,
+      "missed": 127,
+      "missed, not in the panel": 85,
+      "cannot tell": 0,
+      "findings": 337,
+      "wrong findings": 107,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 357,
+      "right copy": 234,
+      "right copy and genotype": 227,
+      "wrong copy": 0,
+      "missed": 123,
+      "missed, not in the panel": 85,
+      "cannot tell": 0,
+      "findings": 304,
+      "wrong findings": 70,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TEKT4": {
+     "locityper": {
+      "changes": 140,
+      "right copy": 121,
+      "right copy and genotype": 110,
+      "wrong copy": 0,
+      "missed": 19,
+      "missed, not in the panel": 12,
+      "cannot tell": 0,
+      "findings": 128,
+      "wrong findings": 7,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 140,
+      "right copy": 127,
+      "right copy and genotype": 127,
+      "wrong copy": 0,
+      "missed": 13,
+      "missed, not in the panel": 12,
+      "cannot tell": 0,
+      "findings": 127,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr2:97005694-97643144": {
+    "ANKRD36": {
+     "locityper": {
+      "changes": 4168,
+      "right copy": 3719,
+      "right copy and genotype": 3398,
+      "wrong copy": 21,
+      "missed": 428,
+      "missed, not in the panel": 309,
+      "cannot tell": 0,
+      "findings": 4252,
+      "wrong findings": 514,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4168,
+      "right copy": 3586,
+      "right copy and genotype": 3293,
+      "wrong copy": 13,
+      "missed": 569,
+      "missed, not in the panel": 307,
+      "cannot tell": 0,
+      "findings": 3905,
+      "wrong findings": 311,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "ANKRD36B": {
+     "locityper": {
+      "changes": 9834,
+      "right copy": 9476,
+      "right copy and genotype": 9331,
+      "wrong copy": 16,
+      "missed": 335,
+      "missed, not in the panel": 170,
+      "cannot tell": 7,
+      "findings": 9767,
+      "wrong findings": 280,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 9834,
+      "right copy": 9379,
+      "right copy and genotype": 9259,
+      "wrong copy": 13,
+      "missed": 426,
+      "missed, not in the panel": 168,
+      "cannot tell": 16,
+      "findings": 9628,
+      "wrong findings": 242,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "FAHD2B": {
+     "locityper": {
+      "changes": 384,
+      "right copy": 322,
+      "right copy and genotype": 306,
+      "wrong copy": 0,
+      "missed": 62,
+      "missed, not in the panel": 49,
+      "cannot tell": 0,
+      "findings": 371,
+      "wrong findings": 49,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 384,
+      "right copy": 311,
+      "right copy and genotype": 295,
+      "wrong copy": 0,
+      "missed": 73,
+      "missed, not in the panel": 49,
+      "cannot tell": 0,
+      "findings": 394,
+      "wrong findings": 83,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr3:129999066-130212775": {
+    "ALG1L2": {
+     "locityper": {
+      "changes": 3426,
+      "right copy": 2910,
+      "right copy and genotype": 2713,
+      "wrong copy": 0,
+      "missed": 514,
+      "missed, not in the panel": 302,
+      "cannot tell": 2,
+      "findings": 3394,
+      "wrong findings": 484,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3426,
+      "right copy": 3079,
+      "right copy and genotype": 3047,
+      "wrong copy": 0,
+      "missed": 204,
+      "missed, not in the panel": 95,
+      "cannot tell": 143,
+      "findings": 3159,
+      "wrong findings": 80,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr4:68504931-69457722": {
+    "UGT2B10": {
+     "locityper": {
+      "changes": 1030,
+      "right copy": 792,
+      "right copy and genotype": 779,
+      "wrong copy": 5,
+      "missed": 233,
+      "missed, not in the panel": 197,
+      "cannot tell": 0,
+      "findings": 890,
+      "wrong findings": 96,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1030,
+      "right copy": 808,
+      "right copy and genotype": 807,
+      "wrong copy": 0,
+      "missed": 222,
+      "missed, not in the panel": 200,
+      "cannot tell": 0,
+      "findings": 814,
+      "wrong findings": 6,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "UGT2B11": {
+     "locityper": {
+      "changes": 610,
+      "right copy": 418,
+      "right copy and genotype": 414,
+      "wrong copy": 26,
+      "missed": 166,
+      "missed, not in the panel": 145,
+      "cannot tell": 0,
+      "findings": 470,
+      "wrong findings": 28,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 610,
+      "right copy": 446,
+      "right copy and genotype": 427,
+      "wrong copy": 0,
+      "missed": 164,
+      "missed, not in the panel": 147,
+      "cannot tell": 0,
+      "findings": 466,
+      "wrong findings": 20,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "UGT2B15": {
+     "locityper": {
+      "changes": 1485,
+      "right copy": 1201,
+      "right copy and genotype": 960,
+      "wrong copy": 1,
+      "missed": 275,
+      "missed, not in the panel": 114,
+      "cannot tell": 8,
+      "findings": 1456,
+      "wrong findings": 254,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1485,
+      "right copy": 1380,
+      "right copy and genotype": 1350,
+      "wrong copy": 0,
+      "missed": 105,
+      "missed, not in the panel": 75,
+      "cannot tell": 0,
+      "findings": 1415,
+      "wrong findings": 35,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "UGT2B17": {
+     "locityper": {
+      "changes": 493,
+      "right copy": 294,
+      "right copy and genotype": 238,
+      "wrong copy": 2,
+      "missed": 197,
+      "missed, not in the panel": 183,
+      "cannot tell": 0,
+      "findings": 424,
+      "wrong findings": 129,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 493,
+      "right copy": 219,
+      "right copy and genotype": 181,
+      "wrong copy": 2,
+      "missed": 272,
+      "missed, not in the panel": 183,
+      "cannot tell": 0,
+      "findings": 322,
+      "wrong findings": 101,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "UGT2B28": {
+     "locityper": {
+      "changes": 778,
+      "right copy": 749,
+      "right copy and genotype": 673,
+      "wrong copy": 0,
+      "missed": 29,
+      "missed, not in the panel": 21,
+      "cannot tell": 0,
+      "findings": 5833,
+      "wrong findings": 5084,
+      "findings in own spelling": 5138,
+      "of these wrong": 5063
+     },
+     "pathwalk_exact": {
+      "changes": 778,
+      "right copy": 220,
+      "right copy and genotype": 214,
+      "wrong copy": 3,
+      "missed": 255,
+      "missed, not in the panel": 22,
+      "cannot tell": 300,
+      "findings": 229,
+      "wrong findings": 9,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr4:8941476-9800170": {
+    "DEFB131A": {
+     "locityper": {
+      "changes": 405,
+      "right copy": 355,
+      "right copy and genotype": 318,
+      "wrong copy": 0,
+      "missed": 50,
+      "missed, not in the panel": 40,
+      "cannot tell": 0,
+      "findings": 432,
+      "wrong findings": 77,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 405,
+      "right copy": 387,
+      "right copy and genotype": 384,
+      "wrong copy": 0,
+      "missed": 18,
+      "missed, not in the panel": 14,
+      "cannot tell": 0,
+      "findings": 391,
+      "wrong findings": 4,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "DRD5": {
+     "locityper": {
+      "changes": 96,
+      "right copy": 85,
+      "right copy and genotype": 83,
+      "wrong copy": 0,
+      "missed": 11,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 95,
+      "wrong findings": 10,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 96,
+      "right copy": 87,
+      "right copy and genotype": 87,
+      "wrong copy": 0,
+      "missed": 9,
+      "missed, not in the panel": 9,
+      "cannot tell": 0,
+      "findings": 87,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L10": {
+     "locityper": {
+      "changes": 629,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 629,
+      "missed, not in the panel": 629,
+      "cannot tell": 0,
+      "findings": 12,
+      "wrong findings": 12,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 629,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 15,
+      "missed": 614,
+      "missed, not in the panel": 614,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L24": {
+     "locityper": {
+      "changes": 163,
+      "right copy": 52,
+      "right copy and genotype": 16,
+      "wrong copy": 0,
+      "missed": 111,
+      "missed, not in the panel": 63,
+      "cannot tell": 0,
+      "findings": 95,
+      "wrong findings": 43,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 163,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 1,
+      "missed": 162,
+      "missed, not in the panel": 162,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L25": {
+     "locityper": {
+      "changes": 159,
+      "right copy": 60,
+      "right copy and genotype": 20,
+      "wrong copy": 0,
+      "missed": 99,
+      "missed, not in the panel": 77,
+      "cannot tell": 0,
+      "findings": 66,
+      "wrong findings": 6,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 159,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 159,
+      "missed, not in the panel": 159,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L26": {
+     "locityper": {
+      "changes": 168,
+      "right copy": 60,
+      "right copy and genotype": 23,
+      "wrong copy": 0,
+      "missed": 108,
+      "missed, not in the panel": 75,
+      "cannot tell": 0,
+      "findings": 64,
+      "wrong findings": 4,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 168,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 168,
+      "missed, not in the panel": 168,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L27": {
+     "locityper": {
+      "changes": 184,
+      "right copy": 69,
+      "right copy and genotype": 28,
+      "wrong copy": 2,
+      "missed": 113,
+      "missed, not in the panel": 75,
+      "cannot tell": 0,
+      "findings": 84,
+      "wrong findings": 14,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 184,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 3,
+      "missed": 181,
+      "missed, not in the panel": 181,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L28": {
+     "locityper": {
+      "changes": 165,
+      "right copy": 67,
+      "right copy and genotype": 21,
+      "wrong copy": 0,
+      "missed": 98,
+      "missed, not in the panel": 68,
+      "cannot tell": 0,
+      "findings": 74,
+      "wrong findings": 7,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 165,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 1,
+      "missed": 164,
+      "missed, not in the panel": 164,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L29": {
+     "locityper": {
+      "changes": 174,
+      "right copy": 61,
+      "right copy and genotype": 23,
+      "wrong copy": 1,
+      "missed": 112,
+      "missed, not in the panel": 75,
+      "cannot tell": 0,
+      "findings": 66,
+      "wrong findings": 5,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 174,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 4,
+      "missed": 170,
+      "missed, not in the panel": 170,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L30": {
+     "locityper": {
+      "changes": 156,
+      "right copy": 91,
+      "right copy and genotype": 55,
+      "wrong copy": 0,
+      "missed": 65,
+      "missed, not in the panel": 54,
+      "cannot tell": 0,
+      "findings": 105,
+      "wrong findings": 14,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 156,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 156,
+      "missed, not in the panel": 156,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "USP17L5": {
+     "locityper": {
+      "changes": 193,
+      "right copy": 74,
+      "right copy and genotype": 28,
+      "wrong copy": 2,
+      "missed": 117,
+      "missed, not in the panel": 79,
+      "cannot tell": 0,
+      "findings": 74,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 193,
+      "right copy": 0,
+      "right copy and genotype": 0,
+      "wrong copy": 0,
+      "missed": 193,
+      "missed, not in the panel": 193,
+      "cannot tell": 0,
+      "findings": 0,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr5:175902457-176301975": {
+    "SIMC1": {
+     "locityper": {
+      "changes": 4722,
+      "right copy": 4231,
+      "right copy and genotype": 4045,
+      "wrong copy": 0,
+      "missed": 491,
+      "missed, not in the panel": 391,
+      "cannot tell": 0,
+      "findings": 4576,
+      "wrong findings": 345,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4722,
+      "right copy": 4180,
+      "right copy and genotype": 4033,
+      "wrong copy": 0,
+      "missed": 542,
+      "missed, not in the panel": 402,
+      "cannot tell": 0,
+      "findings": 4468,
+      "wrong findings": 288,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "THOC3": {
+     "locityper": {
+      "changes": 8296,
+      "right copy": 7367,
+      "right copy and genotype": 6290,
+      "wrong copy": 0,
+      "missed": 929,
+      "missed, not in the panel": 401,
+      "cannot tell": 0,
+      "findings": 9130,
+      "wrong findings": 1763,
+      "findings in own spelling": 68,
+      "of these wrong": 63
+     },
+     "pathwalk_exact": {
+      "changes": 8296,
+      "right copy": 7379,
+      "right copy and genotype": 7002,
+      "wrong copy": 0,
+      "missed": 917,
+      "missed, not in the panel": 396,
+      "cannot tell": 0,
+      "findings": 8240,
+      "wrong findings": 861,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr5:177620794-178055248": {
+    "FAM153A": {
+     "locityper": {
+      "changes": 7368,
+      "right copy": 7048,
+      "right copy and genotype": 6839,
+      "wrong copy": 30,
+      "missed": 290,
+      "missed, not in the panel": 127,
+      "cannot tell": 0,
+      "findings": 7695,
+      "wrong findings": 618,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 7368,
+      "right copy": 7098,
+      "right copy and genotype": 7031,
+      "wrong copy": 14,
+      "missed": 252,
+      "missed, not in the panel": 127,
+      "cannot tell": 4,
+      "findings": 7262,
+      "wrong findings": 152,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "FAM153CP": {
+     "locityper": {
+      "changes": 5072,
+      "right copy": 4731,
+      "right copy and genotype": 4362,
+      "wrong copy": 20,
+      "missed": 321,
+      "missed, not in the panel": 127,
+      "cannot tell": 0,
+      "findings": 5388,
+      "wrong findings": 641,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 5072,
+      "right copy": 4817,
+      "right copy and genotype": 4721,
+      "wrong copy": 4,
+      "missed": 251,
+      "missed, not in the panel": 126,
+      "cannot tell": 0,
+      "findings": 4976,
+      "wrong findings": 151,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr5:50379841-50689026": {
+    "EMB": {
+     "locityper": {
+      "changes": 1552,
+      "right copy": 1405,
+      "right copy and genotype": 1389,
+      "wrong copy": 0,
+      "missed": 147,
+      "missed, not in the panel": 94,
+      "cannot tell": 0,
+      "findings": 1532,
+      "wrong findings": 127,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1552,
+      "right copy": 1405,
+      "right copy and genotype": 1395,
+      "wrong copy": 0,
+      "missed": 147,
+      "missed, not in the panel": 95,
+      "cannot tell": 0,
+      "findings": 1464,
+      "wrong findings": 62,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr7:128464296-128659852": {
+    "METTL2B": {
+     "locityper": {
+      "changes": 1675,
+      "right copy": 1560,
+      "right copy and genotype": 1518,
+      "wrong copy": 0,
+      "missed": 115,
+      "missed, not in the panel": 81,
+      "cannot tell": 0,
+      "findings": 1654,
+      "wrong findings": 94,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1675,
+      "right copy": 1569,
+      "right copy and genotype": 1548,
+      "wrong copy": 0,
+      "missed": 103,
+      "missed, not in the panel": 78,
+      "cannot tell": 3,
+      "findings": 1617,
+      "wrong findings": 48,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr7:142633439-142770298": {
+    "PRSS1": {
+     "locityper": {
+      "changes": 85,
+      "right copy": 65,
+      "right copy and genotype": 55,
+      "wrong copy": 0,
+      "missed": 20,
+      "missed, not in the panel": 20,
+      "cannot tell": 0,
+      "findings": 65,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 85,
+      "right copy": 65,
+      "right copy and genotype": 65,
+      "wrong copy": 0,
+      "missed": 20,
+      "missed, not in the panel": 20,
+      "cannot tell": 0,
+      "findings": 65,
+      "wrong findings": 0,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PRSS2": {
+     "locityper": {
+      "changes": 663,
+      "right copy": 615,
+      "right copy and genotype": 587,
+      "wrong copy": 0,
+      "missed": 48,
+      "missed, not in the panel": 43,
+      "cannot tell": 0,
+      "findings": 672,
+      "wrong findings": 57,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 663,
+      "right copy": 611,
+      "right copy and genotype": 610,
+      "wrong copy": 0,
+      "missed": 52,
+      "missed, not in the panel": 43,
+      "cannot tell": 0,
+      "findings": 612,
+      "wrong findings": 1,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr7:149889694-150306674": {
+    "ACTR3C": {
+     "locityper": {
+      "changes": 3264,
+      "right copy": 2662,
+      "right copy and genotype": 2405,
+      "wrong copy": 0,
+      "missed": 602,
+      "missed, not in the panel": 226,
+      "cannot tell": 0,
+      "findings": 3226,
+      "wrong findings": 564,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3264,
+      "right copy": 2958,
+      "right copy and genotype": 2912,
+      "wrong copy": 0,
+      "missed": 306,
+      "missed, not in the panel": 226,
+      "cannot tell": 0,
+      "findings": 3090,
+      "wrong findings": 132,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr7:35841535-35981126": {
+    "SEPTIN7": {
+     "locityper": {
+      "changes": 3026,
+      "right copy": 2620,
+      "right copy and genotype": 2583,
+      "wrong copy": 0,
+      "missed": 406,
+      "missed, not in the panel": 317,
+      "cannot tell": 0,
+      "findings": 2979,
+      "wrong findings": 359,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3026,
+      "right copy": 2636,
+      "right copy and genotype": 2601,
+      "wrong copy": 0,
+      "missed": 372,
+      "missed, not in the panel": 307,
+      "cannot tell": 18,
+      "findings": 2744,
+      "wrong findings": 108,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr7:5722274-6010798": {
+    "CCZ1": {
+     "locityper": {
+      "changes": 3341,
+      "right copy": 2528,
+      "right copy and genotype": 2220,
+      "wrong copy": 0,
+      "missed": 813,
+      "missed, not in the panel": 170,
+      "cannot tell": 0,
+      "findings": 3147,
+      "wrong findings": 619,
+      "findings in own spelling": 10,
+      "of these wrong": 10
+     },
+     "pathwalk_exact": {
+      "changes": 3341,
+      "right copy": 2968,
+      "right copy and genotype": 2656,
+      "wrong copy": 0,
+      "missed": 373,
+      "missed, not in the panel": 170,
+      "cannot tell": 0,
+      "findings": 3898,
+      "wrong findings": 930,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "OCM": {
+     "locityper": {
+      "changes": 405,
+      "right copy": 362,
+      "right copy and genotype": 334,
+      "wrong copy": 0,
+      "missed": 43,
+      "missed, not in the panel": 11,
+      "cannot tell": 0,
+      "findings": 433,
+      "wrong findings": 71,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 405,
+      "right copy": 378,
+      "right copy and genotype": 370,
+      "wrong copy": 0,
+      "missed": 27,
+      "missed, not in the panel": 11,
+      "cannot tell": 0,
+      "findings": 390,
+      "wrong findings": 12,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "PMS2": {
+     "locityper": {
+      "changes": 1818,
+      "right copy": 1591,
+      "right copy and genotype": 1454,
+      "wrong copy": 0,
+      "missed": 227,
+      "missed, not in the panel": 64,
+      "cannot tell": 0,
+      "findings": 1964,
+      "wrong findings": 373,
+      "findings in own spelling": 13,
+      "of these wrong": 13
+     },
+     "pathwalk_exact": {
+      "changes": 1818,
+      "right copy": 1686,
+      "right copy and genotype": 1635,
+      "wrong copy": 0,
+      "missed": 132,
+      "missed, not in the panel": 63,
+      "cannot tell": 0,
+      "findings": 1771,
+      "wrong findings": 86,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "RSPH10B": {
+     "locityper": {
+      "changes": 3969,
+      "right copy": 2800,
+      "right copy and genotype": 2180,
+      "wrong copy": 0,
+      "missed": 1169,
+      "missed, not in the panel": 226,
+      "cannot tell": 0,
+      "findings": 3715,
+      "wrong findings": 915,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3969,
+      "right copy": 3363,
+      "right copy and genotype": 2884,
+      "wrong copy": 0,
+      "missed": 603,
+      "missed, not in the panel": 226,
+      "cannot tell": 3,
+      "findings": 4248,
+      "wrong findings": 884,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr7:63017297-64457301": {
+    "ZNF735": {
+     "locityper": {
+      "changes": 617,
+      "right copy": 564,
+      "right copy and genotype": 553,
+      "wrong copy": 0,
+      "missed": 53,
+      "missed, not in the panel": 40,
+      "cannot tell": 0,
+      "findings": 588,
+      "wrong findings": 24,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 617,
+      "right copy": 558,
+      "right copy and genotype": 551,
+      "wrong copy": 6,
+      "missed": 53,
+      "missed, not in the panel": 40,
+      "cannot tell": 0,
+      "findings": 574,
+      "wrong findings": 10,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "ZNF736": {
+     "locityper": {
+      "changes": 3917,
+      "right copy": 3616,
+      "right copy and genotype": 3541,
+      "wrong copy": 0,
+      "missed": 301,
+      "missed, not in the panel": 196,
+      "cannot tell": 0,
+      "findings": 3885,
+      "wrong findings": 269,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 3917,
+      "right copy": 3617,
+      "right copy and genotype": 3562,
+      "wrong copy": 0,
+      "missed": 300,
+      "missed, not in the panel": 196,
+      "cannot tell": 0,
+      "findings": 3730,
+      "wrong findings": 113,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr7:66395484-67339302": {
+    "RABGEF1": {
+     "locityper": {
+      "changes": 4737,
+      "right copy": 3567,
+      "right copy and genotype": 3430,
+      "wrong copy": 0,
+      "missed": 1169,
+      "missed, not in the panel": 981,
+      "cannot tell": 1,
+      "findings": 4397,
+      "wrong findings": 830,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4737,
+      "right copy": 3557,
+      "right copy and genotype": 3453,
+      "wrong copy": 1,
+      "missed": 1179,
+      "missed, not in the panel": 981,
+      "cannot tell": 0,
+      "findings": 3776,
+      "wrong findings": 218,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SBDS": {
+     "locityper": {
+      "changes": 251,
+      "right copy": 172,
+      "right copy and genotype": 152,
+      "wrong copy": 0,
+      "missed": 79,
+      "missed, not in the panel": 27,
+      "cannot tell": 0,
+      "findings": 258,
+      "wrong findings": 86,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 251,
+      "right copy": 213,
+      "right copy and genotype": 210,
+      "wrong copy": 0,
+      "missed": 38,
+      "missed, not in the panel": 27,
+      "cannot tell": 0,
+      "findings": 226,
+      "wrong findings": 13,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SPDYE21": {
+     "locityper": {
+      "changes": 801,
+      "right copy": 715,
+      "right copy and genotype": 692,
+      "wrong copy": 0,
+      "missed": 86,
+      "missed, not in the panel": 61,
+      "cannot tell": 0,
+      "findings": 808,
+      "wrong findings": 93,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 801,
+      "right copy": 698,
+      "right copy and genotype": 684,
+      "wrong copy": 0,
+      "missed": 103,
+      "missed, not in the panel": 61,
+      "cannot tell": 0,
+      "findings": 784,
+      "wrong findings": 86,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "TYW1": {
+     "locityper": {
+      "changes": 19828,
+      "right copy": 17898,
+      "right copy and genotype": 16875,
+      "wrong copy": 0,
+      "missed": 1928,
+      "missed, not in the panel": 1032,
+      "cannot tell": 2,
+      "findings": 21015,
+      "wrong findings": 3119,
+      "findings in own spelling": 48,
+      "of these wrong": 31
+     },
+     "pathwalk_exact": {
+      "changes": 19828,
+      "right copy": 18116,
+      "right copy and genotype": 17880,
+      "wrong copy": 0,
+      "missed": 1691,
+      "missed, not in the panel": 1032,
+      "cannot tell": 21,
+      "findings": 18907,
+      "wrong findings": 799,
+      "findings in own spelling": 11,
+      "of these wrong": 7
+     }
+    }
+   },
+   "chr7:76433861-77179654": {
+    "DTX2": {
+     "locityper": {
+      "changes": 4872,
+      "right copy": 4596,
+      "right copy and genotype": 4383,
+      "wrong copy": 0,
+      "missed": 276,
+      "missed, not in the panel": 128,
+      "cannot tell": 0,
+      "findings": 4810,
+      "wrong findings": 214,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4872,
+      "right copy": 4601,
+      "right copy and genotype": 4506,
+      "wrong copy": 29,
+      "missed": 242,
+      "missed, not in the panel": 125,
+      "cannot tell": 0,
+      "findings": 4808,
+      "wrong findings": 182,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "POMZP3": {
+     "locityper": {
+      "changes": 2969,
+      "right copy": 2741,
+      "right copy and genotype": 2683,
+      "wrong copy": 1,
+      "missed": 227,
+      "missed, not in the panel": 159,
+      "cannot tell": 0,
+      "findings": 2921,
+      "wrong findings": 180,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2969,
+      "right copy": 2683,
+      "right copy and genotype": 2630,
+      "wrong copy": 6,
+      "missed": 280,
+      "missed, not in the panel": 159,
+      "cannot tell": 0,
+      "findings": 2803,
+      "wrong findings": 114,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SPDYE16": {
+     "locityper": {
+      "changes": 2241,
+      "right copy": 2131,
+      "right copy and genotype": 2036,
+      "wrong copy": 31,
+      "missed": 79,
+      "missed, not in the panel": 40,
+      "cannot tell": 0,
+      "findings": 2251,
+      "wrong findings": 90,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2241,
+      "right copy": 2132,
+      "right copy and genotype": 2110,
+      "wrong copy": 7,
+      "missed": 102,
+      "missed, not in the panel": 39,
+      "cannot tell": 0,
+      "findings": 2192,
+      "wrong findings": 55,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SPDYE17": {
+     "locityper": {
+      "changes": 898,
+      "right copy": 477,
+      "right copy and genotype": 388,
+      "wrong copy": 2,
+      "missed": 419,
+      "missed, not in the panel": 74,
+      "cannot tell": 0,
+      "findings": 583,
+      "wrong findings": 104,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 898,
+      "right copy": 27,
+      "right copy and genotype": 27,
+      "wrong copy": 0,
+      "missed": 574,
+      "missed, not in the panel": 104,
+      "cannot tell": 297,
+      "findings": 36,
+      "wrong findings": 9,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "SPDYE18": {
+     "locityper": {
+      "changes": 1341,
+      "right copy": 1213,
+      "right copy and genotype": 1167,
+      "wrong copy": 2,
+      "missed": 126,
+      "missed, not in the panel": 56,
+      "cannot tell": 0,
+      "findings": 1408,
+      "wrong findings": 194,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 1341,
+      "right copy": 1192,
+      "right copy and genotype": 1174,
+      "wrong copy": 1,
+      "missed": 148,
+      "missed, not in the panel": 56,
+      "cannot tell": 0,
+      "findings": 1270,
+      "wrong findings": 77,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "UPK3B": {
+     "locityper": {
+      "changes": 443,
+      "right copy": 416,
+      "right copy and genotype": 406,
+      "wrong copy": 0,
+      "missed": 27,
+      "missed, not in the panel": 15,
+      "cannot tell": 0,
+      "findings": 442,
+      "wrong findings": 26,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 443,
+      "right copy": 425,
+      "right copy and genotype": 422,
+      "wrong copy": 0,
+      "missed": 17,
+      "missed, not in the panel": 14,
+      "cannot tell": 1,
+      "findings": 435,
+      "wrong findings": 10,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr9:83808961-83916090": {
+    "KIF27": {
+     "locityper": {
+      "changes": 2217,
+      "right copy": 1820,
+      "right copy and genotype": 1775,
+      "wrong copy": 0,
+      "missed": 397,
+      "missed, not in the panel": 262,
+      "cannot tell": 0,
+      "findings": 2179,
+      "wrong findings": 359,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 2217,
+      "right copy": 1829,
+      "right copy and genotype": 1789,
+      "wrong copy": 0,
+      "missed": 378,
+      "missed, not in the panel": 258,
+      "cannot tell": 10,
+      "findings": 2045,
+      "wrong findings": 216,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr9:94306787-94547629": {
+    "MFSD14B": {
+     "locityper": {
+      "changes": 5403,
+      "right copy": 5034,
+      "right copy and genotype": 4952,
+      "wrong copy": 0,
+      "missed": 366,
+      "missed, not in the panel": 227,
+      "cannot tell": 3,
+      "findings": 5373,
+      "wrong findings": 339,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 5403,
+      "right copy": 5031,
+      "right copy and genotype": 4938,
+      "wrong copy": 0,
+      "missed": 372,
+      "missed, not in the panel": 228,
+      "cannot tell": 0,
+      "findings": 5184,
+      "wrong findings": 153,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "NUTM2F": {
+     "locityper": {
+      "changes": 564,
+      "right copy": 516,
+      "right copy and genotype": 513,
+      "wrong copy": 0,
+      "missed": 48,
+      "missed, not in the panel": 41,
+      "cannot tell": 0,
+      "findings": 540,
+      "wrong findings": 24,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 564,
+      "right copy": 513,
+      "right copy and genotype": 500,
+      "wrong copy": 0,
+      "missed": 51,
+      "missed, not in the panel": 41,
+      "cannot tell": 0,
+      "findings": 534,
+      "wrong findings": 21,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   },
+   "chr9:96897114-97270343": {
+    "CTSV": {
+     "locityper": {
+      "changes": 4497,
+      "right copy": 3701,
+      "right copy and genotype": 3484,
+      "wrong copy": 0,
+      "missed": 794,
+      "missed, not in the panel": 421,
+      "cannot tell": 2,
+      "findings": 4222,
+      "wrong findings": 522,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 4497,
+      "right copy": 3937,
+      "right copy and genotype": 3893,
+      "wrong copy": 0,
+      "missed": 560,
+      "missed, not in the panel": 421,
+      "cannot tell": 0,
+      "findings": 4090,
+      "wrong findings": 158,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    },
+    "NUTM2G": {
+     "locityper": {
+      "changes": 454,
+      "right copy": 387,
+      "right copy and genotype": 383,
+      "wrong copy": 0,
+      "missed": 67,
+      "missed, not in the panel": 39,
+      "cannot tell": 0,
+      "findings": 447,
+      "wrong findings": 60,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     },
+     "pathwalk_exact": {
+      "changes": 454,
+      "right copy": 384,
+      "right copy and genotype": 377,
+      "wrong copy": 0,
+      "missed": 70,
+      "missed, not in the panel": 39,
+      "cannot tell": 0,
+      "findings": 423,
+      "wrong findings": 39,
+      "findings in own spelling": 0,
+      "of these wrong": 0
+     }
+    }
+   }
+  }
+ }
+}
