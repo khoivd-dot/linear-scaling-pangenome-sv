@@ -5,7 +5,7 @@ Every finding, figure and failed test of the project, in the order in which the 
 - [All results in one table](#all-results-in-one-table)
 - [Part 1. Building a graph in pieces](#part-1-building-a-graph-in-pieces): Figure 1
 - [Part 2. Reading variants inside duplicated DNA](#part-2-reading-variants-inside-duplicated-dna): Figures 2 and 3
-- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 12
+- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 13
 - [Paper draft](#paper-draft)
 
 The figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files. Their full legends, with every source file named, are in [figures/README.md](figures/README.md), and the numbers behind each panel are CSV files in [figures/source-data/](figures/source-data/). Editable SVGs sit next to the PNGs.
@@ -34,7 +34,8 @@ SD means segmental duplication, and in-SD F1 is the accuracy of variant calls in
 | Which panel keeps most of what the assemblies carry in duplicated regions? 62 regions of the main test | Path-walk with `--exact` and HPRC's route keep nearly the same; the standard export loses more | Changed pieces spelled exactly: 99.6% (path-walk `--exact`), 99.1% (HPRC's route), 97.0% (standard export). Counted without reads, so this does not show which one genotypes best | [7c](#figure-7) | [Region panels](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test) |
 | Is a path-walk panel no worse than HPRC's route for short reads, across 60 random duplicated regions? Main test, rules fixed before | Not settled, so not shown | Mean F1 difference over 25 new people -0.8 points, 95% interval -2.6 to +1.0; the whole interval had to lie above -1. Path-walk is ahead in 25 regions and behind in 31. Against the standard export, described only: -0.4 (-2.5 to +1.6), so no gain may be claimed | [12](#figure-12) | [Main test](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md) |
 | Which panel genotypes duplicated regions best from short reads? Development only, three regions | Path-walk with `--exact` and HPRC's route were level; no evidence for a panel | Mean F1 difference over ten people: -0.1 points against HPRC's route and +1.0 against the standard export. The main test did not confirm the lead over the export | [9](#figure-9) | [Region scoring](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show) |
-| At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count | 8 of 10, judged by assemblies alone | *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. *HBA2* has only 5 changes to check, and at *NCF1* the surroundings disagree about the gene's name. No read has been opened for these genes, so this does not show how well the method works there | [10](#figure-10) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) |
+| At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count | 8 of 10, judged by assemblies alone | *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. *HBA2* has only 5 changes to check, and at *NCF1* the surroundings disagree about the gene's name. This count does not show how well the method works there | [10](#figure-10) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) |
+| Does the long-read method of SMN work at these eight genes? Development only, twelve people, first comparison | Limits kept at 4, missed at 4 | Wrong claims 1.0 to 2.1% at *TNXB*, *PMS2*, *OTOA*, *IKBKG*; 6.0 to 21.7% at *CYP2D6*, *CYP21A2*, *STRC*, *GBA1* (limit 5%). Two program faults explain most errors at the second group; the comparison will be repeated once after their repair | [13](#figure-13) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run) |
 <!-- glance:end -->
 
 ## Part 1. Building a graph in pieces
@@ -191,7 +192,7 @@ Green: done. Orange: stopped or not shown. Blue: in progress. Grey: not started 
 |---|---|---|---|
 | Many duplicated regions | short | Done, not settled. Over 60 regions path-walk is 0.8 points behind HPRC's route, 95% interval 2.6 behind to 1.0 ahead | [3.1](#31-many-duplicated-regions-with-short-reads) |
 | SMN1 and SMN2 | long | Done. In 32 new people 1,230 of 1,233 changes were on the right gene and none on the wrong one | [3.2](#32-smn1-and-smn2-with-long-reads) |
-| Eight other disease genes | long | Chosen by a count on assemblies. Reading has started, no result yet | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
+| Eight other disease genes | long | First comparison in twelve people used before: limits kept at four genes, missed at four. It is repeated after a repair | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
 | CYP2D6 | short | A pilot on four people. The final cases wait for an independent copy count | [3.4](#34-cyp2d6-pilot) |
 
 ### 3.1 Many duplicated regions with short reads
@@ -363,15 +364,37 @@ What the result [does not show](frontier/FRONTIER_SMN_LONG_READS.md#what-the-res
 
 ### 3.3 Other disease genes with a near-identical copy
 
-This [trial](frontier/FRONTIER_GENE_PAIRS.md) asks whether the SMN long-read method, with one set of settings for all genes, works at other places where a disease gene has a near-identical copy. It has no result on reads yet.
+This [trial](frontier/FRONTIER_GENE_PAIRS.md) asks whether the SMN long-read method, with one set of settings for all genes, works at other places where a disease gene has a near-identical copy. It uses people already used, so it gives development figures only and supports no claim about other people.
+
+#### Which genes were chosen
 
 <a id="figure-10"></a>
 
 ![Figure 10: other disease genes with a near-identical copy](figures/figure-10.png)
 
-**Figure 10. Other disease genes with a near-identical copy.** A count on the assemblies of 20 people used before, without any read. It decides where the long-read method of SMN is tried next, not how well it works there. **a**, How often the 40 kb further out give a gene copy the same name as the 10 kb that the method uses. The limit is 95%; *NCF1* fails it, and so does SMN, which is read in any case as the control. **b**, Copies that hold a stretch of another copy's bases, where ordinary mapping is most likely to go wrong. **c**, Changes that a test could check in the twelve people whose reads can be used. At least 60 are needed (filled points), and *HBA2* has 5.
+**Figure 10. Other disease genes with a near-identical copy.** A count on the assemblies of 20 people used before, without any read. It decided where the long-read method of SMN was tried next. It does not show how well the method works there. **a**, How often the 40 kb further out give a gene copy the same name as the 10 kb that the method uses. The limit is 95%; *NCF1* fails it, and so does SMN, which is read in any case as the control. **b**, Copies that hold a stretch of another copy's bases, where ordinary mapping is most likely to go wrong. **c**, Changes that a test could check in the twelve people whose reads can be used. At least 60 are needed (filled points), and *HBA2* has 5.
 
-A count on assemblies [chose eight of ten](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count): *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. The public files are read once for all of them, with SMN as the control. Reading started on 26 December, and there is no result yet. The trial uses people already used, so it gives development figures only and supports no claim about other people.
+A count on assemblies [chose eight of ten](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count): *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*.
+
+**Correction, 27 December 2026.** The program that counted the copies missed some in at least three haplotypes at *CYP2D6*. The count is being repeated, so Figure 10 shows the first numbers, and those of *CYP2D6* at least are not right yet.
+
+#### First comparison on reads
+
+The public long reads of twelve people were read once for all eight genes, with SMN as the control, and compared once with the assemblies.
+
+<a id="figure-13"></a>
+
+![Figure 13: long reads at eight other disease genes, first comparison](figures/figure-13.png)
+
+**Figure 13. Long reads at eight other disease genes, first comparison.** Twelve people used before (11 at *OTOA* and *IKBKG*), by limits set before. In brackets: the claims that can be judged, on the disease gene and its copies together. **a**, Wrong claims: changes on the wrong gene, on both genes when one has it, and changes that no copy has. **b**, Changes found on the right gene. Lines are 95% intervals over people. Filled points count the disease gene and its copies, open points the disease gene alone. An error seen in none of 12 people could still occur in up to 26% of people.
+
+- **By the limits,** at most 5% wrong claims and at least 80% of the changes found, the method works in these people at *TNXB*, *PMS2*, *OTOA* and *IKBKG*. It does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*, where 6.0 to 21.7% of the claims are wrong.
+- **Finding the changes is not the problem.** At all eight genes 98 to 100% of them were found on the right gene.
+- **[Two faults](frontier/FRONTIER_GENE_PAIRS.md#two-faults-in-my-programs) in our programs explain most of the errors at these four.** Molecules without a gene name are placed on the disease gene, and bases that only show where the two genes differ were not always dropped. At *CYP2D6* the reference missed copies.
+- **On the disease gene alone, three genes miss the limit by more:** 11.1% of the claims made there are wrong at *CYP21A2*, 15.0% at *STRC* and 32.6% at *GBA1*. Calls without a gene name count there. Without them no gene has more than 2% wrong claims on the disease gene.
+- **The repair has a price.** Where a disease gene really carries its copy's bases, and only molecules without a name show it, the repaired program drops the call too. Such conversions cause disease at *GBA1* and *CYP21A2*, so these cases will be counted.
+- **What comes next.** The copies are counted again, and the same calls are compared once more. The first result stays beside the second. Because the repairs were made after the errors had been seen in the same people, the second result can't show how well the method does in new people. A gene that failed first and passes then will not count as "works".
+- **The SMN result does not change.** That study keeps its program and its numbers.
 
 ### 3.4 CYP2D6 pilot
 

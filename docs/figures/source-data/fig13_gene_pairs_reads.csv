@@ -1,0 +1,19 @@
+disease_gene,counted,people,judged_claims,result,wrong,wrong_low,wrong_high,found,found_low,found_high
+SMN1,all copies,12,488,pass,0.0041,0.0,0.0092,0.972,0.9263,1.0
+SMN1,disease gene alone,12,301,pass,0.0033,0.0,0.0105,0.9682,0.9178,1.0
+OTOA,all copies,11,1460,pass,0.0096,0.008,0.012,0.9854,0.9757,0.9937
+OTOA,disease gene alone,11,595,pass,0.0202,0.0144,0.0331,0.9977,0.9943,1.0
+IKBKG,all copies,11,155,pass,0.0129,0.0,0.0395,1.0,1.0,1.0
+IKBKG,disease gene alone,11,68,pass,0.0147,0.0,0.0455,1.0,1.0,1.0
+PMS2,all copies,12,1340,pass,0.0134,0.0094,0.0182,0.9859,0.9762,0.9933
+PMS2,disease gene alone,12,496,pass,0.0222,0.0129,0.0337,0.9958,0.9912,1.0
+TNXB,all copies,12,421,pass,0.0214,0.0112,0.0331,1.0,1.0,1.0
+TNXB,disease gene alone,12,171,pass,0.0351,0.0148,0.0604,1.0,1.0,1.0
+STRC,all copies,12,633,fail,0.06,0.0345,0.1084,1.0,1.0,1.0
+STRC,disease gene alone,12,246,fail,0.1504,0.1161,0.213,1.0,1.0,1.0
+CYP2D6,all copies,12,654,fail,0.0627,0.0126,0.1708,0.979,0.9629,0.9893
+CYP2D6,disease gene alone,12,182,pass,0.0165,0.0,0.0503,0.9917,0.975,1.0
+CYP21A2,all copies,12,287,fail,0.0627,0.0377,0.0852,0.9965,0.9896,1.0
+CYP21A2,disease gene alone,12,153,fail,0.1111,0.0698,0.1479,1.0,1.0,1.0
+GBA1,all copies,12,203,fail,0.2167,0.1359,0.2802,1.0,1.0,1.0
+GBA1,disease gene alone,12,135,fail,0.3259,0.2098,0.4234,1.0,1.0,1.0
