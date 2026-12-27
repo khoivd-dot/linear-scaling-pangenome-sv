@@ -64,7 +64,7 @@ For the table, B07 added up the longest allele of every site that has an allele 
 - **The number of sites shows the same.** In the six regions where path-walk has under 90% as many sites as HPRC's route it is 14.9 points behind on average.
 - **No sequence is missing in the largest loss:** path-walk's panel keeps every changed piece of the assemblies there. The scoring adds no loss of its own either. With the truth's alleles put in, every panel reached an F1 of at least 99.88 in every region.
 
-If this is right, path-walk could gain by setting such long calls aside. The [rules for a trial](FRONTIER_DUPLICATED_REGIONS_SITES.md) on people already used are written. A claim would need people and regions that this study has not used.
+If this is right, path-walk could gain by setting such long calls aside. A [trial on people already used](FRONTIER_DUPLICATED_REGIONS_SITES.md#result) finished on 27 December 2026: F1 rose by 10.1 points on average in 21 regions picked for it, and HPRC's panel gained 3.6 from the same step. A claim would need people and regions that this study has not used.
 
 ## Described, not tested
 
