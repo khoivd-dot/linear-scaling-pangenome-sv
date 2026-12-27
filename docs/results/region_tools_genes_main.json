@@ -1,7 +1,7 @@
 {
  "schema_version": "1",
  "date": "2026-12-27",
- "what": "locityper against path-walk (--exact) in the genes of the main test, 25 people. Totals over people, nobody is named. Tested: the share of changes on the right copy in the random regions, at 5% divided by three tools. Everything else is described.",
+ "what": "locityper against path-walk (--exact) in the genes of the main test, 25 people. Totals over people, nobody is named. Main reading by the rules: the share of changes on the right copy in the random regions with each method's own quality limit, interval at 5% divided by three tools; the same without a limit stands beside it. No test between tools. Everything else is described.",
  "commit_of_the_run": "f5466cc4aed197f5acc17ff4acd3e746ecc6a13f",
  "comparison": {
   "tools": 3,
