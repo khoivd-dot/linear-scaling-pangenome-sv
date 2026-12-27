@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-14 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-15 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -1358,6 +1358,71 @@ def figure14():
     return d
 
 
+def figure15():
+    """Locityper against path-walk on the genes of the main test."""
+    d = load("region_tools_genes_main.json")
+    r = d["computed_a_second_time_and_described"]["random regions"]
+    free, own = r["path-walk with limit 0"], r["path-walk with limit 10"]
+    rows = [("Locityper,\nno limit", C["sdsplit"], C["sdsplit"], free["right copy"]["locityper"], free["wrong share of findings"]["locityper"]),
+            ("Path-walk,\nno limit", C["pathwalk"], "white", free["right copy"]["path-walk"], free["wrong share of findings"]["path-walk"]),
+            ("Path-walk,\nwith its limit", C["pathwalk"], C["pathwalk"], own["right copy"]["path-walk"], own["wrong share of findings"]["path-walk"])]
+    write_csv("fig15a_methods.csv", ["method", "right_copy", "wrong_share_of_findings"], [[a.replace("\n", " "), x, w] for a, _, _, x, w in rows])
+    arms = d["comparison"]["sets"]["random regions"]
+    diffs = [(lab, arms[k]["arms"]["locityper"]["against_path_walk"]) for lab, k in (("Each with\nits own limit", "with each method's own limit"), ("No limit", "without a limit"))]
+    assert all(x["level"] == 0.0167 and x["people"] == 25 and x["genes"] == r["genes"] for _, x in diffs)
+    write_csv("fig15b_differences.csv", ["reading", "difference", "low", "high"], [[a.replace("\n", " "), x["difference"], *x["interval"]] for a, x in diffs])
+    main = {g for part in load("region_main_regions.json")["random"].values() for g in part}
+    by = {}
+    for g, genes in d["genes_no_limit"]["each"].items():
+        if g in main:
+            n = sum(x["locityper"]["changes"] for x in genes.values())
+            by[g] = [len(genes), n] + [sum(x[m]["right copy"] for x in genes.values()) / n for m in ("locityper", "pathwalk_exact")]
+    gap = {g: 100 * (x[2] - x[3]) for g, x in by.items()}
+    said = free["by region, points"]
+    assert (len(gap), sum(v > 1 for v in gap.values()), sum(v < -1 for v in gap.values())) == (said["regions"], said["ahead by over 1"], said["behind by over 1"])
+    order = sorted(gap, key=gap.get)
+    write_csv("fig15c_by_region.csv", ["region", "genes_with_counts", "changes", "right_copy_locityper", "right_copy_pathwalk"], [[g, *by[g]] for g in order])
+
+    fig = plt.figure(figsize=(WIDTH, 98 * MM))
+    top = fig.add_gridspec(1, 3, left=0.115, right=0.985, top=0.93, bottom=0.62, wspace=0.12, width_ratios=[1, 1, 1.05])
+    axes = [fig.add_subplot(top[0]), fig.add_subplot(top[1])]
+    for ax, i, lim, lab in ((axes[0], 3, (74, 88), "Changes on the right copy (%)"), (axes[1], 4, (0, 21), "Findings that are wrong (%)")):
+        for y, row in enumerate(rows):
+            ax.plot(100 * row[i], y, "o", ms=5, mec=row[1], mfc=row[2])
+            ax.text(100 * row[i] + 0.055 * (lim[1] - lim[0]), y, f"{100 * row[i] + 1e-6:.1f}", va="center", fontsize=5.5)
+        ax.set_yticks(range(len(rows)))
+        ax.set_yticklabels([x[0] for x in rows] if i == 3 else [])
+        ax.set_ylim(len(rows) - 0.5, -0.5)
+        ax.set_xlim(*lim)
+        ax.set_xlabel(lab)
+    letter(axes[0], "a", -0.40)
+    p = top[2].get_position(fig)
+    bx = fig.add_axes([p.x0 + 0.085, p.y0, p.width - 0.085, p.height])
+    bx.axvline(0, color="#999999", lw=0.5, zorder=1)
+    for y, (_, x) in enumerate(diffs):
+        bx.plot([100 * v for v in x["interval"]], [y, y], color="#555555", lw=1.1, zorder=2)
+        bx.plot(100 * x["difference"], y, "o", ms=4, color="#555555", zorder=3)
+        bx.text(100 * x["interval"][1] + 0.4, y, f"{100 * x['difference']:+.1f}", va="center", fontsize=5.5)
+    bx.set_yticks(range(len(diffs)))
+    bx.set_yticklabels([x[0] for x in diffs])
+    bx.set_ylim(len(diffs) - 0.5, -0.5)
+    bx.set_xlim(-2, 10.5)
+    bx.set_xlabel("On the right copy, Locityper\nminus path-walk (points)")
+    letter(bx, "b", -0.42)
+    cx = fig.add_axes([0.085, 0.10, 0.90, 0.36])
+    cx.axhline(0, color="#999999", lw=0.5, zorder=1)
+    cx.bar(range(1, len(order) + 1), [gap[g] for g in order], 0.7, color=[C["sdsplit"] if gap[g] > 0 else C["pathwalk"] for g in order], zorder=2)
+    cx.set_xlim(0.3, len(order) + 0.7)
+    cx.set_xticks([1, 10, 20, 30, 40, 50, len(order)])
+    cx.set_xlabel(f"The {len(order)} random regions with a gene that lies whole inside, in order of the difference")
+    cx.set_ylabel("On the right copy,\nLocityper minus path-walk\n(points, no limit)")
+    cx.text(len(order) * 0.55, 22, "above 0: Locityper is ahead", fontsize=5.5, color="#444444", ha="center")
+    cx.text(len(order) * 0.55, -22, "below 0: path-walk is ahead", fontsize=5.5, color="#444444", ha="center")
+    letter(cx, "c", -0.075)
+    save(fig, "figure-15")
+    return r
+
+
 def overview():
     """Illustration without data: building in pieces (a), and why near-identical copies are hard (b)."""
     from matplotlib.patches import FancyBboxPatch
@@ -1554,7 +1619,7 @@ def part3():
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1827,6 +1892,17 @@ Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json` and `gene_pairs_
 **a**, Change in F1 in each region, for path-walk's panel (bars) and for HPRC's panel with the same step (points). **b**, Mean F1 of the five panels. The axis does not start at 0. **c**, Mean differences. Thick lines are 95% intervals over people, thin lines over regions.
 Path-walk's gain with the step was tested by rules written before; the other three rows are descriptions. The regions favour path-walk, so nothing here says that it beats HPRC's route. F1 skips changes over 1,000 bases, and the calls set aside are all longer.
 Data: `docs/results/region_cut_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_SITES.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result).
+
+## Figure 15. Locityper and path-walk on the genes of the main test
+
+![Figure 15](figure-15.png)
+
+**The 25 people of the main test, and the {f15["genes"]} genes that lie whole inside a window of {f15["regions"]} random regions.** Path-walk's panel (`--exact`) is read by PanGenie. Both methods got the same reads and were offered the same panel haplotypes.
+**a**, Changes put on the right gene copy (the axis does not start at 0), and findings that are wrong. Path-walk gives up answers to its quality limit. Locityper runs without one, because no limit on the list brought its wrong findings down to 5% on the development people.
+**b**, Difference on the right copy. The first row is the main reading of the rules. Lines are intervals over people at 5% divided by three tools. **c**, The same difference in each region, without a limit.
+**The 6.5 points are no sign that Locityper is better,** because it answers nearly everywhere and more of its answers are wrong. The intervals speak for these regions and not for others. There is no test of which tool is best.
+Six genes of these regions with a change in fewer than five people have no counts of their own in the file, so **c** leaves them out.
+Data: `docs/results/region_tools_genes_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md).
 """
 
 
@@ -1839,7 +1915,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14(), figure15()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

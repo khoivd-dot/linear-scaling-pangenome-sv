@@ -266,3 +266,14 @@ Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json` and `gene_pairs_
 **a**, Change in F1 in each region, for path-walk's panel (bars) and for HPRC's panel with the same step (points). **b**, Mean F1 of the five panels. The axis does not start at 0. **c**, Mean differences. Thick lines are 95% intervals over people, thin lines over regions.
 Path-walk's gain with the step was tested by rules written before; the other three rows are descriptions. The regions favour path-walk, so nothing here says that it beats HPRC's route. F1 skips changes over 1,000 bases, and the calls set aside are all longer.
 Data: `docs/results/region_cut_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_SITES.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result).
+
+## Figure 15. Locityper and path-walk on the genes of the main test
+
+![Figure 15](figure-15.png)
+
+**The 25 people of the main test, and the 188 genes that lie whole inside a window of 57 random regions.** Path-walk's panel (`--exact`) is read by PanGenie. Both methods got the same reads and were offered the same panel haplotypes.
+**a**, Changes put on the right gene copy (the axis does not start at 0), and findings that are wrong. Path-walk gives up answers to its quality limit. Locityper runs without one, because no limit on the list brought its wrong findings down to 5% on the development people.
+**b**, Difference on the right copy. The first row is the main reading of the rules. Lines are intervals over people at 5% divided by three tools. **c**, The same difference in each region, without a limit.
+**The 6.5 points are no sign that Locityper is better,** because it answers nearly everywhere and more of its answers are wrong. The intervals speak for these regions and not for others. There is no test of which tool is best.
+Six genes of these regions with a change in fewer than five people have no counts of their own in the file, so **c** leaves them out.
+Data: `docs/results/region_tools_genes_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md).
