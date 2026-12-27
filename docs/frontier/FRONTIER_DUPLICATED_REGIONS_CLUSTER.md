@@ -1,6 +1,43 @@
 # Duplicated regions: is one standard vg command enough?
 
-Status: **rules written on 26 December 2026, before any of these panels was built. The main test was being scored at that time, and nobody had read its result.** This is a trial on the three development regions and ten people that this project has used before. It changes nothing in the [main test](FRONTIER_DUPLICATED_REGIONS_SCORING.md) and supports no claim about other regions or people.
+Status: **finished on 27 December 2026. The answer is open: no recommendation for or against the simpler command.** The rules below were written on 26 December 2026, before any of these panels was built, and have not changed since. The main test was being scored at that time, and nobody had read its result.
+
+This is a trial on the three development regions and ten people that this project has used before. It changes nothing in the [main test](FRONTIER_DUPLICATED_REGIONS_SCORING.md) and supports no claim about other regions or people.
+
+## Result
+
+**Part 1, how much of the assemblies each panel keeps.** `-L 0.9` stops here, because it keeps 1.8 percentage points less than path-walk and 1.0 was the limit. The same command without `-L` goes on.
+
+| Changed pieces kept | chr15 | chr16 | chr22 | All three | Goes on |
+|---|---|---|---|---|---|
+| `standard` | 93.6% | 97.1% | 97.9% | 97.16% | |
+| `cluster` (`-L 0.9`) | 94.5% | 98.4% | 98.8% | 98.19% | no |
+| `plain` | 95.1% | 99.8% | 99.7% | 99.16% | yes |
+| `pathwalk_exact` | 100% | 100% | 100% | 100% | |
+
+**Part 2, how well it genotypes ten people.** The scoring check passed in all three regions, no run failed, and no truth record left the score because of the new panel.
+
+| F1 on duplicated bases, mean of ten people | chr15 | chr16 | chr22 | Mean |
+|---|---|---|---|---|
+| `standard` | 73.2 | 91.2 | 91.0 | 85.1 |
+| `plain` | 74.1 | 91.5 | 93.2 | 86.3 |
+| `pathwalk_exact` | 75.2 | 91.5 | 93.0 | 86.5 |
+| `mc` (HPRC's route) | 75.8 | 90.9 | 93.3 | 86.7 |
+| **`plain` minus `pathwalk_exact`** | **-1.09** | **+0.06** | **+0.25** | **-0.26** |
+
+The mean is good enough, but chr15 is below the limit of -1.0 for a single region, by 0.09 points. **So rule 2 says open**, and by the [last section](#what-follows-from-each-answer) this project recommends neither for nor against it.
+
+### Seen after the result
+
+These readings were not planned. They are leads for a later test, not findings.
+
+- **The loss in chr15 is larger than the mean over people suggests.** `plain` finds 72.0% of the true changes there and path-walk 83.0%, while `plain` makes fewer false calls (176 against 391). Counted over all ten people together, its F1 is 80.8 against 84.5. In chr16 and chr22 the two find nearly the same.
+- **Where it comes from.** In some places `vg deconstruct` gives many haplotypes no genotype. If more than 20% of them have none at a site, this project's last step drops the site. That took 16 sites out of `plain`'s panel in chr15, 2 in chr16 and 1 in chr22, and none out of path-walk's. Of all true changes in duplicated bases, scored or not, 12.6% lie where path-walk's panel has a site and `plain` has none in chr15, against 0.2% and 0.7% in the other two. That is close to the 11 points missing in chr15.
+- **`plain` beat `standard` in all three regions**, by 1.15 points on average (95% interval over the ten people 0.73 to 1.57). The only difference is `vcfwave`, which splits long alleles into small changes. In these three regions the shorter command was the better one. Whether that holds elsewhere has not been tested.
+- **How sure is the main comparison?** The 95% interval over the ten people is -1.55 to +1.02, so the two could well be equal or a point apart.
+- **Building the graphs again changed little.** `pathwalk_exact` moved by at most 0.04 points from the [scoring rehearsal](FRONTIER_DUPLICATED_REGIONS_SCORING.md) and `standard` by at most 0.49. `mc`, whose panel was the same file, did not move.
+
+The trial took 6 hours and 15 minutes on one machine with 4 processors, about $1.60 (an estimate from the machine's price, not the bill). All totals are in [`region_cluster_development.json`](../results/region_cluster_development.json).
 
 ## Why
 
