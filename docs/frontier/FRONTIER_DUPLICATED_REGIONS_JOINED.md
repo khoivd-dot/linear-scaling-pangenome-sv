@@ -14,8 +14,8 @@ In `chr3:129999066-130212775` this costs 7.6 points of F1. In carriers of a 43 k
 
 It changes only the genotypes of version B, and no panel. For each person it takes the calls that B set aside and looks them up in the genotypes of the uncut panel.
 
-1. **When a person has such a call.** By the same test that already counts the second file (`with_second` in [`region_cut_score.py`](../../pipeline/benchmark/frontier/region_screen/region_cut_score.py)), so that both mean the same deletion. That test doesn't see a call that replaces a stretch by one of nearly the same length. Nothing changes under such a call.
-2. **Quality.** The genotype has to have a quality (GQ) of at least 10. This is the limit that the [development people](FRONTIER_DUPLICATED_REGIONS_SCORING.md) gave for path-walk and for HPRC's route before the main test. A call with a lower quality, or with no genotype, changes nothing.
+1. **When a person has such a call.** By the same test that already counts the second file (`with_second` in [`region_cut_score.py`](../../pipeline/benchmark/frontier/region_screen/region_cut_score.py)), so that both mean the same deletion. Only the calls that were set aside are looked up, and not the changes at their edges, which the second file also holds. Each site of the uncut panel is read by itself, as point 4 needs. The test doesn't see a call that replaces a stretch by one of nearly the same length. Nothing changes under such a call.
+2. **Quality.** The genotype has to have a quality (GQ) of at least 10. This is the limit that the [development people](FRONTIER_DUPLICATED_REGIONS_SCORING.md) gave for path-walk and for HPRC's route before the main test. It was chosen for small changes in ten genes, and [in the main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) it did not keep wrong findings under 5%. How well it judges deletions over 10 kb is not known. A call with a lower quality, or with no genotype, changes nothing.
 3. **What lies under it.** Sites of version B that lie wholly inside the deletion as this person's genotype has it. A site across its edge stays as it is.
 4. **On how many chromosomes.** PanGenie gives no phase between sites, so only what one site shows counts. If several sites show deletions over the same place, the one with the most copies is used, and the copies are not added up.
     - **Both chromosomes:** the sites under it get no genotype (`./.`).
@@ -31,6 +31,8 @@ HPRC's panel with B's step is joined in the same way. No other version is tried,
 
 On the genotypes kept from the trial of smaller sites, with its people, its 21 regions, its truth and its [two ways of counting](FRONTIER_DUPLICATED_REGIONS_SITES.md#how-it-is-scored). PanGenie doesn't run again. The joined genotypes are compared with those of version B. In a region where the step changes no genotype the difference is 0.
 
+F1 is computed from the changed genotypes of version B. The added calls are counted only among the changes over 1 kb, as with the second file, because `vcfeval` skips changes over 1,000 bases. The file that a user gets has both.
+
 ## The rules
 
 1. **The joined file is taken** if all of this holds, both ways of counting:
@@ -43,6 +45,7 @@ On the genotypes kept from the trial of smaller sites, with its people, its 21 r
     - the small calls that were removed or lost a copy, right and wrong ones apart
     - how many genotypes with two different changes stayed under a deletion on one chromosome
     - every region that loses anything
+    - large changes at an edge, which are in the second file and not in the joined one
     - HPRC's panel with the same step.
 
 **What I expect:** most of the loss in `chr3` comes back, and little happens elsewhere. A loss is most likely where the uncut panel did worst, as in `chr15:34378802-34640716` or `chr16:14687148-15398378`.
