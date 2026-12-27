@@ -83,7 +83,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 | [FRONTIER_DUPLICATED_REGIONS_RESULT.md](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md) | **The result of the main test, 60 random regions and 25 new people:** not settled against HPRC's route, no gain shown over the standard export, and a lead why path-walk loses in a few regions | `region_scores_main.json` |
 | [FRONTIER_DUPLICATED_REGIONS_TOOLS.md](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md) | What the other tools (Locityper, Parascopy, ctyper) cost on people already used, how each names the gene copy, and how each runs in the main test. No accuracy | `region_tool_locityper.json`, `region_tool_parascopy.json`, `region_tool_ctyper.json`, `gene_benchmark/tool_costs.json` |
 | [FRONTIER_DUPLICATED_REGIONS_SITES.md](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md) | Trial on ten people already used: does path-walk gain if rare long deletions no longer join the small sites under them? Rules, nothing genotyped yet | none |
-| [FRONTIER_DUPLICATED_REGIONS_CLUSTER.md](frontier/FRONTIER_DUPLICATED_REGIONS_CLUSTER.md) | Trial on three development regions and ten people already used: is one standard `vg` command as good as path-walk? Rules, running | none |
+| [FRONTIER_DUPLICATED_REGIONS_CLUSTER.md](frontier/FRONTIER_DUPLICATED_REGIONS_CLUSTER.md) | Trial on three development regions and ten people already used: is one standard `vg` command as good as path-walk? The answer is open, with no recommendation for or against it | `region_cluster_development.json` |
 | [FRONTIER_SMN_LONG_READS_ALONE.md](frontier/FRONTIER_SMN_LONG_READS_ALONE.md) | How many SMN variants long reads alone find on the right gene: question, scoring and stopping rules (draft, written before any long read was opened) | none |
 | [FRONTIER_SMN_LONG_READS.md](frontier/FRONTIER_SMN_LONG_READS.md) | The same study: what published work already shows, how the development person was chosen, the steps from public files to variants per gene, the error rates on people already used, and **the result in 32 new people** | `gene_benchmark/smn_long_reads_cost.json`, `smn_long_reads_development.json`, `smn_long_reads_check.json`, `smn_long_reads_main.json` |
 | [FRONTIER_GENE_PAIRS.md](frontier/FRONTIER_GENE_PAIRS.md) | Can the SMN method serve other genes with a near-identical copy? The candidates, one naming rule for all, and the count on assemblies that picks eight genes. No read result yet | `gene_benchmark/gene_pairs_count.json` |
@@ -94,7 +94,7 @@ A new write-up goes in `tiers/` or `frontier/`; result JSON goes in `results/` (
 
 | Path | Contents |
 |---|---|
-| [figures/](figures/README.md) | The plain pictures of the README and Figures 1 to 10 of RESULTS.md, with legends and source data (`scripts/make_readme_figures.py`) |
+| [figures/](figures/README.md) | The plain pictures of the README and Figures 1 to 12 of RESULTS.md, with legends and source data (`scripts/make_readme_figures.py`) |
 | [paper/manuscript.md](paper/manuscript.md) | Paper draft (all tiers and frontier experiments), with its [evidence ledger](paper/paper-ledger.md) and [verified references](paper/references-verified.md) |
 | [history/manuscript-2026-11-28.md](history/manuscript-2026-11-28.md) | Earlier paper draft, Tiers 1-4 |
 | [paper/figures/](paper/figures/) | Paper Figures 1-5 (`scripts/make_paper_figures.py`) |
