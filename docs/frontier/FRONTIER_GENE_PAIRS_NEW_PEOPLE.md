@@ -20,7 +20,7 @@ The [first trial](FRONTIER_GENE_PAIRS.md) used twelve development people. By its
 The 32 people of the [SMN study](FRONTIER_SMN_LONG_READS.md#the-main-run). They have new nanopore reads that did not build their assembly. This project has not looked at their reads or their assemblies at these seven genes. They were chosen because their assemblies are complete at SMN, so they are not a random sample. They are not patients.
 
 - The same runs are used as at SMN. Three runs that did not clearly belong to their person stay out.
-- A person whose reading fails is read once more. If it fails again, all their changes count as not found. The numbers without this person stand beside. Nobody is replaced.
+- A person whose reading fails is read once more. If it fails again, all their changes count as not found. The verdict without such people stands beside. Nobody is replaced.
 - For each gene only people whose copies are all known count, by the [rule of the first trial](FRONTIER_GENE_PAIRS.md#the-count-on-assemblies). Everybody else is left out at that gene, and the page says how many.
 - **After this the 32 people are used up for these seven genes.** No later version of the method can be tested on them there.
 
@@ -51,7 +51,7 @@ Each gene gets one verdict from its four numbers. The first line that fits is th
 | Within the limits, not shown | everything else. All four numbers are within the limits, and an interval reaches outside |
 
 - **The intervals decide now.** In the first trial the shares themselves did, which was enough to look for faults. A claim about new people should not rest on luck.
-- **The interval** resamples people, as before. With few errors that makes it too narrow, and with none it has no width at all. So each end is the wider of two: the one from resampling people, and the exact binomial one. For wrong claims that is the one for all judged claims, and for found changes the one for all changes that can be checked. The second part was added on 27 December 2026 while the program was written. Without it, one person with three of four changes found would have been enough for "doesn't work".
+- **The interval** resamples people, as before. With few errors that makes it too narrow, and with none it has no width at all. So each end is the wider of two: the one from resampling people, and the exact binomial one. For wrong claims that is the one for all judged claims, and for found changes the one for all changes that can be checked. That one counts all changes together, while the share found is a mean over people. The second part was added on 27 December 2026 while the program was written. Without it, one person with three of four changes found would have been enough for "doesn't work".
 - **Why 75 claims.** Without a single error, 72 claims are the fewest whose upper limit is 5% or less. One error needs 110, and three need 173.
 - **A gene with too little data** is named with its numbers and gets no verdict. That says nothing about the method. No people are added to reach the number.
 - **Errors that come back.** One bad place can give the same wrong claim in ten people. The exact limit treats claims as independent, so it doesn't cover this. The number of different wrong places stands beside the number of wrong claims.
@@ -84,10 +84,10 @@ The answer stands in its own column, as "works if calls without a gene name are 
 ## What else is reported
 
 - How many different changes there are, in total and on the disease gene. At *GBA1*, *IKBKG* and *CYP21A2* a few changes come back in most people, so the claims are not independent.
-- In how many people the named molecules show other genes than the reference. These people stay in the main numbers, and the numbers without them stand beside.
+- In how many people the named molecules show other genes than the reference. These people stay in the main numbers, and the verdict without them stands beside.
 - How often the 40 kb beyond the naming side give the disease gene another name.
 - Changes on the disease gene in people who have a converted copy of it, if there are any, the calls that the first repair drops, and the number of calls without a gene name.
-- Totals only, and "fewer than 5" for small numbers of people. Nothing about one person.
+- Totals only, and "fewer than 5" for small numbers of people. Shares have three digits. The shares without a group of people are given only if the group has at least 5, because subtraction would show what a few people carry.
 
 ## Order of the work
 

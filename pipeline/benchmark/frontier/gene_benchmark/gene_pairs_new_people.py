@@ -21,6 +21,13 @@ def few(n):
     return n if n >= FEW or not n else f"fewer than {FEW}"
 
 
+def rounded(x):
+    """Every share with three digits. More of them would give the counts away."""
+    if isinstance(x, dict):
+        return {k: rounded(y) for k, y in x.items()}
+    return [rounded(y) for y in x] if isinstance(x, list) else round(x, 3) if isinstance(x, float) else x
+
+
 def exact(k, n, level):
     """The exact binomial interval (Clopper and Pearson) for k of n."""
 
@@ -106,15 +113,16 @@ def report(people, first):
                       ("molecules_show_other_genes", [p for p in people if p["agrees"]])):
         out[f"people_whose_{why}"] = few(len(people) - len(rest))
         if len(rest) < len(people):
-            # shares only: the counts would show by subtraction what a few people carry
+            # no counts, and no shares without a few people: subtraction would show what these people carry
             got = judge(rest, first, False)
             out[f"without_people_whose_{why}"] = {"verdict": got["verdict"], **{
-                k: {s: got[k][s] for s in ("wrong", "found")} for k in ("all_copies", "disease_gene")}}
+                k: {s: got[k][s] for s in ("wrong", "found")} for k in ("all_copies", "disease_gene")
+                if len(people) - len(rest) >= FEW}}
     changes = set().union(*(p["changes"] for p in people))
     wrong, second = Counter(x for p in people for x in p["wrong"]), [s for p in people for s in p["second"] if s]
     on = [r["class"] for p in people if first in p["converted"] for r in p["rows"]
           if r["gene"] == first and smn.in_reference(r["class"])]
-    return {**out, "different_changes": len(changes),
+    return {**rounded(out), "different_changes": len(changes),
             "different_on_the_disease_gene": sum(c[0] == first for c in changes),
             "wrong_claims": sum(wrong.values()), "different_wrong_claims": len(wrong),
             "calls_without_a_gene_name": sum(p["unnamed"] for p in people),

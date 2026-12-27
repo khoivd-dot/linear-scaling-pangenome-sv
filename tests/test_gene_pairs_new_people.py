@@ -63,6 +63,23 @@ def test_calls_without_a_name_are_claims_on_the_disease_gene_or_left_out():
     assert n.counts(p, "GBA1", True) == [(1, 1, 2), (1, 0, 2)]
 
 
+def test_what_a_few_people_carry_cannot_be_worked_out():
+    one = [("correct_copy", "GBA1", ["a"])] * 7
+    people = [person(*one, claimed={"a": "GBA1"}) for _ in range(23)] + [
+        person(("false_call", "GBA1", ["a"]), *one, claimed={"a": "GBA1"}, agrees=False) for _ in range(5)]
+    got = n.report(people, "GBA1")
+    rest = got["without_people_whose_molecules_show_other_genes"]
+    assert set(rest) == {"verdict", "all_copies", "disease_gene"} and set(rest["all_copies"]) == {"wrong", "found"}
+
+    def shares(x):
+        if isinstance(x, (dict, list)):
+            return [s for y in (x.values() if isinstance(x, dict) else x) for s in shares(y)]
+        return [x] if isinstance(x, float) else []
+
+    assert got["all_calls"]["all_copies"]["wrong"]["share"] == 0.025 and len(shares(got)) > 20       # 5 of 201
+    assert all(s == round(s, 3) for s in shares(got))
+
+
 def test_the_report_gives_no_small_numbers_of_people():
     one = [("correct_copy", "GBA1", ["a"])] * 5
     people = [person(*one, claimed={"a": "GBA1"}) for _ in range(28)] + [
@@ -71,7 +88,7 @@ def test_the_report_gives_no_small_numbers_of_people():
     got = n.report(people, "GBA1")
     assert got["people"] == 30 and got["all_calls"]["verdict"] == "works in new people"
     assert got["people_whose_reading_failed"] == got["people_whose_molecules_show_other_genes"] == "fewer than 5"
-    assert "right_claims" not in got["without_people_whose_reading_failed"]["disease_gene"]
+    assert set(got["without_people_whose_reading_failed"]) == {"verdict"}          # it concerns one person
     assert (got["wrong_claims"], got["different_wrong_claims"], got["different_changes"]) == (2, 1, 1)
     assert (got["disease_gene_copies_with_a_second_name"], got["of_these_with_another_name"]) == (30, 0)
     assert (got["disease_gene_changes_of_people_with_a_converted_copy_of_it"], got["of_these_found"]) == (5, 5)
