@@ -1,0 +1,1240 @@
+{
+ "schema_version": "1",
+ "rule": {
+  "end": 45000,
+  "far": 500000,
+  "people": 16,
+  "of": 20,
+  "cutoff": 0.2,
+  "min_duplication": 10000,
+  "checked_per_group": {
+   "draw": null,
+   "draw_disease": 24
+  }
+ },
+ "controls": {
+  "22q11.2": {
+   "window": "chr22:18600000-21500000",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "the left end of the locus is on the contig more than once": 9,
+    "an end is not in the chains": 23,
+    "the right end of the locus is on the contig more than once": 5,
+    "the two ends of the locus lie on different strands": 2,
+    "the ends lie too near or too far apart": 1
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "SMN": {
+   "window": "chr5:69400000-71500000",
+   "people_with_both_haplotypes": 16,
+   "haplotypes_that_cross": 35,
+   "why_haplotypes_do_not": {
+    "a gap (N) between the ends": 2,
+    "the ends lie too near or too far apart": 1,
+    "the ends lie on different contigs": 2
+   },
+   "readable_share": {
+    "lowest": 0.0519,
+    "median": 0.0765,
+    "highest": 0.1415
+   },
+   "haplotypes_under_the_cutoff": 32,
+   "length_against_grch38": [
+    0.643,
+    1.156
+   ],
+   "passes": false
+  }
+ },
+ "regions": {
+  "chr10:37389295-37721721": {
+   "window": "chr10:37293593-37766721",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.9241,
+    "median": 0.9251,
+    "highest": 0.9259
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.986,
+    1.001
+   ],
+   "passes": true
+  },
+  "chr10:38597966-38978983": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr10:45072769-45250451": {
+   "window": "chr10:45009835-45295451",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.9255,
+    "median": 0.9277,
+    "highest": 0.9291
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.998,
+    1.001
+   ],
+   "passes": true
+  },
+  "chr10:55586417-55814494": {
+   "window": "chr10:55541416-55859494",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.9295,
+    "median": 0.9335,
+    "highest": 0.9352
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.0
+   ],
+   "passes": true
+  },
+  "chr11:3246880-3602648": {
+   "window": "chr11:3201879-3647648",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.4406,
+    "median": 0.6056,
+    "highest": 0.6113
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.888,
+    1.002
+   ],
+   "passes": true
+  },
+  "chr11:67706565-67996174": {
+   "window": "chr11:67619373-68067783",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.5746,
+    "median": 0.5833,
+    "highest": 0.594
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.996,
+    1.021
+   ],
+   "passes": true
+  },
+  "chr11:80556422-80740007": {
+   "window": "chr11:80511421-80785007",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.9545,
+    "median": 0.9564,
+    "highest": 0.9583
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.002
+   ],
+   "passes": true
+  },
+  "chr12:37417612-37596085": {
+   "window": "chr12:37334851-37641085",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "the right end of the locus is not on the contig": 1
+   },
+   "readable_share": {
+    "lowest": 0.7553,
+    "median": 0.7582,
+    "highest": 0.7655
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.964,
+    1.082
+   ],
+   "passes": true
+  },
+  "chr12:9283606-9579442": {
+   "window": "chr12:9194303-9624442",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.2179,
+    "median": 0.5015,
+    "highest": 0.518
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.769,
+    1.101
+   ],
+   "passes": true
+  },
+  "chr13:21188013-21366004": {
+   "window": "chr13:21143012-21451381",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "the right end of the locus is not on the contig": 1
+   },
+   "readable_share": {
+    "lowest": 0.8852,
+    "median": 0.8887,
+    "highest": 0.8915
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.998,
+    1.019
+   ],
+   "passes": true
+  },
+  "chr13:52169340-52344009": {
+   "window": "chr13:52117644-52422778",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "the two ends of the locus lie on different strands": 1
+   },
+   "readable_share": {
+    "lowest": 0.3152,
+    "median": 0.4926,
+    "highest": 0.5013
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.98,
+    1.009
+   ],
+   "passes": true
+  },
+  "chr13:52477268-52640246": {
+   "window": "chr13:52432267-52704106",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 1
+   },
+   "readable_share": {
+    "lowest": 0.3317,
+    "median": 0.5079,
+    "highest": 0.5137
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    1.002,
+    1.063
+   ],
+   "passes": true
+  },
+  "chr13:63716792-63844263": {
+   "window": "chr13:63671791-63889263",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "the ends lie on different contigs": 1
+   },
+   "readable_share": {
+    "lowest": 0.3676,
+    "median": 0.426,
+    "highest": 0.4426
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.992,
+    1.016
+   ],
+   "passes": true
+  },
+  "chr13:92471749-92685538": {
+   "window": "chr13:92426748-92730538",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.9077,
+    "median": 0.9112,
+    "highest": 0.9131
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.989,
+    1.002
+   ],
+   "passes": true
+  },
+  "chr14:105545423-105778039": {
+   "window": "chr14:105500422-105823039",
+   "people_with_both_haplotypes": 8,
+   "haplotypes_that_cross": 24,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 6,
+    "the ends lie on different contigs": 9,
+    "the ends lie too near or too far apart": 1
+   },
+   "readable_share": {
+    "lowest": 0.4645,
+    "median": 0.5854,
+    "highest": 0.5993
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.997,
+    1.087
+   ],
+   "passes": false
+  },
+  "chr14:105911366-106766554": {
+   "window": "chr14:105866365-106859764",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 1,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 12,
+    "the ends lie on different contigs": 9,
+    "the left end of the locus is not on the contig": 17,
+    "the two ends of the locus lie on different strands": 1
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr14:27746959-27861171": {
+   "window": "chr14:27701958-27906171",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.7749,
+    "median": 0.7789,
+    "highest": 0.7853
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    1.0,
+    1.016
+   ],
+   "passes": true
+  },
+  "chr15:24087205-24578602": {
+   "window": "chr15:24042204-24623602",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.7384,
+    "median": 0.7498,
+    "highest": 0.7752
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.871,
+    1.003
+   ],
+   "passes": true
+  },
+  "chr15:31617790-31727417": {
+   "window": "chr15:31572789-31813318",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.5368,
+    "median": 0.5445,
+    "highest": 0.5611
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    1.0,
+    1.0
+   ],
+   "passes": true
+  },
+  "chr15:77858911-78000833": {
+   "window": "chr15:77813910-78045833",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.7436,
+    "median": 0.7561,
+    "highest": 0.7625
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.002
+   ],
+   "passes": true
+  },
+  "chr15:85169772-85275172": {
+   "window": "chr15:85124771-85331411",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "the two ends of the locus lie on different strands": 1
+   },
+   "readable_share": {
+    "lowest": 0.2424,
+    "median": 0.279,
+    "highest": 0.3073
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.053
+   ],
+   "passes": true
+  },
+  "chr15:99755500-99907117": {
+   "window": "chr15:99710499-99952117",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.8417,
+    "median": 0.8498,
+    "highest": 0.8825
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.967,
+    1.005
+   ],
+   "passes": true
+  },
+  "chr17:22042062-22719006": {
+   "window": "chr17:21931511-22858679",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr17:26936759-27145791": {
+   "window": "chr17:26653590-27190791",
+   "people_with_both_haplotypes": 18,
+   "haplotypes_that_cross": 38,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 1,
+    "a gap (N) between the ends": 1
+   },
+   "readable_share": {
+    "lowest": 0.1549,
+    "median": 0.6992,
+    "highest": 0.7011
+   },
+   "haplotypes_under_the_cutoff": 1,
+   "length_against_grch38": [
+    1.001,
+    1.01
+   ],
+   "passes": true
+  },
+  "chr17:30550648-30780078": {
+   "window": "chr17:30444654-30825078",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.6139,
+    "median": 0.6447,
+    "highest": 0.6478
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.973,
+    1.011
+   ],
+   "passes": true
+  },
+  "chr1:223888835-224041107": {
+   "window": "chr1:223811426-224086107",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.3288,
+    "median": 0.3417,
+    "highest": 0.3549
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.992,
+    1.003
+   ],
+   "passes": true
+  },
+  "chr1:242248080-242365526": {
+   "window": "chr1:242203079-242422467",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.673,
+    "median": 0.6798,
+    "highest": 0.6873
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.996,
+    1.0
+   ],
+   "passes": true
+  },
+  "chr1:83132477-83489744": {
+   "window": "chr1:83087476-83534744",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.5375,
+    "median": 0.543,
+    "highest": 0.5459
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    1.0,
+    1.004
+   ],
+   "passes": true
+  },
+  "chr20:25752457-26285964": {
+   "window": "chr20:25707456-26330964",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "the right end of the locus is not on the contig": 1
+   },
+   "readable_share": {
+    "lowest": 0.5037,
+    "median": 0.6918,
+    "highest": 0.7122
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.891,
+    1.0
+   ],
+   "passes": true
+  },
+  "chr20:28933139-29884750": {
+   "window": "chr20:28511953-29962404",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr20:30159797-30926291": {
+   "window": "chr20:29933428-30971291",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr21:27844217-28063258": {
+   "window": "chr21:27799216-28108258",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.7443,
+    "median": 0.7475,
+    "highest": 0.7523
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.001
+   ],
+   "passes": true
+  },
+  "chr21:5010001-5393542": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr21:8996477-9377143": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr21:9527144-10169868": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr22:12489122-12904788": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr22:16049832-16268393": {
+   "window": "chr22:15982648-16359010",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "the right end of the locus is not on the contig": 1
+   },
+   "readable_share": {
+    "lowest": 0.6002,
+    "median": 0.6314,
+    "highest": 0.6776
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    1.198,
+    1.369
+   ],
+   "passes": true
+  },
+  "chr22:25226890-25617150": {
+   "window": "chr22:25181889-25697032",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.8128,
+    "median": 0.8223,
+    "highest": 0.8279
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.974,
+    1.001
+   ],
+   "passes": true
+  },
+  "chr2:242065529-242183529": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr2:88933702-89330679": {
+   "window": "chr2:88888701-89817441",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 8,
+   "why_haplotypes_do_not": {
+    "the right end of the locus is on the contig more than once": 5,
+    "the right end of the locus is not on the contig": 8,
+    "the left end of the locus is on the contig more than once": 1,
+    "an end is not in the chains": 12,
+    "a gap (N) between the ends": 1,
+    "the ends lie on different contigs": 3,
+    "the left end of the locus is not on the contig": 1,
+    "the two ends of the locus lie on different strands": 1
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr2:89530680-90402511": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr2:91415823-92084545": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr2:94185479-94293015": {
+   "window": "chr2:94045557-94541015",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr3:197981393-198235559": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr3:90146721-90262799": {
+   "window": "chr3:90101720-90307799",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.8341,
+    "median": 0.8359,
+    "highest": 0.8374
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.995,
+    1.0
+   ],
+   "passes": true
+  },
+  "chr3:91291219-91516820": {
+   "window": "chr3:91188586-91598419",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr4:118418033-118671407": {
+   "window": "chr4:118373032-118716407",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.4538,
+    "median": 0.469,
+    "highest": 0.4733
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.001
+   ],
+   "passes": true
+  },
+  "chr4:119332070-119471276": {
+   "window": "chr4:119287069-119516276",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.53,
+    "median": 0.5374,
+    "highest": 0.5925
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.917,
+    1.005
+   ],
+   "passes": true
+  },
+  "chr4:131656534-131978570": {
+   "window": "chr4:131611533-132023570",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.5303,
+    "median": 0.6548,
+    "highest": 0.6604
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.982,
+    1.194
+   ],
+   "passes": true
+  },
+  "chr4:189548961-189763326": {
+   "window": "chr4:189503960-189808326",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.6464,
+    "median": 0.6775,
+    "highest": 0.6897
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    1.015,
+    1.06
+   ],
+   "passes": true
+  },
+  "chr4:49093200-49336924": {
+   "window": "chr4:49048199-49757061",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr4:49486925-49631297": {
+   "window": "chr4:49048199-49757061",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr5:20695219-20945818": {
+   "window": "chr5:20650218-20990818",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.5483,
+    "median": 0.5544,
+    "highest": 0.5585
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.001
+   ],
+   "passes": true
+  },
+  "chr5:21271276-21573328": {
+   "window": "chr5:21226275-21618328",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 39,
+   "why_haplotypes_do_not": {
+    "a gap (N) between the ends": 1
+   },
+   "readable_share": {
+    "lowest": 0.269,
+    "median": 0.4259,
+    "highest": 0.5156
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.981,
+    1.512
+   ],
+   "passes": true
+  },
+  "chr5:34066025-34407995": {
+   "window": "chr5:34021024-34452995",
+   "people_with_both_haplotypes": 19,
+   "haplotypes_that_cross": 38,
+   "why_haplotypes_do_not": {
+    "a gap (N) between the ends": 2
+   },
+   "readable_share": {
+    "lowest": 0.3011,
+    "median": 0.3873,
+    "highest": 0.499
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.998,
+    1.479
+   ],
+   "passes": true
+  },
+  "chr5:99390627-99585662": {
+   "window": "chr5:99345626-99630662",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.4386,
+    "median": 0.4435,
+    "highest": 0.4508
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.986,
+    1.003
+   ],
+   "passes": true
+  },
+  "chr6:160604175-160898165": {
+   "window": "chr6:160559174-160962663",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.3147,
+    "median": 0.4613,
+    "highest": 0.5899
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    1.088,
+    1.316
+   ],
+   "passes": true
+  },
+  "chr6:26666989-27002570": {
+   "window": "chr6:26589387-27115494",
+   "people_with_both_haplotypes": 18,
+   "haplotypes_that_cross": 38,
+   "why_haplotypes_do_not": {
+    "a gap (N) between the ends": 2
+   },
+   "readable_share": {
+    "lowest": 0.261,
+    "median": 0.2915,
+    "highest": 0.3162
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.956,
+    1.026
+   ],
+   "passes": true
+  },
+  "chr6:5578080-5861880": {
+   "window": "chr6:5533079-5906880",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.9284,
+    "median": 0.9315,
+    "highest": 0.935
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.989,
+    1.001
+   ],
+   "passes": true
+  },
+  "chr6:60241763-61177037": {
+   "window": "chr6:59773963-61222037",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr7:103157306-103288771": {
+   "window": "chr7:103112305-103333771",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.5654,
+    "median": 0.5957,
+    "highest": 0.6029
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.993,
+    1.038
+   ],
+   "passes": true
+  },
+  "chr7:152204335-152454433": {
+   "window": "chr7:152159334-152499433",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.7488,
+    "median": 0.7528,
+    "highest": 0.7576
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.0
+   ],
+   "passes": true
+  },
+  "chr7:153705618-153824661": {
+   "window": "chr7:153660617-153869661",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.3057,
+    "median": 0.5582,
+    "highest": 0.5661
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.001
+   ],
+   "passes": true
+  },
+  "chr7:153957893-154167276": {
+   "window": "chr7:153912892-154212276",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.4217,
+    "median": 0.5518,
+    "highest": 0.5598
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.994,
+    1.027
+   ],
+   "passes": true
+  },
+  "chr7:29629739-29751923": {
+   "window": "chr7:29584738-29796923",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.7263,
+    "median": 0.7311,
+    "highest": 0.741
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.999,
+    1.011
+   ],
+   "passes": true
+  },
+  "chr7:45725440-45858024": {
+   "window": "chr7:45680439-45903024",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.5736,
+    "median": 0.583,
+    "highest": 0.5875
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.998,
+    1.008
+   ],
+   "passes": true
+  },
+  "chr7:55601357-55824771": {
+   "window": "chr7:55556356-55869771",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.5527,
+    "median": 0.5729,
+    "highest": 0.6226
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.996,
+    1.182
+   ],
+   "passes": true
+  },
+  "chr7:60878235-61096301": {
+   "window": "chr7:60783234-61141301",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr7:61578025-61824141": {
+   "window": "chr7:61483020-61869141",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "an end is not in the chains": 40
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr7:62026105-62456597": {
+   "window": "chr7:61919169-62551779",
+   "people_with_both_haplotypes": 0,
+   "haplotypes_that_cross": 0,
+   "why_haplotypes_do_not": {
+    "the ends lie too near or too far apart": 36,
+    "the left end of the locus is on the contig more than once": 1,
+    "the left end of the locus is not on the contig": 2,
+    "the right end of the locus is not on the contig": 1
+   },
+   "readable_share": null,
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": null,
+   "passes": false
+  },
+  "chr7:65007223-65219156": {
+   "window": "chr7:64962222-65306967",
+   "people_with_both_haplotypes": 7,
+   "haplotypes_that_cross": 19,
+   "why_haplotypes_do_not": {
+    "the two ends of the locus lie on different strands": 14,
+    "the left end of the locus is not on the contig": 7
+   },
+   "readable_share": {
+    "lowest": 0.3716,
+    "median": 0.4004,
+    "highest": 0.4072
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.993,
+    1.024
+   ],
+   "passes": false
+  },
+  "chr7:65433224-65902328": {
+   "window": "chr7:65386133-66054961",
+   "people_with_both_haplotypes": 10,
+   "haplotypes_that_cross": 25,
+   "why_haplotypes_do_not": {
+    "the two ends of the locus lie on different strands": 15
+   },
+   "readable_share": {
+    "lowest": 0.3587,
+    "median": 0.4438,
+    "highest": 0.5099
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.942,
+    1.129
+   ],
+   "passes": false
+  },
+  "chr8:46548005-46777729": {
+   "window": "chr8:46503004-46822729",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.1544,
+    "median": 1.0,
+    "highest": 1.0
+   },
+   "haplotypes_under_the_cutoff": 1,
+   "length_against_grch38": [
+    1.0,
+    1.063
+   ],
+   "passes": true
+  },
+  "chr9:138125053-138334717": {
+   "passes": false,
+   "why_not": "GRCh38 has no clear end on one side"
+  },
+  "chr9:85746677-85852545": {
+   "window": "chr9:85701676-85897545",
+   "people_with_both_haplotypes": 20,
+   "haplotypes_that_cross": 40,
+   "why_haplotypes_do_not": {},
+   "readable_share": {
+    "lowest": 0.6199,
+    "median": 0.6493,
+    "highest": 0.655
+   },
+   "haplotypes_under_the_cutoff": 0,
+   "length_against_grch38": [
+    0.986,
+    1.003
+   ],
+   "passes": true
+  }
+ },
+ "use": {
+  "draw, 20 to 40%": [
+   "chr1:223888835-224041107",
+   "chr6:26666989-27002570",
+   "chr15:85169772-85275172"
+  ],
+  "draw, 40 to 60%": [
+   "chr1:83132477-83489744",
+   "chr4:118418033-118671407",
+   "chr4:119332070-119471276",
+   "chr5:20695219-20945818",
+   "chr5:21271276-21573328",
+   "chr5:34066025-34407995",
+   "chr5:99390627-99585662",
+   "chr7:45725440-45858024",
+   "chr7:55601357-55824771",
+   "chr7:153705618-153824661",
+   "chr7:153957893-154167276",
+   "chr11:3246880-3602648",
+   "chr11:67706565-67996174",
+   "chr12:9283606-9579442",
+   "chr13:52169340-52344009",
+   "chr13:52477268-52640246",
+   "chr13:63716792-63844263",
+   "chr15:31617790-31727417",
+   "chr20:25752457-26285964"
+  ],
+  "draw, 60% or more": [
+   "chr1:242248080-242365526",
+   "chr3:90146721-90262799",
+   "chr4:131656534-131978570",
+   "chr4:189548961-189763326",
+   "chr6:5578080-5861880",
+   "chr6:160604175-160898165",
+   "chr7:29629739-29751923",
+   "chr7:103157306-103288771",
+   "chr7:152204335-152454433",
+   "chr8:46548005-46777729",
+   "chr9:85746677-85852545",
+   "chr10:37389295-37721721",
+   "chr10:45072769-45250451",
+   "chr10:55586417-55814494",
+   "chr11:80556422-80740007",
+   "chr12:37417612-37596085",
+   "chr13:21188013-21366004",
+   "chr13:92471749-92685538",
+   "chr14:27746959-27861171",
+   "chr15:24087205-24578602",
+   "chr15:77858911-78000833",
+   "chr15:99755500-99907117",
+   "chr17:26936759-27145791",
+   "chr17:30550648-30780078",
+   "chr21:27844217-28063258",
+   "chr22:16049832-16268393",
+   "chr22:25226890-25617150"
+  ]
+ }
+}

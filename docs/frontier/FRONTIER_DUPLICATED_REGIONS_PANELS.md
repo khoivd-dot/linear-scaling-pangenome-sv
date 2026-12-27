@@ -73,7 +73,7 @@ The list and the counts: [`region_main_regions.json`](../results/region_main_reg
 
 ### Further regions, without a gene
 
-Written on 27 December 2026, before any of these regions was looked at in an assembly. A [test on unused people and regions](FRONTIER_DUPLICATED_REGIONS_SITES.md#what-follows) may follow, and the first draw has only 44 passing regions left that nobody has used (B06's count). Khoa has not decided on that test. This check only shows how many regions there would be.
+Written on 27 December 2026, before any of these regions was looked at in an assembly. A [test on unused people and regions](FRONTIER_DUPLICATED_REGIONS_SITES.md#what-follows) may follow, and the first draw has only 45 passing regions left for it (first given here as 44; the count is explained below). Khoa has not decided on that test. This check only shows how many regions there would be.
 
 - **The first draw asked for a protein-coding gene that is at least half duplicated.** Without that condition 75 more regions of the [screen](../results/region_screen.json) can be used: all that pass the screen, are at most 1.5 Mb long and are in neither draw.
 - Two more would fit the rule and are left out, because this project has worked on these places: `chr22:20141037-20377695` (22q11.2) and `chr17:45414927-45627799` (beside 17q21.31).
@@ -87,6 +87,22 @@ Written on 27 December 2026, before any of these regions was looked at in an ass
 | 60% or more | 34 |
 
 The list is in [`region_further_regions.json`](../results/region_further_regions.json), in order of position. It is no draw.
+
+**49 of the 75 pass, but only 3 of them in the hardest group.** The check ran the same day, in 38 minutes on 4 processors:
+
+| Readable share on GRCh38 | Looked at | Pass | No clear end in GRCh38 | Fewer than 16 people cross | Left in the first draw | Together |
+|---|---|---|---|---|---|---|
+| 20 to 40% | 15 | 3 | 8 | 4 | 2 | 5 |
+| 40 to 60% | 26 | 19 | 1 | 6 | 12 | 31 |
+| 60% or more | 34 | 27 | 1 | 6 | 31 | 58 |
+
+- **A new test cannot have 15 regions in the hardest group, as the main test had.** Five is the most, whatever the size of the test. Its design has to say what it does with so few.
+- "Left in the first draw" are the regions that passed there and are neither a development region nor in the main test, 45 in all. The region that failed in the 25 people is not counted. For 11 of the 45 the truth of those 25 people was made and judged, as spares. None of the 45 has a panel, a genotype or a score.
+- No region failed on its readable share. Of the 16 that too few people cross, 13 are crossed by nobody with both haplotypes. In 10 of these, no haplotype has both ends in its alignment chains to GRCh38.
+- The 49 have 18 to 20 of the 20 people, and 37 have all 20. With their ends they come to 16.4 Mb of GRCh38.
+- Both controls came out exactly as before: *SMN* at 8%, and 22q11.2 without a value.
+
+Every region's counts are in [`region_people_further.json`](../results/region_people_further.json); they name nobody.
 
 ### How the main regions are built
 
