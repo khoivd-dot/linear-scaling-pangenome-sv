@@ -73,7 +73,7 @@ The list and the counts: [`region_main_regions.json`](../results/region_main_reg
 
 ### Further regions, without a gene
 
-Written on 27 December 2026, before any of these regions was looked at in an assembly. A [test on unused people and regions](FRONTIER_DUPLICATED_REGIONS_SITES.md#what-follows) may follow, and the first draw has only 45 passing regions left for it (first given here as 44; the count is explained below). Khoa has not decided on that test. This check only shows how many regions there would be.
+Written on 27 December 2026, before any of these regions was looked at in an assembly. A [test on unused people and regions](FRONTIER_DUPLICATED_REGIONS_SITES.md#what-follows) may follow, and the first draw has only 45 passing regions left for it (corrected on 27 December 2026 after the check: this page first said 44, an error in B06's count; the table below has the count by group). Khoa has not decided on that test. This check only shows how many regions there would be.
 
 - **The first draw asked for a protein-coding gene that is at least half duplicated.** Without that condition 75 more regions of the [screen](../results/region_screen.json) can be used: all that pass the screen, are at most 1.5 Mb long and are in neither draw.
 - Two more would fit the rule and are left out, because this project has worked on these places: `chr22:20141037-20377695` (22q11.2) and `chr17:45414927-45627799` (beside 17q21.31).
