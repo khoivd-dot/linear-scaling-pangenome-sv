@@ -1,0 +1,5 @@
+difference,mean,people_low,people_high,regions_low,regions_high
+Path-walk with the step minus without,10.07,9.11,11.03,2.54,17.61
+HPRC's route with the step minus without,3.62,2.3,4.95,-0.83,8.08
+Path-walk with the step minus HPRC's without,5.16,3.83,6.48,0.04,10.27
+"Path-walk minus HPRC's, both with the step",1.51,0.82,2.21,0.17,2.86

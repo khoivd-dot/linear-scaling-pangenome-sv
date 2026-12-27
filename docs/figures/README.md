@@ -257,3 +257,12 @@ open points the disease gene alone. Calls without a gene name count for the dise
 **As run, with two faults of the programs that were found afterwards** and explain most of the wrong claims at *STRC*, *CYP2D6*, *CYP21A2*, *GBA1*. The same calls will be compared once more after the repair, and this first result stays.
 A point at 100% without an interval only says that nothing was missed: an error seen in none of 12 people could still occur in up to 26% of people.
 Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run).
+
+## Figure 14. The trial of smaller sites
+
+![Figure 14](figure-14.png)
+
+**Development only.** Ten people used before and 21 regions that were picked because the step changes path-walk's panel there, after their scores in the main test were known. The step sets rare calls over 10 kb aside in a second file, so that they no longer join the small sites under them.
+**a**, Change in F1 in each region, for path-walk's panel (bars) and for HPRC's panel with the same step (points). **b**, Mean F1 of the five panels. The axis does not start at 0. **c**, Mean differences. Thick lines are 95% intervals over people, thin lines over regions.
+Path-walk's gain with the step was tested by rules written before; the other three rows are descriptions. The regions favour path-walk, so nothing here says that it beats HPRC's route. F1 skips changes over 1,000 bases, and the calls set aside are all longer.
+Data: `docs/results/region_cut_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_SITES.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result).

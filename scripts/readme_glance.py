@@ -155,6 +155,17 @@ def rows():
            f"({export['interval'][0]:+.1f} to {export['interval'][1]:+.1f}), so no gain may be claimed", "[12](#figure-12)",
            "[Main test](docs/frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md)")
 
+    d = load("region_cut_development.json")
+    assert d["taken"] == "cut10000"  # the answer below
+    step = {k: d["new"][k]["same_run"] for k in ("cut10000", "mc_cut10000")}
+    lost = min(step["cut10000"]["by_region"].values())
+    yield (f"Does path-walk's panel gain if rare calls over 10 kb are set aside? Development only: ten people used before, {d['regions']} regions picked for it",
+           "Yes there, and HPRC's panel gains too",
+           f"Mean F1 {step['cut10000']['mean']:+.1f} points for path-walk's panel (95% interval over regions {step['cut10000']['interval_over_regions'][0]:+.1f} to "
+           f"{step['cut10000']['interval_over_regions'][1]:+.1f}) and {step['mc_cut10000']['mean']:+.1f} for HPRC's. One region loses {-lost:.1f} points. "
+           "It does not change the main test and supports no claim about other regions or people", "[14](#figure-14)",
+           "[Smaller sites](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result)")
+
     d = load("region_scores_development.json")["spelling_in_small_groups"]
     gain = {o: d["differences"][f"pathwalk_exact minus {o}"] for o in ("mc", "standard")}
     assert abs(gain["mc"]["mean"]) < 0.5 < gain["standard"]["mean"] < 1.5  # the answer below

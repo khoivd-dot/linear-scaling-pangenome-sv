@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-13 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-14 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -1293,6 +1293,68 @@ def figure13():
     return d, genes
 
 
+def figure14():
+    """The trial of smaller sites: rare long deletions set aside, development people."""
+    d = load("region_cut_development.json")
+    assert d["taken"] == "cut10000" and len(d["f1"]["mc"]) == d["regions"] and not d["left_out"]
+    gain = {k: d["new"][k]["same_run"]["by_region"] for k in d["new"]}
+    regions = sorted(gain["cut10000"], key=lambda g: gain["cut10000"][g])
+    f1, diff = d["after_the_result"]["mean_f1"], d["after_the_result"]["differences"]
+    f1_by = {"pathwalk_exact": d["f1"]["pathwalk_exact"], "mc": d["f1"]["mc"], **{k: x["f1"] for k, x in d["new"].items()}}
+    write_csv("fig14a_by_region.csv", ["region", "people"] + [f"f1_{k}" for k in f1_by] + [f"gain_{k}" for k in gain],
+              [[g, d["people"][g]] + [f1_by[k][g] for k in f1_by] + [gain[k][g] for k in gain] for g in regions])
+    panels = [("pathwalk_exact", "path-walk", C["pathwalk"], "white"), ("cut100000", "path-walk, over 100 kb set aside", C["pathwalk"], "#9fd8c4"),
+              ("cut10000", "path-walk, over 10 kb set aside", C["pathwalk"], C["pathwalk"]), ("mc", "HPRC's route", C["mc"], "white"),
+              ("mc_cut10000", "HPRC's route, over 10 kb set aside", C["mc"], C["mc"])]
+    write_csv("fig14b_mean_f1.csv", ["panel", "mean_f1"], [[k, f1[k]] for k, *_ in panels])
+    same = {k: d["new"][k]["same_run"] for k in d["new"]}
+    rows = [("Path-walk with the step\nminus without", same["cut10000"]["mean"], same["cut10000"]["interval_over_people"], same["cut10000"]["interval_over_regions"], C["pathwalk"]),
+            ("HPRC's route with the step\nminus without", same["mc_cut10000"]["mean"], same["mc_cut10000"]["interval_over_people"], same["mc_cut10000"]["interval_over_regions"], C["mc"])]
+    for lab, key in (("Path-walk with the step\nminus HPRC's without", "cut10000 minus mc"), ("Path-walk minus HPRC's,\nboth with the step", "cut10000 minus mc_cut10000")):
+        rows.append((lab, diff[key]["mean"], diff[key]["people"], diff[key]["regions"], "#555555"))
+    write_csv("fig14c_differences.csv", ["difference", "mean", "people_low", "people_high", "regions_low", "regions_high"], [[a.replace("\n", " "), m, *p, *q] for a, m, p, q, _ in rows])
+
+    fig = plt.figure(figsize=(WIDTH, 108 * MM))
+    ax = fig.add_axes([0.085, 0.63, 0.90, 0.315])
+    xs = range(1, len(regions) + 1)
+    ax.axhline(0, color="#999999", lw=0.5, zorder=1)
+    ax.bar(xs, [gain["cut10000"][g] for g in regions], 0.68, color=C["pathwalk"], zorder=2, label="path-walk's panel")
+    ax.plot(xs, [gain["mc_cut10000"][g] for g in regions], "o", ms=4, mfc=C["mc"], mec="white", mew=0.5, zorder=3, label="HPRC's panel, same step")
+    ax.set_xlim(0.3, len(regions) + 0.7)
+    ax.set_xticks([1, 5, 10, 15, 21])
+    ax.set_xlabel(f"The {len(regions)} regions picked for the trial, ordered by path-walk's gain")
+    ax.set_ylabel("Change in F1 (points)\nwhen calls over 10 kb are set aside")
+    ax.legend(loc="upper left")
+    letter(ax, "a", -0.075)
+    low = fig.add_gridspec(1, 2, left=0.255, right=0.985, top=0.46, bottom=0.09, wspace=0.78)
+    bx = fig.add_subplot(low[0])
+    for y, (k, lab, col, face) in enumerate(panels):
+        bx.plot(f1[k], y, "o", ms=5, mec=col, mfc=face)
+        bx.text(f1[k] + 0.9, y, f"{f1[k]:.1f}", va="center", fontsize=5.5)
+    bx.set_yticks(range(len(panels)))
+    bx.set_yticklabels([x[1].replace(", ", ",\n") for x in panels])
+    bx.set_ylim(len(panels) - 0.5, -0.5)
+    bx.set_xlim(68, 85)
+    bx.set_xticks(range(70, 86, 5))
+    bx.set_xlabel("Mean F1 over the regions (%)")
+    letter(bx, "b", -0.72)
+    cx = fig.add_subplot(low[1])
+    cx.axvline(0, color="#999999", lw=0.5, zorder=1)
+    for y, (_, m, p, q, col) in enumerate(rows):
+        cx.plot(q, [y, y], color=col, lw=0.7, zorder=2)
+        cx.plot(p, [y, y], color=col, lw=2.4, zorder=2, solid_capstyle="butt")
+        cx.plot(m, y, "o", ms=4, color=col, mec="white", mew=0.5, zorder=3)
+        cx.text(m, y - 0.2, f"{m:+.1f}", ha="center", va="bottom", fontsize=5.5)
+    cx.set_yticks(range(len(rows)))
+    cx.set_yticklabels([x[0] for x in rows])
+    cx.set_ylim(len(rows) - 0.5, -0.6)
+    cx.set_xlim(-3, 19)
+    cx.set_xlabel("Difference in F1 (points)")
+    letter(cx, "c", -0.72)
+    save(fig, "figure-14")
+    return d
+
+
 def overview():
     """Illustration without data: building in pieces (a), and why near-identical copies are hard (b)."""
     from matplotlib.patches import FancyBboxPatch
@@ -1489,7 +1551,7 @@ def part3():
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1753,6 +1815,15 @@ open points the disease gene alone. Calls without a gene name count for the dise
 **As run, with two faults of the programs that were found afterwards** and explain most of the wrong claims at {", ".join(f"*{g}*" for g in f13[1] if f13[0][g]["all"]["result"] != "pass")}. The same calls will be compared once more after the repair, and this first result stays.
 A point at 100% without an interval only says that nothing was missed: an error seen in none of 12 people could still occur in up to 26% of people.
 Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run).
+
+## Figure 14. The trial of smaller sites
+
+![Figure 14](figure-14.png)
+
+**Development only.** Ten people used before and {f14["regions"]} regions that were picked because the step changes path-walk's panel there, after their scores in the main test were known. The step sets rare calls over 10 kb aside in a second file, so that they no longer join the small sites under them.
+**a**, Change in F1 in each region, for path-walk's panel (bars) and for HPRC's panel with the same step (points). **b**, Mean F1 of the five panels. The axis does not start at 0. **c**, Mean differences. Thick lines are 95% intervals over people, thin lines over regions.
+Path-walk's gain with the step was tested by rules written before; the other three rows are descriptions. The regions favour path-walk, so nothing here says that it beats HPRC's route. F1 skips changes over 1,000 bases, and the calls set aside are all longer.
+Data: `docs/results/region_cut_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_SITES.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result).
 """
 
 
@@ -1765,7 +1836,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 
