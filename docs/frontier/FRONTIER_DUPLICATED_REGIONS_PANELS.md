@@ -62,6 +62,15 @@ Written on 25 December 2026, before any further region was looked at. Khoa decid
 
 Every region's counts are in [`region_people_all.json`](../results/region_people_all.json).
 
+**The final list has 15, 20 and 25 random regions, as planned.** The truth of the 25 new people was made on 25 December 2026, before any panel was built for these regions and before any of their short reads were opened. 74 regions were judged by [the rule](FRONTIER_DUPLICATED_REGIONS_SCORING.md): at least 15 people who count, and half of the duplicated bases judged.
+
+- **One region failed and was replaced.** In `chr1:248420939-248670880` only 47% of the duplicated bases can be judged. The next of its group (40 to 60%), `chr7:76433861-77179654`, took its place.
+- In the 62 regions of the study, 20 to 25 of the 25 people count, and all 25 in 46 of them. At least 54.6% of the duplicated bases are judged in each. With the replacement they come to 30.9 Mb.
+- Two of the disease regions, `chr4:8941476-9800170` and `chr3:93808617-93932902`, are not among the 60 random ones.
+- HMM-Flagger's files exist for 6 of the 25 people. In their truth, marked stretches occur in only 3 of the 74 regions and cover at most 1.3% of a region's truth. The repeat without them can therefore say little about the other 19 people.
+
+The list and the counts: [`region_main_regions.json`](../results/region_main_regions.json).
+
 ### Further regions, without a gene
 
 Written on 27 December 2026, before any of these regions was looked at in an assembly. A [test on unused people and regions](FRONTIER_DUPLICATED_REGIONS_SITES.md#what-follows) may follow, and the first draw has only 44 passing regions left that nobody has used (B06's count). Khoa has not decided on that test. This check only shows how many regions there would be.
@@ -78,15 +87,6 @@ Written on 27 December 2026, before any of these regions was looked at in an ass
 | 60% or more | 34 |
 
 The list is in [`region_further_regions.json`](../results/region_further_regions.json), in order of position. It is no draw.
-
-**The final list has 15, 20 and 25 random regions, as planned.** The truth of the 25 new people was made on 25 December 2026, before any panel was built for these regions and before any of their short reads were opened. 74 regions were judged by [the rule](FRONTIER_DUPLICATED_REGIONS_SCORING.md): at least 15 people who count, and half of the duplicated bases judged.
-
-- **One region failed and was replaced.** In `chr1:248420939-248670880` only 47% of the duplicated bases can be judged. The next of its group (40 to 60%), `chr7:76433861-77179654`, took its place.
-- In the 62 regions of the study, 20 to 25 of the 25 people count, and all 25 in 46 of them. At least 54.6% of the duplicated bases are judged in each. With the replacement they come to 30.9 Mb.
-- Two of the disease regions, `chr4:8941476-9800170` and `chr3:93808617-93932902`, are not among the 60 random ones.
-- HMM-Flagger's files exist for 6 of the 25 people. In their truth, marked stretches occur in only 3 of the 74 regions and cover at most 1.3% of a region's truth. The repeat without them can therefore say little about the other 19 people.
-
-The list and the counts: [`region_main_regions.json`](../results/region_main_regions.json).
 
 ### How the main regions are built
 
