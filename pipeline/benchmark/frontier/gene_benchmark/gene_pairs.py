@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Genes with near-identical copies: how well assembled copies can be named by the sequence beside them.
 
-    gene_pairs.py count --donors ids.txt --out private/ [--threads 4]     (needs minimap2 and samtools)
+    gene_pairs.py count --donors ids.txt --out private/ [--threads 4] [--genes GENE ...]  (minimap2 and samtools)
     gene_pairs.py total --twelve ids.txt private/
     gene_pairs.py targets --out DIR GENE ...                              (where reads of all chosen genes are sought)
 
@@ -223,9 +223,10 @@ def windows(loci):
 
 
 def targets(a):
-    """SMN's own files, and the windows of the other genes added to find.fa. One reading of a file then finds all."""
+    """SMN's own files, and the windows of the other genes added to find.fa. One reading of a file then finds all.
+    Without SMN among the genes, find.fa holds the windows of the listed genes and nothing else."""
     smn.do_targets(a)
-    with open(a.out / "find.fa", "a") as f:
+    with open(a.out / "find.fa", "a" if "SMN" in a.genes else "w") as f:
         for contig, s, e in windows(sorted(set(a.genes) - {"SMN"})):
             f.write(f">{contig}_{s}_{e}\n{v.fetch(v.GRCH38, contig, s, e)}\n")
 
@@ -233,10 +234,10 @@ def targets(a):
 def count(a):
     outside_repo(a.out, Path(__file__).resolve().parents[4])
     a.out.mkdir(parents=True, exist_ok=True)
-    ref = {x: reference(x) for x in LOCI}
+    ref = {x: reference(x) for x in a.genes or LOCI}          # genes not listed stay closed
     side = {x: grch38(r)["named_by"] for x, r in ref.items()}
     sites = {x: {(g, h): v.differences(r[g][0], r[h][0])[0] for g in r for h in r if g != h} for x, r in ref.items()}
-    repeats = repeats_of(LOCI)
+    repeats = repeats_of(ref)
     # every copy is looked for: where a gene occurs twice, minimap2 leaves out its less similar copies
     units = write_fasta(a.out / "units.fa", {f"{x}/{g}": body for x, r in ref.items() for g, (body, _) in r.items()})
     for donor in sorted(set(a.donors.read_text().split())):
@@ -261,7 +262,7 @@ def count(a):
                                 fasta, units).splitlines():
                     found.setdefault(line.split("/")[0], []).append(line)
                 rows = {}
-                for x, (_, genes) in LOCI.items():
+                for x, (_, genes) in ((x, LOCI[x]) for x in ref):
                     copies = copies_of(found.get(x, []))
                     span = max(g[1] for g in genes.values()) - min(g[0] for g in genes.values())
                     rows[x] = {"why": complete(copies, sizes, marks, span), "copies": []}
@@ -328,6 +329,7 @@ def main():
     p.add_argument("--donors", type=Path, required=True)
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--threads", type=int, default=4)
+    p.add_argument("--genes", nargs="+", choices=sorted(LOCI))
     p = sub.add_parser("total")
     p.add_argument("--twelve", type=Path, required=True)
     p.add_argument("dir", type=Path)
