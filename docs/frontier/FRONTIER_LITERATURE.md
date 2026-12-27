@@ -69,7 +69,9 @@ This is a reading of the pages, not legal advice.
 
 **Tool versions.** The Minigraph-Cactus arm already uses the newest release, v4.0.0 of 9 November 2026. That matters in duplicated regions: its [release notes](https://github.com/ComparativeGenomicsToolkit/cactus/blob/v4.0.0/ReleaseNotes.md) say that it places copy-number variants by their own sequence and no longer through a near-identical copy. A result of ours against this arm therefore holds for v4.0.0 and may not carry over to graphs made with earlier releases, which includes HPRC's published ones. PanGenie is run at 4.2.1; 4.2.2 is out since 6 August 2026. HPRC's Release 3 list has not changed since 24 December.
 
-**Worth a test later, on development people only.** Choosing panel haplotypes for each person, as Pan4NGS does, would let the panel draw on far more than 20 people. It has to be done in the same way for path-walk and for Minigraph-Cactus. Whether it helps in duplicated regions is not known.
+**Worth a test later, on development people only.** Choosing panel haplotypes for each person, as Pan4NGS does, would let the panel draw on far more than 20 people. It has to be done in the same way for path-walk and for Minigraph-Cactus. Whether it helps in duplicated regions is not known. The idea is older than Pan4NGS: [Sirén et al. 2024](https://doi.org/10.1038/s41592-024-02407-2) (Nature Methods, abstract) choose local haplotypes for each person by the *k*-mer counts in the reads, and `vg` already contains that program. A test here should start from it and cite it. It was built for read mapping with Giraffe, and the abstract gives no result for duplicated regions.
+
+**27 December 2026.** The daily search found no new paper, preprint or tool release. The five preprints above still have no DOI at Crossref.
 
 ## Sources
 
@@ -95,4 +97,5 @@ This is a reading of the pages, not legal advice.
 | Suzuki et al. 2026, Japanese haplotypes | 10.1038/s41467-026-73461-x | Nat Commun | passages |
 | Avsec et al. 2026, AlphaGenome | 10.1038/s41586-025-10014-0 | Nature | abstract |
 | Brixi et al. 2026, Evo 2 | 10.1038/s41586-026-10176-5 | Nature | abstract |
+| Sirén et al. 2024, personalised pangenomes | 10.1038/s41592-024-02407-2 | Nat Methods | abstract |
 | Asri et al. 2025, pangenome-aware DeepVariant | 10.1101/2025.06.05.657102 | bioRxiv preprint | abstract |
