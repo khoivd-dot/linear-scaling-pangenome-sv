@@ -1,0 +1,35 @@
+{
+ "schema_version": "1",
+ "date": "2026-12-27",
+ "status": "Fixed by the panel reports and the length alone. Rules: docs/frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md",
+ "rule": "random regions of the main test up to 800 kb, in order of the share of changes that the 20% limit drops from the standard export (region_panels_dropped_sites.json), largest first: the second of every three",
+ "sample": [
+  "chr19:54622824-54868186",
+  "chr16:74328242-74556263",
+  "chr2:113283971-113672162",
+  "chr11:4217830-4341822",
+  "chr10:80018240-80258685",
+  "chr11:88833861-89420204",
+  "chr1:207504629-207718405",
+  "chr7:149889694-150306674",
+  "chr7:76433861-77179654",
+  "chr17:31936302-32104799",
+  "chr12:33936581-34263890",
+  "chr5:50379841-50689026",
+  "chr5:175902457-176301975",
+  "chr7:142633439-142770298",
+  "chr2:94571014-94947869",
+  "chr17:47444174-47594070",
+  "chr1:202368480-202646058",
+  "chr7:35841535-35981126",
+  "chr17:62411420-62561492"
+ ],
+ "mc_changes_rule": "every random region up to 800 kb in which the limit drops a site from HPRC's route; those outside the sample are run without the standard export",
+ "mc_changes": [
+  "chr10:4925933-5031863",
+  "chr15:84045983-84596420",
+  "chr16:14687148-15398378",
+  "chr16:74328242-74556263",
+  "chr1:12780115-13393767"
+ ]
+}
