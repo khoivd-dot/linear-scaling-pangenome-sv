@@ -15,6 +15,7 @@
         Totals that name nobody. --other: the same people with other settings, to count how often the choice is the same.
 """
 import argparse
+import functools
 import glob
 import gzip
 import json
@@ -23,6 +24,7 @@ import re
 import statistics
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..")]
@@ -245,6 +247,20 @@ def spread(v):
     return {"lowest": min(v), "median": statistics.median(v), "highest": max(v)} if v else None
 
 
+@functools.lru_cache(2)
+def window(here):
+    return panel(os.path.join(here, "region.fa"))[1:3]
+
+
+def spelled(vcf):
+    """(region, counts) for one person's changes in one region."""
+    here, n = os.path.dirname(os.path.dirname(vcf)), Counter()
+    start, R = window(here)
+    for edits in rc.chosen(vcf, start, n):
+        rc.spell(R, edits, n)
+    return os.path.basename(here), n
+
+
 def summary(out, work, geno, steps, path, other=None):
     with open(os.path.join(out, "loci.json")) as fh:
         table = json.load(fh)
@@ -262,14 +278,10 @@ def summary(out, work, geno, steps, path, other=None):
             both = [(result(other, p, locus), result(geno, p, locus)) for p in sorted(os.listdir(other))]
             x["other_settings"] = {"people": len(both), "same_choice": sum(answered(a) == answered(b) for a, b in both),
                                    "read_pairs": spread([a["total_reads"] for a, _ in both if a.get("total_reads") is not None])}
-    route = {}
-    for here in sorted(glob.glob(os.path.join(work, "regions", "*"))):
-        _, start, R, _ = panel(os.path.join(here, "region.fa"))
-        n = Counter()
-        for vcf in glob.glob(os.path.join(here, "geno", "*.vcf")):
-            for edits in rc.chosen(vcf, start, n):
-                rc.spell(R, edits, n)
-        route[os.path.basename(here)] = dict(n)
+    route = defaultdict(Counter)
+    with ProcessPoolExecutor() as pool:   # a stop in one of them stops the program, which multiprocessing.Pool would wait for
+        for name, n in pool.map(spelled, sorted(glob.glob(os.path.join(work, "regions", "*", "geno", "*.vcf"))), chunksize=5):
+            route[name].update(n)
     with open(os.path.join(out, "copies.bed")) as fh:
         places = [int(e) - int(s) for _, s, e in map(str.split, fh)]
     with open(path, "w") as fh:
