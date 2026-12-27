@@ -1,0 +1,225 @@
+{
+ "schema_version": "1",
+ "regions_left": {
+  "20 to 40%": {
+   "first draw": 2,
+   "further": 3,
+   "together": 5
+  },
+  "40 to 60%": {
+   "first draw": 12,
+   "further": 19,
+   "together": 31
+  },
+  "60% or more": {
+   "first draw": 31,
+   "further": 27,
+   "together": 58
+  }
+ },
+ "weights": {
+  "40 to 60%": 0.348,
+  "60% or more": 0.652
+ },
+ "percent_if_new_regions_are_like_the_old": {
+  "path-walk minus HPRC's route, both with the step": {
+   "by_group": {
+    "20 to 40%": {
+     "mean": 1.65,
+     "sd": 2.5
+    },
+    "40 to 60%": {
+     "mean": 0.51,
+     "sd": 2.45
+    },
+    "60% or more": {
+     "mean": 0.01,
+     "sd": 0.72
+    }
+   },
+   "25 and 40 regions": {
+    "no worse": 100,
+    "better": 0,
+    "worse by over 1 point": 0,
+    "above zero": 7
+   },
+   "30 and 45 regions": {
+    "no worse": 100,
+    "better": 0,
+    "worse by over 1 point": 0,
+    "above zero": 8
+   },
+   "30 and 55 regions": {
+    "no worse": 100,
+    "better": 0,
+    "worse by over 1 point": 0,
+    "above zero": 12
+   }
+  },
+  "path-walk with the step minus without": {
+   "by_group": {
+    "20 to 40%": {
+     "mean": 8.29,
+     "sd": 15.39
+    },
+    "40 to 60%": {
+     "mean": 2.47,
+     "sd": 7.78
+    },
+    "60% or more": {
+     "mean": 1.51,
+     "sd": 8.97
+    }
+   },
+   "25 and 40 regions": {
+    "no worse": 98,
+    "better": 33,
+    "worse by over 1 point": 0,
+    "above zero": 33
+   },
+   "30 and 45 regions": {
+    "no worse": 99,
+    "better": 41,
+    "worse by over 1 point": 0,
+    "above zero": 41
+   },
+   "30 and 55 regions": {
+    "no worse": 100,
+    "better": 49,
+    "worse by over 1 point": 0,
+    "above zero": 49
+   }
+  },
+  "HPRC's route with the step minus without": {
+   "by_group": {
+    "20 to 40%": {
+     "mean": 3.69,
+     "sd": 10.93
+    },
+    "40 to 60%": {
+     "mean": 0.74,
+     "sd": 1.79
+    },
+    "60% or more": {
+     "mean": 0.25,
+     "sd": 3.2
+    }
+   },
+   "25 and 40 regions": {
+    "no worse": 99,
+    "better": 6,
+    "worse by over 1 point": 0,
+    "above zero": 19
+   },
+   "30 and 45 regions": {
+    "no worse": 100,
+    "better": 5,
+    "worse by over 1 point": 0,
+    "above zero": 21
+   },
+   "30 and 55 regions": {
+    "no worse": 100,
+    "better": 4,
+    "worse by over 1 point": 0,
+    "above zero": 24
+   }
+  }
+ },
+ "percent_if_normal_30_and_45_regions": {
+  "spread 2": {
+   "true difference -1.5": {
+    "no worse": 0,
+    "better": 0,
+    "worse by over 1 point": 51
+   },
+   "true difference -1": {
+    "no worse": 2,
+    "better": 0,
+    "worse by over 1 point": 2
+   },
+   "true difference -0.5": {
+    "no worse": 51,
+    "better": 0,
+    "worse by over 1 point": 0
+   },
+   "true difference 0": {
+    "no worse": 98,
+    "better": 0,
+    "worse by over 1 point": 0
+   },
+   "true difference 0.5": {
+    "no worse": 100,
+    "better": 2,
+    "worse by over 1 point": 0
+   }
+  },
+  "spread 3": {
+   "true difference -1.5": {
+    "no worse": 0,
+    "better": 0,
+    "worse by over 1 point": 28
+   },
+   "true difference -1": {
+    "no worse": 3,
+    "better": 0,
+    "worse by over 1 point": 3
+   },
+   "true difference -0.5": {
+    "no worse": 28,
+    "better": 0,
+    "worse by over 1 point": 0
+   },
+   "true difference 0": {
+    "no worse": 78,
+    "better": 0,
+    "worse by over 1 point": 0
+   },
+   "true difference 0.5": {
+    "no worse": 98,
+    "better": 8,
+    "worse by over 1 point": 0
+   }
+  },
+  "spread 4": {
+   "true difference -1.5": {
+    "no worse": 0,
+    "better": 0,
+    "worse by over 1 point": 18
+   },
+   "true difference -1": {
+    "no worse": 3,
+    "better": 0,
+    "worse by over 1 point": 3
+   },
+   "true difference -0.5": {
+    "no worse": 18,
+    "better": 0,
+    "worse by over 1 point": 0
+   },
+   "true difference 0": {
+    "no worse": 55,
+    "better": 2,
+    "worse by over 1 point": 0
+   },
+   "true difference 0.5": {
+    "no worse": 88,
+    "better": 14,
+    "worse by over 1 point": 0
+   }
+  }
+ },
+ "percent_above_zero_when_the_truth_is_zero_30_and_45_regions": {
+  "path-walk minus HPRC's route, both with the step": {
+   "few large gains": 1,
+   "few large losses": 4
+  },
+  "path-walk with the step minus without": {
+   "few large gains": 1,
+   "few large losses": 9
+  },
+  "HPRC's route with the step minus without": {
+   "few large gains": 1,
+   "few large losses": 7
+  }
+ }
+}
