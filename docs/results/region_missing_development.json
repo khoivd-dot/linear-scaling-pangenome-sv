@@ -1,0 +1,869 @@
+{
+ "schema_version": "1",
+ "status": "Trial on ten people used before. It changes nothing in the result of the main test. Rules: docs/frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md",
+ "left_out": {},
+ "people": {
+  "chr10:4925933-5031863": 10,
+  "chr10:80018240-80258685": 9,
+  "chr11:4217830-4341822": 10,
+  "chr11:88833861-89420204": 10,
+  "chr12:33936581-34263890": 10,
+  "chr15:84045983-84596420": 10,
+  "chr16:14687148-15398378": 8,
+  "chr16:74328242-74556263": 10,
+  "chr17:31936302-32104799": 10,
+  "chr17:47444174-47594070": 10,
+  "chr17:62411420-62561492": 10,
+  "chr19:54622824-54868186": 9,
+  "chr1:12780115-13393767": 9,
+  "chr1:202368480-202646058": 10,
+  "chr1:207504629-207718405": 10,
+  "chr2:113283971-113672162": 10,
+  "chr2:94571014-94947869": 10,
+  "chr5:175902457-176301975": 10,
+  "chr5:50379841-50689026": 10,
+  "chr7:142633439-142770298": 10,
+  "chr7:149889694-150306674": 10,
+  "chr7:35841535-35981126": 10,
+  "chr7:76433861-77179654": 10
+ },
+ "regions_of_the_sample": 19,
+ "f1": {
+  "standard": {
+   "chr19:54622824-54868186": 77.97,
+   "chr16:74328242-74556263": 62.27,
+   "chr2:113283971-113672162": 89.06,
+   "chr11:4217830-4341822": 66.77,
+   "chr10:80018240-80258685": 81.76,
+   "chr11:88833861-89420204": 91.41,
+   "chr1:207504629-207718405": 85.82,
+   "chr7:149889694-150306674": 87.41,
+   "chr7:76433861-77179654": 89.89,
+   "chr17:31936302-32104799": 71.28,
+   "chr12:33936581-34263890": 87.39,
+   "chr5:50379841-50689026": 93.39,
+   "chr5:175902457-176301975": 79.68,
+   "chr7:142633439-142770298": 88.79,
+   "chr2:94571014-94947869": 80.59,
+   "chr17:47444174-47594070": 88.84,
+   "chr1:202368480-202646058": 88.05,
+   "chr7:35841535-35981126": 90.42,
+   "chr17:62411420-62561492": 88.54
+  },
+  "pathwalk_exact": {
+   "chr19:54622824-54868186": 81.39,
+   "chr16:74328242-74556263": 72.93,
+   "chr2:113283971-113672162": 91.75,
+   "chr11:4217830-4341822": 38.4,
+   "chr10:80018240-80258685": 87.67,
+   "chr11:88833861-89420204": 92.42,
+   "chr1:207504629-207718405": 89.52,
+   "chr7:149889694-150306674": 84.5,
+   "chr7:76433861-77179654": 91.1,
+   "chr17:31936302-32104799": 72.15,
+   "chr12:33936581-34263890": 88.2,
+   "chr5:50379841-50689026": 93.63,
+   "chr5:175902457-176301975": 80.35,
+   "chr7:142633439-142770298": 93.43,
+   "chr2:94571014-94947869": 80.56,
+   "chr17:47444174-47594070": 89.33,
+   "chr1:202368480-202646058": 89.08,
+   "chr7:35841535-35981126": 90.42,
+   "chr17:62411420-62561492": 89.29
+  },
+  "mc": {
+   "chr19:54622824-54868186": 70.73,
+   "chr16:74328242-74556263": 61.42,
+   "chr2:113283971-113672162": 91.64,
+   "chr11:4217830-4341822": 39.45,
+   "chr10:80018240-80258685": 87.62,
+   "chr11:88833861-89420204": 92.41,
+   "chr1:207504629-207718405": 89.68,
+   "chr7:149889694-150306674": 87.86,
+   "chr7:76433861-77179654": 91.07,
+   "chr17:31936302-32104799": 72.07,
+   "chr12:33936581-34263890": 88.2,
+   "chr5:50379841-50689026": 93.6,
+   "chr5:175902457-176301975": 80.15,
+   "chr7:142633439-142770298": 93.43,
+   "chr2:94571014-94947869": 80.57,
+   "chr17:47444174-47594070": 89.33,
+   "chr1:202368480-202646058": 89.06,
+   "chr7:35841535-35981126": 89.79,
+   "chr17:62411420-62561492": 89.29
+  },
+  "standard_all": {
+   "chr19:54622824-54868186": 81.66,
+   "chr16:74328242-74556263": 64.14,
+   "chr2:113283971-113672162": 90.42,
+   "chr11:4217830-4341822": 72.71,
+   "chr10:80018240-80258685": 86.8,
+   "chr11:88833861-89420204": 91.18,
+   "chr1:207504629-207718405": 86.09,
+   "chr7:149889694-150306674": 87.24,
+   "chr7:76433861-77179654": 89.49,
+   "chr17:31936302-32104799": 71.34,
+   "chr12:33936581-34263890": 87.24,
+   "chr5:50379841-50689026": 92.91,
+   "chr5:175902457-176301975": 79.42,
+   "chr7:142633439-142770298": 89.27,
+   "chr2:94571014-94947869": 80.52,
+   "chr17:47444174-47594070": 88.04,
+   "chr1:202368480-202646058": 88.62,
+   "chr7:35841535-35981126": 90.45,
+   "chr17:62411420-62561492": 88.5
+  }
+ },
+ "standard_without_the_limit": {
+  "answer": "open",
+  "same_run": {
+   "mean": 0.88,
+   "interval_over_regions": [
+    -0.05,
+    1.81
+   ],
+   "median_region": 0.03,
+   "sd_between_regions": 1.93,
+   "by_region": {
+    "chr19:54622824-54868186": 3.68,
+    "chr16:74328242-74556263": 1.88,
+    "chr2:113283971-113672162": 1.36,
+    "chr11:4217830-4341822": 5.94,
+    "chr10:80018240-80258685": 5.04,
+    "chr11:88833861-89420204": -0.22,
+    "chr1:207504629-207718405": 0.27,
+    "chr7:149889694-150306674": -0.17,
+    "chr7:76433861-77179654": -0.4,
+    "chr17:31936302-32104799": 0.06,
+    "chr12:33936581-34263890": -0.15,
+    "chr5:50379841-50689026": -0.49,
+    "chr5:175902457-176301975": -0.26,
+    "chr7:142633439-142770298": 0.48,
+    "chr2:94571014-94947869": -0.07,
+    "chr17:47444174-47594070": -0.8,
+    "chr1:202368480-202646058": 0.57,
+    "chr7:35841535-35981126": 0.03,
+    "chr17:62411420-62561492": -0.05
+   },
+   "regions_that_lose_more_than_1_point": [],
+   "answer": "open"
+  },
+  "with_records_gone_as_missed": {
+   "mean": 0.88,
+   "interval_over_regions": [
+    -0.05,
+    1.81
+   ],
+   "median_region": 0.03,
+   "sd_between_regions": 1.93,
+   "by_region": {
+    "chr19:54622824-54868186": 3.69,
+    "chr16:74328242-74556263": 1.88,
+    "chr2:113283971-113672162": 1.36,
+    "chr11:4217830-4341822": 5.94,
+    "chr10:80018240-80258685": 5.04,
+    "chr11:88833861-89420204": -0.22,
+    "chr1:207504629-207718405": 0.27,
+    "chr7:149889694-150306674": -0.17,
+    "chr7:76433861-77179654": -0.4,
+    "chr17:31936302-32104799": 0.06,
+    "chr12:33936581-34263890": -0.15,
+    "chr5:50379841-50689026": -0.49,
+    "chr5:175902457-176301975": -0.26,
+    "chr7:142633439-142770298": 0.48,
+    "chr2:94571014-94947869": -0.07,
+    "chr17:47444174-47594070": -0.8,
+    "chr1:202368480-202646058": 0.57,
+    "chr7:35841535-35981126": 0.03,
+    "chr17:62411420-62561492": -0.05
+   },
+   "regions_that_lose_more_than_1_point": [],
+   "answer": "open"
+  },
+  "truth_records": {
+   "chr19:54622824-54868186": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr16:74328242-74556263": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr2:113283971-113672162": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr11:4217830-4341822": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr10:80018240-80258685": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr11:88833861-89420204": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr1:207504629-207718405": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr7:149889694-150306674": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr7:76433861-77179654": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr17:31936302-32104799": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr12:33936581-34263890": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr5:50379841-50689026": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr5:175902457-176301975": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr7:142633439-142770298": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr2:94571014-94947869": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr17:47444174-47594070": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr1:202368480-202646058": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr7:35841535-35981126": {
+    "gone": 0,
+    "gained": 0
+   },
+   "chr17:62411420-62561492": {
+    "gone": 0,
+    "gained": 0
+   }
+  },
+  "comes_back": {
+   "chr19:54622824-54868186": {
+    "truth_records": 6098,
+    "more_true_changes_found": 369,
+    "more_false_calls": 95
+   },
+   "chr16:74328242-74556263": {
+    "truth_records": 3149,
+    "more_true_changes_found": 264,
+    "more_false_calls": 341
+   },
+   "chr2:113283971-113672162": {
+    "truth_records": 8278,
+    "more_true_changes_found": 332,
+    "more_false_calls": 158
+   },
+   "chr11:4217830-4341822": {
+    "truth_records": 5984,
+    "more_true_changes_found": 737,
+    "more_false_calls": 455
+   },
+   "chr10:80018240-80258685": {
+    "truth_records": 3314,
+    "more_true_changes_found": 269,
+    "more_false_calls": 56
+   },
+   "chr11:88833861-89420204": {
+    "truth_records": 9368,
+    "more_true_changes_found": 60,
+    "more_false_calls": 113
+   },
+   "chr1:207504629-207718405": {
+    "truth_records": 2954,
+    "more_true_changes_found": 49,
+    "more_false_calls": 46
+   },
+   "chr7:149889694-150306674": {
+    "truth_records": 11682,
+    "more_true_changes_found": 77,
+    "more_false_calls": 144
+   },
+   "chr7:76433861-77179654": {
+    "truth_records": 23033,
+    "more_true_changes_found": 273,
+    "more_false_calls": 536
+   },
+   "chr17:31936302-32104799": {
+    "truth_records": 1919,
+    "more_true_changes_found": 2,
+    "more_false_calls": 7
+   },
+   "chr12:33936581-34263890": {
+    "truth_records": 3722,
+    "more_true_changes_found": 53,
+    "more_false_calls": 61
+   },
+   "chr5:50379841-50689026": {
+    "truth_records": 5005,
+    "more_true_changes_found": 20,
+    "more_false_calls": 72
+   },
+   "chr5:175902457-176301975": {
+    "truth_records": 8505,
+    "more_true_changes_found": 27,
+    "more_false_calls": 94
+   },
+   "chr7:142633439-142770298": {
+    "truth_records": 2728,
+    "more_true_changes_found": 6,
+    "more_false_calls": -15
+   },
+   "chr2:94571014-94947869": {
+    "truth_records": 2285,
+    "more_true_changes_found": 1,
+    "more_false_calls": 6
+   },
+   "chr17:47444174-47594070": {
+    "truth_records": 2371,
+    "more_true_changes_found": -9,
+    "more_false_calls": 28
+   },
+   "chr1:202368480-202646058": {
+    "truth_records": 2643,
+    "more_true_changes_found": 38,
+    "more_false_calls": 20
+   },
+   "chr7:35841535-35981126": {
+    "truth_records": 1651,
+    "more_true_changes_found": 7,
+    "more_false_calls": 7
+   },
+   "chr17:62411420-62561492": {
+    "truth_records": 2193,
+    "more_true_changes_found": 11,
+    "more_false_calls": 8
+   }
+  },
+  "comes_back_in_all": {
+   "truth_records": 106882,
+   "more_true_changes_found": 2586,
+   "more_false_calls": 2232
+  }
+ },
+ "pathwalk_minus_standard": {
+  "with_the_limit": {
+   "mean": 0.36,
+   "interval_over_regions": [
+    -3.27,
+    3.99
+   ],
+   "median_region": 0.88,
+   "sd_between_regions": 7.53,
+   "by_region": {
+    "chr19:54622824-54868186": 3.43,
+    "chr16:74328242-74556263": 10.66,
+    "chr2:113283971-113672162": 2.69,
+    "chr11:4217830-4341822": -28.37,
+    "chr10:80018240-80258685": 5.91,
+    "chr11:88833861-89420204": 1.01,
+    "chr1:207504629-207718405": 3.7,
+    "chr7:149889694-150306674": -2.91,
+    "chr7:76433861-77179654": 1.21,
+    "chr17:31936302-32104799": 0.88,
+    "chr12:33936581-34263890": 0.81,
+    "chr5:50379841-50689026": 0.24,
+    "chr5:175902457-176301975": 0.67,
+    "chr7:142633439-142770298": 4.64,
+    "chr2:94571014-94947869": -0.03,
+    "chr17:47444174-47594070": 0.49,
+    "chr1:202368480-202646058": 1.02,
+    "chr7:35841535-35981126": -0.0,
+    "chr17:62411420-62561492": 0.75
+   },
+   "regions_that_lose_more_than_1_point": [
+    "chr11:4217830-4341822",
+    "chr7:149889694-150306674"
+   ]
+  },
+  "without_the_limit": {
+   "mean": -0.52,
+   "interval_over_regions": [
+    -4.61,
+    3.57
+   ],
+   "median_region": 0.87,
+   "sd_between_regions": 8.49,
+   "by_region": {
+    "chr19:54622824-54868186": -0.26,
+    "chr16:74328242-74556263": 8.79,
+    "chr2:113283971-113672162": 1.33,
+    "chr11:4217830-4341822": -34.31,
+    "chr10:80018240-80258685": 0.87,
+    "chr11:88833861-89420204": 1.24,
+    "chr1:207504629-207718405": 3.43,
+    "chr7:149889694-150306674": -2.74,
+    "chr7:76433861-77179654": 1.61,
+    "chr17:31936302-32104799": 0.82,
+    "chr12:33936581-34263890": 0.96,
+    "chr5:50379841-50689026": 0.73,
+    "chr5:175902457-176301975": 0.93,
+    "chr7:142633439-142770298": 4.17,
+    "chr2:94571014-94947869": 0.03,
+    "chr17:47444174-47594070": 1.29,
+    "chr1:202368480-202646058": 0.45,
+    "chr7:35841535-35981126": -0.03,
+    "chr17:62411420-62561492": 0.8
+   },
+   "regions_that_lose_more_than_1_point": [
+    "chr11:4217830-4341822",
+    "chr7:149889694-150306674"
+   ]
+  },
+  "part_of_the_lead_that_the_limit_explains_percent": "not said: path-walk is not 1 point ahead here"
+ },
+ "mc_without_the_limit": {
+  "chr10:4925933-5031863": {
+   "f1": {
+    "mc": 91.8,
+    "mc_all": 91.8
+   },
+   "same_run": {
+    "mean": 0.0,
+    "interval_over_people": [
+     0.0,
+     0.0
+    ]
+   },
+   "with_records_gone_as_missed": {
+    "mean": 0.0,
+    "interval_over_people": [
+     0.0,
+     0.0
+    ]
+   },
+   "truth_records": {
+    "gone": 0,
+    "gained": 0
+   },
+   "comes_back": {
+    "truth_records": 3528,
+    "more_true_changes_found": 0,
+    "more_false_calls": 0
+   }
+  },
+  "chr15:84045983-84596420": {
+   "f1": {
+    "mc": 70.03,
+    "mc_all": 69.28
+   },
+   "same_run": {
+    "mean": -0.75,
+    "interval_over_people": [
+     -5.87,
+     4.37
+    ]
+   },
+   "with_records_gone_as_missed": {
+    "mean": -0.75,
+    "interval_over_people": [
+     -5.87,
+     4.37
+    ]
+   },
+   "truth_records": {
+    "gone": 0,
+    "gained": 0
+   },
+   "comes_back": {
+    "truth_records": 4469,
+    "more_true_changes_found": 289,
+    "more_false_calls": 262
+   }
+  },
+  "chr16:14687148-15398378": {
+   "f1": {
+    "mc": 67.53,
+    "mc_all": 69.05
+   },
+   "same_run": {
+    "mean": 1.51,
+    "interval_over_people": [
+     -0.63,
+     3.66
+    ]
+   },
+   "with_records_gone_as_missed": {
+    "mean": 1.51,
+    "interval_over_people": [
+     -0.63,
+     3.66
+    ]
+   },
+   "truth_records": {
+    "gone": 0,
+    "gained": 0
+   },
+   "comes_back": {
+    "truth_records": 8063,
+    "more_true_changes_found": 268,
+    "more_false_calls": 206
+   }
+  },
+  "chr16:74328242-74556263": {
+   "f1": {
+    "mc": 61.42,
+    "mc_all": 62.38
+   },
+   "same_run": {
+    "mean": 0.96,
+    "interval_over_people": [
+     0.53,
+     1.4
+    ]
+   },
+   "with_records_gone_as_missed": {
+    "mean": 0.96,
+    "interval_over_people": [
+     0.53,
+     1.4
+    ]
+   },
+   "truth_records": {
+    "gone": 0,
+    "gained": 0
+   },
+   "comes_back": {
+    "truth_records": 3149,
+    "more_true_changes_found": 59,
+    "more_false_calls": 9
+   }
+  },
+  "chr1:12780115-13393767": {
+   "f1": {
+    "mc": 56.67,
+    "mc_all": 56.51
+   },
+   "same_run": {
+    "mean": -0.16,
+    "interval_over_people": [
+     -0.93,
+     0.61
+    ]
+   },
+   "with_records_gone_as_missed": {
+    "mean": -0.16,
+    "interval_over_people": [
+     -0.93,
+     0.61
+    ]
+   },
+   "truth_records": {
+    "gone": 0,
+    "gained": 0
+   },
+   "comes_back": {
+    "truth_records": 7398,
+    "more_true_changes_found": -24,
+    "more_false_calls": -25
+   }
+  }
+ },
+ "panels_without_the_limit": {
+  "mc_all": {
+   "chr10:4925933-5031863": {
+    "sites": 1454,
+    "sites_that_come_back": 1,
+    "alternative_alleles_in_haplotypes": 18436,
+    "alternative_alleles_in_haplotypes_that_come_back": 22,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 33,
+    "longest_site_that_comes_back": 33,
+    "haplotypes_missing_there_percent": 40.0
+   },
+   "chr15:84045983-84596420": {
+    "sites": 1724,
+    "sites_that_come_back": 604,
+    "alternative_alleles_in_haplotypes": 15999,
+    "alternative_alleles_in_haplotypes_that_come_back": 5157,
+    "haplotypes": 36,
+    "grch38_bases_of_the_sites_that_come_back": 79512,
+    "longest_site_that_comes_back": 64316,
+    "haplotypes_missing_there_percent": 53.9
+   },
+   "chr16:14687148-15398378": {
+    "sites": 2431,
+    "sites_that_come_back": 387,
+    "alternative_alleles_in_haplotypes": 24445,
+    "alternative_alleles_in_haplotypes_that_come_back": 1381,
+    "haplotypes": 36,
+    "grch38_bases_of_the_sites_that_come_back": 42327,
+    "longest_site_that_comes_back": 39131,
+    "haplotypes_missing_there_percent": 64.9
+   },
+   "chr16:74328242-74556263": {
+    "sites": 1410,
+    "sites_that_come_back": 156,
+    "alternative_alleles_in_haplotypes": 16217,
+    "alternative_alleles_in_haplotypes_that_come_back": 642,
+    "haplotypes": 36,
+    "grch38_bases_of_the_sites_that_come_back": 806,
+    "longest_site_that_comes_back": 63,
+    "haplotypes_missing_there_percent": 39.7
+   },
+   "chr1:12780115-13393767": {
+    "sites": 2523,
+    "sites_that_come_back": 85,
+    "alternative_alleles_in_haplotypes": 21659,
+    "alternative_alleles_in_haplotypes_that_come_back": 594,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 588,
+    "longest_site_that_comes_back": 51,
+    "haplotypes_missing_there_percent": 30.7
+   }
+  },
+  "standard_all": {
+   "chr10:80018240-80258685": {
+    "sites": 1801,
+    "sites_that_come_back": 14,
+    "alternative_alleles_in_haplotypes": 15768,
+    "alternative_alleles_in_haplotypes_that_come_back": 121,
+    "haplotypes": 32,
+    "grch38_bases_of_the_sites_that_come_back": 9809,
+    "longest_site_that_comes_back": 7233,
+    "haplotypes_missing_there_percent": 50.4
+   },
+   "chr11:4217830-4341822": {
+    "sites": 1488,
+    "sites_that_come_back": 172,
+    "alternative_alleles_in_haplotypes": 15046,
+    "alternative_alleles_in_haplotypes_that_come_back": 1155,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 3409,
+    "longest_site_that_comes_back": 173,
+    "haplotypes_missing_there_percent": 48.4
+   },
+   "chr11:88833861-89420204": {
+    "sites": 3211,
+    "sites_that_come_back": 13,
+    "alternative_alleles_in_haplotypes": 26912,
+    "alternative_alleles_in_haplotypes_that_come_back": 136,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 771,
+    "longest_site_that_comes_back": 197,
+    "haplotypes_missing_there_percent": 61.2
+   },
+   "chr12:33936581-34263890": {
+    "sites": 2266,
+    "sites_that_come_back": 10,
+    "alternative_alleles_in_haplotypes": 14657,
+    "alternative_alleles_in_haplotypes_that_come_back": 121,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 529,
+    "longest_site_that_comes_back": 147,
+    "haplotypes_missing_there_percent": 58.0
+   },
+   "chr16:74328242-74556263": {
+    "sites": 1711,
+    "sites_that_come_back": 44,
+    "alternative_alleles_in_haplotypes": 18823,
+    "alternative_alleles_in_haplotypes_that_come_back": 516,
+    "haplotypes": 36,
+    "grch38_bases_of_the_sites_that_come_back": 7945,
+    "longest_site_that_comes_back": 6295,
+    "haplotypes_missing_there_percent": 42.9
+   },
+   "chr17:31936302-32104799": {
+    "sites": 1369,
+    "sites_that_come_back": 7,
+    "alternative_alleles_in_haplotypes": 7273,
+    "alternative_alleles_in_haplotypes_that_come_back": 78,
+    "haplotypes": 38,
+    "grch38_bases_of_the_sites_that_come_back": 279,
+    "longest_site_that_comes_back": 133,
+    "haplotypes_missing_there_percent": 51.9
+   },
+   "chr17:47444174-47594070": {
+    "sites": 926,
+    "sites_that_come_back": 4,
+    "alternative_alleles_in_haplotypes": 9076,
+    "alternative_alleles_in_haplotypes_that_come_back": 9,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 71,
+    "longest_site_that_comes_back": 36,
+    "haplotypes_missing_there_percent": 87.5
+   },
+   "chr17:62411420-62561492": {
+    "sites": 988,
+    "sites_that_come_back": 2,
+    "alternative_alleles_in_haplotypes": 8321,
+    "alternative_alleles_in_haplotypes_that_come_back": 22,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 69,
+    "longest_site_that_comes_back": 65,
+    "haplotypes_missing_there_percent": 65.0
+   },
+   "chr19:54622824-54868186": {
+    "sites": 2322,
+    "sites_that_come_back": 123,
+    "alternative_alleles_in_haplotypes": 19431,
+    "alternative_alleles_in_haplotypes_that_come_back": 750,
+    "haplotypes": 32,
+    "grch38_bases_of_the_sites_that_come_back": 7152,
+    "longest_site_that_comes_back": 1210,
+    "haplotypes_missing_there_percent": 29.3
+   },
+   "chr1:202368480-202646058": {
+    "sites": 1025,
+    "sites_that_come_back": 4,
+    "alternative_alleles_in_haplotypes": 10399,
+    "alternative_alleles_in_haplotypes_that_come_back": 61,
+    "haplotypes": 38,
+    "grch38_bases_of_the_sites_that_come_back": 166,
+    "longest_site_that_comes_back": 78,
+    "haplotypes_missing_there_percent": 42.1
+   },
+   "chr1:207504629-207718405": {
+    "sites": 1410,
+    "sites_that_come_back": 7,
+    "alternative_alleles_in_haplotypes": 14898,
+    "alternative_alleles_in_haplotypes_that_come_back": 85,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 310,
+    "longest_site_that_comes_back": 100,
+    "haplotypes_missing_there_percent": 57.1
+   },
+   "chr2:113283971-113672162": {
+    "sites": 2314,
+    "sites_that_come_back": 19,
+    "alternative_alleles_in_haplotypes": 21920,
+    "alternative_alleles_in_haplotypes_that_come_back": 153,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 7374,
+    "longest_site_that_comes_back": 2691,
+    "haplotypes_missing_there_percent": 57.1
+   },
+   "chr2:94571014-94947869": {
+    "sites": 1412,
+    "sites_that_come_back": 2,
+    "alternative_alleles_in_haplotypes": 6741,
+    "alternative_alleles_in_haplotypes_that_come_back": 3,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 27,
+    "longest_site_that_comes_back": 21,
+    "haplotypes_missing_there_percent": 65.0
+   },
+   "chr5:175902457-176301975": {
+    "sites": 2402,
+    "sites_that_come_back": 16,
+    "alternative_alleles_in_haplotypes": 26462,
+    "alternative_alleles_in_haplotypes_that_come_back": 177,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 1228,
+    "longest_site_that_comes_back": 345,
+    "haplotypes_missing_there_percent": 54.4
+   },
+   "chr5:50379841-50689026": {
+    "sites": 1866,
+    "sites_that_come_back": 8,
+    "alternative_alleles_in_haplotypes": 20678,
+    "alternative_alleles_in_haplotypes_that_come_back": 36,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 506,
+    "longest_site_that_comes_back": 141,
+    "haplotypes_missing_there_percent": 76.9
+   },
+   "chr7:142633439-142770298": {
+    "sites": 1028,
+    "sites_that_come_back": 4,
+    "alternative_alleles_in_haplotypes": 11869,
+    "alternative_alleles_in_haplotypes_that_come_back": 44,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 1656,
+    "longest_site_that_comes_back": 1469,
+    "haplotypes_missing_there_percent": 60.0
+   },
+   "chr7:149889694-150306674": {
+    "sites": 3100,
+    "sites_that_come_back": 34,
+    "alternative_alleles_in_haplotypes": 27484,
+    "alternative_alleles_in_haplotypes_that_come_back": 273,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 3138,
+    "longest_site_that_comes_back": 1488,
+    "haplotypes_missing_there_percent": 55.6
+   },
+   "chr7:35841535-35981126": {
+    "sites": 802,
+    "sites_that_come_back": 3,
+    "alternative_alleles_in_haplotypes": 6713,
+    "alternative_alleles_in_haplotypes_that_come_back": 36,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 114,
+    "longest_site_that_comes_back": 75,
+    "haplotypes_missing_there_percent": 68.3
+   },
+   "chr7:76433861-77179654": {
+    "sites": 4566,
+    "sites_that_come_back": 61,
+    "alternative_alleles_in_haplotypes": 51005,
+    "alternative_alleles_in_haplotypes_that_come_back": 627,
+    "haplotypes": 40,
+    "grch38_bases_of_the_sites_that_come_back": 5226,
+    "longest_site_that_comes_back": 3029,
+    "haplotypes_missing_there_percent": 56.8
+   }
+  }
+ },
+ "after_the_result": {
+  "note": "Not planned; described only.",
+  "share_of_the_panels_changes_dropped_by_the_limit_percent": {
+   "chr19:54622824-54868186": 10.5,
+   "chr16:74328242-74556263": 9.4,
+   "chr2:113283971-113672162": 8.9,
+   "chr11:4217830-4341822": 8.5,
+   "chr10:80018240-80258685": 7.7,
+   "chr11:88833861-89420204": 7.4,
+   "chr1:207504629-207718405": 5.6,
+   "chr7:149889694-150306674": 5.2,
+   "chr7:76433861-77179654": 5.0,
+   "chr17:31936302-32104799": 4.9,
+   "chr12:33936581-34263890": 4.6,
+   "chr5:50379841-50689026": 4.1,
+   "chr5:175902457-176301975": 3.3,
+   "chr7:142633439-142770298": 3.1,
+   "chr2:94571014-94947869": 2.9,
+   "chr17:47444174-47594070": 2.5,
+   "chr1:202368480-202646058": 2.2,
+   "chr7:35841535-35981126": 1.9,
+   "chr17:62411420-62561492": 1.2
+  },
+  "five_regions_with_the_largest_share": {
+   "regions": [
+    "chr19:54622824-54868186",
+    "chr16:74328242-74556263",
+    "chr2:113283971-113672162",
+    "chr11:4217830-4341822",
+    "chr10:80018240-80258685"
+   ],
+   "mean": 3.58,
+   "more_true_changes_found": 1971,
+   "more_false_calls": 1105
+  },
+  "other_14": {
+   "mean": -0.08,
+   "more_true_changes_found": 615,
+   "more_false_calls": 1127
+  }
+ }
+}

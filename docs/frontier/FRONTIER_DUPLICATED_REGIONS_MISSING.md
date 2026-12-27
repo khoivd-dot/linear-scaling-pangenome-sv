@@ -1,6 +1,46 @@
 # Duplicated regions: a trial without the limit on missing genotypes
 
-Status: **rules written on 27 December 2026, before any panel without the limit was built or genotyped.** This is a trial on ten people whom the project has used before. It changes nothing in the [result of the main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and supports no claim about other people or regions.
+Status: **finished on 27 December 2026. By the [rules](#the-rules) below, the answer is open.** The rules were written before any panel without the limit was built or genotyped. This was a trial on ten people whom the project has used before. It changes nothing in the [result of the main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and supports no claim about other people or regions.
+
+## Result
+
+**Without the limit the standard export gains 0.88 points of F1 on average, with a 95% interval over the 19 regions from -0.05 to +1.81.** That is neither a clear cost nor "little either way", and both ways of counting agree. All 23 regions were scored, and every check passed.
+
+| Path-walk's lead over the standard export | Mean | 95% over regions | Median region |
+|---|---|---|---|
+| with the limit | +0.36 | -3.27 to +3.99 | +0.88 |
+| without it | -0.52 | -4.61 to +3.57 | +0.87 |
+
+- **The median region gains 0.03 points,** and the regions differ by 1.9 points (SD). No region loses more than 1 point.
+- **Both true and false calls come back:** 2,586 more true changes are found among 106,882, with 2,232 more false calls.
+- **Path-walk is not 1 point ahead here,** so by rule 2 nothing is said about how much of a lead the limit explains. One region decides both means: in `chr11:4217830-4341822` path-walk is 28 points behind with the limit and 34 without it. Its loss there comes from a rare long deletion, and [another step](FRONTIER_DUPLICATED_REGIONS_SITES.md#result) repairs it.
+
+**HPRC's route,** each region with its interval over people:
+
+| Region | With the limit | Without | Difference |
+|---|---|---|---|
+| `chr16:14687148-15398378` | 67.5 | 69.0 | +1.51 (-0.63 to +3.66) |
+| `chr16:74328242-74556263` | 61.4 | 62.4 | +0.96 (+0.53 to +1.40) |
+| `chr10:4925933-5031863` | 91.8 | 91.8 | 0 |
+| `chr1:12780115-13393767` | 56.7 | 56.5 | -0.16 (-0.93 to +0.61) |
+| `chr15:84045983-84596420` | 70.0 | 69.3 | -0.75 (-5.87 to +4.37) |
+
+### Seen after the result
+
+This was not planned. It describes the 19 regions and is no finding.
+
+| Regions of the sample | Share of changes that the limit drops | Mean gain without it | More true changes | More false calls |
+|---|---|---|---|---|
+| the five with the largest share | 7.7 to 10.5% | +3.58 | 1,971 | 1,105 |
+| the other 14 | 1.2 to 7.4% | -0.08 | 615 | 1,127 |
+
+The five are `chr11:4217830-4341822` (+5.9), `chr10:80018240-80258685` (+5.0), `chr19:54622824-54868186` (+3.7), `chr16:74328242-74556263` (+1.9) and `chr2:113283971-113672162` (+1.4). They carry more than the whole sum.
+
+**What was expected:** I had expected a cost of 1 to 3 points and more false calls. Before the run B07 had counted the alternative alleles that can come back. They are under 1.5% of the panel's in 16 of the 19 regions, so B07 expected a small effect. That fits the median better. It missed two of the five regions, `chr10` and `chr2`. A few long sites come back there, up to 7.2 and 2.7 kb, and the count took each long allele as one, however many changes it holds.
+
+**What follows:** nothing changes. The limit stays, and it stays named as a possible reason for part of the distance between the standard export and path-walk. The rise at 22q11.2 came back in some regions and not in most.
+
+The trial took 5.3 hours on 8 processors and about $2.40, an estimate from the machine's price and not the bill. B06 and B07 each computed the result again from the tables with programs of their own. All totals are in [`region_missing_development.json`](../results/region_missing_development.json).
 
 ## Why
 

@@ -1,6 +1,38 @@
 # Duplicated regions: one file from the two of version B
 
-Status: **rules written on 27 December 2026, before the step was programmed or scored.** This is development on ten people and 21 regions used before, and I have already seen the fault that it should repair. It can support no claim.
+Status: **finished on 27 December 2026. By the [rules](#the-rules) below, the joined file is not taken.** Version B keeps its two files. The rules were written before the step was programmed or scored. This was development on ten people and 21 regions used before, and I had already seen the fault that the step should repair. It supports no claim.
+
+## Result
+
+Joining repairs the region it was made for and does harm in another one. The step changes a genotype in 8 of the 21 regions.
+
+| Condition, both ways of counting alike | Joined file against version B | Holds? |
+|---|---|---|
+| Mean F1 above zero, with its 95% interval over the ten people | -0.07 (-0.58 to +0.45) | no |
+| No region loses more than 1 point | `chr16:14687148-15398378` loses 6.9 | no |
+| No fewer changes of 1 to 10 kb than with the second file | 193 of 212, against 197 | no |
+| No fewer changes over 10 kb | 45 of 100 both times | yes |
+
+| Region | Version B | Joined | Difference |
+|---|---|---|---|
+| `chr3:129999066-130212775` | 82.9 | 88.8 | +5.88 |
+| `chr7:149889694-150306674` | 85.9 | 86.0 | +0.15 |
+| `chr12:33936581-34263890` | 88.4 | 88.5 | +0.08 |
+| `chr11:89570068-90117839` | 80.7 | 80.7 | +0.01 |
+| `chr1:1464080-1752193` | 85.8 | 85.8 | -0.02 |
+| `chr19:54622824-54868186` | 82.6 | 82.5 | -0.11 |
+| `chr17:18384910-18848096` | 83.8 | 83.4 | -0.46 |
+| `chr16:14687148-15398378` | 69.9 | 63.0 | -6.91 |
+
+- **In `chr3` 5.9 of the 7.6 points come back.** The step takes away 701 wrong small calls there and no right one. Part of the rest stays because one deletion, a true one, has a quality below 10. The 111 genotypes under it are left alone.
+- **In `chr16` the deletions themselves are wrong.** Of the 8 calls used there, 3 can be judged, and none of them is in the truth. The step takes away 1,529 right small calls and 334 wrong ones. The four lost changes of 1 to 10 kb are there too. The loss comes from 2 of the 8 people.
+- **A quality of 10 does not vouch for a long deletion.** In all, 54 calls were used. 23 can be judged, and 12 of these are in the truth. They split by region: in five regions all 12 judged calls are right, and in four regions none of 11 is. Another 11 calls stayed out for low quality. Of the 6 that can be judged, 2 are in the truth.
+- **What the step did:** 1,703 genotypes were removed and 717 lost one copy. 95 with two different changes stayed under a deletion on one chromosome, and 666 stayed under a call of low quality. Over all regions 1,090 wrong small calls are gone, and 1,597 right ones.
+- **HPRC's panel with the same step gains 0.29 points** (0.00 to 0.58), loses more than 1 point nowhere and loses no large change. Nearly all of the gain is `chr3` again, with 5.9 points. This decides nothing by the rules. In `chr16` 14 calls were used, all 8 that can be judged are right, and the step changed no genotype under them.
+
+**What I expected** was right for `chr3` and for the place of the loss, but not for its size. I had written that little would happen outside `chr3`. The step takes its deletions from the uncut panel. In `chr16` that panel is the one with an F1 of [35](FRONTIER_DUPLICATED_REGIONS_SITES.md#result), so the step relied on it where it is worst.
+
+No other limit is tried on these people and regions. A better rule would need a way to tell the right deletions from the wrong ones, and this trial has too few of them to find one. The scoring took 1.6 hours on 4 processors and cost under $1. B06 and B07 each computed the result again from the tables with programs of their own. All totals are in [`region_joined_development.json`](../results/region_joined_development.json).
 
 ## Why
 
