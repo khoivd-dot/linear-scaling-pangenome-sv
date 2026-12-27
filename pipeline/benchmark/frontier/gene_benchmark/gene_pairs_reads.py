@@ -9,7 +9,8 @@
 The rules are in docs/frontier/FRONTIER_GENE_PAIRS.md. The molecules come from smn_long_reads.py `keep`, the reference
 from gene_pairs.py `count`. Files are named after the copy they belong to. Every copy is written in the direction of
 the disease gene, and a position counts from the start of its copied part. All but `prepare` is about people and
-belongs outside the repository; `compare` prints totals.
+belongs outside the repository; `compare` prints totals. With --new-people it adds the verdicts of
+gene_pairs_new_people.py. DIR may then hold a file `failed`: a person whose reading failed twice.
 """
 import argparse
 import csv
@@ -19,7 +20,8 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
-from gene_benchmark import gene_pairs as g, match, reference, smn_long_reads as smn, variant_count as v  # noqa: E402
+from gene_benchmark import gene_pairs as g, gene_pairs_new_people as new, match, reference  # noqa: E402
+from gene_benchmark import smn_long_reads as smn, variant_count as v  # noqa: E402
 from gene_benchmark.eligibility import outside_repo  # noqa: E402
 
 NEAR = g.NEAR
@@ -232,7 +234,7 @@ def compare(a):
         for f in sorted(a.loci.glob("*.json")):
             x, locus = f.stem, json.loads(f.read_text())
             wins = windows({c: s[NEAR:-NEAR] for c, s in locus["windows"].items()})
-            first, judged, alone, named, classes = next(iter(wins)), [], [], [], Counter()
+            first, judged, alone, named, people, classes = next(iter(wins)), [], [], [], [], Counter()
             n = Counter(people_without_a_complete_reference=0, people_whose_molecules_show_other_genes=0,
                         dropped_calls=0, changes_of_the_disease_gene_lost_with_them=0)
             if before:
@@ -244,11 +246,13 @@ def compare(a):
                 if copies is None:
                     n["people_without_a_complete_reference"] += 1
                     continue
-                if not (d / x / "calls.tsv").exists():
+                failed = a.new_people and (d / "failed").exists()
+                if not failed and not (d / x / "calls.tsv").exists():
                     raise ValueError(f"{d.name}: no calls at {x}")
                 rows, mask = truth(copies, wins, locus["repeats"])
-                names = json.loads((d / x / "name.json").read_text())["parts_named"]
-                n["people_whose_molecules_show_other_genes"] += not shown(names, copies)
+                names = {} if failed else json.loads((d / x / "name.json").read_text())["parts_named"]
+                agrees = failed or shown(names, copies)
+                n["people_whose_molecules_show_other_genes"] += not agrees
                 old = whole(before[who], x) if before else None
                 if old is not None:
                     n["people_whose_molecules_showed_other_genes_before"] += not shown(names, old)
@@ -257,8 +261,10 @@ def compare(a):
                     n["reference_changes_removed"] += len(was - now)
                     n["added_on_a_gene_the_person_lacked_before"] += sum(
                         c[0] not in {o["gene"] for o in old} for c in now - was)
-                with open(d / x / "calls.tsv") as t:
-                    table = list(csv.DictReader(t, delimiter="\t"))
+                table = []
+                if not failed:
+                    with open(d / x / "calls.tsv") as t:
+                        table = list(csv.DictReader(t, delimiter="\t"))
                 calls = smn.as_predictions(table, wins, together=True)
                 more = smn.as_predictions(table, wins)
                 gene = {r[k]: r["copy_key"] for k, rs in (("unit_key", rows), ("prediction_key", calls)) for r in rs}
@@ -274,12 +280,24 @@ def compare(a):
                 claimed = {r["prediction_key"]: r["copy_key"] for r in calls}
                 alone.append(on_one(got, claimed, first))
                 named.append(on_one(got, {k: c or "none" for k, c in claimed.items()}, first))
+                place = {r["prediction_key"]: (r["copy_key"], *match.shifts(w.seq, match.trim(w, r["variant"]))[0])
+                         for r in calls for w in [wins[r["copy_key"] or first]]}
+                people.append({
+                    "rows": got, "claimed": claimed, "changes": carried(rows, wins), "failed": failed, "agrees": agrees,
+                    "wrong": [tuple(place[k] for k in sorted(r["prediction_keys"])) for r in got
+                              if r["class"] in smn.WRONG_CLAIM],
+                    "unnamed": sum(c is None for c in claimed.values()), "dropped": len(more) - len(calls),
+                    "second": [c.get("far") for c in copies if c["gene"] == first],
+                    "converted": {c["gene"] for c in copies if c.get("tract", 0) >= g.TRACT}})
             out[x] = {**n, "classes": {k: {c: m for (j, c), m in sorted(classes.items()) if j == k}
                                        for k in ("disease gene", "other or no name")}}
             if judged:
                 out[x]["all"] = smn.gate(judged)
                 out[x]["disease_gene"] = smn.verdict(*zip(*alone))
                 out[x]["disease_gene_calls_with_a_gene_name_only"] = smn.verdict(*zip(*named))
+            if a.new_people:
+                out[x] = {"people_without_a_complete_reference": new.few(n["people_without_a_complete_reference"]),
+                          **new.report(people, first)}
     print(json.dumps(out, indent=1))
 
 
@@ -294,6 +312,7 @@ def main():
             p.add_argument(f"--{o}", type=Path, required=True)
         if what == "compare":
             p.add_argument("--before", type=Path)
+            p.add_argument("--new-people", action="store_true")
         p.add_argument(rest, nargs="+", **({"choices": sorted(g.LOCI)} if rest == "genes" else {"type": Path}))
     a = ap.parse_args()
     globals()[a.what](a)

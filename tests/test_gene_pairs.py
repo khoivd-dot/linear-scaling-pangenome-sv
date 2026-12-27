@@ -1,6 +1,7 @@
 """Genes with near-identical copies: naming a copy by the sequence beside it. Invented records only."""
 import os
 import sys
+from argparse import Namespace
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "pipeline", "benchmark", "frontier"))
 from gene_benchmark import gene_pairs as g  # noqa: E402
@@ -115,3 +116,13 @@ def test_a_man_has_one_x_chromosome():
 def test_windows_of_neighbouring_copies_are_joined():
     assert g.windows(["HBA2"]) == [("chr16", 172875 - g.NEAR, 177425 + g.NEAR)]
     assert len(g.windows(["HBA2", "OTOA", "NCF1"])) == 6
+
+
+def test_genes_that_are_not_listed_are_not_sought(tmp_path, monkeypatch):
+    monkeypatch.setattr(g.smn, "do_targets", lambda a: (a.out / "find.fa").write_text(">SMN1\nA\n"))
+    monkeypatch.setattr(g.v, "fetch", lambda *a: "C")
+    heads = {}
+    for genes in (["GBA1"], ["GBA1", "SMN"]):
+        g.targets(Namespace(out=tmp_path, genes=genes))
+        heads[len(genes)] = [x for x in (tmp_path / "find.fa").read_text().split("\n") if x.startswith(">")]
+    assert len(heads[1]) == len(g.windows(["GBA1"])) and heads[2] == [">SMN1"] + heads[1]

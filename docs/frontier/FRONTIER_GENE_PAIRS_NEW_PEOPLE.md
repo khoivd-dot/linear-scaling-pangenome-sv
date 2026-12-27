@@ -20,7 +20,7 @@ The [first trial](FRONTIER_GENE_PAIRS.md) used twelve development people. By its
 The 32 people of the [SMN study](FRONTIER_SMN_LONG_READS.md#the-main-run). They have new nanopore reads that did not build their assembly. This project has not looked at their reads or their assemblies at these seven genes. They were chosen because their assemblies are complete at SMN, so they are not a random sample. They are not patients.
 
 - The same runs are used as at SMN. Three runs that did not clearly belong to their person stay out.
-- A person whose reading fails is read once more. If it fails again, all their changes count as not found. The numbers without this person stand beside. Nobody is replaced.
+- A person whose reading fails is read once more. If it fails again, all their changes count as not found. The verdict without such people stands beside. Nobody is replaced.
 - For each gene only people whose copies are all known count, by the [rule of the first trial](FRONTIER_GENE_PAIRS.md#the-count-on-assemblies). Everybody else is left out at that gene, and the page says how many.
 - **After this the 32 people are used up for these seven genes.** No later version of the method can be tested on them there.
 
@@ -28,7 +28,9 @@ The 32 people of the [SMN study](FRONTIER_SMN_LONG_READS.md#the-main-run). They 
 
 The programs and settings of the [second comparison](FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair): naming side and lead, minimap2 `lr:hq`, longcallD 0.0.12, both repairs, the matching rules and the places that are set aside. The rule for choosing genes is not applied again.
 
-Two things have to be written before the start: a list of windows without *SMN* and *CYP2D6*, and the verdicts below. Before the start, the whole program has to give the numbers of the second comparison again for the twelve development people.
+[`gene_pairs_new_people.py`](../../pipeline/benchmark/frontier/gene_benchmark/gene_pairs_new_people.py) gives the verdicts below. Two programs now read only the genes they are told to: the list of windows for the reads, and the count of copies in the assemblies. *SMN* and *CYP2D6* are on neither list.
+
+**Tried on the twelve development people (27 December 2026).** The program gives the file of the second comparison again, byte for byte. With the new verdicts all shares, numbers of claims and dropped calls are the same at the seven genes. Each gene gets "too little data", as it should with 11 or 12 people.
 
 ## What is counted
 
@@ -49,7 +51,7 @@ Each gene gets one verdict from its four numbers. The first line that fits is th
 | Within the limits, not shown | everything else. All four numbers are within the limits, and an interval reaches outside |
 
 - **The intervals decide now.** In the first trial the shares themselves did, which was enough to look for faults. A claim about new people should not rest on luck.
-- **The interval** resamples people, as before. With few errors that makes it too narrow, and with none it has no width at all. So for wrong claims each end is the wider of two: the one from resampling people, and the exact binomial one for the number of claims.
+- **The interval** resamples people, as before. With few errors that makes it too narrow, and with none it has no width at all. So each end is the wider of two: the one from resampling people, and the exact binomial one. For wrong claims that is the one for all judged claims, and for found changes the one for all changes that can be checked. That one counts all changes together, while the share found is a mean over people. The second part was added on 27 December 2026 while the program was written. Without it, one person with three of four changes found would have been enough for "doesn't work".
 - **Why 75 claims.** Without a single error, 72 claims are the fewest whose upper limit is 5% or less. One error needs 110, and three need 173.
 - **A gene with too little data** is named with its numbers and gets no verdict. That says nothing about the method. No people are added to reach the number.
 - **Errors that come back.** One bad place can give the same wrong claim in ten people. The exact limit treats claims as independent, so it doesn't cover this. The number of different wrong places stands beside the number of wrong claims.
@@ -82,16 +84,16 @@ The answer stands in its own column, as "works if calls without a gene name are 
 ## What else is reported
 
 - How many different changes there are, in total and on the disease gene. At *GBA1*, *IKBKG* and *CYP21A2* a few changes come back in most people, so the claims are not independent.
-- In how many people the named molecules show other genes than the reference. These people stay in the main numbers, and the numbers without them stand beside.
+- In how many people the named molecules show other genes than the reference. These people stay in the main numbers, and the verdict without them stands beside.
 - How often the 40 kb beyond the naming side give the disease gene another name.
-- Changes on converted copies, if there are any, the calls that the first repair drops, and the number of calls without a gene name.
-- Totals only, and "fewer than 5" for small numbers of people. Nothing about one person.
+- Changes on the disease gene in people who have a converted copy of it, if there are any, the calls that the first repair drops, and the number of calls without a gene name.
+- Totals only, and "fewer than 5" for small numbers of people. Shares have three digits. The shares without a group of people are given only if the group has at least 5, because subtraction would show what a few people carry.
 
 ## Order of the work
 
 1. B06 agrees to these rules and they are merged.
 2. Khoa says yes. Their yes of 25 December covered SMN only.
-3. The two program changes are merged, and the twelve development people give the same numbers again.
+3. The program changes are merged, and the twelve development people give the same numbers again. The count for the listed genes is tried on one development person, and has to give the same rows as before.
 4. The copies are counted in the assemblies of the 32 people, and the reads are streamed once.
 5. After everybody has been read, the calls are compared **once**. Nothing changes afterwards, also if a fault is found. A fault is described beside the result.
 
