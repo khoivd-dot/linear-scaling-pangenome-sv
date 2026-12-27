@@ -171,8 +171,18 @@ def rows():
     yield ("At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count",
            f"{len(chosen)} of {len(chosen) + len(left)}, judged by assemblies alone",
            f"{', '.join(f'*{g}*' for g in chosen[:-1])} and *{chosen[-1]}*. *HBA2* has only {d['HBA2']['their_changes']} changes to check, and at *NCF1* the "
-           "surroundings disagree about the gene's name. No read has been opened for these genes, so this does not show how well the method works there",
+           "surroundings disagree about the gene's name. This count does not show how well the method works there",
            "[10](#figure-10)", "[Gene pairs](docs/frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count)")
+
+    d = {g: x for g, x in load("gene_benchmark/gene_pairs_reads_first.json")["genes"].items() if g != "SMN"}
+    kept, missed = ([g for g in d if d[g]["all"]["result"] == r] for r in ("pass", "fail"))
+    assert len(kept) + len(missed) == len(d) == 8  # the answer below
+    wrong = {g: 100 * d[g]["all"]["wrong"] for g in d}
+    yield ("Does the long-read method of SMN work at these eight genes? Development only, twelve people, first comparison",
+           f"Limits kept at {len(kept)}, missed at {len(missed)}",
+           f"Wrong claims {min(wrong[g] for g in kept):.1f} to {max(wrong[g] for g in kept):.1f}% at {', '.join(f'*{g}*' for g in kept)}; {min(wrong[g] for g in missed):.1f} to "
+           f"{max(wrong[g] for g in missed):.1f}% at {', '.join(f'*{g}*' for g in missed)} (limit 5%). Two program faults explain most errors at the second group; "
+           "the comparison will be repeated once after their repair", "[13](#figure-13)", "[Gene pairs](docs/frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run)")
 
 
 def headlines():

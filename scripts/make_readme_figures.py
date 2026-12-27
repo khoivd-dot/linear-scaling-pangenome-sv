@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-12 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-13 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -1249,6 +1249,50 @@ def figure12():
 PLAIN = 140 * MM  # narrower than the numbered figures, so the same 6 to 7 pt text is larger on the page
 
 
+def figure13():
+    """Long reads at other gene pairs: the first comparison, development people."""
+    d = load("gene_benchmark/gene_pairs_reads_first.json")["genes"]
+    genes = [g for g in d if g == "SMN"] + sorted((g for g in d if g != "SMN"), key=lambda g: d[g]["all"]["wrong"])
+    label = {g: "SMN1" if g == "SMN" else g for g in genes}
+    limits = {"wrong": 5, "found": 80}
+    for g in genes:
+        for part in ("all", "disease_gene"):
+            x = d[g][part]
+            assert (x["result"] == "pass") == (100 * x["wrong"] <= limits["wrong"] and 100 * x["found"] >= limits["found"])
+    write_csv("fig13_gene_pairs_reads.csv", ["disease_gene", "counted", "people", "judged_claims", "result", "wrong", "wrong_low", "wrong_high", "found", "found_low", "found_high"],
+              [[label[g], part, x["people"], x["judged_claims"], x["result"], x["wrong"], *x["wrong_interval"], x["found"], *x["found_interval"]]
+               for g in genes for part, x in (("all copies", d[g]["all"]), ("disease gene alone", d[g]["disease_gene"]))])
+
+    ys = {g: i + 0.5 * (i > 0) for i, g in enumerate(genes)}  # the control stands apart
+    fig = plt.figure(figsize=(WIDTH, 80 * MM))
+    gs = fig.add_gridspec(1, 2, left=0.155, right=0.985, top=0.86, bottom=0.13, wspace=0.08)
+    axes = [fig.add_subplot(g) for g in gs]
+    for ax, key in zip(axes, ("wrong", "found")):
+        for g, y in ys.items():
+            for part, dy, face in (("all", -0.15, None), ("disease_gene", 0.2, "white")):
+                x = d[g][part]
+                col = C["nopanel"] if x["result"] == "pass" else C["limit"]
+                ax.plot([100 * v for v in x[key + "_interval"]], [y + dy] * 2, color=col, lw=1.1, zorder=2)
+                ax.plot(100 * x[key], y + dy, "o", ms=4, mec=col, mfc=face or col, zorder=3)
+        ax.axvline(limits[key], color="#444444", lw=0.7, ls=(0, (4, 2)), zorder=1)
+        ax.set_ylim(max(ys.values()) + 0.7, -0.7)
+        ax.set_yticks(list(ys.values()))
+        ax.set_yticklabels([f"{label[g]} ({d[g]['all']['judged_claims']:,})" for g in genes] if key == "wrong" else [])
+    axes[0].set_xlim(-0.8, 45)
+    axes[0].set_xlabel("Wrong claims (% of the claims that can be judged)")
+    axes[1].set_xlim(78, 100.6)
+    axes[1].set_xlabel("Changes found on the right gene (mean over people, %)")
+    axes[0].text(5.7, -0.45, "limit: at most 5%", fontsize=5.5, color="#444444", va="center")
+    axes[1].text(80.3, -0.45, "limit: at least 80%", fontsize=5.5, color="#444444", va="center")
+    dot = lambda col, face, lab: plt.Line2D([], [], ls="", marker="o", ms=4, mec=col, mfc=face, label=lab)
+    fig.legend(handles=[dot(C["nopanel"], C["nopanel"], "both limits kept"), dot(C["limit"], C["limit"], "a limit missed"),
+                        dot("#666666", "white", "open: the disease gene alone")], ncol=3, loc="upper left", bbox_to_anchor=(0.148, 0.995))
+    letter(axes[0], "a", -0.29)
+    letter(axes[1], "b", -0.04)
+    save(fig, "figure-13")
+    return d, genes
+
+
 def overview():
     """Illustration without data: building in pieces (a), and why near-identical copies are hard (b)."""
     from matplotlib.patches import FancyBboxPatch
@@ -1445,7 +1489,7 @@ def part3():
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1698,6 +1742,17 @@ by the tolerant rule of the study. The standard export leaves out sites over 10 
 "Not settled" is not "equal": a loss of up to {-f12[1]["mc"]["interval"][0]:.1f} points against HPRC's route fits these data. Regions differ by {f12[1]["mc"]["sd_between_regions"]:.1f} points (SD), more than was planned for. The result
 speaks for duplicated regions that assemblies cross in one piece and that short reads can partly read.
 Data: `docs/results/region_scores_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md).
+
+## Figure 13. Long reads at eight other disease genes, first comparison
+
+![Figure 13](figure-13.png)
+
+**Development people only.** Public long reads of twelve people used before (11 at *OTOA* and *IKBKG*), compared once with their assemblies by limits set before. *SMN1* is the control. In brackets: claims that can be judged, on the disease gene
+and its copies together. **a**, Wrong claims: changes on the wrong gene, on both genes when one has it, and changes that no copy has. **b**, Changes found on the right gene. Lines are 95% intervals over people. Filled points count the disease gene and its copies,
+open points the disease gene alone. Calls without a gene name count for the disease gene, because their molecules are placed there.
+**As run, with two faults of the programs that were found afterwards** and explain most of the wrong claims at {", ".join(f"*{g}*" for g in f13[1] if f13[0][g]["all"]["result"] != "pass")}. The same calls will be compared once more after the repair, and this first result stays.
+A point at 100% without an interval only says that nothing was missed: an error seen in none of 12 people could still occur in up to 26% of people.
+Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run).
 """
 
 
@@ -1710,7 +1765,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

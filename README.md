@@ -1,6 +1,6 @@
 # Pangenome graphs in pieces, and the right gene copy
 
-[![Tests](https://img.shields.io/badge/tests-915%20passed%2C%2016%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-920%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -70,7 +70,7 @@ Some long stretches of the human genome exist in two or more near-identical copi
 
 - **At SMN it works.** In 32 new people 1,230 of 1,233 changes were found on the right gene, none on the wrong one, with 9 false calls. No graph is needed for it.
 - **Limits at SMN:** if the sequence beside a gene names the wrong copy, this test can't see it. Changes in repeats are not counted. The number of gene copies was right in 56 of 64 cases, so don't take it from this method.
-- **Next:** the same method is being tried at eight other disease genes with a near-identical copy.
+- **At eight other disease genes it is still open.** In a first look at twelve people already used, the method kept its limits at four genes and missed them at four, mostly because of two faults in our programs. The comparison is repeated after the repair ([details](docs/RESULTS.md#33-other-disease-genes-with-a-near-identical-copy)).
 
 [Part 3 in detail](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
@@ -81,21 +81,21 @@ Some long stretches of the human genome exist in two or more near-identical copi
 | Smaller sites, short reads | Does path-walk gain in duplicated regions if rare long deletions no longer join the small variants under them? | 21 regions chosen by rule, nothing genotyped |
 | Other tools, short reads | How do Locityper, ctyper and Parascopy compare in the genes of the main test? | No result yet |
 | Missing genotypes, short reads | How much accuracy does the standard export lose because we drop sites with many missing genotypes? | Rules written, nothing genotyped |
-| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Reading has started, no result yet |
+| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | First look: limits kept at 4 of 8 genes. Two program faults are being repaired |
 
 The rules of each study are written down before its results are opened, and results that miss their rule are reported too. [How each one works](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
 ### Latest changes
 
-Covers every pull request merged up to #214 (2026-12-27, 03:58 UTC).
+Covers every pull request merged up to #217 (2026-12-27, 05:10 UTC).
 
 | Date | What changed |
 |---|---|
+| 27 Dec | **First look at eight other disease genes with long reads,** in twelve people already used. The method kept its limits at *TNXB*, *PMS2*, *OTOA* and *IKBKG* and missed them at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1* ([Figure 13](docs/RESULTS.md#figure-13)). Two faults in our programs explain most of the errors. After their repair the same calls are compared once more, and the first result stays |
+| 27 Dec | Path-walk can now mark the stretches it did not compare as missing (`--missing-outside`, [guide](docs/methods/PATHWALK_GUIDE.md)). It is off by default, so the output stays the same, and nothing shows that it makes genotyping better |
 | 27 Dec | **Is one standard `vg` command as good as path-walk? The answer is open.** On three development regions and ten people already used it is 0.26 points of F1 behind on average, but 1.09 behind in one region, where the limit was 1.0. We recommend neither for nor against it ([details](docs/RESULTS.md#is-one-standard-command-enough)) |
 | 27 Dec | Our last step before genotyping drops sites where more than 20% of the haplotypes have no genotype. [Counted](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#sites-that-the-last-step-drops) in the 62 regions of the main test, it takes 6.2% of the changes out of the standard export, 2.5% out of HPRC's route and none out of path-walk's panel. [Rules for a trial](docs/frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md) without this limit, and its program, are written |
 | 27 Dec | The daily search found no new paper or tool. The [literature notes](docs/frontier/FRONTIER_LITERATURE.md) now name the earlier work behind an idea for later: panels chosen for each person, which `vg` can already do |
-| 26 Dec | **The main test of the duplicated regions has its result: not settled.** Over 60 random regions and 25 new people path-walk is 0.8 points of F1 behind HPRC's route on average (95% interval 2.6 behind to 1.0 ahead), so "no worse" is not shown, and no gain over the standard export may be claimed ([Figure 12](docs/RESULTS.md#figure-12)). A second program gives the same result |
-| 26 Dec | [Rules for a trial](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md) that may repair path-walk's largest losses: rare long deletions are set aside, so that they no longer join the small sites under them. The programs that make the new panels and work out the answer are written, and nothing is genotyped yet |
 
 [All changes](docs/CHANGES.md)
 
@@ -153,8 +153,8 @@ make test     # run the tests, about a minute
 | Short reads, long reads | Pieces of sequence of about 150 bases, and of tens of thousands of bases or more |
 | Pre-registered | The rule for success was fixed before the run |
 
-<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a><a id="figure-12"></a>
-*Looking for Figure 1 to 12? They are now in [Results in detail](docs/RESULTS.md).*
+<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a><a id="figure-12"></a><a id="figure-13"></a>
+*Looking for Figure 1 to 13? They are now in [Results in detail](docs/RESULTS.md).*
 
 ## Team
 
