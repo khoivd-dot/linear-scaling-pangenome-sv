@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-13 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-14 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -1250,47 +1250,112 @@ PLAIN = 140 * MM  # narrower than the numbered figures, so the same 6 to 7 pt te
 
 
 def figure13():
-    """Long reads at other gene pairs: the first comparison, development people."""
-    d = load("gene_benchmark/gene_pairs_reads_first.json")["genes"]
+    """Long reads at other gene pairs: before and after two repairs, the same development people."""
+    runs = {"first": load("gene_benchmark/gene_pairs_reads_first.json")["genes"], "second": load("gene_benchmark/gene_pairs_reads_second.json")["genes"]}
+    d = runs["first"]
+    assert list(d) == list(runs["second"])
     genes = [g for g in d if g == "SMN"] + sorted((g for g in d if g != "SMN"), key=lambda g: d[g]["all"]["wrong"])
     label = {g: "SMN1" if g == "SMN" else g for g in genes}
     limits = {"wrong": 5, "found": 80}
-    for g in genes:
-        for part in ("all", "disease_gene"):
-            x = d[g][part]
-            assert (x["result"] == "pass") == (100 * x["wrong"] <= limits["wrong"] and 100 * x["found"] >= limits["found"])
-    write_csv("fig13_gene_pairs_reads.csv", ["disease_gene", "counted", "people", "judged_claims", "result", "wrong", "wrong_low", "wrong_high", "found", "found_low", "found_high"],
-              [[label[g], part, x["people"], x["judged_claims"], x["result"], x["wrong"], *x["wrong_interval"], x["found"], *x["found_interval"]]
-               for g in genes for part, x in (("all copies", d[g]["all"]), ("disease gene alone", d[g]["disease_gene"]))])
+    parts = (("all", "all copies"), ("disease_gene", "disease gene alone"))
+    for run in runs.values():
+        for g in genes:
+            for part, _ in parts:
+                x = run[g][part]
+                assert (x["result"] == "pass") == (100 * x["wrong"] <= limits["wrong"] and 100 * x["found"] >= limits["found"])
+                assert 100 * x["found"] >= 96  # the legend says so
+    write_csv("fig13_gene_pairs_reads.csv", ["comparison", "disease_gene", "counted", "people", "judged_claims", "result", "wrong", "wrong_low", "wrong_high", "found", "found_low", "found_high"],
+              [[name, label[g], lab, x["people"], x["judged_claims"], x["result"], x["wrong"], *x["wrong_interval"], x["found"], *x["found_interval"]]
+               for name, run in runs.items() for g in genes for part, lab in parts for x in [run[g][part]]])
 
     ys = {g: i + 0.5 * (i > 0) for i, g in enumerate(genes)}  # the control stands apart
     fig = plt.figure(figsize=(WIDTH, 80 * MM))
-    gs = fig.add_gridspec(1, 2, left=0.155, right=0.985, top=0.86, bottom=0.13, wspace=0.08)
+    gs = fig.add_gridspec(1, 2, left=0.105, right=0.985, top=0.86, bottom=0.13, wspace=0.08)
     axes = [fig.add_subplot(g) for g in gs]
-    for ax, key in zip(axes, ("wrong", "found")):
+    for ax, (part, _) in zip(axes, parts):
         for g, y in ys.items():
-            for part, dy, face in (("all", -0.15, None), ("disease_gene", 0.2, "white")):
-                x = d[g][part]
+            for name, dy, face in (("first", -0.17, "white"), ("second", 0.17, None)):
+                x = runs[name][g][part]
                 col = C["nopanel"] if x["result"] == "pass" else C["limit"]
-                ax.plot([100 * v for v in x[key + "_interval"]], [y + dy] * 2, color=col, lw=1.1, zorder=2)
-                ax.plot(100 * x[key], y + dy, "o", ms=4, mec=col, mfc=face or col, zorder=3)
-        ax.axvline(limits[key], color="#444444", lw=0.7, ls=(0, (4, 2)), zorder=1)
+                ax.plot([100 * v for v in x["wrong_interval"]], [y + dy] * 2, color=col, lw=1.1, zorder=2)
+                ax.plot(100 * x["wrong"], y + dy, "o", ms=4, mec=col, mfc=face or col, zorder=3)
+        ax.axvline(limits["wrong"], color="#444444", lw=0.7, ls=(0, (4, 2)), zorder=1)
         ax.set_ylim(max(ys.values()) + 0.7, -0.7)
         ax.set_yticks(list(ys.values()))
-        ax.set_yticklabels([f"{label[g]} ({d[g]['all']['judged_claims']:,})" for g in genes] if key == "wrong" else [])
-    axes[0].set_xlim(-0.8, 45)
-    axes[0].set_xlabel("Wrong claims (% of the claims that can be judged)")
-    axes[1].set_xlim(78, 100.6)
-    axes[1].set_xlabel("Changes found on the right gene (mean over people, %)")
-    axes[0].text(5.7, -0.45, "limit: at most 5%", fontsize=5.5, color="#444444", va="center")
-    axes[1].text(80.3, -0.45, "limit: at least 80%", fontsize=5.5, color="#444444", va="center")
+        ax.set_yticklabels([label[g] for g in genes] if part == "all" else [])
+        ax.set_xlim(-0.8, 45)
+        ax.text(5.7, -0.45, "limit: at most 5%", fontsize=5.5, color="#444444", va="center")
+    axes[0].set_xlabel("Wrong claims, disease gene and its copies (%)")
+    axes[1].set_xlabel("Wrong claims, disease gene alone (%)")
     dot = lambda col, face, lab: plt.Line2D([], [], ls="", marker="o", ms=4, mec=col, mfc=face, label=lab)
-    fig.legend(handles=[dot(C["nopanel"], C["nopanel"], "both limits kept"), dot(C["limit"], C["limit"], "a limit missed"),
-                        dot("#666666", "white", "open: the disease gene alone")], ncol=3, loc="upper left", bbox_to_anchor=(0.148, 0.995))
-    letter(axes[0], "a", -0.29)
+    fig.legend(handles=[dot("#666666", "white", "open: first comparison"), dot("#666666", "#666666", "filled: after two repairs, same people"),
+                        dot(C["nopanel"], C["nopanel"], "within the limit"), dot(C["limit"], C["limit"], "over the limit")], ncol=4, loc="upper left", bbox_to_anchor=(0.098, 0.995))
+    letter(axes[0], "a", -0.19)
     letter(axes[1], "b", -0.04)
     save(fig, "figure-13")
     return d, genes
+
+
+def figure14():
+    """The trial of smaller sites: rare long deletions set aside, development people."""
+    d = load("region_cut_development.json")
+    assert d["taken"] == "cut10000" and len(d["f1"]["mc"]) == d["regions"] and not d["left_out"]
+    gain = {k: d["new"][k]["same_run"]["by_region"] for k in d["new"]}
+    regions = sorted(gain["cut10000"], key=lambda g: gain["cut10000"][g])
+    f1, diff = d["after_the_result"]["mean_f1"], d["after_the_result"]["differences"]
+    f1_by = {"pathwalk_exact": d["f1"]["pathwalk_exact"], "mc": d["f1"]["mc"], **{k: x["f1"] for k, x in d["new"].items()}}
+    write_csv("fig14a_by_region.csv", ["region", "people"] + [f"f1_{k}" for k in f1_by] + [f"gain_{k}" for k in gain],
+              [[g, d["people"][g]] + [f1_by[k][g] for k in f1_by] + [gain[k][g] for k in gain] for g in regions])
+    panels = [("pathwalk_exact", "path-walk", C["pathwalk"], "white"), ("cut100000", "path-walk, over 100 kb set aside", C["pathwalk"], "#9fd8c4"),
+              ("cut10000", "path-walk, over 10 kb set aside", C["pathwalk"], C["pathwalk"]), ("mc", "HPRC's route", C["mc"], "white"),
+              ("mc_cut10000", "HPRC's route, over 10 kb set aside", C["mc"], C["mc"])]
+    write_csv("fig14b_mean_f1.csv", ["panel", "mean_f1"], [[k, f1[k]] for k, *_ in panels])
+    same = {k: d["new"][k]["same_run"] for k in d["new"]}
+    rows = [("Path-walk with the step\nminus without", same["cut10000"]["mean"], same["cut10000"]["interval_over_people"], same["cut10000"]["interval_over_regions"], C["pathwalk"]),
+            ("HPRC's route with the step\nminus without", same["mc_cut10000"]["mean"], same["mc_cut10000"]["interval_over_people"], same["mc_cut10000"]["interval_over_regions"], C["mc"])]
+    for lab, key in (("Path-walk with the step\nminus HPRC's without", "cut10000 minus mc"), ("Path-walk minus HPRC's,\nboth with the step", "cut10000 minus mc_cut10000")):
+        rows.append((lab, diff[key]["mean"], diff[key]["people"], diff[key]["regions"], "#555555"))
+    write_csv("fig14c_differences.csv", ["difference", "mean", "people_low", "people_high", "regions_low", "regions_high"], [[a.replace("\n", " "), m, *p, *q] for a, m, p, q, _ in rows])
+
+    fig = plt.figure(figsize=(WIDTH, 108 * MM))
+    ax = fig.add_axes([0.085, 0.63, 0.90, 0.315])
+    xs = range(1, len(regions) + 1)
+    ax.axhline(0, color="#999999", lw=0.5, zorder=1)
+    ax.bar(xs, [gain["cut10000"][g] for g in regions], 0.68, color=C["pathwalk"], zorder=2, label="path-walk's panel")
+    ax.plot(xs, [gain["mc_cut10000"][g] for g in regions], "o", ms=4, mfc=C["mc"], mec="white", mew=0.5, zorder=3, label="HPRC's panel, same step")
+    ax.set_xlim(0.3, len(regions) + 0.7)
+    ax.set_xticks([1, 5, 10, 15, 21])
+    ax.set_xlabel(f"The {len(regions)} regions picked for the trial, ordered by path-walk's gain")
+    ax.set_ylabel("Change in F1 (points)\nwhen calls over 10 kb are set aside")
+    ax.legend(loc="upper left")
+    letter(ax, "a", -0.075)
+    low = fig.add_gridspec(1, 2, left=0.255, right=0.985, top=0.46, bottom=0.09, wspace=0.78)
+    bx = fig.add_subplot(low[0])
+    for y, (k, lab, col, face) in enumerate(panels):
+        bx.plot(f1[k], y, "o", ms=5, mec=col, mfc=face)
+        bx.text(f1[k] + 0.9, y, f"{f1[k]:.1f}", va="center", fontsize=5.5)
+    bx.set_yticks(range(len(panels)))
+    bx.set_yticklabels([x[1].replace(", ", ",\n") for x in panels])
+    bx.set_ylim(len(panels) - 0.5, -0.5)
+    bx.set_xlim(68, 85)
+    bx.set_xticks(range(70, 86, 5))
+    bx.set_xlabel("Mean F1 over the regions (%)")
+    letter(bx, "b", -0.72)
+    cx = fig.add_subplot(low[1])
+    cx.axvline(0, color="#999999", lw=0.5, zorder=1)
+    for y, (_, m, p, q, col) in enumerate(rows):
+        cx.plot(q, [y, y], color=col, lw=0.7, zorder=2)
+        cx.plot(p, [y, y], color=col, lw=2.4, zorder=2, solid_capstyle="butt")
+        cx.plot(m, y, "o", ms=4, color=col, mec="white", mew=0.5, zorder=3)
+        cx.text(m, y - 0.2, f"{m:+.1f}", ha="center", va="bottom", fontsize=5.5)
+    cx.set_yticks(range(len(rows)))
+    cx.set_yticklabels([x[0] for x in rows])
+    cx.set_ylim(len(rows) - 0.5, -0.6)
+    cx.set_xlim(-3, 19)
+    cx.set_xlabel("Difference in F1 (points)")
+    letter(cx, "c", -0.72)
+    save(fig, "figure-14")
+    return d
 
 
 def overview():
@@ -1489,7 +1554,7 @@ def part3():
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1743,16 +1808,25 @@ by the tolerant rule of the study. The standard export leaves out sites over 10 
 speaks for duplicated regions that assemblies cross in one piece and that short reads can partly read.
 Data: `docs/results/region_scores_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md).
 
-## Figure 13. Long reads at eight other disease genes, first comparison
+## Figure 13. Long reads at eight other disease genes, before and after two repairs
 
 ![Figure 13](figure-13.png)
 
-**Development people only.** Public long reads of twelve people used before (11 at *OTOA* and *IKBKG*), compared once with their assemblies by limits set before. *SMN1* is the control. In brackets: claims that can be judged, on the disease gene
-and its copies together. **a**, Wrong claims: changes on the wrong gene, on both genes when one has it, and changes that no copy has. **b**, Changes found on the right gene. Lines are 95% intervals over people. Filled points count the disease gene and its copies,
-open points the disease gene alone. Calls without a gene name count for the disease gene, because their molecules are placed there.
-**As run, with two faults of the programs that were found afterwards** and explain most of the wrong claims at {", ".join(f"*{g}*" for g in f13[1] if f13[0][g]["all"]["result"] != "pass")}. The same calls will be compared once more after the repair, and this first result stays.
-A point at 100% without an interval only says that nothing was missed: an error seen in none of 12 people could still occur in up to 26% of people.
-Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run).
+**Development people only.** Public long reads of twelve people used before (11 at *OTOA* and *IKBKG*), compared with their assemblies by limits set before. *SMN1* is the control. Open points are the first comparison, as run. Filled points are the same calls
+after the repair of two faults in the programs. **The faults were found in these same people, so the filled points cannot show how well the method does in new people.**
+**a**, Wrong claims on the disease gene and its copies together: changes on the wrong gene, on both genes when one has it, and changes that no copy has. The limits were set for these. **b**, The same on the disease gene alone. Calls without a gene name count there, because their molecules are placed there.
+Lines are 95% intervals over people. The second limit, at least 80% of the changes found on the right gene, was kept everywhere: at least 96% were found in both comparisons.
+A point at 0% without an interval only says that nothing wrong was seen: an error seen in none of 12 people could still occur in up to 26% of people.
+Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json` and `gene_pairs_reads_second.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair).
+
+## Figure 14. The trial of smaller sites
+
+![Figure 14](figure-14.png)
+
+**Development only.** Ten people used before and {f14["regions"]} regions that were picked because the step changes path-walk's panel there, after their scores in the main test were known. The step sets rare calls over 10 kb aside in a second file, so that they no longer join the small sites under them.
+**a**, Change in F1 in each region, for path-walk's panel (bars) and for HPRC's panel with the same step (points). **b**, Mean F1 of the five panels. The axis does not start at 0. **c**, Mean differences. Thick lines are 95% intervals over people, thin lines over regions.
+Path-walk's gain with the step was tested by rules written before; the other three rows are descriptions. The regions favour path-walk, so nothing here says that it beats HPRC's route. F1 skips changes over 1,000 bases, and the calls set aside are all longer.
+Data: `docs/results/region_cut_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_SITES.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result).
 """
 
 
@@ -1765,7 +1839,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 

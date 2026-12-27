@@ -1,0 +1,638 @@
+{
+ "date": "2026-12-27",
+ "what": "SECOND comparison: the same calls after two repairs that were made on these same twelve people. It shows whether the two faults explain the errors of the first comparison, and not how well the method does in new people (docs/frontier/FRONTIER_GENE_PAIRS.md). Totals over people only.",
+ "commit_of_the_reading": "db4c63b63a9e9e3815d668e211143339313b0628",
+ "commit_of_the_count": "d0d1818f62f90a4f5b9395251952ac8492e48191",
+ "commit_of_the_comparison": "4566f848a95f7940fd4712c7dc143118a02dccdd",
+ "genes": {
+  "SMN": {
+   "people_without_a_complete_reference": 0,
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 0,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": 0,
+   "reference_changes_added": 0,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 0,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 300,
+     "false_call": 1,
+     "missed.no_record": 6,
+     "out_of_scope": 352,
+     "unassigned": 9,
+     "unverified_call": 52
+    },
+    "other or no name": {
+     "correct_copy": 186,
+     "false_call": 1,
+     "out_of_scope": 192,
+     "unverified_call": 77
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 488,
+    "wrong": 0.0041,
+    "wrong_interval": [
+     0.0,
+     0.0092
+    ],
+    "found": 0.972,
+    "found_interval": [
+     0.9263,
+     1.0
+    ],
+    "people_with_three_copies_of_a_gene": 6
+   },
+   "disease_gene": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 301,
+    "wrong": 0.0033,
+    "wrong_interval": [
+     0.0,
+     0.0105
+    ],
+    "found": 0.9682,
+    "found_interval": [
+     0.9178,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 301,
+    "wrong": 0.0033,
+    "wrong_interval": [
+     0.0,
+     0.0105
+    ],
+    "found": 0.9682,
+    "found_interval": [
+     0.9178,
+     1.0
+    ]
+   }
+  },
+  "CYP2D6": {
+   "people_without_a_complete_reference": 0,
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 0,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": "fewer than 5",
+   "reference_changes_added": 38,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 38,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 181,
+     "false_call": 1,
+     "out_of_scope": 21
+    },
+    "other or no name": {
+     "correct_copy": 471,
+     "false_call": 10,
+     "missed.no_record": 10,
+     "out_of_scope": 24,
+     "unverified_call": 1
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 663,
+    "wrong": 0.0166,
+    "wrong_interval": [
+     0.0126,
+     0.0209
+    ],
+    "found": 0.9859,
+    "found_interval": [
+     0.9825,
+     0.9901
+    ],
+    "people_with_three_copies_of_a_gene": "too few to say"
+   },
+   "disease_gene": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 182,
+    "wrong": 0.0055,
+    "wrong_interval": [
+     0.0,
+     0.0168
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 182,
+    "wrong": 0.0055,
+    "wrong_interval": [
+     0.0,
+     0.0168
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "CYP21A2": {
+   "people_without_a_complete_reference": 0,
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 44,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": 0,
+   "reference_changes_added": 0,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 0,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 136,
+     "out_of_scope": 14
+    },
+    "other or no name": {
+     "correct_copy": 133,
+     "false_call": 3,
+     "missed.no_record": 1,
+     "out_of_scope": 8
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 272,
+    "wrong": 0.011,
+    "wrong_interval": [
+     0.0,
+     0.0217
+    ],
+    "found": 0.9965,
+    "found_interval": [
+     0.9896,
+     1.0
+    ],
+    "people_with_three_copies_of_a_gene": "too few to say"
+   },
+   "disease_gene": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 138,
+    "wrong": 0.0145,
+    "wrong_interval": [
+     0.0,
+     0.0333
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 136,
+    "wrong": 0.0,
+    "wrong_interval": [
+     0.0,
+     0.0
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "TNXB": {
+   "people_without_a_complete_reference": 0,
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 2,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": 0,
+   "reference_changes_added": 0,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 0,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 165
+    },
+    "other or no name": {
+     "correct_copy": 247,
+     "false_call": 7,
+     "out_of_scope": 4,
+     "unverified_call": 1
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 419,
+    "wrong": 0.0167,
+    "wrong_interval": [
+     0.0086,
+     0.0253
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ],
+    "people_with_three_copies_of_a_gene": "too few to say"
+   },
+   "disease_gene": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 169,
+    "wrong": 0.0237,
+    "wrong_interval": [
+     0.0059,
+     0.044
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 165,
+    "wrong": 0.0,
+    "wrong_interval": [
+     0.0,
+     0.0
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "PMS2": {
+   "people_without_a_complete_reference": 0,
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 39,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": 0,
+   "reference_changes_added": 0,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 0,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 485,
+     "false_call": 3,
+     "missed.no_record": 3,
+     "out_of_scope": 255,
+     "unverified_call": 31
+    },
+    "other or no name": {
+     "correct_copy": 837,
+     "false_call": 7,
+     "missed.no_record": 15,
+     "out_of_scope": 399,
+     "unverified_call": 58
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 1332,
+    "wrong": 0.0075,
+    "wrong_interval": [
+     0.0044,
+     0.0104
+    ],
+    "found": 0.9859,
+    "found_interval": [
+     0.9762,
+     0.9933
+    ],
+    "people_with_three_copies_of_a_gene": "too few to say"
+   },
+   "disease_gene": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 488,
+    "wrong": 0.0061,
+    "wrong_interval": [
+     0.0,
+     0.0109
+    ],
+    "found": 0.9958,
+    "found_interval": [
+     0.9912,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 488,
+    "wrong": 0.0061,
+    "wrong_interval": [
+     0.0,
+     0.0109
+    ],
+    "found": 0.9958,
+    "found_interval": [
+     0.9912,
+     1.0
+    ]
+   }
+  },
+  "STRC": {
+   "people_without_a_complete_reference": 0,
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 85,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": 0,
+   "reference_changes_added": 0,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 0,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 209,
+     "out_of_scope": 68,
+     "unverified_call": 10
+    },
+    "other or no name": {
+     "correct_copy": 386,
+     "false_call": 3,
+     "out_of_scope": 123,
+     "positive_unverified": 1,
+     "unverified_call": 37
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 598,
+    "wrong": 0.005,
+    "wrong_interval": [
+     0.0,
+     0.011
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ],
+    "people_with_three_copies_of_a_gene": "too few to say"
+   },
+   "disease_gene": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 211,
+    "wrong": 0.0095,
+    "wrong_interval": [
+     0.0,
+     0.0229
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 209,
+    "wrong": 0.0,
+    "wrong_interval": [
+     0.0,
+     0.0
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "OTOA": {
+   "people_without_a_complete_reference": "fewer than 5",
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 42,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": 0,
+   "reference_changes_added": 0,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 0,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 583,
+     "missed.no_record": 2,
+     "out_of_scope": 184,
+     "unverified_call": 28
+    },
+    "other or no name": {
+     "correct_copy": 863,
+     "false_call": 4,
+     "missed.no_record": 17,
+     "out_of_scope": 378,
+     "unassigned": 1,
+     "unresolved": 2,
+     "unverified_call": 46
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 11,
+    "judged_claims": 1450,
+    "wrong": 0.0028,
+    "wrong_interval": [
+     0.0008,
+     0.0044
+    ],
+    "found": 0.9854,
+    "found_interval": [
+     0.9757,
+     0.9937
+    ],
+    "people_with_three_copies_of_a_gene": 11
+   },
+   "disease_gene": {
+    "result": "pass",
+    "people": 11,
+    "judged_claims": 585,
+    "wrong": 0.0034,
+    "wrong_interval": [
+     0.0,
+     0.0081
+    ],
+    "found": 0.9977,
+    "found_interval": [
+     0.9943,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 11,
+    "judged_claims": 583,
+    "wrong": 0.0,
+    "wrong_interval": [
+     0.0,
+     0.0
+    ],
+    "found": 0.9977,
+    "found_interval": [
+     0.9943,
+     1.0
+    ]
+   }
+  },
+  "IKBKG": {
+   "people_without_a_complete_reference": "fewer than 5",
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 0,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": 0,
+   "reference_changes_added": 0,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 0,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 67,
+     "out_of_scope": 13,
+     "unverified_call": 2
+    },
+    "other or no name": {
+     "correct_copy": 86,
+     "false_call": 2,
+     "out_of_scope": 15,
+     "unverified_call": 4
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 11,
+    "judged_claims": 155,
+    "wrong": 0.0129,
+    "wrong_interval": [
+     0.0,
+     0.0395
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ],
+    "people_with_three_copies_of_a_gene": "too few to say"
+   },
+   "disease_gene": {
+    "result": "pass",
+    "people": 11,
+    "judged_claims": 68,
+    "wrong": 0.0147,
+    "wrong_interval": [
+     0.0,
+     0.0455
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 11,
+    "judged_claims": 67,
+    "wrong": 0.0,
+    "wrong_interval": [
+     0.0,
+     0.0
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   }
+  },
+  "GBA1": {
+   "people_without_a_complete_reference": 0,
+   "people_whose_molecules_show_other_genes": 0,
+   "dropped_calls": 55,
+   "changes_of_the_disease_gene_lost_with_them": 0,
+   "people_whose_molecules_showed_other_genes_before": 0,
+   "reference_changes_added": 0,
+   "reference_changes_removed": 0,
+   "added_on_a_gene_the_person_lacked_before": 0,
+   "classes": {
+    "disease gene": {
+     "correct_copy": 91,
+     "out_of_scope": 36,
+     "unverified_call": 10
+    },
+    "other or no name": {
+     "correct_copy": 68,
+     "false_call": 8,
+     "unverified_call": 9
+    }
+   },
+   "all": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 167,
+    "wrong": 0.0479,
+    "wrong_interval": [
+     0.0178,
+     0.0857
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ],
+    "people_with_three_copies_of_a_gene": "too few to say"
+   },
+   "disease_gene": {
+    "result": "fail",
+    "people": 12,
+    "judged_claims": 99,
+    "wrong": 0.0808,
+    "wrong_interval": [
+     0.0286,
+     0.1481
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   },
+   "disease_gene_calls_with_a_gene_name_only": {
+    "result": "pass",
+    "people": 12,
+    "judged_claims": 91,
+    "wrong": 0.0,
+    "wrong_interval": [
+     0.0,
+     0.0
+    ],
+    "found": 1.0,
+    "found_interval": [
+     1.0,
+     1.0
+    ]
+   }
+  }
+ }
+}

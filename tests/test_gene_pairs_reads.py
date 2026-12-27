@@ -162,7 +162,7 @@ def test_from_molecules_to_totals(tmp_path, capsys):
             (tmp_path / folder / f"{n}.json").write_text(json.dumps({"donor": "P", "loci": {"HBA2": hap(*copies)}}))
     (here / "HBA2" / "name.json").write_text('{"parts_named": {"HBA2": 20, "HBA1": 4, "unknown": 9}}')
     r.compare(Namespace(loci=locus.parent, twelve=tmp_path / "ids", assemblies=tmp_path / "rows",
-                        before=tmp_path / "before", out=tmp_path / "ledger", dir=[here]))
+                        before=tmp_path / "before", out=tmp_path / "ledger", dir=[here], new_people=False))
     got = json.loads(capsys.readouterr().out)["HBA2"]
     assert got["classes"] == {"disease gene": {"correct_copy": 1}, "other or no name": {"missed.no_record": 1}}
     assert got["all"]["found"] == 0.5 and got["disease_gene"]["judged_claims"] == 1
@@ -192,6 +192,28 @@ def test_what_the_disease_gene_loses_with_dropped_calls_is_counted(tmp_path, cap
         (tmp_path / "rows" / f"{n}.json").write_text(json.dumps(
             {"donor": "P", "loci": {"HBA2": hap(converted, copy("HBA1"))}}))
     r.compare(Namespace(loci=loci, twelve=tmp_path / "ids", assemblies=tmp_path / "rows", before=None,
-                        out=tmp_path / "ledger", dir=[here]))
+                        out=tmp_path / "ledger", dir=[here], new_people=False))
     got = json.loads(capsys.readouterr().out)["HBA2"]
     assert (got["dropped_calls"], got["changes_of_the_disease_gene_lost_with_them"]) == (3, 2)
+
+
+def test_a_person_whose_reading_failed_counts_as_not_found(tmp_path, capsys):
+    loci, pad = tmp_path / "loci", "A" * r.NEAR
+    loci.mkdir(), (tmp_path / "rows").mkdir(), (tmp_path / "1").mkdir()
+    (loci / "HBA2.json").write_text(json.dumps({"windows": {"HBA2": pad + SEQ + pad, "HBA1": pad + OTHER + pad},
+                                                "repeats": {"HBA2": [], "HBA1": []}}))
+    (tmp_path / "1" / "person.txt").write_text("P")
+    (tmp_path / "ids").write_text("P")
+    for n in (1, 2):
+        (tmp_path / "rows" / f"{n}.json").write_text(json.dumps(
+            {"donor": "P", "loci": {"HBA2": hap(copy("HBA2", snv(100)), copy("HBA1"))}}))
+    a = Namespace(loci=loci, twelve=tmp_path / "ids", assemblies=tmp_path / "rows", before=None,
+                  out=tmp_path / "ledger", dir=[tmp_path / "1"], new_people=True)
+    with pytest.raises(ValueError):
+        r.compare(a)                                     # no calls, and nothing says why
+    (tmp_path / "1" / "failed").touch()
+    r.compare(a)
+    got = json.loads(capsys.readouterr().out)["HBA2"]
+    assert got["all_calls"]["disease_gene"]["found"]["share"] == 0
+    assert got["people_whose_reading_failed"] == "fewer than 5" and got["people_whose_molecules_show_other_genes"] == 0
+    assert got["without_people_whose_reading_failed"]["verdict"] == "too little data"

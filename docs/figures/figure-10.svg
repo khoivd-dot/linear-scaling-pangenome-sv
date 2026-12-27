@@ -586,8 +586,8 @@ z
    </g>
    <g id="patch_7">
     <path d="M 248.885322 54.643556
-L 271.645892 54.643556
-L 271.645892 61.96828
+L 273.033731 54.643556
+L 273.033731 61.96828
 L 248.885322 61.96828
 z
 " clip-path="url(#pf896143e1e)" style="fill: #009e73"/>
@@ -678,7 +678,7 @@ L 351.307885 178.809449
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="311.521768" y="41.878756" transform="rotate(-0 311.521768 41.878756)">42 of 71</text>
    </g>
    <g id="text_37">
-    <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="273.694343" y="59.599864" transform="rotate(-0 273.694343 59.599864)">26 of 117</text>
+    <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="275.082182" y="59.599864" transform="rotate(-0 275.082182 59.599864)">29 of 123</text>
    </g>
    <g id="text_38">
     <text style="font-size: 5px; font-family: 'Arial', 'Helvetica', 'Liberation Sans', 'DejaVu Sans', sans-serif; text-anchor: start" x="297.607346" y="71.413935" transform="rotate(-0 297.607346 71.413935)">36 of 79</text>
@@ -1065,7 +1065,7 @@ z
     </defs>
     <g clip-path="url(#pb97e5b754b)">
      <use xlink:href="#mfa191e2ee3" x="476.493536" y="40.584811" style="fill: #555555; stroke: #555555; stroke-width: 0.8"/>
-     <use xlink:href="#mfa191e2ee3" x="480.72131" y="58.305918" style="fill: #555555; stroke: #555555; stroke-width: 0.8"/>
+     <use xlink:href="#mfa191e2ee3" x="481.859694" y="58.305918" style="fill: #555555; stroke: #555555; stroke-width: 0.8"/>
      <use xlink:href="#mfa191e2ee3" x="464.589135" y="70.11999" style="fill: #555555; stroke: #555555; stroke-width: 0.8"/>
      <use xlink:href="#mfa191e2ee3" x="472.727189" y="81.934061" style="fill: #555555; stroke: #555555; stroke-width: 0.8"/>
      <use xlink:href="#mfa191e2ee3" x="495.43898" y="93.748133" style="fill: #555555; stroke: #555555; stroke-width: 0.8"/>
@@ -1095,7 +1095,7 @@ z
      <use xlink:href="#C0_0_60ad20a839" x="451.664416" y="40.584811" style="fill: none; stroke: #555555; stroke-width: 0.8"/>
     </g>
     <g clip-path="url(#pb97e5b754b)">
-     <use xlink:href="#C0_0_60ad20a839" x="455.566761" y="58.305918" style="fill: none; stroke: #555555; stroke-width: 0.8"/>
+     <use xlink:href="#C0_0_60ad20a839" x="455.680372" y="58.305918" style="fill: none; stroke: #555555; stroke-width: 0.8"/>
     </g>
     <g clip-path="url(#pb97e5b754b)">
      <use xlink:href="#C0_0_60ad20a839" x="434.637289" y="70.11999" style="fill: none; stroke: #555555; stroke-width: 0.8"/>

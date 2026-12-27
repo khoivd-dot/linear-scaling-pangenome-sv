@@ -155,6 +155,17 @@ def rows():
            f"({export['interval'][0]:+.1f} to {export['interval'][1]:+.1f}), so no gain may be claimed", "[12](#figure-12)",
            "[Main test](docs/frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md)")
 
+    d = load("region_cut_development.json")
+    assert d["taken"] == "cut10000"  # the answer below
+    step = {k: d["new"][k]["same_run"] for k in ("cut10000", "mc_cut10000")}
+    lost = min(step["cut10000"]["by_region"].values())
+    yield (f"Does path-walk's panel gain if rare calls over 10 kb are set aside? Development only: ten people used before, {d['regions']} regions picked for it",
+           "Yes there, and HPRC's panel gains too",
+           f"Mean F1 {step['cut10000']['mean']:+.1f} points for path-walk's panel (95% interval over regions {step['cut10000']['interval_over_regions'][0]:+.1f} to "
+           f"{step['cut10000']['interval_over_regions'][1]:+.1f}) and {step['mc_cut10000']['mean']:+.1f} for HPRC's. One region loses {-lost:.1f} points. "
+           "It does not change the main test and supports no claim about other regions or people", "[14](#figure-14)",
+           "[Smaller sites](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result)")
+
     d = load("region_scores_development.json")["spelling_in_small_groups"]
     gain = {o: d["differences"][f"pathwalk_exact minus {o}"] for o in ("mc", "standard")}
     assert abs(gain["mc"]["mean"]) < 0.5 < gain["standard"]["mean"] < 1.5  # the answer below
@@ -178,11 +189,15 @@ def rows():
     kept, missed = ([g for g in d if d[g]["all"]["result"] == r] for r in ("pass", "fail"))
     assert len(kept) + len(missed) == len(d) == 8  # the answer below
     wrong = {g: 100 * d[g]["all"]["wrong"] for g in d}
-    yield ("Does the long-read method of SMN work at these eight genes? Development only, twelve people, first comparison",
-           f"Limits kept at {len(kept)}, missed at {len(missed)}",
-           f"Wrong claims {min(wrong[g] for g in kept):.1f} to {max(wrong[g] for g in kept):.1f}% at {', '.join(f'*{g}*' for g in kept)}; {min(wrong[g] for g in missed):.1f} to "
-           f"{max(wrong[g] for g in missed):.1f}% at {', '.join(f'*{g}*' for g in missed)} (limit 5%). Two program faults explain most errors at the second group; "
-           "the comparison will be repeated once after their repair", "[13](#figure-13)", "[Gene pairs](docs/frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run)")
+    after = {g: load("gene_benchmark/gene_pairs_reads_second.json")["genes"][g] for g in d}
+    alone = [g for g in d if after[g]["disease_gene"]["result"] != "pass"]
+    assert all(after[g]["all"]["result"] == "pass" for g in d) and alone == ["GBA1"]  # the answer below
+    yield ("Does the long-read method of SMN work at these eight genes? Development only, twelve people, before and after two repairs",
+           f"At {len(kept)} yes, in these people. The other {len(missed)} are within the limits only after the repairs",
+           f"Wrong claims, first: {min(wrong[g] for g in kept):.1f} to {max(wrong[g] for g in kept):.1f}% at {', '.join(f'*{g}*' for g in kept)}; {min(wrong[g] for g in missed):.1f} to "
+           f"{max(wrong[g] for g in missed):.1f}% at {', '.join(f'*{g}*' for g in missed)} (limit 5%). After the repairs: {min(100 * after[g]['all']['wrong'] for g in d):.1f} to "
+           f"{max(100 * after[g]['all']['wrong'] for g in d):.1f}%, but {100 * after['GBA1']['disease_gene']['wrong']:.1f}% on *GBA1* itself. The faults were found in the same people, so new people are needed",
+           "[13](#figure-13)", "[Gene pairs](docs/frontier/FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair)")
 
 
 def headlines():

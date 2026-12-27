@@ -247,13 +247,22 @@ by the tolerant rule of the study. The standard export leaves out sites over 10 
 speaks for duplicated regions that assemblies cross in one piece and that short reads can partly read.
 Data: `docs/results/region_scores_main.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md).
 
-## Figure 13. Long reads at eight other disease genes, first comparison
+## Figure 13. Long reads at eight other disease genes, before and after two repairs
 
 ![Figure 13](figure-13.png)
 
-**Development people only.** Public long reads of twelve people used before (11 at *OTOA* and *IKBKG*), compared once with their assemblies by limits set before. *SMN1* is the control. In brackets: claims that can be judged, on the disease gene
-and its copies together. **a**, Wrong claims: changes on the wrong gene, on both genes when one has it, and changes that no copy has. **b**, Changes found on the right gene. Lines are 95% intervals over people. Filled points count the disease gene and its copies,
-open points the disease gene alone. Calls without a gene name count for the disease gene, because their molecules are placed there.
-**As run, with two faults of the programs that were found afterwards** and explain most of the wrong claims at *STRC*, *CYP2D6*, *CYP21A2*, *GBA1*. The same calls will be compared once more after the repair, and this first result stays.
-A point at 100% without an interval only says that nothing was missed: an error seen in none of 12 people could still occur in up to 26% of people.
-Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run).
+**Development people only.** Public long reads of twelve people used before (11 at *OTOA* and *IKBKG*), compared with their assemblies by limits set before. *SMN1* is the control. Open points are the first comparison, as run. Filled points are the same calls
+after the repair of two faults in the programs. **The faults were found in these same people, so the filled points cannot show how well the method does in new people.**
+**a**, Wrong claims on the disease gene and its copies together: changes on the wrong gene, on both genes when one has it, and changes that no copy has. The limits were set for these. **b**, The same on the disease gene alone. Calls without a gene name count there, because their molecules are placed there.
+Lines are 95% intervals over people. The second limit, at least 80% of the changes found on the right gene, was kept everywhere: at least 96% were found in both comparisons.
+A point at 0% without an interval only says that nothing wrong was seen: an error seen in none of 12 people could still occur in up to 26% of people.
+Data: `docs/results/gene_benchmark/gene_pairs_reads_first.json` and `gene_pairs_reads_second.json`. Write-up: [FRONTIER_GENE_PAIRS.md](../frontier/FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair).
+
+## Figure 14. The trial of smaller sites
+
+![Figure 14](figure-14.png)
+
+**Development only.** Ten people used before and 21 regions that were picked because the step changes path-walk's panel there, after their scores in the main test were known. The step sets rare calls over 10 kb aside in a second file, so that they no longer join the small sites under them.
+**a**, Change in F1 in each region, for path-walk's panel (bars) and for HPRC's panel with the same step (points). **b**, Mean F1 of the five panels. The axis does not start at 0. **c**, Mean differences. Thick lines are 95% intervals over people, thin lines over regions.
+Path-walk's gain with the step was tested by rules written before; the other three rows are descriptions. The regions favour path-walk, so nothing here says that it beats HPRC's route. F1 skips changes over 1,000 bases, and the calls set aside are all longer.
+Data: `docs/results/region_cut_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_SITES.md](../frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result).

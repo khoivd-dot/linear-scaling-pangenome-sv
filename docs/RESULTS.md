@@ -5,7 +5,7 @@ Every finding, figure and failed test of the project, in the order in which the 
 - [All results in one table](#all-results-in-one-table)
 - [Part 1. Building a graph in pieces](#part-1-building-a-graph-in-pieces): Figure 1
 - [Part 2. Reading variants inside duplicated DNA](#part-2-reading-variants-inside-duplicated-dna): Figures 2 and 3
-- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 13
+- [Part 3. Putting a change on the right copy](#part-3-putting-a-change-on-the-right-copy): Figures 4 to 14
 - [Paper draft](#paper-draft)
 
 The figures are drawn by `python3 scripts/make_readme_figures.py` from the committed result files. Their full legends, with every source file named, are in [figures/README.md](figures/README.md), and the numbers behind each panel are CSV files in [figures/source-data/](figures/source-data/). Editable SVGs sit next to the PNGs.
@@ -33,9 +33,10 @@ SD means segmental duplication, and in-SD F1 is the accuracy of variant calls in
 | Which duplicated regions can short reads test at all? Rule fixed before the run | Most, judged by the reference alone | 226 of 273 regions have a readable share of at least 20%; all 4 places with a known answer came out as expected. It does not show whether path-walk helps there | [6](#figure-6) | [Region screen](frontier/FRONTIER_DUPLICATED_REGIONS.md) |
 | Which panel keeps most of what the assemblies carry in duplicated regions? 62 regions of the main test | Path-walk with `--exact` and HPRC's route keep nearly the same; the standard export loses more | Changed pieces spelled exactly: 99.6% (path-walk `--exact`), 99.1% (HPRC's route), 97.0% (standard export). Counted without reads, so this does not show which one genotypes best | [7c](#figure-7) | [Region panels](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#result-the-62-regions-of-the-main-test) |
 | Is a path-walk panel no worse than HPRC's route for short reads, across 60 random duplicated regions? Main test, rules fixed before | Not settled, so not shown | Mean F1 difference over 25 new people -0.8 points, 95% interval -2.6 to +1.0; the whole interval had to lie above -1. Path-walk is ahead in 25 regions and behind in 31. Against the standard export, described only: -0.4 (-2.5 to +1.6), so no gain may be claimed | [12](#figure-12) | [Main test](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md) |
+| Does path-walk's panel gain if rare calls over 10 kb are set aside? Development only: ten people used before, 21 regions picked for it | Yes there, and HPRC's panel gains too | Mean F1 +10.1 points for path-walk's panel (95% interval over regions +2.5 to +17.6) and +3.6 for HPRC's. One region loses 7.6 points. It does not change the main test and supports no claim about other regions or people | [14](#figure-14) | [Smaller sites](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result) |
 | Which panel genotypes duplicated regions best from short reads? Development only, three regions | Path-walk with `--exact` and HPRC's route were level; no evidence for a panel | Mean F1 difference over ten people: -0.1 points against HPRC's route and +1.0 against the standard export. The main test did not confirm the lead over the export | [9](#figure-9) | [Region scoring](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-ten-development-people-show) |
 | At which other disease genes with a near-identical copy can the long-read method of SMN be tried? Rule fixed before the count | 8 of 10, judged by assemblies alone | *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*. *HBA2* has only 5 changes to check, and at *NCF1* the surroundings disagree about the gene's name. This count does not show how well the method works there | [10](#figure-10) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) |
-| Does the long-read method of SMN work at these eight genes? Development only, twelve people, first comparison | Limits kept at 4, missed at 4 | Wrong claims 1.0 to 2.1% at *TNXB*, *PMS2*, *OTOA*, *IKBKG*; 6.0 to 21.7% at *CYP2D6*, *CYP21A2*, *STRC*, *GBA1* (limit 5%). Two program faults explain most errors at the second group; the comparison will be repeated once after their repair | [13](#figure-13) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#first-comparison-as-run) |
+| Does the long-read method of SMN work at these eight genes? Development only, twelve people, before and after two repairs | At 4 yes, in these people. The other 4 are within the limits only after the repairs | Wrong claims, first: 1.0 to 2.1% at *TNXB*, *PMS2*, *OTOA*, *IKBKG*; 6.0 to 21.7% at *CYP2D6*, *CYP21A2*, *STRC*, *GBA1* (limit 5%). After the repairs: 0.3 to 4.8%, but 8.1% on *GBA1* itself. The faults were found in the same people, so new people are needed | [13](#figure-13) | [Gene pairs](frontier/FRONTIER_GENE_PAIRS.md#second-comparison-after-the-repair) |
 <!-- glance:end -->
 
 ## Part 1. Building a graph in pieces
@@ -175,10 +176,9 @@ flowchart LR
     C --> D["CYP2D6 final cases: need an<br/>independent copy count"]
     A --> R["SMN main result, 32 people:<br/>1,230 of 1,233 changes right,<br/>none on the wrong gene"]
     K --> T["Main test, 60 regions, 25 people:<br/>not settled against HPRC's route,<br/>no gain shown"]
-    T --> Z["Trial: smaller sites<br/>in path-walk's panel"]
-    class S,G,C,A,K,R done
+    T --> Z["Trial, smaller sites:<br/>better in 21 picked regions,<br/>HPRC's panel gains too"]
+    class S,G,C,A,K,R,Z done
     class M,L,T stop
-    class Z now
     class D todo
     classDef done fill:#d9f2e6,stroke:#009E73
     classDef stop fill:#fbe3d6,stroke:#D55E00
@@ -186,13 +186,13 @@ flowchart LR
     classDef todo fill:#eeeeee,stroke:#666666
 ```
 
-Green: done. Orange: stopped or not shown. Blue: in progress. Grey: not started or not approved.
+Green: done. Orange: stopped or not shown. Grey: not started or not approved.
 
 | Study | Reads | State | Section |
 |---|---|---|---|
 | Many duplicated regions | short | Done, not settled. Over 60 regions path-walk is 0.8 points behind HPRC's route, 95% interval 2.6 behind to 1.0 ahead | [3.1](#31-many-duplicated-regions-with-short-reads) |
 | SMN1 and SMN2 | long | Done. In 32 new people 1,230 of 1,233 changes were on the right gene and none on the wrong one | [3.2](#32-smn1-and-smn2-with-long-reads) |
-| Eight other disease genes | long | First comparison in twelve people used before: limits kept at four genes, missed at four. It is repeated after a repair | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
+| Eight other disease genes | long | Twelve people used before: limits kept at four genes, and at the other four only after a repair made on the same people. New people are needed | [3.3](#33-other-disease-genes-with-a-near-identical-copy) |
 | CYP2D6 | short | A pilot on four people. The final cases wait for an independent copy count | [3.4](#34-cyp2d6-pilot) |
 
 ### 3.1 Many duplicated regions with short reads
@@ -219,12 +219,12 @@ Four steps were to be tested in this order, and testing ends at the first one th
 - **What may be said.** The study shows no gain of path-walk over HPRC's route, and none over the standard export may be claimed. The interval of step 3 lies above zero, but that is no finding, because step 1 had to hold first. "Not settled" is not "equal": a loss of up to 2.6 points fits these data.
 - **Why it is not settled.** In 42 of the 60 regions path-walk and HPRC's route are within 1 point, and in a few they are far apart, from 32.7 points behind to 15.9 ahead. The spread between regions is 6.9 points; up to 3 had been planned for. More people would not have helped.
 - **Against the standard export** path-walk wins by little in many regions and loses by a lot in a few.
-- **A possible cause, found after the result.** The panels differ most where one of them has very large sites. In the largest loss, two of 38 haplotypes lack about 146 kb each, and these two calls join all small sites under them into one of 179 kb. HPRC's route drops calls over 100 kb, so the small sites stay apart. This is a [lead and no finding](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#a-possible-cause-found-after-the-result), and it does not explain every region. A [trial](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md) on ten people used before will test the repair. Its rules are written, no change of the assemblies is lost in the new panels, [21 regions](results/region_cut_regions.json) are on its list, and nothing is genotyped yet.
+- **A possible cause, found after the result.** The panels differ most where one of them has very large sites. In the largest loss, two of 38 haplotypes lack about 146 kb each, and these two calls join all small sites under them into one of 179 kb. HPRC's route drops calls over 100 kb, so the small sites stay apart. This is a [lead and no finding](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#a-possible-cause-found-after-the-result), and it does not explain every region. A [trial](#trial-of-smaller-sites) has since tested the repair.
 - **Genes.** In the 190 genes of the random regions path-walk puts [83.4% of the changes](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#genes) on the right copy, HPRC's route 84.3% and the standard export 79.7%, without a quality limit and without a test. Between 8.6 and 8.9% of the findings are wrong. The quality limits chosen on the development people were to keep that under 5% and did not.
 - **Regions with a disease gene.** The [six](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#regions-with-a-disease-gene) were chosen for their genes and are not averaged with the random ones. Path-walk is level with HPRC's route in three, 2.5 points ahead in one, and 8.9 and 15.0 behind in the regions of *FCGR3A* and *ATAD3A*.
 - **What had been expected.** A gain of 1 to 5 points over the standard export, which was wrong, and less than 1 point of difference to HPRC's route, which the wide interval can't confirm.
 - **How it was run.** The size was [approved](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#the-final-size) on 25 December 2026, before any assembly or read of these people had been opened. All 25 people were [genotyped](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#the-main-test-are-the-genotypes-complete) in all 62 regions (60 random ones and two only for their disease gene) without a failed run. PanGenie dropped one site from path-walk's panel for everybody; without that region the result is the same. The first scoring run [stopped](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#the-first-scoring-run-stopped) by its own safety check before anybody opened a score. After the repair all regions were scored again; of the 50 finished before, 6 differ, and no F1 moved by more than 0.22 points. A [second program](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#the-second-computation), written from the rules alone, gives the same gains and answers.
-- **Still missing.** The comparison of the genes with Locityper, ctyper and Parascopy, and the F1 with each panel's own spelling, which the rules had promised and the program did not compute.
+- **Still missing.** The comparison of the genes with Locityper, which has [run on all 25 people](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run), ctyper and Parascopy, and the F1 with each panel's own spelling, which the rules had promised and the program did not compute.
 
 The result speaks for duplicated regions that assemblies cross in one piece and that short reads can partly read. The first step used to be the standard export. It [was changed](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#why-the-main-comparison-changed) after the first panels were built and before any read was opened.
 
@@ -278,9 +278,25 @@ These are development results and no evidence for a panel. The main test came la
 | Part | Estimate | Note |
 |---|---|---|
 | Panels, genotypes and scores | [about $20](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#what-it-cost) | for 62 different regions, without the other tools |
-| Locityper | [$3 to $5](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#locityper) | its first start stopped before any person was run, at a stretch of unknown bases in GRCh38, and is repaired |
+| Locityper | [about $4](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run) | measured: all 25 people in 11.6 hours. It covers 200 of the 211 genes that lie whole inside a window |
 | ctyper | [about $3](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#ctyper) | |
 | Parascopy | [$14 to $17](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#parascopy) | with its fit on 60 people outside the test |
+
+#### Trial of smaller sites
+
+**By rules written before, path-walk's panel gets better in these regions when rare calls over 10 kb are set aside.** This is a [trial](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result) on ten people used before, in 21 regions picked because the step changes path-walk's panel there, after their scores in the main test were known. It does not change the main test and supports no claim about other people or regions.
+
+<a id="figure-14"></a>
+
+![Figure 14: the trial of smaller sites](figures/figure-14.png)
+
+**Figure 14. The trial of smaller sites.** The step sets rare calls over 10 kb aside in a second file, so that they no longer join the small sites under them. **a**, Change in F1 in each region, for path-walk's panel (bars) and for HPRC's panel with the same step (points). **b**, Mean F1 of the five panels. The axis does not start at 0. **c**, Mean differences. Thick lines are 95% intervals over people, thin lines over regions. Path-walk's gain was tested by rules written before; the other three rows are descriptions.
+
+- **How much.** Mean F1 rises by 10.1 points (95% interval over regions 2.5 to 17.6). Seven of the 21 regions carry nearly all of it, and the median region gains 1.4. Setting aside only calls over 100 kb, which is HPRC's own limit, gains 4.9 points and brings path-walk level with HPRC's route here.
+- **The gain belongs to the step.** HPRC's panel gains 3.6 points from it. With the step in both, path-walk is 1.5 points ahead, in regions that favour it. None of this says that path-walk beats HPRC's route.
+- **It costs something.** At `chr3:129999066-130212775` F1 falls by 7.6 points, and HPRC's panel loses 7.8 there. In people who carry a 43 kb deletion, PanGenie reports small changes on the chromosome that lacks the stretch: 1,163 wrong small calls under it, up from 43. With ten people the rules see only very large losses.
+- **It was a close call for large changes.** F1 skips changes over 1,000 bases. Of 100 changes over 10 kb, path-walk's panel finds 47, and with the step and its second file 45. One more missed change would have turned the step down.
+- **What follows.** The step is an [option](methods/PATHWALK_GUIDE.md#rare-long-deletions), off by default. Its two files can contradict each other, so whoever uses it has to read both. [Rules](frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md) for joining them into one are written, and nothing is scored yet. A claim needs a new test on unused people and regions, with the step in HPRC's panel as well.
 
 #### Is one standard command enough?
 
@@ -309,7 +325,7 @@ Before genotyping, this project drops every site where more than 20% of the hapl
 | HPRC's route | 7 of 62 | 3,183 of 143,562 | 2.5% |
 | Path-walk `--exact` | 0 of 62 | 0 of 137,323 | 0% |
 
-So a part of the distance between path-walk and the standard export may come from this limit. A small part of path-walk's zero is a habit of writing: it writes GRCh38 where it could not compare a haplotype, while `vg` leaves the genotype out. The count doesn't show how the scores would change. A [trial](frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md) in 23 regions with ten people already used will measure it. Its rules are written, nothing is genotyped yet, and the main result stays as it is whatever it finds.
+So a part of the distance between path-walk and the standard export may come from this limit. A small part of path-walk's zero is a habit of writing: it writes GRCh38 where it could not compare a haplotype, while `vg` leaves the genotype out. The count doesn't show how the scores would change. A [trial](frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md) in 23 regions with ten people already used will measure it. It is running since 27 December, and the main result stays as it is whatever it finds.
 
 ### 3.2 SMN1 and SMN2 with long reads
 
@@ -376,24 +392,25 @@ This [trial](frontier/FRONTIER_GENE_PAIRS.md) asks whether the SMN long-read met
 
 A count on assemblies [chose eight of ten](frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count): *CYP2D6*, *CYP21A2*, *TNXB*, *PMS2*, *STRC*, *OTOA*, *IKBKG* and *GBA1*.
 
-**Correction, 27 December 2026.** The program that counted the copies missed some in at least three haplotypes at *CYP2D6*. The count is being repeated, so Figure 10 shows the first numbers, and those of *CYP2D6* at least are not right yet.
+**Corrected on 27 December 2026.** The first count missed *CYP2D7* and *CYP2D8P* in three haplotypes that have *CYP2D6* twice. The repeated count changes only the numbers of *CYP2D6*, and Figure 10 shows the new ones. The choice of genes is the same.
 
-#### First comparison on reads
+#### Two comparisons on reads
 
-The public long reads of twelve people were read once for all eight genes, with SMN as the control, and compared once with the assemblies.
+The public long reads of twelve people were read once for all eight genes, with SMN as the control, and compared with the assemblies. The first comparison showed two faults in our programs. After their repair the same calls were compared once more.
 
 <a id="figure-13"></a>
 
-![Figure 13: long reads at eight other disease genes, first comparison](figures/figure-13.png)
+![Figure 13: long reads at eight other disease genes, before and after two repairs](figures/figure-13.png)
 
-**Figure 13. Long reads at eight other disease genes, first comparison.** Twelve people used before (11 at *OTOA* and *IKBKG*), by limits set before. In brackets: the claims that can be judged, on the disease gene and its copies together. **a**, Wrong claims: changes on the wrong gene, on both genes when one has it, and changes that no copy has. **b**, Changes found on the right gene. Lines are 95% intervals over people. Filled points count the disease gene and its copies, open points the disease gene alone. An error seen in none of 12 people could still occur in up to 26% of people.
+**Figure 13. Long reads at eight other disease genes, before and after two repairs.** Twelve people used before (11 at *OTOA* and *IKBKG*), by limits set before. Open points are the first comparison, as run. Filled points are the same calls after the repair of faults that were found in these same people. **a**, Wrong claims on the disease gene and its copies together: changes on the wrong gene, on both genes when one has it, and changes that no copy has. The limits were set for these. **b**, The same on the disease gene alone. Lines are 95% intervals over people. An error seen in none of 12 people could still occur in up to 26% of people.
 
-- **By the limits,** at most 5% wrong claims and at least 80% of the changes found, the method works in these people at *TNXB*, *PMS2*, *OTOA* and *IKBKG*. It does not work at *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*, where 6.0 to 21.7% of the claims are wrong.
-- **Finding the changes is not the problem.** At all eight genes 98 to 100% of them were found on the right gene.
-- **[Two faults](frontier/FRONTIER_GENE_PAIRS.md#two-faults-in-my-programs) in our programs explain most of the errors at these four.** Molecules without a gene name are placed on the disease gene, and bases that only show where the two genes differ were not always dropped. At *CYP2D6* the reference missed copies.
-- **On the disease gene alone, three genes miss the limit by more:** 11.1% of the claims made there are wrong at *CYP21A2*, 15.0% at *STRC* and 32.6% at *GBA1*. Calls without a gene name count there. Without them no gene has more than 2% wrong claims on the disease gene.
-- **The repair has a price.** Where a disease gene really carries its copy's bases, and only molecules without a name show it, the repaired program drops the call too. Such conversions cause disease at *GBA1* and *CYP21A2*, so these cases will be counted.
-- **What comes next.** The copies are counted again, and the same calls are compared once more. The first result stays beside the second. Because the repairs were made after the errors had been seen in the same people, the second result can't show how well the method does in new people. A gene that failed first and passes then will not count as "works".
+- **Four genes kept the limits at once:** *TNXB*, *PMS2*, *OTOA* and *IKBKG*, with at most 5% wrong claims and at least 80% of the changes found. They still keep them after the repair. The method works there in these people.
+- **Four genes missed the limit first:** *CYP2D6*, *CYP21A2*, *STRC* and *GBA1*, with 6.0 to 21.7% wrong claims. After the repair they have 0.5 to 4.8%. That doesn't show that the method works there, because the same people can't confirm a repair made on them.
+- ***GBA1* stays doubtful.** On the disease gene itself 8 of 99 claims are still wrong, which is 8.1% (95% interval 2.9 to 14.8%). All eight come from molecules without a gene name. Without such calls no wrong claim is left on *GBA1*, and all its changes are still found.
+- **[The two faults](frontier/FRONTIER_GENE_PAIRS.md#two-faults-in-my-programs).** Molecules without a gene name are placed on the disease gene, and bases that only show where the two genes differ were not always dropped. At *CYP2D6* the reference missed copies.
+- **Finding the changes is not the problem.** At all eight genes 98 to 100% of them were found on the right gene, both times.
+- **The repair could have a price that this test hardly measures.** Where a disease gene really carries its copy's bases, and only molecules without a name show it, the repaired program drops the call. No change on a disease gene was lost that way here. But such conversions cause disease at *GBA1* and *CYP21A2*, and none of the 39 *GBA1* copies in the count has one.
+- **What comes next.** A gene is shown to work, or not to, only when its limits are applied once to people who took no part here, with the programs as they are now.
 - **The SMN result does not change.** That study keeps its program and its numbers.
 
 ### 3.4 CYP2D6 pilot

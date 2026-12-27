@@ -1,0 +1,6 @@
+panel,mean_f1
+pathwalk_exact,71.33
+cut100000,76.24
+cut10000,81.41
+mc,76.25
+mc_cut10000,79.89
