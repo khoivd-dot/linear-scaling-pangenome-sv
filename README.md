@@ -87,15 +87,15 @@ The rules of each study are written down before its results are opened, and resu
 
 ### Latest changes
 
-Covers every pull request merged up to #204 (2026-12-26, 22:04 UTC).
+Covers every pull request merged up to #207 (2026-12-27, 00:57 UTC).
 
 | Date | What changed |
 |---|---|
+| 27 Dec | The daily search found no new paper or tool. The [literature notes](docs/frontier/FRONTIER_LITERATURE.md) now name the earlier work behind an idea for later: panels chosen for each person, which `vg` can already do |
 | 26 Dec | **The main test of the duplicated regions has its result: not settled.** Over 60 random regions and 25 new people path-walk is 0.8 points of F1 behind HPRC's route on average (95% interval 2.6 behind to 1.0 ahead), so "no worse" is not shown, and no gain over the standard export may be claimed ([Figure 12](docs/RESULTS.md#figure-12)). A second program gives the same result |
 | 26 Dec | [Rules for a trial](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md) that may repair path-walk's largest losses: rare long deletions are set aside, so that they no longer join the small sites under them. The programs that make the new panels and work out the answer are written, and nothing is genotyped yet |
 | 26 Dec | **SMN has its main result.** In 32 new people, long reads alone put 1,230 of 1,233 changes on the right gene, none on the wrong one, with 9 false calls ([Figure 11](docs/RESULTS.md#figure-11)). Copies for which the naming rule itself is wrong are not in these numbers, and counting gene copies works less well |
 | 26 Dec | The scoring program can now score the people of a region side by side, because the last region of the main test was slow. The rules are the same, and a test on invented people gives the same result. A repeat on three finished regions with real data is still to come. No score has been opened |
-| 26 Dec | [Eight other disease genes](docs/frontier/FRONTIER_GENE_PAIRS.md#result-of-the-count) with a near-identical copy are chosen for the long-read method, by a count on assemblies ([Figure 10](docs/RESULTS.md#figure-10)). *HBA2* and *NCF1* are left out. No read of these genes has been opened |
 
 [All changes](docs/CHANGES.md)
 
