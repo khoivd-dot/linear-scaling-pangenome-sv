@@ -20,7 +20,7 @@ The [first trial](FRONTIER_GENE_PAIRS.md) used twelve development people. By its
 The 32 people of the [SMN study](FRONTIER_SMN_LONG_READS.md#the-main-run). They have new nanopore reads that did not build their assembly. This project has not looked at their reads or their assemblies at these seven genes. They were chosen because their assemblies are complete at SMN, so they are not a random sample. They are not patients.
 
 - The same runs are used as at SMN. Three runs that did not clearly belong to their person stay out.
-- A person whose reading fails is read once more. If it fails again, all their changes count as "cannot tell". Nobody is replaced.
+- A person whose reading fails is read once more. If it fails again, all their changes count as not found. The numbers without this person stand beside. Nobody is replaced.
 - For each gene only people whose copies are all known count, by the [rule of the first trial](FRONTIER_GENE_PAIRS.md#the-count-on-assemblies). Everybody else is left out at that gene, and the page says how many.
 - **After this the 32 people are used up for these seven genes.** No later version of the method can be tested on them there.
 
@@ -32,48 +32,52 @@ Two things have to be written before the start: a list of windows without *SMN* 
 
 ## What is counted
 
-As before: **wrong** is the share of wrong claims among all judged claims, and **found** is the share of the changes found on the right gene, as a mean over people. Two things change against the first trial.
+As before: **wrong** is the share of wrong claims among all judged claims, and **found** is the share of the changes found on the right gene, as a mean over people. Each is given twice, for all copies of the gene together and **for the disease gene alone**. A call without a gene name counts as a claim on the disease gene. A change that is found without a gene name counts as not found.
 
-**1. The disease gene alone is part of the verdict, at every gene.** Both shares are given for all copies together and for the disease gene alone. In the first trial the second pair only stood beside the first. *GBA1* shows why that is not enough: 4.8% wrong in total passes, and 8.1% on the disease gene does not.
-
-**2. The verdict is about calls with a gene name.** Some molecules can't be given to a gene. The method lists a change that only they show as "gene unknown", and the first trial counted it as a claim on the disease gene. Here it is no claim about a gene. If the person has the change, it counts as **not found**. A laboratory that needs to know the gene can't use such a call.
-
-**The second choice comes from the twelve development people.** All eight wrong claims on *GBA1* came from molecules without a name. With named calls only, none of 91 was wrong and nothing was missed. The new people test whether that holds.
-
-**The count of the first trial stands beside it**, with every call without a gene name as a claim on the disease gene, by the same limits and in a column of the same table. If a gene works only with named calls, every sentence about it says so.
+**The disease gene alone is part of the verdict at every gene.** In the first trial it only stood beside the total. *GBA1* shows why that is not enough: 4.8% wrong in total passes, and 8.1% on the disease gene does not.
 
 ## Verdicts
 
-Each gene gets one verdict. The first line that fits is the answer.
+Each gene gets one verdict from its four numbers. The first line that fits is the answer.
 
 | Verdict | When |
 |---|---|
+| Doesn't work | for at least one number the whole 95% interval lies outside its limit: more than 5% wrong, or less than 80% found. This holds however little data there is |
 | Too little data | fewer than 20 people whose copies are all known, or fewer than 75 judged claims on the disease gene, or fewer than 15 people from whom these claims come |
-| Doesn't work | more than 5% wrong or less than 80% found, in total or on the disease gene alone |
-| **Works in new people** | the whole 95% interval is within the limits: at most 5% wrong and at least 80% found, in total and on the disease gene alone |
-| Not shown | everything else. The shares are within the limits, but an interval reaches past them |
+| Outside the limits, not settled | at least one number misses its limit, and its interval still reaches inside |
+| **Works in new people** | all four intervals lie within the limits: at most 5% wrong and at least 80% found |
+| Within the limits, not shown | everything else. All four numbers are within the limits, and an interval reaches outside |
 
-- The numbers of claims and people are higher than the 60 and 8 of the first trial. B06 proposed that the disease gene needs enough claims of its own.
 - **The intervals decide now.** In the first trial the shares themselves did, which was enough to look for faults. A claim about new people should not rest on luck.
-- **The interval** resamples people, as before. With few errors that makes it too narrow, and with none it has no width at all. So the upper limit for wrong claims is the larger of two: the one from resampling people, and the exact binomial one for the number of claims.
+- **The interval** resamples people, as before. With few errors that makes it too narrow, and with none it has no width at all. So for wrong claims each end is the wider of two: the one from resampling people, and the exact binomial one for the number of claims.
 - **Why 75 claims.** Without a single error, 72 claims are the fewest whose upper limit is 5% or less. One error needs 110, and three need 173.
 - **A gene with too little data** is named with its numbers and gets no verdict. That says nothing about the method. No people are added to reach the number.
-- There is no verdict over all genes together. If a gene had exactly 5% wrong claims, it would be called "works" in about 1 of 40 such tests. With seven genes on that edge, at least one would be in about 1 of 6. The page will say so.
+- **Errors that come back.** One bad place can give the same wrong claim in ten people. The exact limit treats claims as independent, so it doesn't cover this. The number of different wrong places stands beside the number of wrong claims.
+- **Seven genes, seven verdicts.** There is none over all genes together. If a gene had exactly 5% wrong claims, it would be called "works" in about 1 of 40 such tests. With seven genes on that edge, at least one would be in about 1 of 6. An extra column says whether "works" also holds with an interval for all seven together (level 5% divided by 7). A sentence such as "works at 5 of 7 genes" always has the "1 in 6" beside it.
+
+## Calls with a gene name only
+
+This second question is fixed in advance too. A laboratory could leave out every call without a gene name. All four numbers are therefore given once more for named calls only. The same limits, intervals and least numbers apply.
+
+The answer stands in its own column, as "works if calls without a gene name are left out". **It never replaces the main verdict.**
+
+***GBA1* is not expected to pass the main verdict.** All eight wrong claims on it in the development people came from molecules without a name. With named calls only, none of 91 was wrong and nothing was missed. I noticed this in the same twelve people, so only the new people can show whether it holds. *GBA1* is not repaired again before the test.
 
 ## What to expect
 
-I drew people at random from the twelve development people, 400 times for each number of people. The table gives how often a gene stays within the limit for wrong claims with its whole interval.
+**This covers wrong claims only.** The share found was 97% or more at each of these genes, far from its limit. I drew people at random from the twelve development people, 400 times for each number of people. The table gives how often "works" came out.
 
-| Disease gene | Calls with a gene name: 32 people | 16 people | Unnamed calls counted too: 32 people | 16 people |
+| Disease gene | All calls: 32 people | 24 people | Also for all seven together: 32 people | Named calls only: 32 people |
 |---|---|---|---|---|
-| *PMS2*, *OTOA* | 100% | 100% | 100% | 100% |
-| *STRC* | 100% | 100% | 100% | 98% |
-| *CYP21A2* | 100% | 100% | 99% | 71% |
-| *TNXB* | 100% | 100% | 82% | 39% |
-| *IKBKG* | 100% | 98% | 72% | 23% |
-| *GBA1* | 100% | 100% | 0% | 0% |
+| *PMS2*, *STRC*, *OTOA* | 100% | 100% | 100% | 100% |
+| *CYP21A2* | 99% | 90% | 86% | 100% |
+| *TNXB* | 83% | 70% | 52% | 100% |
+| *IKBKG* | 74% | 60% | 35% | 100% |
+| *GBA1* | 0% | 0% | 0% | 100% |
 
-These numbers are too kind, because the faults were repaired and the second choice was made in the same people. Under the rule above 16 people would get no verdict. Their columns show what is lost if many assemblies are incomplete.
+- Where *CYP21A2*, *TNXB* and *IKBKG* don't get "works", the answer is nearly always "within the limits, not shown".
+- With 32 people *GBA1* gets "outside the limits, not settled" in 56% of the draws, "doesn't work" in 41% and "within the limits, not shown" in 4%.
+- These numbers are too kind. The repair was made on the same people, and I saw there that named calls do better.
 
 ## What else is reported
 
