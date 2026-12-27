@@ -209,10 +209,16 @@ def shown(names, copies):
         c["gene"] for c in copies}
 
 
-def carried(rows, wins, gene=None):
+def carried(rows, wins):
     """The changes that can be checked, as (gene, place, bases), each in its first spelling."""
     return {(r["copy_key"], *match.shifts(wins[r["copy_key"]].seq, match.trim(wins[r["copy_key"]], r["variant"]))[0])
-            for r in rows if r["resolution"] == "resolved" and gene in (None, r["copy_key"])}
+            for r in rows if r["resolution"] == "resolved"}
+
+
+def found_on(got, rows, gene):
+    """The changes that the gene carries and match.py found, with a gene name or without."""
+    mine = {r["unit_key"] for r in rows if r["copy_key"] == gene}
+    return {k for r in got if r["class"] in ("correct_copy", "unassigned") for k in r["truth_keys"]} & mine
 
 
 def compare(a):
@@ -228,7 +234,7 @@ def compare(a):
             wins = windows({c: s[NEAR:-NEAR] for c, s in locus["windows"].items()})
             first, judged, alone, named, classes = next(iter(wins)), [], [], [], Counter()
             n = Counter(people_without_a_complete_reference=0, people_whose_molecules_show_other_genes=0,
-                        dropped_calls_that_the_disease_gene_has=0)
+                        dropped_calls=0, changes_of_the_disease_gene_lost_with_them=0)
             if before:
                 n.update(dict.fromkeys(("people_whose_molecules_showed_other_genes_before", "reference_changes_added",
                                         "reference_changes_removed", "added_on_a_gene_the_person_lacked_before"), 0))
@@ -254,12 +260,12 @@ def compare(a):
                 with open(d / x / "calls.tsv") as t:
                     table = list(csv.DictReader(t, delimiter="\t"))
                 calls = smn.as_predictions(table, wins, together=True)
-                kept, mine = {c["prediction_key"] for c in calls}, carried(rows, wins, first)
-                n["dropped_calls_that_the_disease_gene_has"] += sum(
-                    (first, *match.shifts(wins[first].seq, match.trim(wins[first], c["variant"]))[0]) in mine
-                    for c in smn.as_predictions(table, wins) if c["prediction_key"] not in kept)
+                more = smn.as_predictions(table, wins)
                 gene = {r[k]: r["copy_key"] for k, rs in (("unit_key", rows), ("prediction_key", calls)) for r in rs}
                 got = match.match_window(wins, rows, calls, mask)
+                n["dropped_calls"] += len(more) - len(calls)
+                n["changes_of_the_disease_gene_lost_with_them"] += len(
+                    found_on(match.match_window(wins, rows, more, mask), rows, first) - found_on(got, rows, first))
                 for r in got:
                     r["gene"] = gene[(r["truth_keys"] or r["prediction_keys"])[0]]
                     ledger.write(json.dumps({"dir": d.name, "locus": x, **r}) + "\n")

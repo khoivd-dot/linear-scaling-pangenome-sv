@@ -170,29 +170,28 @@ def test_from_molecules_to_totals(tmp_path, capsys):
     assert got["people_whose_molecules_show_other_genes"] == 1
     assert got["people_whose_molecules_showed_other_genes_before"] == 0
     assert (got["reference_changes_added"], got["added_on_a_gene_the_person_lacked_before"]) == (2, 1)
-    assert got["reference_changes_removed"] == got["dropped_calls_that_the_disease_gene_has"] == 0
+    assert got["reference_changes_removed"] == got["dropped_calls"] == 0
 
 
-def test_a_dropped_call_that_the_disease_gene_has_is_counted(tmp_path, capsys):
-    """The gene carries its copy's bases, and only molecules without a name show it. Of the two calls the first rule
-    drops one, and the rule for calls side by side the other."""
-    one = SEQ[:200] + "GGGG" + SEQ[204:]
-    two = one[:200] + "GAG" + one[204:]
+def test_what_the_disease_gene_loses_with_dropped_calls_is_counted(tmp_path, capsys):
+    """The gene carries its copy's bases, only molecules without a name show it, and they spell it in another way."""
+    one, two = SEQ[:200] + "AAC" + SEQ[203:], SEQ[:200] + "CACT" + SEQ[203:]
     loci, here = tmp_path / "loci", tmp_path / "1"
     (here / "HBA2").mkdir(parents=True), loci.mkdir(), (tmp_path / "rows").mkdir()
     pad = "A" * r.NEAR
     (loci / "HBA2.json").write_text(json.dumps({"windows": {"HBA2": pad + one + pad, "HBA1": pad + two + pad},
                                                 "repeats": {"HBA2": [], "HBA1": []}}))
-    calls = [("unknown", 200, "G", ""), ("unknown", 202, "G", "A")]
+    calls = [("unknown", 200, "", "C"), ("unknown", 201, "A", "C"), ("unknown", 202, "C", "T")]
     (here / "HBA2" / "calls.tsv").write_text("".join(
         "\t".join(map(str, c)) + "\n" for c in [("gene", "position", "ref", "alt"), *calls]))
     (here / "HBA2" / "name.json").write_text('{"parts_named": {"HBA2": 9, "HBA1": 9}}')
     (here / "person.txt").write_text("P")
     (tmp_path / "ids").write_text("P")
-    converted = copy("HBA2", [200, "G", ""], [202, "G", "A"])
+    converted = copy("HBA2", [200, "A", "C"], [203, "", "T"])
     for n in (1, 2):
         (tmp_path / "rows" / f"{n}.json").write_text(json.dumps(
             {"donor": "P", "loci": {"HBA2": hap(converted, copy("HBA1"))}}))
     r.compare(Namespace(loci=loci, twelve=tmp_path / "ids", assemblies=tmp_path / "rows", before=None,
                         out=tmp_path / "ledger", dir=[here]))
-    assert json.loads(capsys.readouterr().out)["HBA2"]["dropped_calls_that_the_disease_gene_has"] == 1
+    got = json.loads(capsys.readouterr().out)["HBA2"]
+    assert (got["dropped_calls"], got["changes_of_the_disease_gene_lost_with_them"]) == (3, 2)
