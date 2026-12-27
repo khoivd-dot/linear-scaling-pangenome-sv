@@ -61,8 +61,8 @@ I expect step 1 to hold. Step 2 is less likely than not, because most of the rep
 - **The first draw asked for a protein-coding gene that is at least half duplicated.** The further regions don't have that condition. The answer then speaks for duplicated regions with or without a gene. The two kinds are also given apart, without a test.
 - **For 11 of the 45 regions left in the first draw (2, 4 and 5 by group) the truth of the main test's 25 people was already made and judged,** because they were spares. None has a panel, a genotype or a score. The new people's truth is untouched everywhere.
 - **A few more can still fall out** when the truth of the new people is made: 1 of 74 did in the main test. The next of the same group takes its place, and no group fills a gap in another. The middle group has only one spare, so if two regions fall out there, the test goes on with fewer.
-- **The new regions are drawn by a seed** inside each group, before any panel is built. The two groups are weighted by the 31 and 58 regions they are drawn from.
-- **At most one of `chr10:36840102-37202237` and `chr10:37389295-37721721` is drawn,** because their windows share 10.6 kb. No other two windows overlap, also not with regions used before.
+- **The new regions are drawn by a seed** inside each group, before any panel is built. The two groups are weighted by the 31 and 58 regions they are drawn from. [The list](../results/region_new_test_regions.json) was drawn on 27 December 2026 with seed 42, the first and only seed tried: 30 regions with one spare, and 45 with twelve. It is a proposal like the rest of this page, and nothing has been built for it.
+- **At most one of `chr10:36840102-37202237` and `chr10:37389295-37721721` is drawn,** because their windows share 10.6 kb. No other two windows overlap, also not with regions used before. The first comes earlier in the drawn order, so the second is left out.
 - 22q11.2, 17q21.31 and every region that has been used or passed over stay out. The counts above already leave them out.
 
 ## People
@@ -117,4 +117,4 @@ The estimate scales what the main test cost with 60 regions: $6.60 for panels, $
 - Regions that assemblies don't cross are missing, and these are the most rearranged ones.
 - It says nothing about *SMN*, or about clinical use of any gene.
 
-Counts and chances: [`region_new_test_size.json`](../results/region_new_test_size.json), made by [`region_new_test_size.py`](../../pipeline/benchmark/frontier/region_new_test_size.py).
+Counts and chances: [`region_new_test_size.json`](../results/region_new_test_size.json), made by [`region_new_test_size.py`](../../pipeline/benchmark/frontier/region_new_test_size.py). List of regions: [`region_new_test_draw.py`](../../pipeline/benchmark/frontier/region_new_test_draw.py).
