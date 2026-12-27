@@ -186,52 +186,100 @@ def whole(rows, x):
 
 def on_one(rows, claimed, gene):
     """(right, wrong, checkable) for one gene and person. Right and checkable: changes the gene carries. Wrong: wrong
-    claims made on the gene, whichever gene carries the change. rows: match.py's with "gene". claimed: {call: gene}."""
+    claims made on the gene, whichever gene carries the change. rows: match.py's with "gene". claimed: {call: gene}.
+    A call without a gene name counts here too, because its molecules are placed on the disease gene."""
     mine = [r["class"] for r in rows if r["gene"] == gene]
-    wrong = sum(r["class"] in smn.WRONG_CLAIM and claimed[r["prediction_keys"][0]] == gene for r in rows)
+    wrong = sum(r["class"] in smn.WRONG_CLAIM and claimed[r["prediction_keys"][0]] in (gene, None) for r in rows)
     return mine.count("correct_copy"), wrong, sum(map(smn.in_reference, mine))
+
+
+def assemblies(folder, donors):
+    """{donor: rows of gene_pairs.py `count`}"""
+    out = defaultdict(list)
+    for f in sorted(folder.glob("*.json")):
+        r = json.loads(f.read_text())
+        if r["donor"] in donors:
+            out[r["donor"]].append(r)
+    return out
+
+
+def shown(names, copies):
+    """Whether the named molecules show the same genes as the reference. A gene is shown by smn.SUPPORT of them."""
+    return {g for g, n in names.items() if not g.startswith("unknown") and n >= smn.SUPPORT} == {
+        c["gene"] for c in copies}
+
+
+def carried(rows, wins):
+    """The changes that can be checked, as (gene, place, bases), each in its first spelling."""
+    return {(r["copy_key"], *match.shifts(wins[r["copy_key"]].seq, match.trim(wins[r["copy_key"]], r["variant"]))[0])
+            for r in rows if r["resolution"] == "resolved"}
+
+
+def found_on(got, rows, gene):
+    """The changes that the gene carries and match.py found, with a gene name or without."""
+    mine = {r["unit_key"] for r in rows if r["copy_key"] == gene}
+    return {k for r in got if r["class"] in ("correct_copy", "unassigned") for k in r["truth_keys"]} & mine
 
 
 def compare(a):
     """For each gene the numbers of smn_long_reads.gate(), over the people whose copies are all known, and those of the
     disease gene alone. DIR: what the reading left for one person, with person.txt and LOCUS/calls.tsv. One row per
-    change goes to --out."""
+    change goes to --out. --before: an earlier count of the assemblies, to show what a repair of it changed."""
     outside_repo(a.out, Path(__file__).resolve().parents[4])
     twelve, out = set(a.twelve.read_text().split()), {}
-    known = defaultdict(list)
-    for f in sorted(a.assemblies.glob("*.json")):
-        r = json.loads(f.read_text())
-        if r["donor"] in twelve:
-            known[r["donor"]].append(r)
+    known, before = assemblies(a.assemblies, twelve), a.before and assemblies(a.before, twelve)
     with open(a.out, "w") as ledger:
         for f in sorted(a.loci.glob("*.json")):
             x, locus = f.stem, json.loads(f.read_text())
             wins = windows({c: s[NEAR:-NEAR] for c, s in locus["windows"].items()})
-            first, judged, alone, classes, without = next(iter(wins)), [], [], Counter(), 0
+            first, judged, alone, named, classes = next(iter(wins)), [], [], [], Counter()
+            n = Counter(people_without_a_complete_reference=0, people_whose_molecules_show_other_genes=0,
+                        dropped_calls=0, changes_of_the_disease_gene_lost_with_them=0)
+            if before:
+                n.update(dict.fromkeys(("people_whose_molecules_showed_other_genes_before", "reference_changes_added",
+                                        "reference_changes_removed", "added_on_a_gene_the_person_lacked_before"), 0))
             for d in a.dir:
-                copies = whole(known[(d / "person.txt").read_text().strip()], x)
+                who = (d / "person.txt").read_text().strip()
+                copies = whole(known[who], x)
                 if copies is None:
-                    without += 1
+                    n["people_without_a_complete_reference"] += 1
                     continue
                 if not (d / x / "calls.tsv").exists():
                     raise ValueError(f"{d.name}: no calls at {x}")
                 rows, mask = truth(copies, wins, locus["repeats"])
+                names = json.loads((d / x / "name.json").read_text())["parts_named"]
+                n["people_whose_molecules_show_other_genes"] += not shown(names, copies)
+                old = whole(before[who], x) if before else None
+                if old is not None:
+                    n["people_whose_molecules_showed_other_genes_before"] += not shown(names, old)
+                    was, now = carried(truth(old, wins, locus["repeats"])[0], wins), carried(rows, wins)
+                    n["reference_changes_added"] += len(now - was)
+                    n["reference_changes_removed"] += len(was - now)
+                    n["added_on_a_gene_the_person_lacked_before"] += sum(
+                        c[0] not in {o["gene"] for o in old} for c in now - was)
                 with open(d / x / "calls.tsv") as t:
-                    calls = smn.as_predictions(csv.DictReader(t, delimiter="\t"), wins)
+                    table = list(csv.DictReader(t, delimiter="\t"))
+                calls = smn.as_predictions(table, wins, together=True)
+                more = smn.as_predictions(table, wins)
                 gene = {r[k]: r["copy_key"] for k, rs in (("unit_key", rows), ("prediction_key", calls)) for r in rs}
                 got = match.match_window(wins, rows, calls, mask)
+                n["dropped_calls"] += len(more) - len(calls)
+                n["changes_of_the_disease_gene_lost_with_them"] += len(
+                    found_on(match.match_window(wins, rows, more, mask), rows, first) - found_on(got, rows, first))
                 for r in got:
                     r["gene"] = gene[(r["truth_keys"] or r["prediction_keys"])[0]]
                     ledger.write(json.dumps({"dir": d.name, "locus": x, **r}) + "\n")
-                    classes[("disease gene" if r["gene"] == first else "other", r["class"])] += 1
+                    classes[("disease gene" if r["gene"] == first else "other or no name", r["class"])] += 1
                 judged.append(([r["class"] for r in got], [[None, c["gene"]] for c in copies]))
-                alone.append(on_one(got, {r["prediction_key"]: r["copy_key"] for r in calls}, first))
-            out[x] = {"people_without_a_complete_reference": without,
-                      "classes": {k: {c: n for (j, c), n in sorted(classes.items()) if j == k}
-                                  for k in ("disease gene", "other")}}
+                claimed = {r["prediction_key"]: r["copy_key"] for r in calls}
+                alone.append(on_one(got, claimed, first))
+                named.append(on_one(got, {k: c or "none" for k, c in claimed.items()}, first))
+            out[x] = {**n, "classes": {k: {c: m for (j, c), m in sorted(classes.items()) if j == k}
+                                       for k in ("disease gene", "other or no name")}}
             if judged:
                 out[x]["all"] = smn.gate(judged)
                 out[x]["disease_gene"] = smn.verdict(*zip(*alone))
+                out[x]["disease_gene_calls_with_a_gene_name_only"] = smn.verdict(*zip(*named))
     print(json.dumps(out, indent=1))
 
 
@@ -244,6 +292,8 @@ def main():
         p = sub.add_parser(what)
         for o in options:
             p.add_argument(f"--{o}", type=Path, required=True)
+        if what == "compare":
+            p.add_argument("--before", type=Path)
         p.add_argument(rest, nargs="+", **({"choices": sorted(g.LOCI)} if rest == "genes" else {"type": Path}))
     a = ap.parse_args()
     globals()[a.what](a)

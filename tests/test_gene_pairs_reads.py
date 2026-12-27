@@ -102,6 +102,7 @@ def test_a_wrong_claim_counts_for_the_gene_it_is_made_on():
     assert alone(pseudogene, [here, there]) == (0, 1, 0) and alone(pseudogene, [there]) == (0, 0, 0)
     assert alone(disease, [here]) == (1, 0, 1) and alone(disease, [there]) == (0, 0, 1)
     assert alone(disease, [here, there]) == (0, 1, 1)          # on both: nothing says which one was meant
+    assert alone([copy("HBA2"), copy("HBA1")], [("unknown", *snv(100))]) == (0, 1, 0)      # placed on the disease gene
 
 
 def test_what_the_reference_cannot_say_is_set_aside():
@@ -155,12 +156,42 @@ def test_from_molecules_to_totals(tmp_path, capsys):
     assert (here / "HBA2" / "calls.tsv").read_text().split("\n")[1] == f"HBA2\t100\t{ref}\t{alt}\t20\t20\t\tCOUNTED"
     (here / "person.txt").write_text("P\n")
     (tmp_path / "ids").write_text("P\n")
-    (tmp_path / "rows").mkdir()
+    for folder, copies in (("rows", [copy("HBA2", snv(100)), copy("HBA1", snv(450))]), ("before", [copy("HBA2")])):
+        (tmp_path / folder).mkdir()
+        for n in (1, 2):
+            (tmp_path / folder / f"{n}.json").write_text(json.dumps({"donor": "P", "loci": {"HBA2": hap(*copies)}}))
+    (here / "HBA2" / "name.json").write_text('{"parts_named": {"HBA2": 20, "HBA1": 4, "unknown": 9}}')
+    r.compare(Namespace(loci=locus.parent, twelve=tmp_path / "ids", assemblies=tmp_path / "rows",
+                        before=tmp_path / "before", out=tmp_path / "ledger", dir=[here]))
+    got = json.loads(capsys.readouterr().out)["HBA2"]
+    assert got["classes"] == {"disease gene": {"correct_copy": 1}, "other or no name": {"missed.no_record": 1}}
+    assert got["all"]["found"] == 0.5 and got["disease_gene"]["judged_claims"] == 1
+    # four molecules of HBA1 are too few to show it, so the new reference disagrees here and the old one did not
+    assert got["people_whose_molecules_show_other_genes"] == 1
+    assert got["people_whose_molecules_showed_other_genes_before"] == 0
+    assert (got["reference_changes_added"], got["added_on_a_gene_the_person_lacked_before"]) == (2, 1)
+    assert got["reference_changes_removed"] == got["dropped_calls"] == 0
+
+
+def test_what_the_disease_gene_loses_with_dropped_calls_is_counted(tmp_path, capsys):
+    """The gene carries its copy's bases, only molecules without a name show it, and they spell it in another way."""
+    one, two = SEQ[:200] + "AAC" + SEQ[203:], SEQ[:200] + "CACT" + SEQ[203:]
+    loci, here = tmp_path / "loci", tmp_path / "1"
+    (here / "HBA2").mkdir(parents=True), loci.mkdir(), (tmp_path / "rows").mkdir()
+    pad = "A" * r.NEAR
+    (loci / "HBA2.json").write_text(json.dumps({"windows": {"HBA2": pad + one + pad, "HBA1": pad + two + pad},
+                                                "repeats": {"HBA2": [], "HBA1": []}}))
+    calls = [("unknown", 200, "", "C"), ("unknown", 201, "A", "C"), ("unknown", 202, "C", "T")]
+    (here / "HBA2" / "calls.tsv").write_text("".join(
+        "\t".join(map(str, c)) + "\n" for c in [("gene", "position", "ref", "alt"), *calls]))
+    (here / "HBA2" / "name.json").write_text('{"parts_named": {"HBA2": 9, "HBA1": 9}}')
+    (here / "person.txt").write_text("P")
+    (tmp_path / "ids").write_text("P")
+    converted = copy("HBA2", [200, "A", "C"], [203, "", "T"])
     for n in (1, 2):
         (tmp_path / "rows" / f"{n}.json").write_text(json.dumps(
-            {"donor": "P", "loci": {"HBA2": hap(copy("HBA2", snv(100)), copy("HBA1"))}}))
-    r.compare(Namespace(loci=locus.parent, twelve=tmp_path / "ids", assemblies=tmp_path / "rows",
+            {"donor": "P", "loci": {"HBA2": hap(converted, copy("HBA1"))}}))
+    r.compare(Namespace(loci=loci, twelve=tmp_path / "ids", assemblies=tmp_path / "rows", before=None,
                         out=tmp_path / "ledger", dir=[here]))
     got = json.loads(capsys.readouterr().out)["HBA2"]
-    assert got["classes"] == {"disease gene": {"correct_copy": 1}, "other": {}}
-    assert got["all"]["found"] == 1 and got["disease_gene"]["judged_claims"] == 1
+    assert (got["dropped_calls"], got["changes_of_the_disease_gene_lost_with_them"]) == (3, 2)

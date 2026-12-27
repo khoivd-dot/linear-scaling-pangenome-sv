@@ -428,17 +428,24 @@ def do_table(a):
     write_table(a.out, rows)
 
 
-def other_gene_reads_so(change, x, y):
-    """Whether gene x with the change reads like gene y at the same place, so that the change only names the gene."""
+def other_gene_reads_so(change, x, y, others=()):
+    """Whether gene x with the change reads like gene y at the same place, so that the change only names the gene.
+    others: changes that are made as well where they lie in the 15 bases on either side."""
     lo, hi = max(0, change[0] - 15), change[0] + len(change[1]) + 15
+    here = sorted({change, *(c for c in others if lo <= c[0] and c[0] + len(c[1]) <= hi)})
+    if any(b[0] < a[0] + len(a[1]) or b[0] == a[0] and not b[1] for a, b in zip(here, here[1:])):
+        return False          # two of them can't stand on one molecule
+    while others and lo and y.from_frame.get(x.to_frame.get(lo)) is None:
+        lo -= 1               # the place itself is missing in the other gene
     at = y.from_frame.get(x.to_frame.get(lo))
-    return at is not None and match.spell(x.seq, [change], lo, hi) in y.seq[max(0, at - 20):at + hi - lo + v.SMALL + 20]
+    return at is not None and match.spell(x.seq, here, lo, hi) in y.seq[max(0, at - 20):at + hi - lo + v.SMALL + 20]
 
 
-def as_predictions(calls, wins):
+def as_predictions(calls, wins, together=False):
     """Rows of `table` in the form match.py reads. An unnamed molecule's change has no copy and lies on the first gene.
 
     Unnamed molecules only add what named ones do not show. Where the genes differ, their base says nothing new.
+    together: ask this also of unnamed changes that lie close together. The SMN study was counted without it.
     """
     out, first = [], next(iter(wins))
     for n, r in enumerate(calls):
@@ -450,11 +457,12 @@ def as_predictions(calls, wins):
                         "variant": {"build": "GRCh38", "contig": contig, "start": at, "end": at + len(r["ref"]),
                                     "ref": r["ref"], "alt": r["alt"], "strand": "+"}})
     image = {}
+    near = [match.trim(wins[first], p["variant"]) for p in out if not p["copy_key"]] if together else []
     for p in out:
         w = wins[p["copy_key"] or first]
         change = match.trim(w, p["variant"])
-        moved = {g: match.transfer(change, w, y) for g, y in wins.items()
-                 if y is w or p["copy_key"] or not other_gene_reads_so(change, w, y)}
+        moved = {g: match.transfer(change, w, y) for g, y in wins.items() if y is w or p["copy_key"] or not (
+            other_gene_reads_so(change, w, y) or near and other_gene_reads_so(change, w, y, near))}
         image[p["prediction_key"]] = {(g, match.shifts(wins[g].seq, x)[0]) for g, x in moved.items() if x}
     named = set().union(*(image[p["prediction_key"]] for p in out if p["copy_key"]))
     return [p for p in out if p["copy_key"] or len(image[p["prediction_key"]]) == len(wins)

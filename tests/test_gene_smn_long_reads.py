@@ -187,6 +187,23 @@ def test_an_insertion_that_only_turns_one_gene_into_the_other_says_nothing():
     assert len(s.as_predictions([{**call, "position": "35", "ref": "T", "alt": "A"}], wins)) == 1
 
 
+def test_differences_side_by_side_spelled_in_another_way_say_nothing_if_asked_together():
+    one = "TTGACCATGCAAGTCGGGGTTACAGGCATGAGCTTGCAACT"
+    two = one[:15] + "GAG" + one[19:]          # aligned as a changed base at 16 and a deletion at 18
+    wins = {g: s.match.Window({"window_key": "SMN", "copy_key": g, "contig": "chr5", "start": 0, "strand": "+",
+                               "sequence": seq, "blocks": blocks})
+            for g, seq, blocks in (("SMN1", one, [[0, 0, 41]]), ("SMN2", two, [[0, 0, 18], [18, 19, 22]]))}
+    first, second, real = ({"gene": "unknown", "position": p, "ref": r, "alt": a}
+                           for p, r, a in (("15", "G", ""), ("17", "G", "A"), ("22", "C", "G")))
+    assert len(s.as_predictions([first, second], wins)) == 2               # as the SMN study was counted
+    assert s.as_predictions([first, second], wins, together=True) == []
+    assert len(s.as_predictions([first, second, real], wins, together=True)) == 3        # not SMN2's sequence
+    # the same three bases as an insertion right before a changed one, and a deletion after them
+    calls = [{"gene": "unknown", "position": p, "ref": r, "alt": a}
+             for p, r, a in (("15", "", "G"), ("15", "G", "A"), ("17", "GG", ""))]
+    assert s.as_predictions(calls, wins, together=True) == []
+
+
 def test_the_check_needs_enough_people_and_few_wrong_claims():
     two, three = [["1", "SMN1"], ["2", "SMN1"]], [["1", "SMN1"], ["1", "SMN1"], ["2", "SMN1"]]
     good = ["correct_copy"] * 19 + ["missed.no_record", "out_of_scope"]
