@@ -7,10 +7,10 @@ PanGenie can only find a change that some panel haplotype has. In the 21 regions
 ## The count
 
 1. **Regions and people.** Those 21 regions and the ten development people. Both were used several times, so the count supports no claim about any method.
-2. **Panel people.** Our 20, then 30 more from HPRC Release 2. B02 draws the 30 by a seed, and the list is on main before the count. None of them is a development or test person of any study here, or a close relative of one, or a close relative of the 112 people kept for new tests.
+2. **Panel people.** Our 20, then 30 more from HPRC Release 2. B02 draws the 30 by a seed. The list itself stays private; its SHA-256 is on main before the count, so that it can't change afterwards. None of them is a development or test person of any study here, or a close relative of one, or a close relative of the 112 people kept for new tests.
 3. **One kind of file.** Every haplotype is read from HPRC's published alignments to GRCh38, our 40 and the ten people's included. Files made in different ways can write one change at two places, and it would then look missing.
 4. **Which changes count as true.** Single-base changes of the ten people, at places that the trial already judged and where both of the person's haplotypes are aligned exactly once.
-5. **Which haplotypes count.** Only people who could enter a panel of the region. Of our 20, these are the ones in the panel we built, 16 to 20 of them. A new person needs both haplotypes across the window: both ends on one contig, each once and on the same strand. That is the [panels' own rule](FRONTIER_DUPLICATED_REGIONS_PANELS.md), as far as an alignment shows it. A haplotype that is not aligned at a place does not have the change.
+5. **Which haplotypes count.** Only people who could enter a panel of the region. Of our 20, these are the ones in the panel we built, 16 to 20 of them. A new person needs both haplotypes across the window: both ends on one contig, each once and on the same strand. That is the [panels' own rule](FRONTIER_DUPLICATED_REGIONS_PANELS.md), as far as an alignment shows it: exactly one alignment of the haplotype overlaps the 45 kb end by 10 kb or more and covers at least half of it, and the ends are half to twice as far apart as in GRCh38. An N in a stretch without alignment can't be seen. A haplotype that is not aligned at a place does not have the change.
 6. **The share.** For each region, the share of true changes that no haplotype has, all ten people together. Then the mean over the 21 regions, each with the same weight.
 7. **40, 60, 80 and 100 haplotypes.** The 40 are always in. For 60 and 80, the share is the exact mean over all ways to choose 10 or 20 of the 30 new people: if *c* of the 30 can enter the panel and carry a change that our 40 lack, it stays missing with chance C(30-*c*, 10)/C(30, 10) for 60. This needs no random order. "40" and "100" are the numbers drawn; a region can hold fewer.
 
@@ -24,9 +24,9 @@ PanGenie can only find a change that some panel haplotype has. In the 21 regions
 
 The page with the result also gives, without deciding anything on them:
 
-- each region's share at 40 and 100, and how many haplotypes it had;
+- each region's share at 40 and 100, how many haplotypes it had, and how many of our panel people would cross by the reading of rule 5;
 - the same count with the trial's own truth files in place of rule 4;
-- how many single-base changes the 40 and the 100 haplotypes offer that none of the ten people has. More of them means more ways for PanGenie to be wrong.
+- how many single-base changes the 40 and the 100 haplotypes offer that none of the ten people has, over the whole region, also where a person could not be judged. More of them means more ways for PanGenie to be wrong.
 
 B07 writes the program and tests it on invented data. I count again with my own program before the answer is used. Nothing about a single person is published.
 
