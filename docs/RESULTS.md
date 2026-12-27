@@ -218,7 +218,7 @@ Four steps were to be tested in this order, and testing ends at the first one th
 - **What may be said.** The study shows no gain of path-walk over HPRC's route, and none over the standard export may be claimed. The interval of step 3 lies above zero, but that is no finding, because step 1 had to hold first. "Not settled" is not "equal": a loss of up to 2.6 points fits these data.
 - **Why it is not settled.** In 42 of the 60 regions path-walk and HPRC's route are within 1 point, and in a few they are far apart, from 32.7 points behind to 15.9 ahead. The spread between regions is 6.9 points; up to 3 had been planned for. More people would not have helped.
 - **Against the standard export** path-walk wins by little in many regions and loses by a lot in a few.
-- **A possible cause, found after the result.** The panels differ most where one of them has very large sites. In the largest loss, two of 38 haplotypes lack about 146 kb each, and these two calls join all small sites under them into one of 179 kb. HPRC's route drops calls over 100 kb, so the small sites stay apart. This is a [lead and no finding](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#a-possible-cause-found-after-the-result), and it does not explain every region. A [trial](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md) on ten people used before will test the repair; its rules are written and nothing is genotyped yet.
+- **A possible cause, found after the result.** The panels differ most where one of them has very large sites. In the largest loss, two of 38 haplotypes lack about 146 kb each, and these two calls join all small sites under them into one of 179 kb. HPRC's route drops calls over 100 kb, so the small sites stay apart. This is a [lead and no finding](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#a-possible-cause-found-after-the-result), and it does not explain every region. A [trial](frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md) on ten people used before will test the repair. Its rules are written, no change of the assemblies is lost in the new panels, [21 regions](results/region_cut_regions.json) are on its list, and nothing is genotyped yet.
 - **Genes.** In the 190 genes of the random regions path-walk puts [83.4% of the changes](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#genes) on the right copy, HPRC's route 84.3% and the standard export 79.7%, without a quality limit and without a test. Between 8.6 and 8.9% of the findings are wrong. The quality limits chosen on the development people were to keep that under 5% and did not.
 - **Regions with a disease gene.** The [six](frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md#regions-with-a-disease-gene) were chosen for their genes and are not averaged with the random ones. Path-walk is level with HPRC's route in three, 2.5 points ahead in one, and 8.9 and 15.0 behind in the regions of *FCGR3A* and *ATAD3A*.
 - **What had been expected.** A gain of 1 to 5 points over the standard export, which was wrong, and less than 1 point of difference to HPRC's route, which the wide interval can't confirm.
@@ -283,7 +283,32 @@ These are development results and no evidence for a panel. The main test came la
 
 #### Is one standard command enough?
 
-A [trial on people already used](frontier/FRONTIER_DUPLICATED_REGIONS_CLUSTER.md) asks whether one standard command, `vg deconstruct` with or without `-L 0.9`, makes a panel as good as path-walk's in the three development regions. If it does, users would not need a program of their own for it. The first part [has decided against](frontier/FRONTIER_GENE_BENCHMARK.md) `-L 0.9`, and the export without it is being genotyped. The trial gives development figures only and supports no claim about other people.
+**The answer is open, and this project recommends neither for nor against it.** A [trial](frontier/FRONTIER_DUPLICATED_REGIONS_CLUSTER.md#result) asked whether one standard command makes a panel as good as path-walk's. If it did, users would not need a program of their own. It used the three development regions and ten people already used, so it gives development figures and supports no claim about other regions or people.
+
+| Panel | Changes of the assemblies kept | F1 at chr15 | chr16 | chr22 | Mean F1 of ten people |
+|---|---|---|---|---|---|
+| Standard export | 97.16% | 73.2 | 91.2 | 91.0 | 85.1 |
+| `vg deconstruct -L 0.9`, no `vcfwave` | 98.19% | | | | not genotyped, kept too little |
+| `vg deconstruct`, no `vcfwave` | 99.16% | 74.1 | 91.6 | 93.2 | 86.3 |
+| Path-walk `--exact` | 100% | 75.2 | 91.5 | 93.0 | 86.5 |
+| HPRC's route | not part of this count | 75.8 | 90.9 | 93.3 | 86.7 |
+
+- **Why it is open.** The simpler command is 0.26 points behind path-walk on average (95% interval over the ten people 1.55 behind to 1.02 ahead), which would do. At chr15 it is 1.09 behind, and no region was allowed more than 1.0.
+- **Seen afterwards, a lead and no finding.** At chr15 the simpler panel lacks sites at 83 places where path-walk's has one, and it finds 72.0% of the true changes there against 83.0%.
+- **No advice to leave out `vcfwave`.** The simpler command was ahead of the standard export in all three regions, but the standard export also loses more sites to the limit described next.
+
+#### Sites dropped for missing genotypes
+
+Before genotyping, this project drops every site where more than 20% of the haplotypes have no genotype. HPRC uses the same limit. After the main result was known, we [counted](frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#sites-that-the-last-step-drops) what that removes in the 62 regions:
+
+| Panel | Regions with a dropped site | Sites dropped | Share of the panel's changes dropped |
+|---|---|---|---|
+| Standard export | 62 of 62 | 3,572 of 153,491 | 6.2% |
+| The same without its 10 kb limit | 59 of 59 | 3,315 of 133,041 | 8.1% |
+| HPRC's route | 7 of 62 | 3,183 of 143,562 | 2.5% |
+| Path-walk `--exact` | 0 of 62 | 0 of 137,323 | 0% |
+
+So a part of the distance between path-walk and the standard export may come from this limit. A small part of path-walk's zero is a habit of writing: it writes GRCh38 where it could not compare a haplotype, while `vg` leaves the genotype out. The count doesn't show how the scores would change. A [trial](frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md) in 23 regions with ten people already used will measure it. Its rules are written, nothing is genotyped yet, and the main result stays as it is whatever it finds.
 
 ### 3.2 SMN1 and SMN2 with long reads
 

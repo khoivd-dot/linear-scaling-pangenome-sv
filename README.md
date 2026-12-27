@@ -1,6 +1,6 @@
 # Pangenome graphs in pieces, and the right gene copy
 
-[![Tests](https://img.shields.io/badge/tests-907%20passed%2C%2016%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-915%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -78,24 +78,24 @@ Some long stretches of the human genome exist in two or more near-identical copi
 
 | Study | Question | State |
 |---|---|---|
-| Smaller sites, short reads | Does path-walk gain in duplicated regions if rare long deletions no longer join the small variants under them? | Rules written, nothing genotyped |
+| Smaller sites, short reads | Does path-walk gain in duplicated regions if rare long deletions no longer join the small variants under them? | 21 regions chosen by rule, nothing genotyped |
 | Other tools, short reads | How do Locityper, ctyper and Parascopy compare in the genes of the main test? | No result yet |
-| One standard command | Is `vg deconstruct` with other settings as good as path-walk? | `-L 0.9` is ruled out; the export without it is being genotyped |
+| Missing genotypes, short reads | How much accuracy does the standard export lose because we drop sites with many missing genotypes? | Rules written, nothing genotyped |
 | Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Reading has started, no result yet |
 
 The rules of each study are written down before its results are opened, and results that miss their rule are reported too. [How each one works](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
 ### Latest changes
 
-Covers every pull request merged up to #207 (2026-12-27, 00:57 UTC).
+Covers every pull request merged up to #214 (2026-12-27, 03:58 UTC).
 
 | Date | What changed |
 |---|---|
+| 27 Dec | **Is one standard `vg` command as good as path-walk? The answer is open.** On three development regions and ten people already used it is 0.26 points of F1 behind on average, but 1.09 behind in one region, where the limit was 1.0. We recommend neither for nor against it ([details](docs/RESULTS.md#is-one-standard-command-enough)) |
+| 27 Dec | Our last step before genotyping drops sites where more than 20% of the haplotypes have no genotype. [Counted](docs/frontier/FRONTIER_DUPLICATED_REGIONS_PANELS.md#sites-that-the-last-step-drops) in the 62 regions of the main test, it takes 6.2% of the changes out of the standard export, 2.5% out of HPRC's route and none out of path-walk's panel. [Rules for a trial](docs/frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md) without this limit, and its program, are written |
 | 27 Dec | The daily search found no new paper or tool. The [literature notes](docs/frontier/FRONTIER_LITERATURE.md) now name the earlier work behind an idea for later: panels chosen for each person, which `vg` can already do |
 | 26 Dec | **The main test of the duplicated regions has its result: not settled.** Over 60 random regions and 25 new people path-walk is 0.8 points of F1 behind HPRC's route on average (95% interval 2.6 behind to 1.0 ahead), so "no worse" is not shown, and no gain over the standard export may be claimed ([Figure 12](docs/RESULTS.md#figure-12)). A second program gives the same result |
 | 26 Dec | [Rules for a trial](docs/frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md) that may repair path-walk's largest losses: rare long deletions are set aside, so that they no longer join the small sites under them. The programs that make the new panels and work out the answer are written, and nothing is genotyped yet |
-| 26 Dec | **SMN has its main result.** In 32 new people, long reads alone put 1,230 of 1,233 changes on the right gene, none on the wrong one, with 9 false calls ([Figure 11](docs/RESULTS.md#figure-11)). Copies for which the naming rule itself is wrong are not in these numbers, and counting gene copies works less well |
-| 26 Dec | The scoring program can now score the people of a region side by side, because the last region of the main test was slow. The rules are the same, and a test on invented people gives the same result. A repeat on three finished regions with real data is still to come. No score has been opened |
 
 [All changes](docs/CHANGES.md)
 
