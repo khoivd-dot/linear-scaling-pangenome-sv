@@ -97,7 +97,7 @@ The rows that don't add up to 100% have the rest at "the limit helps" or in roun
 
 ## Running it
 
-- **No shared genotyping run with the trial of smaller sites.** That one is ready to start and should not wait. Sharing would save about one reading of the ten people's files, by my estimate a little over $1. The truth of the ten shared regions can be taken over, since it depends on no panel.
-- **Cost:** at most $5. The regions add up to 7.6 million bases with about four panels each, against 8.5 million and about four in the trial of smaller sites, which is estimated at about $4. B07 gives an estimate from the panel files before the start. If it is over $5, nothing starts.
+- **No shared genotyping run with the trial of smaller sites.** That one is ready to start and should not wait. Sharing would save about one reading of the ten people's files, by my estimate a little over $1. The truth of the ten shared regions is taken over if it is there, and made again otherwise. It depends on no panel, so it comes out the same.
+- **Cost:** about $4 by B07's estimate, and at most $4.90 by the machine's time limit. It is 89 runs of PanGenie per person in 23 regions, against 87 in 21 regions in the trial of smaller sites.
 - Nothing is genotyped before these rules and the program that answers them are on main.
 - Sequences, genotypes and tables of single people stay in private storage. Only totals are published.
