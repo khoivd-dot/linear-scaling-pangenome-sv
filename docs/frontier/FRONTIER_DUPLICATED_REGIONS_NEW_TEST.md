@@ -12,6 +12,8 @@ With the step in both panels, the two are much closer. I put the trial's values 
 
 ## The questions
 
+**Step 1 repeats a question that the main test left open, after the method was changed because of that result.** For the changed method only this new test counts. The main test's answer for the old method stays "not settled", and the two are not averaged.
+
 Each step is tested at the 5% level, in this order. Testing ends at the first one that is not shown.
 
 | Step | Compared | Has to be | What it allows us to say |
@@ -36,6 +38,7 @@ I expect steps 1 and 2 to hold. Step 3 is open, and step 4 will probably fail be
 
 - **The first draw asked for a protein-coding gene that is at least half duplicated.** Dropping that condition gives 75 more regions. The answer then speaks for duplicated regions with or without a gene. The two kinds are also given apart, without a test.
 - **Not all of these can be used.** In at least 16 of the 20 panel people both haplotypes have to cross the region. In the first draw 14 of the 35 hardest regions were passed over. A [check of the panel people](FRONTIER_DUPLICATED_REGIONS_PANELS.md) for these 75 opens no test person and should cost under $1. It decides whether 10 hard regions are possible.
+- **If fewer than 10 hard regions pass, all that pass are used,** and the group keeps its weight. The others are not replaced by easier ones. With fewer than 6 the group is described only, and the answer then speaks for regions with a readable share of 40% or more.
 - **The new regions are drawn by a seed** inside each group, before any panel is built. Each group is weighted by the number of regions it is drawn from.
 - 22q11.2, 17q21.31 and every region that has been used or passed over stay out. The counts above already leave them out.
 
@@ -70,6 +73,8 @@ I drew new sets of regions 4,000 times from the 60 of the main test, with the tr
 | **Together** | **about $25 to $35** |
 
 The estimate scales what the main test cost with 60 regions: $6.60 for panels, $10.70 for genotypes and $4.30 for the final scoring. Where the step changes nothing, the panel is the same file and is genotyped once. That could save a third of the genotyping. No other tool is run.
+
+**For the whole project:** about $64 of the $200 ceiling was spent by 27 December 2026, and about $30 more is planned for the open trials and tools. With this test the total would be about $120 to $130.
 
 ## What it will not show
 
