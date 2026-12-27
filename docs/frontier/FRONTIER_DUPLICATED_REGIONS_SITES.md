@@ -51,7 +51,7 @@ The seven largest gains and the three losses over 1 point, F1 as the mean over p
 
 `chr3:129999066-130212775` loses 7.6 points with B. It isn't clearly worse by rule 2, because its interval at 5% divided by 21 is -20.1 to +4.8. The loss is probably real all the same. The ordinary 95% interval is -14.4 to -0.9, and HPRC's panel loses 7.8 points there with the same step. With ten people the rule sees only very large losses, so "none clearly worse" is weak evidence that B does no harm.
 
-The cause is the one that the rules warned of. B sets aside one deletion of 43 kb, and PanGenie then reports small changes on chromosomes that lack the stretch. B07 compared the calls with the truth by exact match and split them by place. In carriers, wrong small calls under the deletion rise from 43 to 1,163. In the other people they go from 37 to 38, and in the rest of the region from 275 to 274.
+The cause is the one that the rules warned of. B sets aside one deletion of 43 kb, and PanGenie then reports small changes on chromosomes that lack the stretch. B07 compared the calls with the truth by exact match and split them by place. In carriers, wrong small calls under the deletion rise from 43 to 1,163. In the other people they go from 37 to 38, and in the rest of the region from 275 to 274. Of the 1,163, 726 name a change that the person really has there, but on one chromosome and not on both. So most of the cost is a wrong number of copies and not an invented change. Missed small changes there fall from 279 to 27.
 
 **So the two files can contradict each other.** The second file can say that a chromosome lacks a stretch while the first gives small changes on it. Whoever uses the option has to read both.
 
@@ -76,7 +76,7 @@ This decides nothing by rule 5.
 - **The step becomes an option, off by default**: [how to run it](../methods/PATHWALK_GUIDE.md#rare-long-deletions).
 - The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) stays as it is: not settled.
 - A new test needs unused people and regions, and Khoa's yes. It should give HPRC's panel the same step, because otherwise it would test the step and not path-walk.
-- A lead for later, not tested: where the second file calls a deletion on a chromosome, small changes under it could be removed.
+- **Joining the two files into one did not help.** Where the second file calls a deletion, small changes under it were removed or lost a copy. That brought back 5.9 points in `chr3` and cost 6.9 in `chr16`, where the deletions themselves were called wrongly. [Rules and result](FRONTIER_DUPLICATED_REGIONS_JOINED.md).
 
 The trial took two starts, 6.1 hours together and about $2.60 (an estimate from the machine's price, not the bill). The first start genotyped everyone and stopped on a fault in the cloud script before any scoring. B06 and B07 each computed the result again from the tables with programs of their own. All totals are in [`region_cut_development.json`](../results/region_cut_development.json).
 

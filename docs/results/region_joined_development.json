@@ -1,0 +1,815 @@
+{
+ "schema_version": "1",
+ "status": "Trial on ten people and 21 regions used before. No evidence for a claim about other regions or people. Rules: docs/frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md",
+ "left_out": {},
+ "arms": {
+  "cut10000_joined": {
+   "regions": 21,
+   "fewer_than_5_people_who_count": [],
+   "holds": false,
+   "f1": {
+    "chr11:4217830-4341822": 88.49,
+    "chr11:89570068-90117839": 80.68,
+    "chr12:33936581-34263890": 88.48,
+    "chr12:38057136-38361819": 92.59,
+    "chr15:30076789-30844901": 70.2,
+    "chr15:34378802-34640716": 86.34,
+    "chr15:84045983-84596420": 74.61,
+    "chr16:14687148-15398378": 63.04,
+    "chr16:2534142-2691053": 67.0,
+    "chr16:74328242-74556263": 72.3,
+    "chr17:18384910-18848096": 83.36,
+    "chr19:54622824-54868186": 82.47,
+    "chr1:12780115-13393767": 68.37,
+    "chr1:1464080-1752193": 85.75,
+    "chr1:161442834-161677104": 75.39,
+    "chr1:207504629-207718405": 88.52,
+    "chr2:97005694-97643144": 83.74,
+    "chr3:129999066-130212775": 88.78,
+    "chr5:177620794-178055248": 89.91,
+    "chr7:149889694-150306674": 86.04,
+    "chr7:76433861-77179654": 92.13
+   },
+   "regions_with_a_changed_genotype": [
+    "chr11:89570068-90117839",
+    "chr12:33936581-34263890",
+    "chr16:14687148-15398378",
+    "chr17:18384910-18848096",
+    "chr19:54622824-54868186",
+    "chr1:1464080-1752193",
+    "chr3:129999066-130212775",
+    "chr7:149889694-150306674"
+   ],
+   "same_run": {
+    "mean": -0.065,
+    "interval_over_people": [
+     -0.576,
+     0.445
+    ],
+    "by_region": {
+     "chr11:4217830-4341822": 0.0,
+     "chr11:89570068-90117839": 0.01,
+     "chr12:33936581-34263890": 0.08,
+     "chr12:38057136-38361819": 0.0,
+     "chr15:30076789-30844901": 0.0,
+     "chr15:34378802-34640716": 0.0,
+     "chr15:84045983-84596420": 0.0,
+     "chr16:14687148-15398378": -6.91,
+     "chr16:2534142-2691053": 0.0,
+     "chr16:74328242-74556263": 0.0,
+     "chr17:18384910-18848096": -0.46,
+     "chr19:54622824-54868186": -0.11,
+     "chr1:12780115-13393767": 0.0,
+     "chr1:1464080-1752193": -0.02,
+     "chr1:161442834-161677104": 0.0,
+     "chr1:207504629-207718405": 0.0,
+     "chr2:97005694-97643144": 0.0,
+     "chr3:129999066-130212775": 5.88,
+     "chr5:177620794-178055248": 0.0,
+     "chr7:149889694-150306674": 0.15,
+     "chr7:76433861-77179654": 0.0
+    },
+    "regions_that_lose": [
+     "chr16:14687148-15398378",
+     "chr17:18384910-18848096",
+     "chr19:54622824-54868186",
+     "chr1:1464080-1752193"
+    ],
+    "regions_that_lose_more_than_1_point": [
+     "chr16:14687148-15398378"
+    ]
+   },
+   "with_records_gone_as_missed": {
+    "mean": -0.065,
+    "interval_over_people": [
+     -0.576,
+     0.445
+    ],
+    "by_region": {
+     "chr11:4217830-4341822": 0.0,
+     "chr11:89570068-90117839": 0.01,
+     "chr12:33936581-34263890": 0.08,
+     "chr12:38057136-38361819": 0.0,
+     "chr15:30076789-30844901": 0.0,
+     "chr15:34378802-34640716": 0.0,
+     "chr15:84045983-84596420": 0.0,
+     "chr16:14687148-15398378": -6.91,
+     "chr16:2534142-2691053": 0.0,
+     "chr16:74328242-74556263": 0.0,
+     "chr17:18384910-18848096": -0.46,
+     "chr19:54622824-54868186": -0.11,
+     "chr1:12780115-13393767": 0.0,
+     "chr1:1464080-1752193": -0.02,
+     "chr1:161442834-161677104": 0.0,
+     "chr1:207504629-207718405": 0.0,
+     "chr2:97005694-97643144": 0.0,
+     "chr3:129999066-130212775": 5.88,
+     "chr5:177620794-178055248": 0.0,
+     "chr7:149889694-150306674": 0.15,
+     "chr7:76433861-77179654": 0.0
+    },
+    "regions_that_lose": [
+     "chr16:14687148-15398378",
+     "chr17:18384910-18848096",
+     "chr19:54622824-54868186",
+     "chr1:1464080-1752193"
+    ],
+    "regions_that_lose_more_than_1_point": [
+     "chr16:14687148-15398378"
+    ]
+   },
+   "large_changes": {
+    "with the second file": {
+     "1 to 10 kb": {
+      "all": 212,
+      "matched": 197
+     },
+     "over 10 kb": {
+      "all": 100,
+      "matched": 45
+     }
+    },
+    "joined": {
+     "1 to 10 kb": {
+      "all": 212,
+      "matched": 193
+     },
+     "over 10 kb": {
+      "all": 100,
+      "matched": 45
+     }
+    }
+   },
+   "fewer_large_changes": [
+    "1 to 10 kb"
+   ],
+   "done": {
+    "calls_of_low_quality": 11,
+    "calls_of_low_quality_in_the_truth": 2,
+    "calls_of_low_quality_that_can_be_judged": 6,
+    "calls_used": 54,
+    "calls_used_in_the_truth": 12,
+    "calls_used_that_can_be_judged": 23,
+    "calls_with_each_chromosome_read_whole": 63,
+    "genotypes_kept_under_a_weak_call": 666,
+    "genotypes_removed": 1703,
+    "genotypes_with_one_copy_less": 717,
+    "genotypes_with_two_changes_kept": 95,
+    "small_calls_gone_right": 1597,
+    "small_calls_gone_wrong": 1090
+   },
+   "done_by_region": {
+    "chr11:4217830-4341822": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr11:89570068-90117839": {
+     "calls_of_low_quality": 1,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 1,
+     "calls_used": 3,
+     "calls_used_in_the_truth": 1,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 4,
+     "genotypes_kept_under_a_weak_call": 11,
+     "genotypes_removed": 18,
+     "genotypes_with_one_copy_less": 2,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 2
+    },
+    "chr12:33936581-34263890": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 1,
+     "calls_used_in_the_truth": 1,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 1,
+     "genotypes_with_one_copy_less": 8,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 6
+    },
+    "chr12:38057136-38361819": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr15:30076789-30844901": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr15:34378802-34640716": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr15:84045983-84596420": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr16:14687148-15398378": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 8,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 3,
+     "calls_with_each_chromosome_read_whole": 6,
+     "genotypes_removed": 989,
+     "genotypes_with_one_copy_less": 194,
+     "genotypes_with_two_changes_kept": 74,
+     "small_calls_gone_right": 1529,
+     "small_calls_gone_wrong": 334
+    },
+    "chr16:2534142-2691053": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr16:74328242-74556263": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr17:18384910-18848096": {
+     "calls_of_low_quality": 3,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 2,
+     "calls_used": 7,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 3,
+     "calls_with_each_chromosome_read_whole": 10,
+     "genotypes_kept_under_a_weak_call": 385,
+     "genotypes_removed": 467,
+     "genotypes_with_one_copy_less": 51,
+     "genotypes_with_two_changes_kept": 5,
+     "small_calls_gone_right": 54,
+     "small_calls_gone_wrong": 18
+    },
+    "chr19:54622824-54868186": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 10,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 4,
+     "calls_with_each_chromosome_read_whole": 10,
+     "genotypes_removed": 105,
+     "genotypes_with_one_copy_less": 115,
+     "genotypes_with_two_changes_kept": 5,
+     "small_calls_gone_right": 13,
+     "small_calls_gone_wrong": 2
+    },
+    "chr1:12780115-13393767": {
+     "calls_of_low_quality": 1,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 1,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 1,
+     "genotypes_kept_under_a_weak_call": 159,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr1:1464080-1752193": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 1,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 1,
+     "genotypes_with_one_copy_less": 1,
+     "small_calls_gone_right": 1,
+     "small_calls_gone_wrong": 0
+    },
+    "chr1:161442834-161677104": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr1:207504629-207718405": {
+     "calls_of_low_quality": 1,
+     "calls_of_low_quality_in_the_truth": 1,
+     "calls_of_low_quality_that_can_be_judged": 1,
+     "calls_used": 4,
+     "calls_used_in_the_truth": 4,
+     "calls_used_that_can_be_judged": 4,
+     "calls_with_each_chromosome_read_whole": 5,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr2:97005694-97643144": {
+     "calls_of_low_quality": 4,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 14,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 18,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr3:129999066-130212775": {
+     "calls_of_low_quality": 1,
+     "calls_of_low_quality_in_the_truth": 1,
+     "calls_of_low_quality_that_can_be_judged": 1,
+     "calls_used": 5,
+     "calls_used_in_the_truth": 5,
+     "calls_used_that_can_be_judged": 5,
+     "calls_with_each_chromosome_read_whole": 6,
+     "genotypes_kept_under_a_weak_call": 111,
+     "genotypes_removed": 124,
+     "genotypes_with_one_copy_less": 323,
+     "genotypes_with_two_changes_kept": 9,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 701
+    },
+    "chr5:177620794-178055248": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr7:149889694-150306674": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 1,
+     "calls_used_in_the_truth": 1,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 1,
+     "genotypes_with_one_copy_less": 23,
+     "genotypes_with_two_changes_kept": 2,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 27
+    },
+    "chr7:76433861-77179654": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    }
+   }
+  },
+  "mc_cut10000_joined": {
+   "regions": 21,
+   "fewer_than_5_people_who_count": [],
+   "holds": true,
+   "f1": {
+    "chr11:4217830-4341822": 81.47,
+    "chr11:89570068-90117839": 80.62,
+    "chr12:33936581-34263890": 88.48,
+    "chr12:38057136-38361819": 92.59,
+    "chr15:30076789-30844901": 64.91,
+    "chr15:84045983-84596420": 70.46,
+    "chr16:14687148-15398378": 67.76,
+    "chr16:2534142-2691053": 66.96,
+    "chr16:74328242-74556263": 63.6,
+    "chr17:18384910-18848096": 83.72,
+    "chr19:54622824-54868186": 84.65,
+    "chr1:12780115-13393767": 65.49,
+    "chr1:1464080-1752193": 85.69,
+    "chr1:161442834-161677104": 71.51,
+    "chr2:97005694-97643144": 79.73,
+    "chr3:129999066-130212775": 88.85,
+    "chr5:177620794-178055248": 89.84,
+    "chr7:149889694-150306674": 88.4,
+    "chr7:76433861-77179654": 92.18
+   },
+   "regions_with_a_changed_genotype": [
+    "chr11:89570068-90117839",
+    "chr12:33936581-34263890",
+    "chr15:30076789-30844901",
+    "chr19:54622824-54868186",
+    "chr1:12780115-13393767",
+    "chr1:1464080-1752193",
+    "chr1:161442834-161677104",
+    "chr3:129999066-130212775",
+    "chr7:149889694-150306674"
+   ],
+   "same_run": {
+    "mean": 0.293,
+    "interval_over_people": [
+     0.002,
+     0.585
+    ],
+    "by_region": {
+     "chr11:4217830-4341822": 0.0,
+     "chr11:89570068-90117839": 0.01,
+     "chr12:33936581-34263890": 0.08,
+     "chr12:38057136-38361819": 0.0,
+     "chr15:30076789-30844901": -0.01,
+     "chr15:34378802-34640716": 0.0,
+     "chr15:84045983-84596420": 0.0,
+     "chr16:14687148-15398378": 0.0,
+     "chr16:2534142-2691053": 0.0,
+     "chr16:74328242-74556263": 0.0,
+     "chr17:18384910-18848096": 0.0,
+     "chr19:54622824-54868186": 0.25,
+     "chr1:12780115-13393767": 0.0,
+     "chr1:1464080-1752193": -0.02,
+     "chr1:161442834-161677104": -0.2,
+     "chr1:207504629-207718405": 0.0,
+     "chr2:97005694-97643144": 0.0,
+     "chr3:129999066-130212775": 5.89,
+     "chr5:177620794-178055248": 0.0,
+     "chr7:149889694-150306674": 0.15,
+     "chr7:76433861-77179654": 0.0
+    },
+    "regions_that_lose": [
+     "chr15:30076789-30844901",
+     "chr1:1464080-1752193",
+     "chr1:161442834-161677104"
+    ],
+    "regions_that_lose_more_than_1_point": []
+   },
+   "with_records_gone_as_missed": {
+    "mean": 0.293,
+    "interval_over_people": [
+     0.002,
+     0.585
+    ],
+    "by_region": {
+     "chr11:4217830-4341822": 0.0,
+     "chr11:89570068-90117839": 0.01,
+     "chr12:33936581-34263890": 0.08,
+     "chr12:38057136-38361819": 0.0,
+     "chr15:30076789-30844901": -0.01,
+     "chr15:34378802-34640716": 0.0,
+     "chr15:84045983-84596420": 0.0,
+     "chr16:14687148-15398378": 0.0,
+     "chr16:2534142-2691053": 0.0,
+     "chr16:74328242-74556263": 0.0,
+     "chr17:18384910-18848096": 0.0,
+     "chr19:54622824-54868186": 0.25,
+     "chr1:12780115-13393767": 0.0,
+     "chr1:1464080-1752193": -0.02,
+     "chr1:161442834-161677104": -0.2,
+     "chr1:207504629-207718405": 0.0,
+     "chr2:97005694-97643144": 0.0,
+     "chr3:129999066-130212775": 5.89,
+     "chr5:177620794-178055248": 0.0,
+     "chr7:149889694-150306674": 0.15,
+     "chr7:76433861-77179654": 0.0
+    },
+    "regions_that_lose": [
+     "chr15:30076789-30844901",
+     "chr1:1464080-1752193",
+     "chr1:161442834-161677104"
+    ],
+    "regions_that_lose_more_than_1_point": []
+   },
+   "large_changes": {
+    "with the second file": {
+     "1 to 10 kb": {
+      "all": 201,
+      "matched": 181
+     },
+     "over 10 kb": {
+      "all": 83,
+      "matched": 31
+     }
+    },
+    "joined": {
+     "1 to 10 kb": {
+      "all": 201,
+      "matched": 181
+     },
+     "over 10 kb": {
+      "all": 83,
+      "matched": 31
+     }
+    }
+   },
+   "fewer_large_changes": [],
+   "done": {
+    "calls_of_low_quality": 31,
+    "calls_of_low_quality_in_the_truth": 2,
+    "calls_of_low_quality_that_can_be_judged": 10,
+    "calls_used": 55,
+    "calls_used_in_the_truth": 16,
+    "calls_used_that_can_be_judged": 22,
+    "calls_with_each_chromosome_read_whole": 81,
+    "genotypes_kept_under_a_weak_call": 618,
+    "genotypes_removed": 810,
+    "genotypes_with_one_copy_less": 569,
+    "genotypes_with_two_changes_kept": 35,
+    "small_calls_gone_right": 26,
+    "small_calls_gone_wrong": 781
+   },
+   "done_by_region": {
+    "chr11:4217830-4341822": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr11:89570068-90117839": {
+     "calls_of_low_quality": 1,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 1,
+     "calls_used": 3,
+     "calls_used_in_the_truth": 1,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 4,
+     "genotypes_kept_under_a_weak_call": 11,
+     "genotypes_removed": 18,
+     "genotypes_with_one_copy_less": 2,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 2
+    },
+    "chr12:33936581-34263890": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 1,
+     "calls_used_in_the_truth": 1,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 1,
+     "genotypes_with_one_copy_less": 8,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 6
+    },
+    "chr12:38057136-38361819": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr15:30076789-30844901": {
+     "calls_of_low_quality": 1,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 1,
+     "calls_used": 2,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 2,
+     "calls_with_each_chromosome_read_whole": 3,
+     "genotypes_with_one_copy_less": 1,
+     "small_calls_gone_right": 1,
+     "small_calls_gone_wrong": 0
+    },
+    "chr15:84045983-84596420": {
+     "calls_of_low_quality": 1,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 5,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 6,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr16:14687148-15398378": {
+     "calls_of_low_quality": 3,
+     "calls_of_low_quality_in_the_truth": 1,
+     "calls_of_low_quality_that_can_be_judged": 1,
+     "calls_used": 14,
+     "calls_used_in_the_truth": 8,
+     "calls_used_that_can_be_judged": 8,
+     "calls_with_each_chromosome_read_whole": 15,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr16:2534142-2691053": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr16:74328242-74556263": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr17:18384910-18848096": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr19:54622824-54868186": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 5,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 5,
+     "genotypes_removed": 667,
+     "genotypes_with_one_copy_less": 110,
+     "genotypes_with_two_changes_kept": 15,
+     "small_calls_gone_right": -2,
+     "small_calls_gone_wrong": 34
+    },
+    "chr1:12780115-13393767": {
+     "calls_of_low_quality": 16,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 2,
+     "calls_used": 3,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 18,
+     "genotypes_kept_under_a_weak_call": 11,
+     "genotypes_with_one_copy_less": 66,
+     "genotypes_with_two_changes_kept": 4,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr1:1464080-1752193": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 1,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 1,
+     "genotypes_with_one_copy_less": 3,
+     "small_calls_gone_right": 2,
+     "small_calls_gone_wrong": 1
+    },
+    "chr1:161442834-161677104": {
+     "calls_of_low_quality": 4,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 4,
+     "calls_used": 1,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 3,
+     "genotypes_kept_under_a_weak_call": 485,
+     "genotypes_with_one_copy_less": 33,
+     "genotypes_with_two_changes_kept": 5,
+     "small_calls_gone_right": 25,
+     "small_calls_gone_wrong": 8
+    },
+    "chr2:97005694-97643144": {
+     "calls_of_low_quality": 4,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 14,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 18,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr3:129999066-130212775": {
+     "calls_of_low_quality": 1,
+     "calls_of_low_quality_in_the_truth": 1,
+     "calls_of_low_quality_that_can_be_judged": 1,
+     "calls_used": 5,
+     "calls_used_in_the_truth": 5,
+     "calls_used_that_can_be_judged": 5,
+     "calls_with_each_chromosome_read_whole": 6,
+     "genotypes_kept_under_a_weak_call": 111,
+     "genotypes_removed": 125,
+     "genotypes_with_one_copy_less": 323,
+     "genotypes_with_two_changes_kept": 9,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 703
+    },
+    "chr5:177620794-178055248": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    },
+    "chr7:149889694-150306674": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 1,
+     "calls_used_in_the_truth": 1,
+     "calls_used_that_can_be_judged": 1,
+     "calls_with_each_chromosome_read_whole": 1,
+     "genotypes_with_one_copy_less": 23,
+     "genotypes_with_two_changes_kept": 2,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 27
+    },
+    "chr7:76433861-77179654": {
+     "calls_of_low_quality": 0,
+     "calls_of_low_quality_in_the_truth": 0,
+     "calls_of_low_quality_that_can_be_judged": 0,
+     "calls_used": 0,
+     "calls_used_in_the_truth": 0,
+     "calls_used_that_can_be_judged": 0,
+     "calls_with_each_chromosome_read_whole": 0,
+     "small_calls_gone_right": 0,
+     "small_calls_gone_wrong": 0
+    }
+   }
+  }
+ },
+ "taken": false,
+ "after_the_result": {
+  "note": "Not planned; described only.",
+  "regions_where_every_judged_deletion_is_in_the_truth": [
+   "chr11:89570068-90117839",
+   "chr12:33936581-34263890",
+   "chr1:207504629-207718405",
+   "chr3:129999066-130212775",
+   "chr7:149889694-150306674"
+  ],
+  "regions_where_none_is": [
+   "chr16:14687148-15398378",
+   "chr17:18384910-18848096",
+   "chr19:54622824-54868186",
+   "chr1:1464080-1752193"
+  ],
+  "people_who_lose_over_1_point_in_chr16:14687148-15398378": "2 of 8"
+ }
+}

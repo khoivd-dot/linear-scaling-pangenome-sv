@@ -84,7 +84,7 @@ python3 pipeline/benchmark/frontier/region_screen/region_cut.py compare example.
 - `example.fa` is the reference in the VCF's coordinates. The program needs `pysam`.
 - `work/uncut.vcf` is the panel without the step, and `work/cut10000.vcf` the one with it.
 - `work/cut10000.second.vcf` has what the second panel no longer holds. **Use it too.** Genotype `work/uncut.vcf` as well and read the calls set aside from there.
-- **The two can contradict each other.** On a chromosome that lacks the stretch, PanGenie can report small changes from `work/cut10000.vcf`. They are wrong.
+- **The two can contradict each other.** On a chromosome that lacks the stretch, PanGenie can report small changes from `work/cut10000.vcf`. They are wrong. Don't remove them by rule: the call of the long deletion can be the wrong one. [Doing so](../frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result) repaired one region of a trial and harmed another.
 
 In a [trial on 21 regions picked for it](../frontier/FRONTIER_DUPLICATED_REGIONS_SITES.md#result) F1 rose by 10.1 points on average, with seven regions carrying nearly all of it and one losing 7.6. It has not been tested on other regions or people.
 
