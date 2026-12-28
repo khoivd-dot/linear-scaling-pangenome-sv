@@ -23,7 +23,7 @@ PanGenie can only find a change that some panel haplotype has. In the 21 regions
 - **This says what a panel could offer, not that genotypes get better.** Only a trial with reads can show that. One [earlier test](FRONTIER_E6.md) of a single region got slightly worse calls from 100 haplotypes than from 40.
 - **These shares can't be set beside the 9.3% of path-walk's panel.** They come from aligned sequence and not from a graph, and a direct count lies lower.
 
-Two spares were used, because no assembly could be read for two people on the list. "100" is again the number drawn. A region held 76 to 100 haplotypes, 95 on average, and all 100 in 8 regions. In `chr19:54622824-54868186` only 22 of the 30 new people cross with both haplotypes.
+Two spares were used, because the program found no pair of Release 2 assembly files for two people on the list. "100" is again the number drawn. A region held 76 to 100 haplotypes, 95 on average, and all 100 in 8 regions. In `chr19:54622824-54868186` only 22 of the 30 new people cross with both haplotypes.
 
 | Region | True changes | Haplotypes of the 40 | Of the 100 | In none of the 40 | In none of the 100 | Fall, points |
 |---|---|---|---|---|---|---|
