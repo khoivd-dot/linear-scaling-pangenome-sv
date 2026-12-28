@@ -1,8 +1,55 @@
 # Duplicated regions: would a panel of 100 haplotypes hold more of a person's changes? (B06, B09)
 
-Status: **no answer yet. A first count stopped at its own check on 28 December 2026, and the rules for a second one are below.** Nobody has computed or seen a number for more than 40 haplotypes. The [first count](#the-first-count) is described at the end. The second costs at most $1 (estimate) and needs no graph, no reads and no test person. It decides one thing: whether two larger panels are worth building.
+Status: **counted on 28 December 2026. By the rule below, two panels of 100 haplotypes are worth building.** The [result](#result) says what 100 haplotypes could offer, not that genotypes get better. Building them is a trial of its own that has no rules yet, and nothing of it has started. The sections "The count" and "What decides" stand as they were before anything above 40 haplotypes was computed. A [first count](#the-first-count) had stopped at its own check.
 
-PanGenie can only find a change that some panel haplotype has. In the 21 regions of the [trial of smaller sites](FRONTIER_DUPLICATED_REGIONS_SITES.md), 9.3% of the ten development people's true single-base changes are in no haplotype of path-walk's panel, and 11.3% in none of HPRC's route. More haplotypes would lower that share. How far is not known.
+PanGenie can only find a change that some panel haplotype has. In the 21 regions of the [trial of smaller sites](FRONTIER_DUPLICATED_REGIONS_SITES.md), 9.3% of the ten development people's true single-base changes are in no haplotype of path-walk's panel, and 11.3% in none of HPRC's route. More haplotypes would lower that share. The count says how far.
+
+## Result
+
+*Counted on 28 December 2026, for about $0.30. The check passed: 152,148 true changes, a mean of 5.26% at 40 haplotypes (at most 10.6% allowed), and 6.69% in the six named regions against 6.73%. B06 then counted all 84 shares again with a program of its own, before opening the first result. Every number is the same.*
+
+**By the rule, the larger panels are worth building.** The mean falls by 2.43 points (at least 2.0 needed) and the median region by 2.10 (at least 1.0).
+
+| Panel haplotypes | True single-base changes that none of them has, mean of 21 regions |
+|---|---|
+| 40 | 5.26% |
+| 60 | 3.98% |
+| 80 | 3.30% |
+| 100 | 2.84% |
+
+- **The mean is not far above its limit.** Its 95% interval over regions is 1.8 to 3.1 points. The fall is 2 points or more in 11 of the 21 regions and 1 point or more in 18.
+- **Each further haplotype brings less.** The first 20 lower the share by 1.28 points, the next 20 by 0.68 and the last 20 by 0.46.
+- **The larger panel also offers more changes that nobody here has.** In these regions the 40 haplotypes offer 23,242 single-base changes that none of the ten people has, and the 100 offer 44,169. PanGenie has to choose among them.
+- **This says what a panel could offer, not that genotypes get better.** Only a trial with reads can show that. One [earlier test](FRONTIER_E6.md) of a single region got slightly worse calls from 100 haplotypes than from 40.
+- **These shares can't be set beside the 9.3% of path-walk's panel.** They come from aligned sequence and not from a graph, and a direct count lies lower.
+
+Two spares were used, because no assembly could be read for two people on the list. "100" is again the number drawn. A region held 76 to 100 haplotypes, 95 on average, and all 100 in 8 regions. In `chr19:54622824-54868186` only 22 of the 30 new people cross with both haplotypes.
+
+| Region | True changes | Haplotypes of the 40 | Of the 100 | In none of the 40 | In none of the 100 | Fall, points |
+|---|---|---|---|---|---|---|
+| `chr16:2534142-2691053` | 1,310 | 40 | 100 | 10.61% | 5.27% | 5.34 |
+| `chr12:33936581-34263890` | 3,670 | 40 | 100 | 7.52% | 2.53% | 4.99 |
+| `chr15:84045983-84596420` | 3,610 | 36 | 90 | 7.56% | 2.63% | 4.93 |
+| `chr19:54622824-54868186` | 7,170 | 32 | 76 | 7.98% | 4.41% | 3.57 |
+| `chr1:12780115-13393767` | 6,719 | 40 | 100 | 7.59% | 4.14% | 3.45 |
+| `chr15:30076789-30844901` | 7,130 | 32 | 78 | 6.44% | 3.17% | 3.27 |
+| `chr1:161442834-161677104` | 6,803 | 36 | 92 | 5.39% | 2.51% | 2.88 |
+| `chr12:38057136-38361819` | 5,494 | 40 | 100 | 7.21% | 4.40% | 2.81 |
+| `chr1:207504629-207718405` | 2,971 | 40 | 100 | 5.76% | 3.00% | 2.76 |
+| `chr1:1464080-1752193` | 5,500 | 34 | 92 | 4.95% | 2.64% | 2.31 |
+| `chr5:177620794-178055248` | 14,912 | 40 | 100 | 3.37% | 1.27% | 2.10 |
+| `chr11:89570068-90117839` | 8,051 | 40 | 98 | 4.63% | 2.67% | 1.96 |
+| `chr7:76433861-77179654` | 18,712 | 40 | 100 | 3.78% | 2.10% | 1.68 |
+| `chr16:14687148-15398378` | 6,393 | 36 | 94 | 6.18% | 4.63% | 1.55 |
+| `chr15:34378802-34640716` | 8,486 | 38 | 98 | 2.22% | 0.72% | 1.50 |
+| `chr3:129999066-130212775` | 6,348 | 40 | 100 | 2.93% | 1.45% | 1.48 |
+| `chr11:4217830-4341822` | 5,548 | 40 | 98 | 2.36% | 1.15% | 1.21 |
+| `chr2:97005694-97643144` | 10,946 | 38 | 98 | 4.85% | 3.72% | 1.13 |
+| `chr7:149889694-150306674` | 9,785 | 40 | 98 | 3.43% | 2.45% | 0.98 |
+| `chr16:74328242-74556263` | 4,086 | 36 | 96 | 3.67% | 3.13% | 0.54 |
+| `chr17:18384910-18848096` | 8,504 | 32 | 88 | 2.06% | 1.55% | 0.51 |
+
+All numbers: [`region_larger_development.json`](../results/region_larger_development.json), made by [`region_larger.py`](../../pipeline/benchmark/frontier/region_screen/region_larger.py).
 
 ## The count
 
@@ -48,12 +95,12 @@ It ran on 28 December 2026 and stopped after 12 minutes. It read every haplotype
 - **The lower limit of 6.6% is gone.** It was taken from the panel, on the wrong idea that a direct count should give about the same share. In the six regions where nothing was left out, the direct count lies 2.7 points below the panel, so a correct count could fall under 6.6% as well. What the limit was meant to catch, true changes that go missing, is now checked directly by their number.
 - **What decides has not changed.** It is still 2.0 points in the mean and 1.0 in the median region. The new check was written after the shares at 40 haplotypes were known, and before anything above 40 was computed.
 
-If the second count stops at its check too, the page will say that this question can't be answered cheaply, and there will be no third.
+The rule for the second count was: if it stops at its check too, the page says that this question can't be answered cheaply, and there is no third. It did not stop.
 
-## If the answer is yes
+## What follows from the yes
 
 Building is a separate step with its own rules, and B00 decides on its cost. B07 estimates $10 to $16 for both panels together, genotypes included. Three things are fixed now:
 
 - **Both routes get the same people,** and the same [step for rare long calls](../methods/PATHWALK_GUIDE.md#rare-long-deletions).
 - **PanGenie's choice of haplotypes is set by hand,** once to 15 and once to all. Left alone, version 4.2.1 chooses only when it counts more than 100 haplotypes, GRCh38 included ([source](https://github.com/eblerjana/pangenie/blob/v4.2.1/src/commands.cpp)). A region that lacks even one of the 50 people would stay below that and be treated differently from the others.
-- **It is a trial on development people.** One [earlier test](FRONTIER_E6.md) of a single region got slightly worse calls from 100 haplotypes than from 40, with another mapping setting, so a gain can't be taken for granted. A claim would need unused people and regions. The [proposed new test](FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) stays at 40 haplotypes.
+- **It is a trial on development people.** One [earlier test](FRONTIER_E6.md) of a single region got slightly worse calls from 100 haplotypes than from 40, with another mapping setting, so a gain can't be taken for granted. A claim would need unused people and regions. The [new test](FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) comes first and stays at 40 haplotypes.
