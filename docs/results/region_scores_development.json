@@ -2040,5 +2040,171 @@
    },
    "locityper_chose_a_closest_pair": "21 of 70 pairs of person and locus"
   }
+ },
+ "ctyper": {
+  "what": "nine of the ten people (the tenth is in ctyper's database) and the seven of the ten genes that it covers, against the truth made as in the main test; totals over people. The panels are given for the same people and genes, without a limit and with their own",
+  "quality_limit": null,
+  "genes": [
+   "ACSM2A",
+   "ACSM2B",
+   "CATSPER2",
+   "CKMT1A",
+   "CKMT1B",
+   "PPIP5K1",
+   "STRC"
+  ],
+  "by_quality_limit": {
+   "0": {
+    "changes": 3849,
+    "right copy": 3382,
+    "right copy and genotype": 3296,
+    "wrong copy": 9,
+    "missed": 327,
+    "cannot tell": 131,
+    "found on any copy": 3500,
+    "findings": 3716,
+    "wrong findings": 332
+   },
+   "90": {
+    "changes": 3849,
+    "right copy": 3382,
+    "right copy and genotype": 3296,
+    "wrong copy": 9,
+    "missed": 327,
+    "cannot tell": 131,
+    "found on any copy": 3500,
+    "findings": 3716,
+    "wrong findings": 332
+   },
+   "95": {
+    "changes": 3849,
+    "right copy": 3382,
+    "right copy and genotype": 3296,
+    "wrong copy": 9,
+    "missed": 327,
+    "cannot tell": 131,
+    "found on any copy": 3500,
+    "findings": 3716,
+    "wrong findings": 332
+   },
+   "98": {
+    "changes": 3849,
+    "right copy": 3296,
+    "right copy and genotype": 3211,
+    "wrong copy": 5,
+    "missed": 300,
+    "cannot tell": 248,
+    "found on any copy": 3408,
+    "findings": 3547,
+    "wrong findings": 251
+   },
+   "99": {
+    "changes": 3849,
+    "right copy": 3073,
+    "right copy and genotype": 2997,
+    "wrong copy": 5,
+    "missed": 262,
+    "cannot tell": 509,
+    "found on any copy": 3185,
+    "findings": 3309,
+    "wrong findings": 236
+   },
+   "99.5": {
+    "changes": 3849,
+    "right copy": 2373,
+    "right copy and genotype": 2303,
+    "wrong copy": 5,
+    "missed": 221,
+    "cannot tell": 1250,
+    "found on any copy": 2484,
+    "findings": 2583,
+    "wrong findings": 210
+   },
+   "99.8": {
+    "changes": 3849,
+    "right copy": 1620,
+    "right copy and genotype": 1567,
+    "wrong copy": 4,
+    "missed": 152,
+    "cannot tell": 2073,
+    "found on any copy": 1627,
+    "findings": 1764,
+    "wrong findings": 144
+   },
+   "99.9": {
+    "changes": 3849,
+    "right copy": 838,
+    "right copy and genotype": 810,
+    "wrong copy": 2,
+    "missed": 88,
+    "cannot tell": 2921,
+    "found on any copy": 843,
+    "findings": 934,
+    "wrong findings": 96
+   }
+  },
+  "panels": {
+   "standard": {
+    "0": {
+     "changes": 3849,
+     "right copy": 3272,
+     "right copy and genotype": 3198,
+     "wrong copy": 2,
+     "missed": 564,
+     "cannot tell": 11,
+     "found on any copy": 3283,
+     "findings": 3394,
+     "wrong findings": 120
+    }
+   },
+   "pathwalk_exact": {
+    "0": {
+     "changes": 3849,
+     "right copy": 3464,
+     "right copy and genotype": 3354,
+     "wrong copy": 6,
+     "missed": 374,
+     "cannot tell": 5,
+     "found on any copy": 3471,
+     "findings": 3669,
+     "wrong findings": 200
+    },
+    "10": {
+     "changes": 3849,
+     "right copy": 3309,
+     "right copy and genotype": 3227,
+     "wrong copy": 5,
+     "missed": 302,
+     "cannot tell": 233,
+     "found on any copy": 3314,
+     "findings": 3448,
+     "wrong findings": 135
+    }
+   },
+   "mc": {
+    "0": {
+     "changes": 3849,
+     "right copy": 3453,
+     "right copy and genotype": 3330,
+     "wrong copy": 4,
+     "missed": 387,
+     "cannot tell": 5,
+     "found on any copy": 3458,
+     "findings": 3632,
+     "wrong findings": 205
+    },
+    "10": {
+     "changes": 3849,
+     "right copy": 3311,
+     "right copy and genotype": 3208,
+     "wrong copy": 3,
+     "missed": 311,
+     "cannot tell": 224,
+     "found on any copy": 3314,
+     "findings": 3391,
+     "wrong findings": 104
+    }
+   }
+  }
  }
 }
