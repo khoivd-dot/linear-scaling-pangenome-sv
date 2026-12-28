@@ -65,7 +65,7 @@ On the 18 genes that all cover, Locityper has 74.6% on the right copy and 18.8% 
 
 ## ctyper
 
-**ctyper puts more changes on the right copy than path-walk's panel read by PanGenie, +4.6 points (+2.7 to +6.7), and 10.5% of its findings are wrong against 6.6%.** That is the main reading of the rules, with each method's own quality limit. As with Locityper, only path-walk has a limit and gives up answers to it. **Without any limit there is no clear difference:** 80.9% against 82.5%, or -1.7 points (-3.5 to +0.4), with 10.5% wrong findings against 9.2%.
+**ctyper puts more changes on the right copy than path-walk's panel read by PanGenie, +4.6 points (+2.7 to +6.7), and 10.5% of its findings are wrong against 6.6%.** That is the main reading of the rules, with each method's own quality limit. As with Locityper, only path-walk has a limit and gives up answers to it. **Without any limit there is no clear difference:** 80.9% against 82.5%, or -1.7 points (-3.5 to +0.4), with 10.5% wrong findings against 9.2%. About a fifth of ctyper's wrong findings are only [written differently](#why-the-share-of-wrong-findings-is-given-twice-1), nearly all of them in one gene. Without them it has 8.6%.
 
 These are the 167 genes that ctyper covers in 49 random regions, with the same 25 people and 264,843 changes. Both methods got the same people's reads. They did not get the same known sequences: ctyper chooses from [its authors' database](FRONTIER_DUPLICATED_REGIONS_TOOLS.md#ctyper), which holds none of these people, and path-walk from a panel of 16 to 20 people.
 
@@ -76,7 +76,7 @@ These are the 167 genes that ctyper covers in 49 random regions, with the same 2
 | Findings that are wrong | 10.5% | 6.6% | 9.2% |
 | The same, without changes that kept their own spelling | 8.6% | not counted | 9.2% |
 | Found on any copy | 86.2% | 76.7% | 83.1% |
-| Right copy and right genotype | 77.9% | 73.5% | 78.0% |
+| Right copy and right genotype | 78.0% | 73.5% | 78.0% |
 | Changes without an answer ("cannot tell") | 11.0% | 11.6% | 1.1% |
 | Changes missed | 7.8% | 12.0% | 16.0% |
 
@@ -91,11 +91,19 @@ The intervals are made as for Locityper. Only the share on the right copy has on
 - **5.0% of the changes are seen, and the copy is open.** ctyper names three or more alleles at such a place, and nothing says which of them lie there. They count as "found on any copy". Examples are *NPIPB11* (5% on the right copy, 83% on any), *CLEC18B* (18 and 93%) and *RSPH10B* (39 and 91%).
 - **For 6.0% it gives no answer.** It names no allele at the place, or only one, which lacks the change. *TRIM64* is the clearest case: 97% of its changes have no answer.
 
+Some of this silence comes from the database and from my reading of it, not from ctyper's choice:
+
+- **The place of an allele is taken from ctyper's published table,** which gives each allele one place on GRCh38. For *TRIM64* and its sister gene *TRIM64B* nearly all alleles stand at the sister. A person gets 3.6 alleles there on average and 0.2 at *TRIM64*, where two and two would be usual. *NPIPB12* loses its alleles to *NPIPB13* in the same way. So ctyper sees these copies, and the table puts them elsewhere.
+- **Parts of some covered genes have no answer at all,** because GRCh38's own alleles in the database leave them out: 26% of *THOC3* and 35% of *ACTR3C*, but only 2% of all covered genes together. In *THOC3* no allele reaches these parts. In *ACTR3C* alleles of other people do, and the conversion doesn't use them there. That can cost ctyper 0.4 points at most.
+- **For *PRAMEF1* I have no explanation.** The table has 126 alleles there, and ctyper names none of them in anybody.
+
 Whether that suits someone depends on the question. If the copy matters, there is no clear difference between ctyper and path-walk. If it is enough to know that a person has the change on one of the copies, ctyper finds more, 86.2% against 83.1%. That difference has no interval by the rules and is only described.
 
 ### Why the share of wrong findings is given twice
 
 By the [rule made for Locityper](#why-the-share-of-wrong-findings-is-given-twice), it stands here with and without the changes that kept the tool's own spelling. For ctyper that is 5,120 of its 239,652 findings, and 4,938 of them are wrong. Nearly all of these, 4,713, lie in one gene, *ANKRD36B*. Without them ctyper's wrong findings are 8.6%, a little under path-walk's 9.2%.
+
+**For ctyper 8.6% is the fairer number,** because in *ANKRD36B* its sequence is right. In 14 answers a stretch of this gene, 24,000 to 35,000 bases of GRCh38 long, kept its own spelling. Each time ctyper's sequence is 34 bases or fewer from one of the person's two assembled ones, and 11,000 to 14,000 bases from GRCh38's. The reference answer writes the stretch with a few changes of 50 bases or more, which these tables leave out. ctyper's table writes it with hundreds of small ones, and all of them count as wrong. This was looked at after the result was known.
 
 ### Beside the other panels
 
@@ -131,6 +139,7 @@ For each tool, seven genes with a change in fewer than five people are named in 
 ## What this does not say
 
 - **It compares two whole ways of working.** Locityper picks two whole haplotypes for a gene and its surroundings, and ctyper one whole allele for each copy of a gene. PanGenie chooses again at each site. The result does not separate the panel from the program that reads it.
+- **For ctyper "right copy" also tests its table.** A copy that ctyper recognises counts as misplaced or missing if the published table puts that allele at the sister gene.
 - **For ctyper the known sequences differ as well.** Its database has 100,727 alleles in the 62 regions and was made by others. Whether its answers come from the method or from the database can't be told here.
 - **ctyper's authors [advise against](https://github.com/ChaissonLab/Ctyper/tree/main/tools/Annotation/VCF) using changes read from its alleles in population studies.** It is made to name the allele of each gene copy and the number of copies. Neither is judged here.
 - **It says nothing about Locityper with a larger panel.** With 32 to 40 haplotypes there is often no good match for a person. In the [rehearsal](FRONTIER_DUPLICATED_REGIONS_SCORING.md#locityper-on-the-same-people) even the closest pair had 6.5% wrong findings.

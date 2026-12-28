@@ -862,6 +862,35 @@
    "regions": 3
   }
  },
+ "looked_at_after_the_result": {
+  "ANKRD36B": {
+   "answers with a stretch in own spelling": 14,
+   "length of the stretch on GRCh38, bases": [
+    23983,
+    34864
+   ],
+   "bases from the nearer assembled sequence, least and most": [
+    1,
+    34
+   ],
+   "bases from GRCh38, least and most": [
+    10999,
+    13616
+   ]
+  },
+  "alleles named for each person on average, by the place in ctyper's table": {
+   "TRIM64": 0.2,
+   "TRIM64B": 3.6,
+   "NPIPB12, group NPIP_group004801": 0.88,
+   "NPIPB13, group NPIP_group004801": 4.56,
+   "PRAMEF1": 0.0
+  },
+  "share of the gene outside GRCh38's own alleles in the database": {
+   "THOC3": 0.26,
+   "ACTR3C": 0.35,
+   "all 188 covered genes of 50 regions": 0.02
+  }
+ },
  "genes_no_limit": {
   "without_counts_because_under_5_people_have_a_change": [
    "chr16:29035180-29638675 BOLA2",
