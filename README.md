@@ -81,7 +81,7 @@ Some long stretches of the human genome exist in two or more near-identical copi
 |---|---|---|
 | New test of path-walk, short reads | Is path-walk as good as HPRC's route when both get the repair for smaller sites? | [Designed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) for 75 unused regions and 25 unused people. It needs approval, and nothing is opened |
 | Larger panel, short reads | How many of the changes that no panel haplotype has would 100 haplotypes hold? | Rules and program written, nothing counted |
-| Other tools, short reads | How do ctyper and Parascopy compare in the genes of the main test? | Locityper is compared. ctyper is rehearsed, and Parascopy still has to be. Neither has a result on these people yet |
+| Other tools, short reads | How do ctyper and Parascopy compare in the genes of the main test? | Locityper is compared. ctyper and Parascopy have been tried on people already used. Neither has a result on these people yet |
 | Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Rules for a test of seven genes in 32 new people are written. It needs approval, and nothing is opened |
 
 The rules of each study are written down before its results are opened, and results that miss their rule are reported too. [How each one works](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
