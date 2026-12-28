@@ -45,6 +45,27 @@ Khoa chose 25 people and 60 regions on 25 December 2026. This rule was written b
 
 **Drawn on 25 December 2026, after this rule was merged.** All 137 people pass point 1 (QV 50.3 to 62.6), so nobody was removed for quality. The 25 and the 60 people for Parascopy are in private lists. Their keyed digests are `2922fb53…28a4` and `0c9310f0…75e0`, so that the lists can be checked later.
 
+### The next 25, for the [test on unused people and regions](FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md)
+
+**Drawn on 28 December 2026, after Khoa approved that test.** They are places 26 to 50 of the same order, so nothing was chosen again. 87 people are left.
+
+- All 25 pass point 1, and they come from 25 families.
+- None of them, and no known relative, is in a panel, in the larger panel, among Parascopy's 60 people or in another study of this project.
+- All 25 read files and 50 assemblies answer at their addresses. Only the headers were asked for; no file was opened.
+- The program that wrote the lists also rebuilt the two lists of the first 25 byte for byte.
+
+| Private list | SHA-256 |
+|---|---|
+| `people.tsv`, 25 rows | `31af70cdae1f43447ad0816b4e544ac594cf4972ea821a2e409b79517dd6f6db` |
+| `haps.tsv`, 50 rows | `3e37c5595e104fdad5e691c978bd17e44225a80f6d6cdecc04de95124d50a3ef` |
+
+**A gap in the first record:** I did not write down what exactly went into the two keyed digests of 25 December, and I could not reproduce them. The lists themselves are unchanged: the first 25 are still the first 25 of the order, and the copies in the private bucket equal mine. From now on they can be checked by these SHA-256:
+
+| Private list of the main test | SHA-256 |
+|---|---|
+| `people.tsv` | `090b411090bedf6c90c03b11880eee9b76108402ccd5b087f93031ca5bed7083` |
+| `haps.tsv` | `0d053b0d8a19d467491199bcd7536baf89003af672e05c0259de92a348345e06` |
+
 QV says little about a duplicated region itself, because yak judges by short words, and an error that copies the other gene leaves only known words behind. HMM-Flagger's list, which looks at read depth, exists for some people only.
 
 ## Still open
