@@ -2206,5 +2206,187 @@
     }
    }
   }
+ },
+ "parascopy": {
+  "what": "the ten people and ten genes, against the truth made as in the main test; totals over people. The panels are given for the same people and genes, without a limit and with their own",
+  "quality_limit": 10,
+  "genes": [
+   "ACSM2A",
+   "ACSM2B",
+   "ACSM5",
+   "CATSPER2",
+   "CKMT1A",
+   "CKMT1B",
+   "DRICH1",
+   "IGLL1",
+   "PPIP5K1",
+   "STRC"
+  ],
+  "gene_bases": 273048,
+  "gene_bases_analysed": 260738,
+  "by_quality_limit": {
+   "0": {
+    "changes": 5889,
+    "right copy": 4757,
+    "right copy and genotype": 4627,
+    "wrong copy": 89,
+    "missed": 670,
+    "cannot tell": 373,
+    "found on any copy": 4852,
+    "findings": 5045,
+    "wrong findings": 347
+   },
+   "10": {
+    "changes": 5889,
+    "right copy": 4572,
+    "right copy and genotype": 4484,
+    "wrong copy": 0,
+    "missed": 345,
+    "cannot tell": 972,
+    "found on any copy": 5052,
+    "findings": 4605,
+    "wrong findings": 97
+   },
+   "20": {
+    "changes": 5889,
+    "right copy": 4450,
+    "right copy and genotype": 4390,
+    "wrong copy": 0,
+    "missed": 297,
+    "cannot tell": 1142,
+    "found on any copy": 4933,
+    "findings": 4456,
+    "wrong findings": 66
+   },
+   "30": {
+    "changes": 5889,
+    "right copy": 4375,
+    "right copy and genotype": 4320,
+    "wrong copy": 0,
+    "missed": 272,
+    "cannot tell": 1242,
+    "found on any copy": 4805,
+    "findings": 4380,
+    "wrong findings": 61
+   },
+   "50": {
+    "changes": 5889,
+    "right copy": 4167,
+    "right copy and genotype": 4121,
+    "wrong copy": 0,
+    "missed": 246,
+    "cannot tell": 1476,
+    "found on any copy": 4412,
+    "findings": 4175,
+    "wrong findings": 55
+   },
+   "100": {
+    "changes": 5889,
+    "right copy": 2123,
+    "right copy and genotype": 2110,
+    "wrong copy": 0,
+    "missed": 219,
+    "cannot tell": 3547,
+    "found on any copy": 2124,
+    "findings": 2113,
+    "wrong findings": 8
+   },
+   "200": {
+    "changes": 5889,
+    "right copy": 401,
+    "right copy and genotype": 398,
+    "wrong copy": 0,
+    "missed": 157,
+    "cannot tell": 5331,
+    "found on any copy": 401,
+    "findings": 399,
+    "wrong findings": 2
+   },
+   "500": {
+    "changes": 5889,
+    "right copy": 0,
+    "right copy and genotype": 0,
+    "wrong copy": 0,
+    "missed": 154,
+    "cannot tell": 5735,
+    "found on any copy": 0,
+    "findings": 0,
+    "wrong findings": 0
+   },
+   "1000": {
+    "changes": 5889,
+    "right copy": 0,
+    "right copy and genotype": 0,
+    "wrong copy": 0,
+    "missed": 154,
+    "cannot tell": 5735,
+    "found on any copy": 0,
+    "findings": 0,
+    "wrong findings": 0
+   }
+  },
+  "panels": {
+   "standard": {
+    "0": {
+     "changes": 5889,
+     "right copy": 4999,
+     "right copy and genotype": 4895,
+     "wrong copy": 3,
+     "missed": 876,
+     "cannot tell": 11,
+     "found on any copy": 5011,
+     "findings": 5200,
+     "wrong findings": 199
+    }
+   },
+   "pathwalk_exact": {
+    "0": {
+     "changes": 5889,
+     "right copy": 5270,
+     "right copy and genotype": 5107,
+     "wrong copy": 8,
+     "missed": 606,
+     "cannot tell": 5,
+     "found on any copy": 5279,
+     "findings": 5570,
+     "wrong findings": 295
+    },
+    "10": {
+     "changes": 5889,
+     "right copy": 5052,
+     "right copy and genotype": 4929,
+     "wrong copy": 6,
+     "missed": 501,
+     "cannot tell": 330,
+     "found on any copy": 5058,
+     "findings": 5253,
+     "wrong findings": 197
+    }
+   },
+   "mc": {
+    "0": {
+     "changes": 5889,
+     "right copy": 5286,
+     "right copy and genotype": 5124,
+     "wrong copy": 6,
+     "missed": 592,
+     "cannot tell": 5,
+     "found on any copy": 5293,
+     "findings": 5556,
+     "wrong findings": 295
+    },
+    "10": {
+     "changes": 5889,
+     "right copy": 5067,
+     "right copy and genotype": 4936,
+     "wrong copy": 4,
+     "missed": 485,
+     "cannot tell": 333,
+     "found on any copy": 5071,
+     "findings": 5202,
+     "wrong findings": 158
+    }
+   }
+  }
  }
 }
