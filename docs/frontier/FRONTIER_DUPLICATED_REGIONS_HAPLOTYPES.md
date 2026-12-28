@@ -1,6 +1,6 @@
 # Duplicated regions: should each person get their own panel haplotypes?
 
-Status: **answered on paper on 27 December 2026. Not worth a run of its own.** A larger panel promises more, and PanGenie's choice can be tried along with it. The two steps [below](#proposal-a-larger-panel) are a proposal. Nothing of it has run. The [rules of the first step](FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md) are written.
+Status: **answered on paper on 27 December 2026. Not worth a run of its own.** A larger panel promises more, and PanGenie's choice can be tried along with it. Of the two steps [below](#proposal-a-larger-panel) the first was [counted](FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md#result) on 28 December: from 40 to 100 haplotypes, the share of true changes that none has falls by 2.4 points, enough by its rule. The second has not started.
 
 The idea was to pick, from a person's own reads, the panel haplotypes closest to theirs, and to genotype with those only. It would be done the same way for path-walk and for HPRC's route.
 
