@@ -1,6 +1,6 @@
 # Pangenome graphs in pieces, and the right gene copy
 
-[![Tests](https://img.shields.io/badge/tests-954%20passed%2C%2016%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-952%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -80,8 +80,8 @@ Some long stretches of the human genome exist in two or more near-identical copi
 | Study | Question | State |
 |---|---|---|
 | New test of path-walk, short reads | Is path-walk as good as HPRC's route when both get the repair for smaller sites? | [Designed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) for 75 unused regions and 25 unused people. It needs approval, and nothing is opened |
-| Larger panel, short reads | How many of the changes that no panel haplotype has would 100 haplotypes hold? | Rules and program written, nothing counted |
-| Other tools, short reads | How do ctyper and Parascopy compare in the genes of the main test? | Locityper is compared. ctyper and Parascopy have been tried on people already used. Neither has a result on these people yet |
+| Larger panel, short reads | How many of the changes that no panel haplotype has would 100 haplotypes hold? | No answer yet. The first count left out too many of the hard places and stopped at its own check. A second one is prepared |
+| Other tools, short reads | How do ctyper and Parascopy compare in the genes of the main test? | Locityper is compared. ctyper has run on all 25 people and still has to be scored. Parascopy has only been tried on people already used |
 | Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Rules for a test of seven genes in 32 new people are written. It needs approval, and nothing is opened |
 
 The rules of each study are written down before its results are opened, and results that miss their rule are reported too. [How each one works](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
