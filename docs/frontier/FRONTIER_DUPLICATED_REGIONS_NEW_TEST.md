@@ -37,7 +37,7 @@ I expect step 1 to hold. Step 2 is less likely than not, because most of the rep
 
 Written on 28 December 2026, after the approval and before any truth, panel or genotype of this test existed.
 
-**Regions and people.** The regions are those of [the list](../results/region_new_test_regions.json), seed 42. The 25 people are drawn by the rule [below](#people). Their list stays private, and its checksum goes on main before the first panel.
+**Regions and people.** The regions are those of [the list](../results/region_new_test_regions.json), seed 42. The 25 people are drawn by the rule [below](#people). Their list and that of the haplotypes to use stay private. The SHA-256 checksums are `31af70cdae1f43447ad0816b4e544ac594cf4972ea821a2e409b79517dd6f6db` for the people and `3e37c5595e104fdad5e691c978bd17e44225a80f6d6cdecc04de95124d50a3ef` for the haplotypes.
 
 **When a region is exchanged.** There are two reasons and no others: the truth is too thin (fewer than 15 people who [count](FRONTIER_DUPLICATED_REGIONS_SCORING.md#who-is-in-it), or less than half of the duplicated bases judged on average), or a panel that can't be built in two tries. Both are settled before any read is opened.
 
