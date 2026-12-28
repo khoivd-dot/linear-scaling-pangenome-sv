@@ -61,7 +61,7 @@ Written on 28 December 2026, after the approval and before any truth, panel or g
 - the F1 of the five hardest regions, one by one
 - the large changes that are found with the second file
 - the comparisons without the stretches that HMM-Flagger marks, for the people who have its files
-- the changes in genes on the right copy, for each panel without a quality limit and with the limit of 10 that both panels had in the main test
+- in the regions of the first draw, which were chosen for a gene: the changes in genes on the right copy, for each panel without a quality limit and with the limit of 10 that both panels had in the main test
 
 ## What I would propose after each answer
 
