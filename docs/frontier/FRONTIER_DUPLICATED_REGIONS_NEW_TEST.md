@@ -43,11 +43,12 @@ Written on 28 December 2026, after the approval and before any truth, panel or g
 
 - The next spare of the same group in the drawn order takes the place. No group fills a gap in another, and with no spare left the test goes on with fewer regions.
 - The five hardest regions are not exchanged. One that fails is named and left out.
-- The result names every exchange with its reason.
+- A try at a panel is a build that ended with an error. A machine that stopped or a failed download doesn't count. A finished panel is never built again, because PGGB doesn't repeat itself exactly.
+- The result names every exchange with its reason, and which of the panels could not be built. An exchange for a failure of path-walk's panel alone could favour path-walk.
 
 **The two counts change nothing.** They are the sites that the 20% limit takes from each panel, and the places where path-walk writes GRCh38 without having compared a haplotype. They are on main before the genotypes start, so that nobody can use them later to explain a result away. No setting, region or step is changed because of them, or because of anything else that is seen after the first panel.
 
-**Genotypes.** A run that fails is repeated once, and then it counts as no calls. Where the step changes nothing, the panel is the same file. It is genotyped once, and both names get the same score.
+**Genotypes.** A run that fails is repeated once, and then it counts as no calls. Reads that can't be fetched or prepared are not such a run: the job is started again for that person, and nothing is scored until all 25 have genotypes. Where the step changes nothing, the panel is the same file. It is genotyped once, and both names get the same score.
 
 **Scoring happens once, in one run with all four panels.** All four are judged on the same truth records, by the [rules of the main test](FRONTIER_DUPLICATED_REGIONS_SCORING.md): 20 truth records for a person and 15 people for a region, F1 with the genotype, the 1-point margin, and a t interval over regions with the spread of the people added.
 
