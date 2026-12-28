@@ -192,6 +192,15 @@ def rows():
            f"Without the limit it gains {run['mean']:.2f} points of F1 on average (95% interval {run['interval_over_regions'][0]:+.2f} to {run['interval_over_regions'][1]:+.2f}), "
            f"but the median region gains {run['median_region']:.2f}. The limit stays", "[16](#figure-16)", "[Missing genotypes](docs/frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result)")
 
+    d = load("region_larger_development.json")
+    none = d["mean_percent_in_none"]
+    assert d["answer"] == "build" and d["fall_mean"] >= 2 and d["fall_median"] >= 1  # the answer below
+    yield (f"Would a panel of 100 haplotypes hold more of a person's changes than one of 40? Development only: ten people used before, {len(d['regions'])} regions",
+           "Yes, by a count without reads",
+           f"The share of true single-base changes that no panel haplotype has falls from {none['40']:.2f}% to {none['100']:.2f}%, by {d['fall_mean']:.2f} points on average and {d['fall_median']:.2f} in "
+           "the median region (the rules asked for 2 and 1). It does not show that genotypes get better", "[17](#figure-17)",
+           "[Larger panel](docs/frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md#result)")
+
     d = load("region_scores_development.json")["spelling_in_small_groups"]
     gain = {o: d["differences"][f"pathwalk_exact minus {o}"] for o in ("mc", "standard")}
     assert abs(gain["mc"]["mean"]) < 0.5 < gain["standard"]["mean"] < 1.5  # the answer below
