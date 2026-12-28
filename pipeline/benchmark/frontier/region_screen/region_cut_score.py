@@ -225,7 +225,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("large"); p.add_argument("work"); p.add_argument("segdups"); p.add_argument("out")
-    p.add_argument("--panel", nargs="+", required=True, type=lambda x: x.split("=", 1)); p.add_argument("--jobs", type=int, default=1)
+    p.add_argument("--panel", nargs="*", default=[], type=lambda x: x.split("=", 1)); p.add_argument("--jobs", type=int, default=1)
     p = sub.add_parser("verdict"); p.add_argument("out")
     for n in ("regions", "main", "panels"):
         p.add_argument("--" + n, required=True)
