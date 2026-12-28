@@ -28,12 +28,13 @@ import os
 import re
 import sys
 from collections import Counter, defaultdict
+from concurrent.futures import ProcessPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [HERE, os.path.join(HERE, "..")]
 import region_calls as rc  # noqa: E402
 from region_genotypes import costs  # noqa: E402
-from region_locityper import HEAD, panel, spread  # noqa: E402
+from region_locityper import HEAD, panel, spelled, spread  # noqa: E402
 
 ARM = "ctyper"
 SOLID = 30         # an alignment counts from its first to its last run of more equal bases than this, as in ctyper's own GenotypetoVCF.py
@@ -250,18 +251,17 @@ def calls(panels, out, answers, work):
 
 def summary(out, answers, work, steps, path):
     said = [read_answer(p) for p in sorted(glob.glob(os.path.join(answers, "*.out")))]
-    table = {}
+    table, route = {}, defaultdict(Counter)
+    with ProcessPoolExecutor() as pool:   # a stop in one of them stops the program
+        for name, n in pool.map(spelled, sorted(glob.glob(os.path.join(work, "regions", "*", "geno", "*.vcf"))), chunksize=5):
+            route[name].update(n)
     for name, d in load(out):
-        here = os.path.join(work, "regions", name)
-        _, start, R, _ = panel(os.path.join(here, "region.fa"))
-        copies, scores, n = Counter(), [], Counter()
+        _, _, R, _ = panel(os.path.join(work, "regions", name, "region.fa"))
+        copies, scores, n = Counter(), [], route[name]
         for count, score in said:
             for s, e, names in answer(d, count):
                 copies[min(len(names), 3)] += e - s
                 scores += [score[x] for x in names]
-        for vcf in glob.glob(os.path.join(here, "geno", "*.vcf")):
-            for x in rc.chosen(vcf, start, n):
-                rc.spell(R, x, n)
         covered = sum(e - s for s, e, _ in d["tiles"])
         table[name] = {"bases": len(R), "bases_in_the_database": covered, "covered_genes": d["genes"], "gene_groups": len({g for *_, g in d["tiles"]}),
                        "share_of_them_with_alleles": {k: round(copies[i] / covered / len(said), 3) if covered else None

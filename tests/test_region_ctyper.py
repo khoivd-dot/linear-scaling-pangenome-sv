@@ -147,6 +147,15 @@ def test_the_panel_holds_the_changes_of_all_alleles_without_names(tmp_path):
     assert x["people"] == 1 and "S1" not in json.dumps(x) and x["genes_without_a_locus"]["chr1:5-6"].keys() == {"GX"}
 
 
+def test_the_totals_count_the_changes_of_all_files(tmp_path):
+    pytest.importorskip("mappy")
+    world(tmp_path, ["G_group1_D1_h1_3", "G_group1_D1_h2_4"])   # two changes and one
+    (tmp_path / "steps.tsv").write_text("ctyper.S1\t10\t20\t1\t2000\n")
+    ct.main(["summary", *(str(tmp_path / x) for x in ("o", "ans", "w", "steps.tsv", "sum.json"))])
+    x = json.loads((tmp_path / "sum.json").read_text())["regions"]["chr1_5-6"]
+    assert (x["edits_of_two_alleles"], x["edits_in_own_spelling"]) == (3, 3)   # under 10 kb nothing is spelled again
+
+
 def test_people_of_the_database_are_left_out_or_stop_the_run(tmp_path, capsys):
     with pytest.raises(SystemExit, match="holds a person"):
         world(tmp_path, [], person="D1")

@@ -1,6 +1,6 @@
 # Duplicated regions: what the other tools cost
 
-Status: **27 December 2026. Locityper has run on the 25 people of the main test, and Parascopy on ten development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). How Locityper does on the genes is [here](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md), and what each tool is compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper has run on one person, whom its database holds.
+Status: **27 December 2026. Locityper has run on the 25 people of the main test, and Parascopy on ten development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). How Locityper does on the genes is [here](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md), and what each tool is compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper has run on nine development people.
 
 ## Locityper
 
@@ -75,7 +75,7 @@ All numbers: [`region_tool_locityper.json`](../results/region_tool_locityper.jso
 
 ## ctyper
 
-**ctyper's answers can be read as changes on GRCh38, and none of the possible test people is in its database. 25 people should cost about $3, an estimate.**
+**ctyper's answers can be read as changes on GRCh38, and none of the possible test people is in its database. The rehearsal on nine development people went through without a failure. 25 people should take about 7 hours and cost about $3, an estimate.**
 
 [ctyper](https://doi.org/10.1038/s41588-025-02346-4) 1.2.0 names one allele of its database for every copy of a gene that a person has. It runs with the [database that its authors published](https://zenodo.org/records/16340156) (CC BY 4.0), so its result is labelled "as published". The other tools start from other people's genomes.
 
@@ -103,7 +103,22 @@ All numbers: [`region_tool_locityper.json`](../results/region_tool_locityper.jso
 
 ### Estimate for the main test
 
-One person took 27 minutes on 4 processors, 4 more to fetch the reads, and 9.1 GB ([data](../results/gene_benchmark/tool_costs.json)). With two people at once on 8 processors, 25 people take 7 to 8 hours and cost $2.80 to $3.20. Two at once have not been measured. ctyper reads all of its genes for everybody, so the number of regions does not matter.
+In the rehearsal two people ran at once on 8 processors. A person took 26 minutes, 2 more to fetch the reads, and 9.3 GB. The setup took 18 minutes and the whole run 2.6 hours, about $1. At that pace 25 people take 6.5 to 7.3 hours and cost $2.60 to $2.90. ctyper reads all of its genes for everybody, so more regions only lengthen the preparation and the last step, by a guess of up to 50 minutes.
+
+### What the rehearsal gave
+
+Nine of the ten development people, in the three development regions. This is about the form of the answers and says nothing about how good they are.
+
+| | chr15:43558938 | chr16:20411068 | chr22:23306926 |
+|---|---|---|---|
+| Genes covered | 5 of 5 | 2 of 3 | 0 of 2 |
+| Bases with two alleles, of those in the database | 90.9% | 99.9% | |
+| with three or more | 7.4% | 0.0% | |
+| with one / with none | 1.6 / 0.1% | 0.1 / 0.0% | |
+| Changes where two alleles stand | 4,373 | 3,787 | |
+| of these, in ctyper's own spelling | 211 | 9 | |
+
+*ACSM5*, *IGLL1* and *DRICH1* are not in the database and have no answer, as expected from [the table of alleles](../results/region_tool_ctyper.json). At the places with three or more alleles the copy stays open, so those changes can't count as "right copy".
 
 The job was tested on invented data: with one person failing, with the machine stopped halfway, and with a test person in the database, where it has to stop.
 
