@@ -135,7 +135,7 @@ def test_three_alleles_leave_the_copy_open_and_decoys_do_not_count(tmp_path):
 
 
 def test_the_panel_holds_the_changes_of_all_alleles_without_names(tmp_path):
-    here = world(tmp_path, ["G_group1_chr1_1"] * 2)
+    here = world(tmp_path, ["G_group1_D1_h1_3", "G_group1_D1_h2_4"])   # two changes and one
     text = (here / "panels/ctyper.vcf").read_text()
     got = {rc.trim(p - START, ref, alts[0])[0]: sum(map(sum, gts.values())) for _, p, ref, alts, gts in rc.read_vcf(str(here / "panels/ctyper.vcf"))}
     assert got == {1_200: 1, 1_500: 2, 3_300: 1} and "D2_h" not in text
@@ -143,6 +143,7 @@ def test_the_panel_holds_the_changes_of_all_alleles_without_names(tmp_path):
     ct.main(["summary", *(str(tmp_path / x) for x in ("o", "ans", "w", "steps.tsv", "sum.json"))])
     x = json.loads((tmp_path / "sum.json").read_text())
     assert x["regions"]["chr1_5-6"]["share_of_them_with_alleles"] == {"none": 0.5, "one": 0, "two": 0.5, "three or more": 0}
+    assert (x["regions"]["chr1_5-6"]["edits_of_two_alleles"], x["regions"]["chr1_5-6"]["edits_in_own_spelling"]) == (3, 3)   # under 10 kb nothing is spelled again
     assert x["regions"]["chr1_5-6"]["covered_genes"] == {"genes": 1, "bases": 500, "bases_in_the_database": 500}
     assert x["people"] == 1 and "S1" not in json.dumps(x) and x["genes_without_a_locus"]["chr1:5-6"].keys() == {"GX"}
 

@@ -450,27 +450,114 @@
  "estimate": {
   "machine": "c2d-standard-8, two people at once",
   "dollars_per_hour": 0.4,
-  "from": "docs/results/gene_benchmark/tool_costs.json, one person alone on 4 processors; up to 15% more when two share a disk is a guess",
-  "setup_hours": 0.4,
+  "from": "the rehearsal: setup 1,055 s, then 1,712 s for two people, 13 rounds for 25 people; more regions to prepare and to write at the end is a guess",
   "main_25_people": {
    "hours": [
-    7.1,
-    8.1
+    6.5,
+    7.3
    ],
    "dollars": [
-    2.8,
-    3.2
+    2.6,
+    2.9
    ]
+  }
+ },
+ "rehearsal": {
+  "date": "2026-12-28",
+  "commit": "a9492e0f6a2a5ec57cb4daba72b4779ab3e75789",
+  "machine": "c2d-standard-8 (8 processors, 32 GB), two people at once",
+  "job_seconds": 9370,
+  "setup_seconds": 1055,
+  "people": 9,
+  "regions": {
+   "chr15_43558938-43749512": {
+    "bases": 280575,
+    "bases_in_the_database": 262858,
+    "covered_genes": {
+     "genes": 5,
+     "bases": 133786,
+     "bases_in_the_database": 133786
+    },
+    "gene_groups": 7,
+    "share_of_them_with_alleles": {
+     "none": 0.001,
+     "one": 0.016,
+     "two": 0.909,
+     "three or more": 0.074
+    },
+    "score": {
+     "lowest": 98.78,
+     "median": 99.97,
+     "highest": 100.0
+    },
+    "edits_of_two_alleles": 4373,
+    "edits_in_own_spelling": 211
+   },
+   "chr16_20411068-20607534": {
+    "bases": 286467,
+    "bases_in_the_database": 88172,
+    "covered_genes": {
+     "genes": 2,
+     "bases": 76411,
+     "bases_in_the_database": 76411
+    },
+    "gene_groups": 1,
+    "share_of_them_with_alleles": {
+     "none": 0.0,
+     "one": 0.001,
+     "two": 0.999,
+     "three or more": 0.0
+    },
+    "score": {
+     "lowest": 95.06,
+     "median": 99.915,
+     "highest": 100.0
+    },
+    "edits_of_two_alleles": 3787,
+    "edits_in_own_spelling": 9
+   },
+   "chr22_23306926-23644932": {
+    "bases": 505163,
+    "bases_in_the_database": 0,
+    "covered_genes": {},
+    "gene_groups": 0,
+    "share_of_them_with_alleles": {
+     "none": null,
+     "one": null,
+     "two": null,
+     "three or more": null
+    },
+    "score": null,
+    "edits_of_two_alleles": 0,
+    "edits_in_own_spelling": 0
+   }
   },
-  "rehearsal_9_people": {
-   "hours": [
-    3.0,
-    3.4
-   ],
-   "dollars": [
-    1.2,
-    1.4
-   ]
+  "genes_without_a_locus": {
+   "chr16:20411068-20607534": {
+    "ACSM5": "ctyper's database covers 0% of it"
+   },
+   "chr22:23306926-23644932": {
+    "IGLL1": "ctyper's database covers 0% of it",
+    "DRICH1": "ctyper's database covers 0% of it"
+   }
+  },
+  "cost": {
+   "fetch": {
+    "": {
+     "runs": 9,
+     "seconds": 97,
+     "processor_seconds": 0,
+     "most_mb": 0
+    }
+   },
+   "ctyper": {
+    "": {
+     "runs": 9,
+     "seconds": 1584,
+     "processor_seconds": 2893,
+     "most_mb": 9305
+    }
+   }
   }
  }
 }
