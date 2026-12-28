@@ -1,6 +1,6 @@
 # All changes
 
-What each merged pull request brought, newest first. The short version is the [top-level README](../README.md), which also explains the [words used here](../README.md#words-used-here).
+What each merged pull request brought, newest first. The [top-level README](../README.md) says what the project has found and explains the [words used here](../README.md#words-used-here).
 
 | Date | What changed | Pull requests |
 |---|---|---|
