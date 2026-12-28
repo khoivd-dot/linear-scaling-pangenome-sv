@@ -238,6 +238,30 @@ The defaults of path-walk find 58% in *CKMT1B* and 57% in *CKMT1A*, where `--exa
 
 The counts at every limit are in [`region_scores_development.json`](../results/region_scores_development.json), under `ctyper`.
 
+### Parascopy on the same people
+
+**Parascopy gets a quality limit of 10.** That is the lowest limit on the list that brings its wrong findings down to 5% or less. This was read on 28 December 2026, before any answer of its main run was compared with a truth. It covers all ten genes, so the table is for all ten people and 5,889 changes:
+
+| | Parascopy | Path-walk `--exact` | HPRC's route |
+|---|---|---|---|
+| Found on the right copy, no limit | 80.8% | 89.5% | 89.8% |
+| Findings that are wrong, no limit | 6.9% | 5.3% | 5.3% |
+| Limit that the rule sets | 10 | 10 | 10 |
+| Found on the right copy, with the limit | 77.6% | 85.8% | 86.0% |
+| Findings that are wrong, with the limit | 2.1% | 3.8% | 3.0% |
+
+- **With its limit Parascopy finds less on the right copy, and less of what it finds is wrong.** Its main result will be given the same way, with both numbers side by side.
+- **Most of what it doesn't place is left open and not missed.** With the limit, 16.5% of the changes are "cannot tell" and 5.9% are missed. For path-walk these are 5.6% and 8.5%. Found on any copy, the two are level at 85.8% and 85.9%.
+- **The limit moves changes from a wrong copy to an open one.** Without it, 89 changes are put on the wrong copy, and with it none. An answer for one copy that falls below the limit is replaced by the answer for all copies together, as the [rule](#what-can-be-compared-with-each-other-tool) says. So "found on any copy" rises from 82.4% to 85.8%. Most of the 89 come from very few people, so the main test can look different.
+- **Most wrong findings without a limit are even choices between two copies.** Parascopy sees the change, can't tell which copy has it, and marks its answer with its lowest quality, 3. In the simpler count below, 211 of the 280 wrong single-base findings are of this kind. Without a limit such a choice counts as a finding like any other.
+- **Some differences stay with the limit.** Where the copies of a gene have exchanged sequence, Parascopy names the copy by its sequence and the truth names it by its place. Such a change counts against Parascopy although it was seen. The main run can have more of both kinds, and its result will say so.
+- **Whether it needs a limit hangs on one person.** Without that person, fewer than 5% of its findings are wrong with no limit at all, and the rule would set none. Leaving out any other person still gives 10. The rule is applied to all ten, as it was fixed. The main result will also show Parascopy without a limit.
+- **A second, simpler count agrees.** For single-base changes alone it gives 82.7% found and 6.5% wrong without a limit, and 79.8% and 1.5% with it.
+- **It analysed 95.5% of the bases of these ten genes.** An earlier trial gave about 85%, because its regions stopped at the window and not at the end of the gene.
+- **Ten people and ten genes only set the limit.** They say nothing about which method is better.
+
+The counts at every limit are in [`region_scores_development.json`](../results/region_scores_development.json), under `parascopy`.
+
 ### What this means for the size
 
 With 2.2 points between people, 25 people are as good as 50, and more regions help. With 25 people:
