@@ -287,3 +287,14 @@ Data: `docs/results/region_tools_genes_main.json`. Write-up: [FRONTIER_DUPLICATE
 **b**, The two files of the trial of smaller sites joined into one, against the two files. Shown are the 8 of 21 regions where joining changes a genotype of path-walk's panel. The mean is over all 21, with its 95% interval over people.
 The rules asked for a gain and for no region that loses more than 1 point, so the joined file is not taken. HPRC's panel is described only.
 Data: `docs/results/region_missing_development.json`, `docs/results/region_joined_development.json`. Write-ups: [FRONTIER_DUPLICATED_REGIONS_MISSING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result), [FRONTIER_DUPLICATED_REGIONS_JOINED.md](../frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result).
+
+## Figure 17. What a larger panel could offer
+
+![Figure 17](figure-17.png)
+
+**Development only: ten people and 21 regions used before.** The count reads assembled sequence. No graph was built, no reads were used and nobody was genotyped.
+**a**, Share of the ten people's true single-base changes that no panel haplotype has. Such a change can't be found by genotyping. Grey: one region each. Red: the mean, 5.26% at 40 haplotypes and 2.84% at 100.
+**b**, How far the share falls from 40 to 100 haplotypes in each region, with the mean and the median. Black lines: the falls that the rules, written before anything above 40 was counted, ask for.
+**c**, The larger panel also offers more changes that none of the ten people has (23,242 and 44,169 over all regions), and PanGenie has to choose among them.
+**This says what a panel could offer, and only a trial with reads can show if genotypes get better.** The numbers of haplotypes are the ones drawn. A region of the largest panel held 76 to 100.
+Data: `docs/results/region_larger_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md](../frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md#result).

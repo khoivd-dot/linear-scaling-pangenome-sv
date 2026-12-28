@@ -1,6 +1,6 @@
 # Pangenome graphs in pieces, and the right gene copy
 
-[![Tests](https://img.shields.io/badge/tests-952%20passed%2C%2016%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-956%20passed%2C%2016%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -55,7 +55,7 @@ Some long stretches of the human genome exist in two or more near-identical copi
 
 - **At one region it helped.** Building in pieces and path-walk reach about the same accuracy there. Genotyping improved for all 11 people in the second of two tests. The first test had missed the rule set beforehand; we found a setup fault, repaired it and tested again on other people.
 - **Across 60 regions no gain is shown.** The first question was whether path-walk is no worse than the route of the Human Pangenome Reference Consortium (HPRC). It is 0.8 points behind on average, and the 95% interval, from 2.6 behind to 1.0 ahead, is too wide to say so. We don't claim a gain over the standard export either.
-- **A few regions decide it.** In 42 of the 60, path-walk and HPRC's route are within 1 point. Path-walk's large losses shrink when rare long deletions, which join many small variants into one, are set aside. In a trial on ten people already used this raised accuracy by 10.1 points on average in 21 regions picked for it. HPRC's panel gains from the step too, so only a test on unused people and regions can settle it. One is designed and waits for approval ([details](docs/RESULTS.md#trial-of-smaller-sites)).
+- **A few regions decide it.** In 42 of the 60, path-walk and HPRC's route are within 1 point. Path-walk's large losses shrink when rare long deletions, which join many small variants into one, are set aside. In a trial on ten people already used this raised accuracy by 10.1 points on average in 21 regions picked for it. HPRC's panel gains from the step too, so only a test on unused people and regions can settle it. One is approved and being prepared ([details](docs/RESULTS.md#trial-of-smaller-sites)).
 - **Another program, Locityper, shows no clear lead.** In 188 genes of the main test it puts 6.5 points more changes on the right copy than path-walk with its quality limit, but 17.0% of its findings are wrong against 6.2%. Without a limit the two find about the same, and Locityper is still wrong more often ([details](docs/RESULTS.md#other-programs-on-the-genes)).
 - **Outside duplicated DNA** path-walk is slightly worse, so keep the standard export there.
 
@@ -79,10 +79,10 @@ Some long stretches of the human genome exist in two or more near-identical copi
 
 | Study | Question | State |
 |---|---|---|
-| New test of path-walk, short reads | Is path-walk as good as HPRC's route when both get the repair for smaller sites? | [Designed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) for 75 unused regions and 25 unused people. It needs approval, and nothing is opened |
-| Larger panel, short reads | How many of the changes that no panel haplotype has would 100 haplotypes hold? | No answer yet. The first count left out too many of the hard places and stopped at its own check. A second one is prepared |
+| New test of path-walk, short reads | Is path-walk as good as HPRC's route when both get the repair for smaller sites? | [Designed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) for 75 unused regions and 25 unused people, and approved on 28 December. The people and regions are drawn, and no reads are opened |
+| Larger panel, short reads | Would a panel of 100 haplotypes hold more of a person's changes than one of 40? | [Yes, by a count](docs/RESULTS.md#would-other-panel-haplotypes-help): the share that no haplotype has falls from 5.3% to 2.8%. Whether genotypes get better is not tested |
 | Other tools, short reads | How do ctyper and Parascopy compare in the genes of the main test? | Locityper is compared. ctyper has run on all 25 people and still has to be scored. Parascopy has only been tried on people already used |
-| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | Rules for a test of seven genes in 32 new people are written. It needs approval, and nothing is opened |
+| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | A test of seven genes in 32 people who are new to them was approved on 28 December and is being prepared |
 
 The rules of each study are written down before its results are opened, and results that miss their rule are reported too. [How each one works](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
@@ -140,8 +140,8 @@ make test     # run the tests, about a minute
 | Short reads, long reads | Pieces of sequence of about 150 bases, and of tens of thousands of bases or more |
 | Pre-registered | The rule for success was fixed before the run |
 
-<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a><a id="figure-12"></a><a id="figure-13"></a><a id="figure-14"></a><a id="figure-15"></a><a id="figure-16"></a>
-*Looking for Figure 1 to 16? They are now in [Results in detail](docs/RESULTS.md).*
+<a id="figure-1"></a><a id="figure-2"></a><a id="figure-3"></a><a id="figure-4"></a><a id="figure-5"></a><a id="figure-6"></a><a id="figure-7"></a><a id="figure-8"></a><a id="figure-9"></a><a id="figure-10"></a><a id="figure-11"></a><a id="figure-12"></a><a id="figure-13"></a><a id="figure-14"></a><a id="figure-15"></a><a id="figure-16"></a><a id="figure-17"></a>
+*Looking for Figure 1 to 17? They are now in [Results in detail](docs/RESULTS.md).*
 
 ## Team
 

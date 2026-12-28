@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-16 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-17 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -1471,6 +1471,67 @@ def figure16():
     return free, joined
 
 
+def figure17():
+    """How many of a person's changes 40 to 100 panel haplotypes hold, counted from sequence without any read."""
+    d = load("region_larger_development.json")
+    reg, sizes = d["regions"], ["40", "60", "80", "100"]
+    share, extra = {g: x["percent_in_none"] for g, x in reg.items()}, {n: sum(x["offered_and_in_none_of_the_ten"][n] for x in reg.values()) for n in ("40", "100")}
+    fall = {g: x["40"] - x["100"] for g, x in share.items()}
+    order = sorted(fall, key=fall.get, reverse=True)
+    assert d["answer"] == "build" and abs(sum(fall.values()) / len(fall) - d["fall_mean"]) < 0.02 and abs(fall[order[len(order) // 2]] - d["fall_median"]) < 0.02
+    write_csv("fig17a_share_in_none.csv", ["region", "true_changes", "haplotypes_of_40", "haplotypes_of_100"] + [f"percent_in_none_{n}" for n in sizes],
+              [[g, reg[g]["true"], reg[g]["haplotypes"]["40"], reg[g]["haplotypes"]["100"]] + [share[g][n] for n in sizes] for g in order] + [["mean", "", "", ""] + [d["mean_percent_in_none"][n] for n in sizes]])
+    write_csv("fig17b_fall.csv", ["region", "fall_points"], [[g, round(fall[g], 2)] for g in order] + [["mean", d["fall_mean"]], ["median", d["fall_median"]]])
+    write_csv("fig17c_extra_changes.csv", ["haplotypes", "changes_that_none_of_the_ten_has"], list(extra.items()))
+
+    fig = plt.figure(figsize=(WIDTH, 68 * MM))
+    ax = fig.add_axes([0.065, 0.17, 0.29, 0.74])
+    xs = [int(n) for n in sizes]
+    for g in order:
+        ax.plot(xs, [share[g][n] for n in sizes], color="#c4c4c4", lw=0.7, zorder=1, label="one region" if g == order[0] else None)
+    mean = [d["mean_percent_in_none"][n] for n in sizes]
+    ax.plot(xs, mean, "o-", color=C["limit"], lw=1.6, ms=4, mec="white", mew=0.5, zorder=3, label=f"mean of {len(reg)}")
+    for x, y in ((xs[0], mean[0]), (xs[-1], mean[-1])):
+        ax.text(x + (-1.5 if x == xs[0] else 1.5), y, f"{y + 1e-6:.1f}", ha="right" if x == xs[0] else "left", va="center", fontsize=5.5)
+    ax.set_xlim(31, 109)
+    ax.set_xticks(xs)
+    ax.set_ylim(0, 11.5)
+    ax.set_xlabel("Panel haplotypes")
+    ax.set_ylabel("True changes that no\npanel haplotype has (%)")
+    ax.legend(loc="upper right")
+    letter(ax, "a", -0.19)
+    bx = fig.add_axes([0.445, 0.17, 0.32, 0.74])
+    bx.bar(range(1, len(order) + 1), [fall[g] for g in order], 0.68, color="#8f8f8f", zorder=2)
+    for x, key, need in ((len(order) + 2.4, "fall_mean", 2.0), (len(order) + 4.8, "fall_median", 1.0)):
+        bx.bar(x, d[key], 1.3, color=C["limit"], zorder=2)
+        bx.plot([x - 1, x + 1], [need] * 2, color="black", lw=1.1, zorder=3, label="needed by the rule" if need == 2.0 else None)
+        bx.text(x, d[key] + 0.08, f"{d[key] + 1e-6:.1f}", ha="center", va="bottom", fontsize=5.5)
+    bx.set_xlim(0.3, len(order) + 6)
+    bx.set_xticks([1, 5, 10, 15, len(order), len(order) + 2.4, len(order) + 4.8])
+    bx.set_xticklabels(["1", "5", "10", "15", str(len(order)), "mean", "median"], rotation=0)
+    for lab in bx.get_xticklabels()[-2:]:
+        lab.set_rotation(45)
+        lab.set_ha("right")
+        lab.set_rotation_mode("anchor")
+    bx.set_xlabel("The regions, in order of the fall")
+    bx.set_ylabel("Fall from 40 to 100 haplotypes (points)")
+    bx.legend(loc="upper right")
+    letter(bx, "b", -0.17)
+    cx = fig.add_axes([0.865, 0.17, 0.125, 0.74])
+    for x, (n, v) in enumerate(extra.items()):
+        cx.bar(x, v / 1000, 0.62, color="#8f8f8f")
+        cx.text(x, v / 1000 + 0.6, f"{v:,}", ha="center", va="bottom", fontsize=5.5)
+    cx.set_xticks([0, 1])
+    cx.set_xticklabels(list(extra))
+    cx.set_xlim(-0.6, 1.6)
+    cx.set_ylim(0, 50)
+    cx.set_xlabel("Panel haplotypes")
+    cx.set_ylabel("Changes offered that none of\nthe ten people has (thousands)")
+    letter(cx, "c", -0.62)
+    save(fig, "figure-17")
+    return d, extra
+
+
 def overview():
     """Illustration without data: building in pieces (a), and why near-identical copies are hard (b)."""
     from matplotlib.patches import FancyBboxPatch
@@ -1667,7 +1728,7 @@ def part3():
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -1961,6 +2022,17 @@ Data: `docs/results/region_tools_genes_main.json`. Write-up: [FRONTIER_DUPLICATE
 **b**, The two files of the trial of smaller sites joined into one, against the two files. Shown are the {len(f16[1]["arms"]["cut10000_joined"]["regions_with_a_changed_genotype"])} of {f16[1]["arms"]["cut10000_joined"]["regions"]} regions where joining changes a genotype of path-walk's panel. The mean is over all {f16[1]["arms"]["cut10000_joined"]["regions"]}, with its 95% interval over people.
 The rules asked for a gain and for no region that loses more than 1 point, so the joined file is not taken. HPRC's panel is described only.
 Data: `docs/results/region_missing_development.json`, `docs/results/region_joined_development.json`. Write-ups: [FRONTIER_DUPLICATED_REGIONS_MISSING.md](../frontier/FRONTIER_DUPLICATED_REGIONS_MISSING.md#result), [FRONTIER_DUPLICATED_REGIONS_JOINED.md](../frontier/FRONTIER_DUPLICATED_REGIONS_JOINED.md#result).
+
+## Figure 17. What a larger panel could offer
+
+![Figure 17](figure-17.png)
+
+**Development only: ten people and {len(f17[0]["regions"])} regions used before.** The count reads assembled sequence. No graph was built, no reads were used and nobody was genotyped.
+**a**, Share of the ten people's true single-base changes that no panel haplotype has. Such a change can't be found by genotyping. Grey: one region each. Red: the mean, {f17[0]["mean_percent_in_none"]["40"]:.2f}% at 40 haplotypes and {f17[0]["mean_percent_in_none"]["100"]:.2f}% at 100.
+**b**, How far the share falls from 40 to 100 haplotypes in each region, with the mean and the median. Black lines: the falls that the rules, written before anything above 40 was counted, ask for.
+**c**, The larger panel also offers more changes that none of the ten people has ({f17[1]["40"]:,} and {f17[1]["100"]:,} over all regions), and PanGenie has to choose among them.
+**This says what a panel could offer, and only a trial with reads can show if genotypes get better.** The numbers of haplotypes are the ones drawn. A region of the largest panel held {min(x["haplotypes"]["100"] for x in f17[0]["regions"].values())} to 100.
+Data: `docs/results/region_larger_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md](../frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md#result).
 """
 
 
@@ -1973,7 +2045,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14(), figure15(), figure16()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14(), figure15(), figure16(), figure17()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 
