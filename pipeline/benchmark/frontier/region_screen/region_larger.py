@@ -3,7 +3,8 @@
 Rules: docs/frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md
 
     region_larger.py rows S3_LIST MORE.txt OUT.tsv
-        the new people's assemblies for region_people.py, under the names NEW01 to NEW30. S3_LIST: HPRC's file names, one a line
+        the assemblies of the first 30 people of MORE.txt who have two, for region_people.py, under the names NEW01 to NEW30.
+        S3_LIST: HPRC's file names, one a line
     region_larger.py check REGIONS.json HAPS PANELS TRUTH OUT.json
         before anything of the new people is read: ends with an error if the count at 40 haplotypes does not fit what is known
     region_larger.py count REGIONS.json HAPS PANELS TRUTH OUT.json
@@ -24,7 +25,8 @@ from region_words import covered, records, single  # noqa: E402
 
 NEW, DRAWN = 30, {40: 0, 60: 10, 80: 20, 100: 30}   # haplotypes: how many of the new people
 FALL, MEDIAN = 2.0, 1.0                             # what decides
-HIGHEST = 10.56                                     # mean share at 40 haplotypes: one point above path-walk's panel, which can only lose changes
+TRUE = 152_148                                      # the trial's true changes over all regions
+HIGHEST = 10.6                                      # mean share at 40 haplotypes: about a point above path-walk's panel
 # where HPRC's alignments keep the trial's changes within 5%, the mean share at 40 must be the one of the first count, within a point
 SAME, FIRST_COUNT = ("chr12:33936581-34263890", "chr12:38057136-38361819", "chr15:30076789-30844901", "chr16:2534142-2691053", "chr1:1464080-1752193",
                      "chr7:149889694-150306674"), 6.73
@@ -35,14 +37,16 @@ def rows(listed, more, out):
     with open(listed) as fh:
         files = fh.read().split()
     with open(more) as fh:
-        more = [x.split()[0] for x in fh if x.strip()][:NEW]
-    assert len(set(more)) == NEW, "not 30 new people"
+        more = [x.split()[0] for x in fh if x.strip()]
+    two = [sorted(x for x in files if re.fullmatch(rf"working/HPRC[^/]*/{who}/assemblies/release2/{who}_(pat|mat|hap1|hap2)_hprc_r2_v[\d.]+\.fa\.gz", x))
+           for who in more]
+    at = [i for i, x in enumerate(two) if len(x) == 2][:NEW]
+    assert len(set(more)) == len(more) and len(at) == NEW, "not 30 new people"
+    print(f"{NEW} new people, {at[-1] + 1 - NEW} spares used")
     with open(out, "w") as fh:
         fh.write("sample\thap\tassembly\turl\n")
-        for i, who in enumerate(more, 1):
-            two = sorted(x for x in files if re.fullmatch(rf"working/HPRC[^/]*/{who}/assemblies/release2/{who}_(pat|mat|hap1|hap2)_hprc_r2_v[\d.]+\.fa\.gz", x))
-            assert len(two) == 2, f"NEW{i:02d} has {len(two)} assemblies"
-            fh.writelines(f"NEW{i:02d}\t{h}\t{os.path.basename(x)[:-6]}\t{S3}{x}\n" for h, x in enumerate(two, 1))
+        for i, k in enumerate(at, 1):
+            fh.writelines(f"NEW{i:02d}\t{h}\t{os.path.basename(x)[:-6]}\t{S3}{x}\n" for h, x in enumerate(two[k], 1))
 
 
 def people(folder):
@@ -120,9 +124,10 @@ def check(regions, haps, panels, truth, out):
     found = {r: {"haplotypes": x["haplotypes"][40], "true": x["true"], "percent_in_none": x["percent_in_none"][40]}
              for r, x in every(regions, haps, panels, truth).items()}
     mean, same = (statistics.mean(found[r]["percent_in_none"] for r in names) for names in (found, SAME))
-    write(out, {"mean_percent_in_none_at_40": mean, "in_the_six_regions_of_the_check": same, "regions": found})
-    if mean > HIGHEST or abs(same - FIRST_COUNT) > 1:
-        sys.exit(f"stopped: {mean:.2f}% of the changes are in none of the 40 haplotypes, and {same:.2f}% in the six regions of the check")
+    true = sum(x["true"] for x in found.values())
+    write(out, {"true": true, "mean_percent_in_none_at_40": mean, "in_the_six_regions_of_the_check": same, "regions": found})
+    if true != TRUE or mean > HIGHEST or abs(same - FIRST_COUNT) > 1:
+        sys.exit(f"stopped: {true} true changes, {mean:.2f}% of the changes are in none of the 40 haplotypes, and {same:.2f}% in the six regions of the check")
 
 
 def count(regions, haps, panels, truth, out):

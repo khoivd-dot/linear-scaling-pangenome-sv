@@ -49,14 +49,12 @@ def test_count(job):
 
 def test_check(job, monkeypatch):
     _, run = job
-    monkeypatch.setattr(w, "HIGHEST", 70); monkeypatch.setattr(w, "FIRST_COUNT", 66)
+    monkeypatch.setattr(w, "HIGHEST", 70); monkeypatch.setattr(w, "FIRST_COUNT", 66); monkeypatch.setattr(w, "TRUE", 3)
     assert run("check")["mean_percent_in_none_at_40"] == 66.67
-    monkeypatch.setattr(w, "FIRST_COUNT", 65)
-    with pytest.raises(SystemExit, match="stopped"):
-        run("check")
-    monkeypatch.setattr(w, "FIRST_COUNT", 66); monkeypatch.setattr(w, "HIGHEST", 66)
-    with pytest.raises(SystemExit, match="stopped"):
-        run("check")
+    for name, bad in (("FIRST_COUNT", 65), ("HIGHEST", 66), ("TRUE", 4)):
+        with monkeypatch.context() as m, pytest.raises(SystemExit, match="stopped"):
+            m.setattr(w, name, bad)
+            run("check")
 
 
 def test_people_must_fit(job):
@@ -75,15 +73,16 @@ def test_answer(shares, answer):
     assert w.summary({i: {"percent_in_none": {40: a, 60: a, 80: b, 100: b}} for i, (a, b) in enumerate(shares)})["answer"] == answer
 
 
-def test_rows_name_nobody(tmp_path):
+def test_rows_name_nobody(tmp_path, capsys):
     who = [f"HG{i:05d}" for i in range(32)]
     names = [(f"{x}_{h}_hprc_r2_v1.0.1.fa.gz", x) for x in who for h in (("pat", "mat") if x > "HG00010" else ("hap1", "hap2"))]
-    (tmp_path / "list").write_text("".join(f"working/HPRC/{x}/assemblies/release2/{f}{end}\n" for f, x in names for end in ("", ".fai", ".gzi")))
-    (tmp_path / "more").write_text("\n".join(who))
-    w.rows(*(str(tmp_path / x) for x in ("list", "more", "out")))
+    lines = [f"working/HPRC/{x}/assemblies/release2/{f}{end}\n" for f, x in names if f != "HG00004_hap2_hprc_r2_v1.0.1.fa.gz" for end in ("", ".fai", ".gzi")]
+    (tmp_path / "list").write_text("".join(lines)); (tmp_path / "more").write_text("\n".join(who))
+    where = [str(tmp_path / x) for x in ("list", "more", "out")]
+    w.rows(*where)
     got = [x.split("\t") for x in (tmp_path / "out").read_text().splitlines()]
-    assert got[0] == ["sample", "hap", "assembly", "url"] and len(got) == 61
-    assert got[60][:3] == ["NEW30", "2", "HG00029_pat_hprc_r2_v1.0.1"] and got[60][3].endswith("/HG00029/assemblies/release2/HG00029_pat_hprc_r2_v1.0.1.fa.gz")
+    assert got[0] == ["sample", "hap", "assembly", "url"] and len(got) == 61 and "1 spares used" in capsys.readouterr().out   # HG00004 has one only
+    assert got[60][:3] == ["NEW30", "2", "HG00030_pat_hprc_r2_v1.0.1"] and got[60][3].endswith("/HG00030/assemblies/release2/HG00030_pat_hprc_r2_v1.0.1.fa.gz")
     (tmp_path / "list").write_text("")
-    with pytest.raises(AssertionError, match="NEW01 has 0"):
-        w.rows(*(str(tmp_path / x) for x in ("list", "more", "out")))
+    with pytest.raises(AssertionError, match="not 30"):
+        w.rows(*where)
