@@ -118,8 +118,8 @@ def agreed(R, mine, found, reach=5_000):
     return out
 
 
-def spell(R, edits, n, aligner=align):
-    """{(position, REF, ALT)} on R of the sequence that the edits make; n counts the edits that kept their own spelling."""
+def spell(R, edits, n, aligner=align, own=None):
+    """{(position, REF, ALT)} on R of the sequence that the edits make; n counts the edits that kept their own spelling, and the set own takes them."""
     edits = [x for x in (trim(s, R[s:e], b) for s, e, b in edits) if x[0] < x[1] or x[2]]
     seq = apply(R, edits)
     if seq is None:
@@ -135,7 +135,10 @@ def spell(R, edits, n, aligner=align):
             left -= b
     n["edits"] += len(edits)
     n["edits_in_own_spelling"] += len(left)
-    out |= {record(R, *x) for x in left}
+    kept = {record(R, *x) for x in left}
+    out |= kept
+    if own is not None:
+        own |= kept
     if apply(R, [trim(*r) for r in out]) != seq:
         raise SystemExit("FATAL: the new spelling does not give the genotypes' sequence")
     return out
