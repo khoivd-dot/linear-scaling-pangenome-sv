@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The regions of the proposed test on unused people and regions, in the order in which they are taken (FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md).
+"""The regions of the test on unused people and regions, in the order in which they are taken (FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md).
 
     region_new_test_draw.py [RESULTS_DIR] > docs/results/region_new_test_regions.json
 
@@ -36,7 +36,7 @@ def main(results):
     further = {"draw": load("region_further_regions")["draw"], "checked": load("region_people_further")["regions"]}
     there = left(load("region_people_all"), further, load("region_screen"), load("region_main_regions"))
     pool = {g: a + b for g, (a, b) in there.items()}
-    json.dump({"status": "Proposal. Waits for approval. Nothing has been built, read or scored for this test.", "seed": SEED,
+    json.dump({"status": "Drawn on 27 December 2026. The test was approved on 28 December 2026, before anything was built, read or scored for it.", "seed": SEED,
                "tested": draw(pool), "described_only": {HARD: sorted(pool[HARD])}}, sys.stdout, indent=1)
     print()
 
