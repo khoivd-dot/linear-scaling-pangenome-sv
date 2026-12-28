@@ -155,16 +155,19 @@ def rows():
            f"({export['interval'][0]:+.1f} to {export['interval'][1]:+.1f}), so no gain may be claimed", "[12](#figure-12)",
            "[Main test](docs/frontier/FRONTIER_DUPLICATED_REGIONS_RESULT.md)")
 
-    d = load("region_tools_genes_main.json")["computed_a_second_time_and_described"]["random regions"]
-    reading = {}
-    for k, name in (("path-walk with limit 10", "own"), ("path-walk with limit 0", "none")):
-        right, wrong = d[k]["right copy"], d[k]["wrong share of findings"]
-        reading[name] = (f"{100 * right['difference']:+.1f} points", f"{100 * wrong['locityper']:.1f}% wrong findings against {100 * wrong['path-walk']:.1f}%")
-    yield (f"Does another program, Locityper, do better than path-walk in the genes of the main test? {d['genes']} genes, 25 people",
-           "No sign that it is better",
-           f"Locityper puts more changes on the right copy when each method has its own quality limit ({reading['own'][0]}, {reading['own'][1]}), and about as many "
-           f"without a limit ({reading['none'][0]}, {reading['none'][1]}). ctyper and Parascopy are still to come", "[15](#figure-15)",
-           "[Other tools](docs/frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md)")
+    for tool, name, part, figure, level, anchor in (("locityper", "main", "in the genes of the main test", 15, "about as many", ""),
+                                                    ("ctyper", "ctyper", "in the genes that it covers", 18, "there is no clear difference", "#ctyper")):
+        d = load(f"region_tools_genes_{name}.json")["computed_a_second_time_and_described"]["random regions"]
+        reading = {}
+        for k, own in (("path-walk with limit 10", "own"), ("path-walk with limit 0", "none")):
+            right, wrong = d[k]["right copy"], d[k]["wrong share of findings"]
+            reading[own] = (f"{100 * right['difference']:+.1f} points", f"{100 * wrong[tool]:.1f}% wrong findings against {100 * wrong['path-walk']:.1f}%")
+        tool = tool.replace("loc", "Loc")
+        yield (f"Does another program, {tool}, do better than path-walk {part}? {d['genes']} genes, 25 people",
+               "No sign that it is better",
+               f"{tool} puts more changes on the right copy when each method has its own quality limit ({reading['own'][0]}, {reading['own'][1]}), and {level} "
+               f"without a limit ({reading['none'][0]}, {reading['none'][1]})" + (". Parascopy is still to come" if tool == "ctyper" else ""), f"[{figure}](#figure-{figure})",
+               f"[Other tools](docs/frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md{anchor})")
 
     d = load("region_cut_development.json")
     assert d["taken"] == "cut10000"  # the answer below

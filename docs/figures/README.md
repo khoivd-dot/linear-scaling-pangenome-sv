@@ -298,3 +298,14 @@ Data: `docs/results/region_missing_development.json`, `docs/results/region_joine
 **c**, The larger panel also offers more changes that none of the ten people has (23,242 and 44,169 over all regions), and PanGenie has to choose among them.
 **This says what a panel could offer, and only a trial with reads can show if genotypes get better.** The numbers of haplotypes are the ones drawn. A region of the largest panel held 76 to 100.
 Data: `docs/results/region_larger_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md](../frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md#result).
+
+## Figure 18. ctyper and path-walk on the genes of the main test
+
+![Figure 18](figure-18.png)
+
+**The 25 people of the main test, and the 167 genes of 49 random regions that ctyper covers.** Path-walk's panel (`--exact`) is read by PanGenie. Both methods got the same reads. ctyper chooses from its authors' database, which holds none of these people, and path-walk from a panel of 16 to 20 people.
+**a**, Changes put on the right gene copy (the axis does not start at 0), and findings that are wrong. Path-walk gives up answers to its quality limit. ctyper runs without one, because no limit on the list brought its wrong findings down to 5% on the development people.
+**b**, Difference on the right copy. The first row is the main reading of the rules. Lines are intervals over people at 5% divided by three tools. **c**, The same difference in each region, without a limit.
+**The 4.6 points are no sign that ctyper is better,** because without a limit there is no clear difference. About a fifth of ctyper's wrong findings are only written differently, nearly all of them in one gene.
+Figure 15 shows other genes, so the two figures can't be set side by side. The intervals speak for these regions and not for others.
+Data: `docs/results/region_tools_genes_ctyper.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md#ctyper).
