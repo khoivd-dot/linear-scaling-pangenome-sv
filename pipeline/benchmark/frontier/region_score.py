@@ -75,13 +75,13 @@ def f1(tp_truth, fn, tp_call, fp):
     return 200 * recall * precision / (recall + precision) if recall + precision else 0.0
 
 
-def read_table(path):
+def read_table(path, names=ARMS):
     """{region: {person: {arm: F1 in points}}}; people with too few truth records in a region are left out of it."""
     cells, records = defaultdict(lambda: defaultdict(dict)), defaultdict(set)
     with open(path) as fh:
         for r in csv.DictReader(fh, delimiter="\t"):
             c = [int(r[k]) for k in ("tp_truth", "fn", "tp_call", "fp")]
-            must(r["arm"] in ARMS and r["status"] in ("called", "failed", "not_built") and min(c) >= 0, f"bad row {r}")
+            must(r["arm"] in names and r["status"] in ("called", "failed", "not_built") and min(c) >= 0, f"bad row {r}")
             must(r["status"] != "not_built" or r["arm"] == MAY_LACK and not any(c), f"only {MAY_LACK} may be missing, and without counts: {r}")
             must(r["arm"] not in cells[r["region"]][r["person"]], f"two rows for {r['region']} {r['person']} {r['arm']}")
             must(r["status"] == "called" or c[0] == c[2] == c[3] == 0, f"a failed run with calls: {r}")
@@ -90,8 +90,8 @@ def read_table(path):
     out = {}
     for region, people in cells.items():
         for person, arms in people.items():
-            must(set(arms) == set(ARMS), f"{region} {person}: an arm is missing; a failed run needs a row")
-        lacks = {arms[MAY_LACK] is None for arms in people.values()}
+            must(set(arms) == set(names), f"{region} {person}: an arm is missing; a failed run needs a row")
+        lacks = {arms.get(MAY_LACK, 0) is None for arms in people.values()}
         must(len(lacks) == 1, f"{region}: {MAY_LACK} is not built for some people only")
         for person, arms in people.items():
             if lacks == {True}:
@@ -190,19 +190,21 @@ def alone(table):
             "mean_over_the_regions": {a: {"gain": round(statistics.mean(v), 2), "regions": len(v)} for a, v in gains.items()}}
 
 
-def repeat(flagged, same, screen):
+def repeat(flagged, same, screen, pairs=None):
+    """pairs: {name in the output: (first panel, second panel)}; without it, FIRST against every panel of STEPS."""
+    pairs = pairs or {a: (FIRST, a) for a, _ in STEPS}
     groups = {r: g for g, rs in screen["draw"].items() for r in rs}
     sizes = {g: len(rs) for g, rs in screen["draw"].items()}
     both = {r: set(flagged[r]) & set(same[r]) for r in set(flagged) & set(same) & set(groups)}
     both = {r: people for r, people in both.items() if len(people) >= FEWEST}
     out = {}
-    for other in dict.fromkeys(a for a, _ in STEPS):
-        cut = [{r: {p: t[r][p] for p in people} for r, people in both.items() if all(other in t[r][p] for t in (flagged, same) for p in people)}
+    for other, two in pairs.items():
+        cut = [{r: {p: t[r][p] for p in people} for r, people in both.items() if all(set(two) <= set(t[r][p]) for t in (flagged, same) for p in people)}
                for t in (flagged, same)]
         if {g: sum(groups[r] == g for r in cut[0]) >= 2 for g in sizes} != dict.fromkeys(sizes, True):
             out[other] = {"why_not": f"a group has fewer than two regions with {FEWEST} people", "regions": len(cut[0])}
             continue
-        a, b = (contrast(t, groups, sizes, FIRST, other) for t in cut)
+        a, b = (contrast(t, groups, sizes, *two) for t in cut)
         out[other] = {"regions": a["regions"], "people": a["people"], "people_in_a_region": [f(map(len, cut[0].values())) for f in (min, max)],
                       "without_marked_stretches": {k: a[k] for k in ("gain", "interval")},
                       "with_them": {k: b[k] for k in ("gain", "interval")}, "sign_changes": a["gain"] * b["gain"] < 0}

@@ -1,8 +1,8 @@
 # Duplicated regions: design of a test on unused people and regions (B06, B09)
 
-Status: **proposal of 27 December 2026, not approved. Nothing here has been run.** Khoa decides on it, and on what follows from an answer. The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and its result stay as they are.
+Status: **approved by Khoa on 28 December 2026 at 11:15 UTC ("Yes, 75 regions, 25 people"). Nothing has been built, read or scored yet.** The card named 75 regions, 25 people whose reads are opened once, and about $24 to $36. The single cutoffs below are Claude's proposals and were not listed on it. What follows from an answer is Khoa's decision. The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and its result stay as they are.
 
-**I recommend 75 unused regions and 25 unused people, for about $24 to $36.** That should settle whether path-walk's panel is as good as HPRC's when both get the same repair. The answer holds only for duplicated regions with a readable share of 40% or more, and only after a change of method that was chosen on regions of the main test. The five hardest regions that are left are run as well, but only described. The test will probably not show how much the repair gains.
+**The test has 75 unused regions and 25 unused people, for about $24 to $36.** That should settle whether path-walk's panel is as good as HPRC's when both get the same repair. The answer holds only for duplicated regions with a readable share of 40% or more, and only after a change of method that was chosen on regions of the main test. The five hardest regions that are left are run as well, but only described. The test will probably not show how much the repair gains.
 
 ## Why a new test
 
@@ -31,7 +31,38 @@ I expect step 1 to hold. Step 2 is less likely than not, because most of the rep
 
 **"HPRC's route" is our own Minigraph-Cactus graph of the 20 panel people,** prepared with HPRC's settings by our program. It is not HPRC's published panel.
 
-**Before the first panel is built, these are on main:** the seed and the list of regions, the commit of the programs, the scoring in one run with all four panels, and the rule for exchanging a region. Two counts from the panels are reported before any read is opened, because they could move step 1 a little: the sites that the 20% limit takes from HPRC's route, and the places where path-walk writes GRCh38 because it did not compare a haplotype.
+**Before the first panel is built, these are on main:** the seed and the list of regions, the commit of the programs, the scoring in one run with all four panels, and the rule for exchanging a region. They are [below](#fixed-before-the-first-panel). Two counts from the panels are reported before any read is opened, because they could move step 1 a little: the sites that the 20% limit takes from HPRC's route, and the places where path-walk writes GRCh38 because it did not compare a haplotype.
+
+## Fixed before the first panel
+
+Written on 28 December 2026, after the approval and before any truth, panel or genotype of this test existed.
+
+**Regions and people.** The regions are those of [the list](../results/region_new_test_regions.json), seed 42. The 25 people are drawn by the rule [below](#people). Their list and that of the haplotypes to use stay private. The SHA-256 checksums are `31af70cdae1f43447ad0816b4e544ac594cf4972ea821a2e409b79517dd6f6db` for the people and `3e37c5595e104fdad5e691c978bd17e44225a80f6d6cdecc04de95124d50a3ef` for the haplotypes.
+
+**When a region is exchanged.** There are two reasons and no others: the truth is too thin (fewer than 15 people who [count](FRONTIER_DUPLICATED_REGIONS_SCORING.md#who-is-in-it), or less than half of the duplicated bases judged on average), or a panel that can't be built in two tries. Both are settled before any read is opened.
+
+- The next spare of the same group in the drawn order takes the place. No group fills a gap in another, and with no spare left the test goes on with fewer regions.
+- The five hardest regions are not exchanged. One that fails is named and left out.
+- A try at a panel is a build that ended with an error. A machine that stopped or a failed download doesn't count. A finished panel is never built again, because PGGB doesn't repeat itself exactly.
+- The result names every exchange with its reason, and which of the panels could not be built. An exchange for a failure of path-walk's panel alone could favour path-walk.
+
+**The two counts change nothing.** They are the sites that the 20% limit takes from each panel, and the places where path-walk writes GRCh38 without having compared a haplotype. They are on main before the genotypes start, so that nobody can use them later to explain a result away. No setting, region or step is changed because of them, or because of anything else that is seen after the first panel.
+
+**Genotypes.** A run that fails is repeated once, and then it counts as no calls. Reads that can't be fetched or prepared are not such a run: the job is started again for that person, and nothing is scored until all 25 have genotypes. Where the step changes nothing, the panel is the same file. It is genotyped once, and both names get the same score.
+
+**Scoring happens once, in one run with all four panels.** All four are judged on the same truth records, by the [rules of the main test](FRONTIER_DUPLICATED_REGIONS_SCORING.md): 20 truth records for a person and 15 people for a region, F1 with the genotype, the 1-point margin, and a t interval over regions with the spread of the people added.
+
+- [`region_new_test_score.py`](../../pipeline/benchmark/frontier/region_new_test_score.py) gives the answer to the four steps. The group from 40 to 60% has the weight 31, and the one from 60% has 58.
+- The [check of the scoring route](FRONTIER_DUPLICATED_REGIONS_SCORING.md#matching-one-spelling-for-all-arms) runs first, for all four panels in every region. A fault in a program is repaired for all regions. A region that fails without such a fault is left out of all four steps and named. If more than one tested region in ten would be left out, nothing is scored and Khoa hears first.
+- A second program, written apart from the first, computes the four steps again before the result is published.
+
+**Described beside the four steps, without a test:**
+
+- the median region, every region that loses more than 1 point, and the two kinds of regions apart
+- the F1 of the five hardest regions, one by one
+- the large changes that are found with the second file
+- the comparisons without the stretches that HMM-Flagger marks, for the people who have its files
+- in the regions of the first draw, which were chosen for a gene: the changes in genes on the right copy, for each panel without a quality limit and with the limit of 10 that both panels had in the main test
 
 ## What I would propose after each answer
 
@@ -48,7 +79,7 @@ I expect step 1 to hold. Step 2 is less likely than not, because most of the rep
 
 ## Regions
 
-| Readable share | Left in the first draw | Further regions that pass, of those checked | Can be drawn | Proposed |
+| Readable share | Left in the first draw | Further regions that pass, of those checked | Can be drawn | In the test |
 |---|---|---|---|---|
 | 20 to 40% | 2 | 3 of 15 | 5 | all 5, described only |
 | 40 to 60% | 12 | 19 of 26 | 31 | 30 |
@@ -61,7 +92,7 @@ I expect step 1 to hold. Step 2 is less likely than not, because most of the rep
 - **The first draw asked for a protein-coding gene that is at least half duplicated.** The further regions don't have that condition. The answer then speaks for duplicated regions with or without a gene. The two kinds are also given apart, without a test.
 - **For 11 of the 45 regions left in the first draw (2, 4 and 5 by group) the truth of the main test's 25 people was already made and judged,** because they were spares. None has a panel, a genotype or a score. The new people's truth is untouched everywhere.
 - **A few more can still fall out** when the truth of the new people is made: 1 of 74 did in the main test. The next of the same group takes its place, and no group fills a gap in another. The middle group has only one spare, so if two regions fall out there, the test goes on with fewer.
-- **The new regions are drawn by a seed** inside each group, before any panel is built. The two groups are weighted by the 31 and 58 regions they are drawn from. [The list](../results/region_new_test_regions.json) was drawn on 27 December 2026 with seed 42, the first and only seed tried: 30 regions with one spare, and 45 with twelve. It is a proposal like the rest of this page, and nothing has been built for it.
+- **The new regions are drawn by a seed** inside each group, before any panel is built. The two groups are weighted by the 31 and 58 regions they are drawn from. [The list](../results/region_new_test_regions.json) was drawn on 27 December 2026 with seed 42, the first and only seed tried: 30 regions with one spare, and 45 with twelve. Khoa approved the test after it was on main.
 - **At most one of `chr10:36840102-37202237` and `chr10:37389295-37721721` is drawn,** because their windows share 10.6 kb. No other two windows overlap, also not with regions used before. The first comes earlier in the drawn order, so the second is left out.
 - 22q11.2, 17q21.31 and every region that has been used or passed over stay out. The counts above already leave them out.
 
@@ -108,7 +139,7 @@ These are chances for each step alone. They are probably too good, because the s
 
 The estimate scales what the main test cost with 60 regions: $6.60 for panels, $10.70 for genotypes and $4.30 for the final scoring. Where the step changes nothing, the panel is the same file and is genotyped once. That could save a third of the genotyping. No other tool is run.
 
-**For the whole project:** about $68 of the $200 ceiling was spent by the evening of 27 December 2026. About $25 is planned for ctyper, Parascopy and SDrecall, and $6.35 for the [seven gene pairs](FRONTIER_GENE_PAIRS_NEW_PEOPLE.md), which also wait for Khoa. That makes about $100 before this test and $124 to $136 with it. These are estimates; the bill has not been checked.
+**For the whole project:** about $68 of the $200 ceiling was spent by the evening of 27 December 2026. About $25 is planned for ctyper, Parascopy and SDrecall, and $6.35 for the [seven gene pairs](FRONTIER_GENE_PAIRS_NEW_PEOPLE.md), which Khoa approved on 28 December. That makes about $100 before this test and $124 to $136 with it. These are estimates; the bill has not been checked.
 
 ## What it will not show
 
