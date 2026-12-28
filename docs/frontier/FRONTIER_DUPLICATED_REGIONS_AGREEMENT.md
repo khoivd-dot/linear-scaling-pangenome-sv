@@ -1,6 +1,6 @@
 # Duplicated regions: is a change that two methods report more reliable?
 
-Status: **rules, written on 28 December 2026 before anything was counted.** B06 reviews them first. No answer of the two methods has been compared in these people and regions.
+Status: **rules, written on 28 December 2026 before anything was counted.** B06 reviewed them, and five points were made clearer before the count. No answer of the two methods has been compared in these people and regions.
 
 [ctyper](FRONTIER_DUPLICATED_REGIONS_TOOLS.md#ctyper) and path-walk's panel read by PanGenie make a similar number of mistakes in duplicated genes. They work differently: ctyper names a whole known allele for each gene copy, and PanGenie chooses at every site of the panel. If their mistakes are different ones, a change that both report should seldom be wrong, and the rest could be marked "cannot tell". This page asks two things:
 
@@ -23,6 +23,7 @@ Status: **rules, written on 28 December 2026 before anything was counted.** B06 
 
 - **There are enough changes, but few regions.** The genes differ more than the people do, so the result needs an interval over the regions too.
 - **It speaks for these regions only.** They were picked because the repair changes path-walk's panel there. Several are hard for it.
+- **One gene is known to suffer from the conversion.** ctyper's answers count only where GRCh38's own alleles lie. In *ACTR3C* that leaves 35% of the gene without an answer, although people's alleles reach further. The program stays as it was in the main test.
 - **The two methods are less independent than they look.** Both read the same reads, and both know sequences of the Human Pangenome Reference Consortium. Where copies have exchanged sequence, both name a copy by its sequence and the truth names it by its place. They can then be wrong together.
 - **The 25 people of the main test stay out,** also for choosing anything. Their [results for each method alone](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md#ctyper) were known when this was written. No limit below was taken from them.
 
@@ -58,15 +59,16 @@ Path-walk's findings in a gene fall into four groups:
 
 ## The rule
 
-The combined answer is **worth a test on new people** only if all three hold:
+The combined answer is **worth a test on new people** only if all four hold:
 
-1. **It has at least a third fewer wrong findings than either method alone at the same number of true changes found.** "Found" means on the right copy. Each method's quality limit is raised until it finds as many as the combined answer. Between two limits of the list the counts are mixed in proportion. The share of wrong findings has to be at most two thirds of the lower of the two methods' shares.
+1. **It has at least a third fewer wrong findings than either method alone at the same number of true changes found.** "Found" means on the right copy. Each method's quality limit is raised until it finds as many as the combined answer. Between two limits of the list the counts are mixed in proportion. A method that still finds more at the strictest limit is taken there, and the result names the limits used for each method. The share of wrong findings has to be at most two thirds of the lower of the two methods' shares.
 2. **It keeps at least nine tenths** of the true changes that path-walk finds with its usual limit of 10.
-3. **The gain does not hang on a few people or regions.** The difference in the share of wrong findings to the better method in part 1 has a 95% interval above zero twice: once with each person left out in turn, and once with each region left out in turn (jackknife). The numbers of part 1 are worked out anew each time.
+3. **The gain does not hang on a few people or regions.** The difference in the share of wrong findings to the better method in part 1 has a 95% interval above zero twice: once with each person left out in turn, and once with each region left out in turn (jackknife). The limits of part 1 are worked out anew each time. Which method is the better one is decided once, from all data, and stays fixed.
+4. **ctyper is what brings the gain.** As a control, the same count is made for path-walk's panel and HPRC's panel with the same repair, both read by PanGenie. If that pair passes parts 1 to 3 too, or if its share of wrong findings is no higher than the combined answer's, no test with ctyper is proposed. In the two regions where the repair doesn't change HPRC's panel, its unrepaired genotypes are used.
 
 Part 1 has to hold a second time without the changes that kept [their own spelling](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md#why-the-share-of-wrong-findings-is-given-twice), which count as wrong too easily for ctyper.
 
-**Why these values.** A gain of a third is large enough to matter to a user who has to run a second program and has fewer answers in return. The nine tenths stop an answer from looking good because it says almost nothing. Both are my choice. They come from no data of these regions.
+**Why these values.** They only decide if a new test is proposed. A gain of a third is large enough to matter to a user who has to run a second program and has fewer answers in return. The nine tenths stop an answer from looking good because it says almost nothing. Both are my choice. They come from no data of these regions.
 
 The limits are 0, 10, 20, 30, 50, 100, 200, 500, 1,000, 2,000, 5,000 and 10,000 for path-walk, and 0, 90, 95, 98, 99, 99.5, 99.8 and 99.9 for ctyper, whose quality is a percentage.
 
@@ -78,13 +80,13 @@ These numbers decide nothing:
 - single-base changes apart from insertions and deletions
 - whether the combined answer stays within the 5% of wrong findings that the project uses for quality limits
 - every region, with its number of genes
-- **a control with one program:** the same count for path-walk's panel and HPRC's panel with the same repair, both read by PanGenie. If two panels agree as usefully as two methods, ctyper adds nothing. In the two regions where the repair doesn't change HPRC's panel, its unrepaired genotypes are used
+- all numbers of the control
 
 **What I expect:** changes that both report are wrong clearly less often than path-walk's changes without a limit. I don't know if they beat path-walk with a stricter limit. On [seven development genes](FRONTIER_DUPLICATED_REGIONS_SCORING.md#ctyper-on-the-same-people) the usual limit alone took its wrong findings from 5.5% to 3.9% and cost 4 points of the changes found.
 
 ## What follows
 
-- **If all three hold,** I propose a test on people and regions that are not used yet, with this rule unchanged. It would need ctyper's answers for them, and the owner decides.
+- **If all four hold,** I propose a test on people and regions that are not used yet, with this rule unchanged. It would need ctyper's answers for them, and the owner decides.
 - **If not,** the page says so and which part failed. The pair is not tried again with other settings on these people.
 - The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and the [comparison of the tools](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md) stay as they are.
 

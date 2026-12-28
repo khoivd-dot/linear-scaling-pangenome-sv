@@ -1,5 +1,6 @@
 """Do two methods agree on a change and its copy, on invented sequence (region_screen/region_agree.py)."""
 import csv
+import gzip
 import json
 import shutil
 import sys
@@ -46,10 +47,10 @@ def row(right, found, bad):
 
 def test_one_method_is_taken_where_it_finds_as_many():
     rows = [row(100, 120, 20), row(80, 90, 10), row(40, 41, 1)]
-    assert ra.at(rows, 90) == row(90, 105, 15)
-    assert ra.at(rows, 80) == rows[1]
-    assert ra.at(rows, 20) == rows[2]    # its strictest limit still finds more
-    assert ra.at(rows, 110) == rows[0]   # it never finds as many
+    assert ra.at(rows, 90) == (row(90, 105, 15), [0, 1])
+    assert ra.at(rows, 80) == (rows[1], [1])
+    assert ra.at(rows, 20) == (rows[2], [2])    # its strictest limit still finds more
+    assert ra.at(rows, 110) == (rows[0], [0])   # it never finds as many
 
 
 def counts(both_bad, both_right=90):
@@ -64,11 +65,15 @@ def counts(both_bad, both_right=90):
     return out
 
 
-def test_the_three_parts_of_the_rule():
+def test_the_parts_of_the_rule():
     good = ra.verdict(counts(2), ["one", "two"])
     assert good["worth_a_test"] and good["better_method_minus_both"]["method"] == "one"
     assert good["wrong_share"] == {"both": round(2.2 / 92.2, 4), "one": round(8 / 98, 4), "two": round(13.5 / 103.5, 4)}
     assert (good["people"], good["regions"], good["genes"]) == (5, 4, 4)
+    assert good["limits_at_the_same_number_of_right_changes"] == {"one": [10], "two": [0, 90]}
+    # two panels with one program that do as well leave nothing to test
+    control = lambda passes, both: ra.verdict(counts(2), ["one", "two"], {"worth_a_test": passes, "wrong_share": {"both": both}})["worth_a_test"]  # noqa: E731
+    assert control(False, 0.05) and not control(True, 0.05) and not control(False, 0.01)
     # as good as a stricter limit is not enough
     same = ra.verdict(counts(7), ["one", "two"])
     assert not same["worth_a_test"] and same["parts"]["2. nine tenths of the changes kept"]
@@ -85,13 +90,21 @@ def test_the_single_methods_are_counted_as_in_the_gene_table(tmp_path):
     d = rc.load(str(w), str(tmp_path / "sd.bed"), "truth/r")
     genes = {"twin": (92_000, 108_000), "alone": (10_000, 20_000)}
     table = rg.table(d, "R", genes, ["mc"])["genes"]
-    for g, _, n in ra.count(d, genes, ["mc", "twin"], [[0.0], [0.0]]):
+    for g, _, n in ra.count(d, genes, ["mc", "twin"], [[0.0], [0.0]], {}):
         x = table[g]["arms"]["mc"]
         for name in "mc@0", "both":   # a method agrees with itself everywhere
             assert {k: n[f"{name}|{k}"] for k in ("right copy", "wrong copy", "findings", "wrong findings")} == \
                    {k: x[k] or 0 for k in ("right copy", "wrong copy", "findings", "wrong findings")}
         assert n["changes"] == x["changes"] > 0 and not n["only the second|findings"]
         assert not [k for k in n if k.startswith((*ra.GROUPS[1:],)) and n[k]]
+    # the same from the command line, for one person
+    with gzip.open(tmp_path / "g.gtf.gz", "wt") as fh:
+        fh.writelines(f'T\t.\tgene\t{d.start + s + 1}\t{d.start + e}\t.\t+\t.\tgene_name "{g}"; gene_biotype "protein_coding";\n' for g, (s, e) in genes.items())
+    (tmp_path / "s.json").write_text(json.dumps({"regions": [{"region": "R", "genes": [[g, 1] for g in genes]}]}))
+    said = lambda *more: (ra.main(["count", str(w), "R", *(str(tmp_path / x) for x in ("sd.bed", "g.gtf.gz", "s.json", "o")), "mc", "twin",  # noqa: E731
+                                   "--limits", "0", "--second-limits", "0", *more]), (tmp_path / "o.twin.tsv").read_text())[1]
+    assert f"R\ttwin\tP\tboth|right copy\t{table['twin']['arms']['mc']['right copy']}\n" in said("--person", "P", "--without", "alone")
+    assert "alone" not in said("--without", "alone") and not said("--person", "Q")
 
 
 def test_the_verdict_names_nobody(tmp_path):
