@@ -1,0 +1,4 @@
+method,right_copy,wrong_share_of_findings
+"ctyper, no limit",0.8088,0.1047
+"Path-walk, no limit",0.8253,0.092
+"Path-walk, with its limit",0.7626,0.0659

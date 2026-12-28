@@ -2,7 +2,7 @@
 """Build the figures of README.md and docs/RESULTS.md, with source data and legends.
 
 overview.png is an illustration without data. part-1 to part-3 are the plain charts of README.md, and
-figure-1 to figure-17 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
+figure-1 to figure-18 the detailed ones of docs/RESULTS.md. Every plotted number is read from the committed
 result files; the legends name them. The main ones:
   docs/results/tier1_controls.json                         Fig. 1a-b
   docs/results/tier4_runs/tier4_arm_n*_p90_rep1.json       Fig. 1c-d
@@ -56,7 +56,7 @@ C = {
     "sdsplit": "#CC79A7", "ctrl": "#E69F00", "pathwalk": "#009E73",
     "refill": "#56B4E9", "limit": "#B22222", "monox": "#E69F00", "direct": "#999999",
     "smn": "#0072B2", "cyp2d6": "#D55E00", "nopanel": "#0072B2",
-    "mc": "#56B4E9",
+    "mc": "#56B4E9", "ctyper": "#D55E00",
 }
 
 ARM_MB = 31.0  # chr21:15-46 Mb, the Tier 4 arm (docs/tiers/TIER4.md)
@@ -1358,35 +1358,36 @@ def figure14():
     return d
 
 
-def figure15():
-    """Locityper against path-walk on the genes of the main test."""
-    d = load("region_tools_genes_main.json")
+def tool_figure(name, color, result, number, right_axis, gap_axis, notes, ticks, which="with a gene that lies whole inside"):
+    """Another program against path-walk on the genes of the main test."""
+    key = name.lower()
+    d = load(result)
     r = d["computed_a_second_time_and_described"]["random regions"]
     free, own = r["path-walk with limit 0"], r["path-walk with limit 10"]
-    rows = [("Locityper,\nno limit", C["sdsplit"], C["sdsplit"], free["right copy"]["locityper"], free["wrong share of findings"]["locityper"]),
+    rows = [(f"{name},\nno limit", color, color, free["right copy"][key], free["wrong share of findings"][key]),
             ("Path-walk,\nno limit", C["pathwalk"], "white", free["right copy"]["path-walk"], free["wrong share of findings"]["path-walk"]),
             ("Path-walk,\nwith its limit", C["pathwalk"], C["pathwalk"], own["right copy"]["path-walk"], own["wrong share of findings"]["path-walk"])]
-    write_csv("fig15a_methods.csv", ["method", "right_copy", "wrong_share_of_findings"], [[a.replace("\n", " "), x, w] for a, _, _, x, w in rows])
+    write_csv(f"fig{number}a_methods.csv", ["method", "right_copy", "wrong_share_of_findings"], [[a.replace("\n", " "), x, w] for a, _, _, x, w in rows])
     arms = d["comparison"]["sets"]["random regions"]
-    diffs = [(lab, arms[k]["arms"]["locityper"]["against_path_walk"]) for lab, k in (("Each with\nits own limit", "with each method's own limit"), ("No limit", "without a limit"))]
+    diffs = [(lab, arms[k]["arms"][key]["against_path_walk"]) for lab, k in (("Each with\nits own limit", "with each method's own limit"), ("No limit", "without a limit"))]
     assert all(x["level"] == 0.0167 and x["people"] == 25 and x["genes"] == r["genes"] for _, x in diffs)
-    write_csv("fig15b_differences.csv", ["reading", "difference", "low", "high"], [[a.replace("\n", " "), x["difference"], *x["interval"]] for a, x in diffs])
+    write_csv(f"fig{number}b_differences.csv", ["reading", "difference", "low", "high"], [[a.replace("\n", " "), x["difference"], *x["interval"]] for a, x in diffs])
     main = {g for part in load("region_main_regions.json")["random"].values() for g in part}
     by = {}
     for g, genes in d["genes_no_limit"]["each"].items():
         if g in main:
-            n = sum(x["locityper"]["changes"] for x in genes.values())
-            by[g] = [len(genes), n] + [sum(x[m]["right copy"] for x in genes.values()) / n for m in ("locityper", "pathwalk_exact")]
+            n = sum(x[key]["changes"] for x in genes.values())
+            by[g] = [len(genes), n] + [sum(x[m]["right copy"] for x in genes.values()) / n for m in (key, "pathwalk_exact")]
     gap = {g: 100 * (x[2] - x[3]) for g, x in by.items()}
     said = free["by region, points"]
     assert (len(gap), sum(v > 1 for v in gap.values()), sum(v < -1 for v in gap.values())) == (said["regions"], said["ahead by over 1"], said["behind by over 1"])
     order = sorted(gap, key=gap.get)
-    write_csv("fig15c_by_region.csv", ["region", "genes_with_counts", "changes", "right_copy_locityper", "right_copy_pathwalk"], [[g, *by[g]] for g in order])
+    write_csv(f"fig{number}c_by_region.csv", ["region", "genes_with_counts", "changes", f"right_copy_{key}", "right_copy_pathwalk"], [[g, *by[g]] for g in order])
 
     fig = plt.figure(figsize=(WIDTH, 98 * MM))
     top = fig.add_gridspec(1, 3, left=0.115, right=0.985, top=0.93, bottom=0.62, wspace=0.12, width_ratios=[1, 1, 1.05])
     axes = [fig.add_subplot(top[0]), fig.add_subplot(top[1])]
-    for ax, i, lim, lab in ((axes[0], 3, (74, 88), "Changes on the right copy (%)"), (axes[1], 4, (0, 21), "Findings that are wrong (%)")):
+    for ax, i, lim, lab in ((axes[0], 3, right_axis, "Changes on the right copy (%)"), (axes[1], 4, (0, 21), "Findings that are wrong (%)")):
         for y, row in enumerate(rows):
             ax.plot(100 * row[i], y, "o", ms=5, mec=row[1], mfc=row[2])
             ax.text(100 * row[i] + 0.055 * (lim[1] - lim[0]), y, f"{100 * row[i] + 1e-6:.1f}", va="center", fontsize=5.5)
@@ -1406,21 +1407,25 @@ def figure15():
     bx.set_yticks(range(len(diffs)))
     bx.set_yticklabels([x[0] for x in diffs])
     bx.set_ylim(len(diffs) - 0.5, -0.5)
-    bx.set_xlim(-2, 10.5)
-    bx.set_xlabel("On the right copy, Locityper\nminus path-walk (points)")
+    bx.set_xlim(*gap_axis)
+    bx.set_xlabel(f"On the right copy, {name}\nminus path-walk (points)")
     letter(bx, "b", -0.42)
     cx = fig.add_axes([0.085, 0.10, 0.90, 0.36])
     cx.axhline(0, color="#999999", lw=0.5, zorder=1)
-    cx.bar(range(1, len(order) + 1), [gap[g] for g in order], 0.7, color=[C["sdsplit"] if gap[g] > 0 else C["pathwalk"] for g in order], zorder=2)
+    cx.bar(range(1, len(order) + 1), [gap[g] for g in order], 0.7, color=[color if gap[g] > 0 else C["pathwalk"] for g in order], zorder=2)
     cx.set_xlim(0.3, len(order) + 0.7)
-    cx.set_xticks([1, 10, 20, 30, 40, 50, len(order)])
-    cx.set_xlabel(f"The {len(order)} random regions with a gene that lies whole inside, in order of the difference")
-    cx.set_ylabel("On the right copy,\nLocityper minus path-walk\n(points, no limit)")
-    cx.text(len(order) * 0.55, 22, "above 0: Locityper is ahead", fontsize=5.5, color="#444444", ha="center")
-    cx.text(len(order) * 0.55, -22, "below 0: path-walk is ahead", fontsize=5.5, color="#444444", ha="center")
+    cx.set_xticks([*ticks, len(order)])
+    cx.set_xlabel(f"The {len(order)} random regions {which}, in order of the difference")
+    cx.set_ylabel(f"On the right copy,\n{name} minus path-walk\n(points, no limit)")
+    cx.text(len(order) * 0.55, notes[0], f"above 0: {name} is ahead", fontsize=5.5, color="#444444", ha="center")
+    cx.text(len(order) * 0.55, notes[1], "below 0: path-walk is ahead", fontsize=5.5, color="#444444", ha="center")
     letter(cx, "c", -0.075)
-    save(fig, "figure-15")
+    save(fig, f"figure-{number}")
     return r
+
+
+def figure15():
+    return tool_figure("Locityper", C["sdsplit"], "region_tools_genes_main.json", 15, (74, 88), (-2, 10.5), (22, -22), [1, 10, 20, 30, 40, 50])
 
 
 def figure16():
@@ -1530,6 +1535,10 @@ def figure17():
     letter(cx, "c", -0.62)
     save(fig, "figure-17")
     return d, extra
+
+
+def figure18():
+    return tool_figure("ctyper", C["ctyper"], "region_tools_genes_ctyper.json", 18, (74, 88), (-5.5, 10.5), (26, -36), [1, 10, 20, 30, 40], "with a gene that ctyper covers")
 
 
 def overview():
@@ -1728,7 +1737,7 @@ def part3():
     save(fig, "part-3")
 
 
-def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17):
+def legend_md(f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15, f16, f17, f18):
     an = f2["an"]
     lo, hi = an["bootstrap_ci95_mean"]
     mono6, hs = f1["mono6"], f1["hs"]
@@ -2033,6 +2042,17 @@ Data: `docs/results/region_missing_development.json`, `docs/results/region_joine
 **c**, The larger panel also offers more changes that none of the ten people has ({f17[1]["40"]:,} and {f17[1]["100"]:,} over all regions), and PanGenie has to choose among them.
 **This says what a panel could offer, and only a trial with reads can show if genotypes get better.** The numbers of haplotypes are the ones drawn. A region of the largest panel held {min(x["haplotypes"]["100"] for x in f17[0]["regions"].values())} to 100.
 Data: `docs/results/region_larger_development.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md](../frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md#result).
+
+## Figure 18. ctyper and path-walk on the genes of the main test
+
+![Figure 18](figure-18.png)
+
+**The 25 people of the main test, and the {f18["genes"]} genes of {f18["regions"]} random regions that ctyper covers.** Path-walk's panel (`--exact`) is read by PanGenie. Both methods got the same reads. ctyper chooses from its authors' database, which holds none of these people, and path-walk from a panel of 16 to 20 people.
+**a**, Changes put on the right gene copy (the axis does not start at 0), and findings that are wrong. Path-walk gives up answers to its quality limit. ctyper runs without one, because no limit on the list brought its wrong findings down to 5% on the development people.
+**b**, Difference on the right copy. The first row is the main reading of the rules. Lines are intervals over people at 5% divided by three tools. **c**, The same difference in each region, without a limit.
+**The {100 * f18["path-walk with limit 10"]["right copy"]["difference"]:.1f} points are no sign that ctyper is better,** because without a limit there is no clear difference. About a fifth of ctyper's wrong findings are only written differently, nearly all of them in one gene.
+Figure 15 shows other genes, so the two figures can't be set side by side. The intervals speak for these regions and not for others.
+Data: `docs/results/region_tools_genes_ctyper.json`. Write-up: [FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md](../frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md#ctyper).
 """
 
 
@@ -2045,7 +2065,7 @@ def main():
     part3()
     f1 = figure1()
     f2 = figure2()
-    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14(), figure15(), figure16(), figure17()))
+    (OUT / "README.md").write_text(legend_md(f1, f2, figure3(), figure4(), figure5(), figure6(), figure7(), figure8(), figure9(), figure10(), figure11(), figure12(), figure13(), figure14(), figure15(), figure16(), figure17(), figure18()))
     print("wrote", ", ".join(sorted(p.name for p in OUT.iterdir())))
 
 
