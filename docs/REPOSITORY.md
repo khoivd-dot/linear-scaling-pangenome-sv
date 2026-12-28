@@ -58,11 +58,11 @@ flowchart LR
 | `docs/history/` | Hackathon plan, task breakdown, audits, zero-edge root cause, merge notes |
 | `docs/pilot/` | Pilot slides, decks and charts (August 2026) |
 | `docs/upstream/` | Draft bug reports for pggb and vcfbub (not posted) |
-| `tests/` | 969 pytest tests |
+| `tests/` | 970 pytest tests |
 
 ## Tests
 
-`python3 -m pytest -q` reports 953 passed, 16 skipped (2026-12-27, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, five need both, two need igzip and one needs rtg). Without pysam and mappy, 804 pass and 56 skip.
+`python3 -m pytest -q` reports 954 passed, 16 skipped (2026-12-28, cloud container with pysam and mappy installed; two skips need samtools, six need minimap2, five need both, two need igzip and one needs rtg). Without pysam and mappy, 804 pass and 57 skip.
 
 ## State of each component
 
