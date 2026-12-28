@@ -284,12 +284,12 @@ These are development results and no evidence for a panel. The main test came la
 |---|---|---|
 | Panels, genotypes and scores | [about $20](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#what-it-cost) | for 62 different regions, without the other tools |
 | Locityper | [about $4](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run) | measured: all 25 people in 11.6 hours. It covers 200 of the 211 genes that lie whole inside a window |
-| ctyper | [about $3](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#ctyper) | an estimate from a rehearsal on nine people, about 7 hours |
+| ctyper | [about $2.70](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run-of-ctyper) | measured: all 25 people in 6.8 hours. It covers 188 of the 211 genes |
 | Parascopy | [$14 to $17](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#parascopy) | with its fit on 60 people outside the test |
 
 #### Other programs on the genes
 
-**Locityper puts 6.5 points more changes on the right copy than path-walk (+5.4 to +7.7), and 17.0% of its findings are wrong against 6.2%.** That is the main reading of the [rules](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool), with each method's own quality limit. Without any limit the difference is +0.5 points (-0.6 to +1.6), with 17.0% wrong findings against 8.7%. This is no sign that Locityper is better: it answers nearly everywhere, and more of its answers are wrong. ctyper and Parascopy have not run on these people yet.
+**Locityper puts 6.5 points more changes on the right copy than path-walk (+5.4 to +7.7), and 17.0% of its findings are wrong against 6.2%.** That is the main reading of the [rules](frontier/FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool), with each method's own quality limit. Without any limit the difference is +0.5 points (-0.6 to +1.6), with 17.0% wrong findings against 8.7%. This is no sign that Locityper is better: it answers nearly everywhere, and more of its answers are wrong. ctyper has run on these people and is not scored yet. Parascopy has not run on them.
 
 <a id="figure-15"></a>
 
@@ -377,7 +377,8 @@ Genotyping can only find a change that some haplotype of the panel has. We [coun
 - **Choosing haplotypes for each person is not worth a run of its own.** It can't help with the first row, which is almost twice the second.
 - **A larger panel may reach further.** In smaller panels drawn from path-walk's own, 20 haplotypes lack 12.6% of the changes and all 36 to 40 lack 9.3%. If that goes on, which is a guess, 100 would lack about 6%.
 - **Some sites can't be told apart by short words.** 22% of the sites have no word of 31 bases that occurs nowhere else. Errors are about twice as common there.
-- **What comes next.** A count without a graph, for at most $1. Its [rules](frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md) are written: panels of 100 haplotypes are worth building only if the missing share falls by at least 2 points in the mean over the regions and 1 point in the median region. Nothing is counted yet.
+- **A first count of larger panels gave no answer.** It needs no graph and costs at most $1. By its [rules](frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md), panels of 100 haplotypes are worth building only if the missing share falls by at least 2 points in the mean over the regions and 1 point in the median region. The count [stopped at its own check](frontier/FRONTIER_DUPLICATED_REGIONS_LARGER_PANEL.md#the-first-count): at 40 haplotypes 5.59% were missing, below the 6.6% to 15.0% that the rules asked for. It had kept only 120,578 of the 152,148 true changes and left out mostly hard places.
+- **What comes next.** A second count aligns each haplotype's own sequence and keeps all 152,148 changes. What decides stays the same, but its check was written after the shares at 40 haplotypes were known. Nothing above 40 has been computed. If this count stops at its check too, there will be no third.
 
 ### 3.2 SMN1 and SMN2 with long reads
 
