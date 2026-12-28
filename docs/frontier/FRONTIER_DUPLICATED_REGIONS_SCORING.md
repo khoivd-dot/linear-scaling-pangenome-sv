@@ -218,6 +218,26 @@ The defaults of path-walk find 58% in *CKMT1B* and 57% in *CKMT1A*, where `--exa
 - **More than half of it probably comes from the panel.** Locityper picks two whole haplotypes out of about 40, and none of them belongs to these ten people. Even the closest pair, picked with the truth, has 6.5% wrong findings and finds 88.0% in the simpler count. PanGenie chooses anew at each bubble, so it can put a person together from pieces of several haplotypes. A larger panel would help Locityper, and this study does not test that.
 - **"Found" and "wrong" have to be read together.** With each method's own limit, Locityper finds 2.5 points more than path-walk in this trial, because only path-walk gives up answers to its limit. Without any limit it finds 1.2 points less. The main result therefore gives both comparisons, each with the wrong findings beside it.
 
+### ctyper on the same people
+
+**ctyper gets no quality limit either.** None of the eight limits on its list brings its wrong findings down to 5%. This was read on 28 December 2026, before any answer of its main run was compared with a truth. One of the ten development people is in ctyper's database and got no answer. It covers seven of the ten genes, so every column here is for the other nine people and those seven genes, with 3,849 changes:
+
+| | ctyper | Path-walk `--exact` | HPRC's route |
+|---|---|---|---|
+| Found on the right copy, no limit | 87.9% | 90.0% | 89.7% |
+| Findings that are wrong, no limit | 8.9% | 5.5% | 5.6% |
+| Limit that the rule sets | none | 10 | 10 |
+| Found on the right copy, with the limit | 87.9% | 86.0% | 86.0% |
+| Findings that are wrong, with the limit | 8.9% | 3.9% | 3.1% |
+
+- **A limit costs it more than it gains.** The lowest share of wrong findings is 7.1%, at limits of 98 and 99. It then finds 85.6% and 79.8%. At 99.9 it finds 21.8%, and 10.3% of its findings are wrong. Up to 95 the limit removes nothing.
+- **The answer does not hang on one person.** With any one of the nine left out, more than 6% are still wrong at every limit.
+- **ctyper can see a change and not say on which copy.** Where it names three or more alleles, nothing says which of them lie at this place, and the [rule](#what-can-be-compared-with-each-other-tool) counts such a change as "cannot tell". Here this lowers the result in *CKMT1A*, *CKMT1B* and *STRC*. It comes from very few people and not from these genes in general. It can happen in the main test too, so "found on any copy" will stand beside that result.
+- **The wrong findings are not a matter of spelling.** None of its findings at the judged places of these genes kept its own spelling. A second, simpler count of single-base changes alone gives 87.8% found and 5.8% wrong, so its insertions and deletions are wrong more often.
+- **Nine people and seven genes only set the limit.** They say nothing about which method is better.
+
+The counts at every limit are in [`region_scores_development.json`](../results/region_scores_development.json), under `ctyper`.
+
 ### What this means for the size
 
 With 2.2 points between people, 25 people are as good as 50, and more regions help. With 25 people:
