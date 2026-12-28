@@ -138,7 +138,7 @@ These are chances for each step alone. They are probably too good, because the s
 
 The estimate scales what the main test cost with 60 regions: $6.60 for panels, $10.70 for genotypes and $4.30 for the final scoring. Where the step changes nothing, the panel is the same file and is genotyped once. That could save a third of the genotyping. No other tool is run.
 
-**For the whole project:** about $68 of the $200 ceiling was spent by the evening of 27 December 2026. About $25 is planned for ctyper, Parascopy and SDrecall, and $6.35 for the [seven gene pairs](FRONTIER_GENE_PAIRS_NEW_PEOPLE.md), which Khoa approved on the same day. That makes about $100 before this test and $124 to $136 with it. These are estimates; the bill has not been checked.
+**For the whole project:** about $68 of the $200 ceiling was spent by the evening of 27 December 2026. About $25 is planned for ctyper, Parascopy and SDrecall, and $6.35 for the [seven gene pairs](FRONTIER_GENE_PAIRS_NEW_PEOPLE.md), which Khoa approved on 28 December. That makes about $100 before this test and $124 to $136 with it. These are estimates; the bill has not been checked.
 
 ## What it will not show
 
