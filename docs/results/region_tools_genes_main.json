@@ -553,6 +553,22 @@
        "chr7:5722274-6010798"
       ]
      ]
+    },
+    "shares of the changes": {
+     "locityper": {
+      "right copy": 0.8379,
+      "wrong copy": 0.004,
+      "missed": 0.1563,
+      "cannot tell": 0.0018,
+      "found on any copy": 0.8436
+     },
+     "path-walk": {
+      "right copy": 0.8325,
+      "wrong copy": 0.0031,
+      "missed": 0.1545,
+      "cannot tell": 0.0099,
+      "found on any copy": 0.8378
+     }
     }
    },
    "path-walk with limit 10": {
@@ -633,6 +649,22 @@
        "chr16:74328242-74556263"
       ]
      ]
+    },
+    "shares of the changes": {
+     "locityper": {
+      "right copy": 0.8379,
+      "wrong copy": 0.004,
+      "missed": 0.1563,
+      "cannot tell": 0.0018,
+      "found on any copy": 0.8436
+     },
+     "path-walk": {
+      "right copy": 0.7731,
+      "wrong copy": 0.002,
+      "missed": 0.1163,
+      "cannot tell": 0.1086,
+      "found on any copy": 0.7771
+     }
     }
    },
    "wrong findings and spelling, no limit": {
@@ -715,6 +747,22 @@
        "chr1:161442834-161677104"
       ]
      ]
+    },
+    "shares of the changes": {
+     "locityper": {
+      "right copy": 0.7761,
+      "wrong copy": 0.0048,
+      "missed": 0.2191,
+      "cannot tell": 0.0,
+      "found on any copy": 0.7809
+     },
+     "path-walk": {
+      "right copy": 0.6644,
+      "wrong copy": 0.0047,
+      "missed": 0.3021,
+      "cannot tell": 0.0288,
+      "found on any copy": 0.6691
+     }
     }
    },
    "path-walk with limit 10": {
@@ -775,6 +823,22 @@
        "chr4:8941476-9800170"
       ]
      ]
+    },
+    "shares of the changes": {
+     "locityper": {
+      "right copy": 0.7761,
+      "wrong copy": 0.0048,
+      "missed": 0.2191,
+      "cannot tell": 0.0,
+      "found on any copy": 0.7809
+     },
+     "path-walk": {
+      "right copy": 0.4446,
+      "wrong copy": 0.0013,
+      "missed": 0.1995,
+      "cannot tell": 0.3547,
+      "found on any copy": 0.4458
+     }
     }
    },
    "wrong findings and spelling, no limit": {
