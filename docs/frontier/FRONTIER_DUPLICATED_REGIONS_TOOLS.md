@@ -1,6 +1,6 @@
 # Duplicated regions: what the other tools cost
 
-Status: **27 December 2026. Locityper has run on the 25 people of the main test, and Parascopy on ten development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). How Locityper does on the genes is [here](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md), and what each tool is compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool). ctyper has run on nine development people.
+Status: **28 December 2026. Locityper and ctyper have run on the 25 people of the main test, and Parascopy on ten development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). How Locityper does on the genes is [here](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md), and what each tool is compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool).
 
 ## Locityper
 
@@ -75,14 +75,39 @@ All numbers: [`region_tool_locityper.json`](../results/region_tool_locityper.jso
 
 ## ctyper
 
-**ctyper's answers can be read as changes on GRCh38, and none of the possible test people is in its database. The rehearsal on nine development people went through without a failure. 25 people should take about 7 hours and cost about $3, an estimate.**
+**ctyper's answers can be read as changes on GRCh38, and none of the possible test people is in its database. It ran on all 25 people of the main test in 6.8 hours, for about $2.70, and covers 188 of 211 genes.**
 
 [ctyper](https://doi.org/10.1038/s41588-025-02346-4) 1.2.0 names one allele of its database for every copy of a gene that a person has. It runs with the [database that its authors published](https://zenodo.org/records/16340156) (CC BY 4.0), so its result is labelled "as published". The other tools start from other people's genomes.
+
+### The main run of ctyper
+
+It ran on 28 December 2026 on one machine with 8 processors, two people at once, and took 24,484 seconds. At $0.40 an hour that is $2.72; the estimate was $2.60 to $2.90. Nobody failed, and all 1,550 files are there, one for every person and region.
+
+| Step | How often | Time | Processor time | Most memory |
+|---|---|---|---|---|
+| Setup and the database's alleles in the 62 regions | once | 18 min | | |
+| Fetching the reads | per person | 117 s | | |
+| ctyper on 4 processors | per person | 27 min | 52 min | 9.3 GB |
+| Changes on GRCh38 and totals | once | 13 min | | |
+
+**What it covers:**
+
+| | Genes whole inside a window | Covered by ctyper | Regions with a covered gene |
+|---|---|---|---|
+| All 62 regions | 211 | 188 | 50 |
+| The 60 random regions | 188 | 167 | 49 |
+| The 6 regions with a disease gene | 35 | 33 | 3 |
+
+- **23 genes have no answer**, 21 of them in random regions, because the database holds less than half of each. They are named in the [numbers](../results/region_tool_ctyper.json). *DRD5* and *DEFB131A* are the two in a disease region. Four regions lie in both sets.
+- **The database's gap is real.** I looked the 23 genes up in the published table. No allele of GRCh38 covers half of any of them, except in *PRAMEF4* and *PRAMEF11*, where the database marks it as a decoy and not as a gene.
+- **86.1% of the bases that the database covers have two alleles,** 6.0% three or more, 4.7% one and 3.3% none. In `chr16:14687148-15398378` and `chr16:74328242-74556263` nearly a third have three or more. Changes there can't count as "right copy".
+- **317 alleles have no usable place on GRCh38 in the published table,** beside 100,727 that have one. 300 of them are aligned to no base at all, the others to 108 at most. None is GRCh38's own, so no gene is lost through them. A person who gets one has one allele fewer at that place.
+- 32,156 of 806,743 changes kept ctyper's own spelling, 4.0%.
 
 ### What the database holds
 
 - **The bases are there.** The table of alleles aligns each one to GRCh38 and spells out every difference. In all 37 regions, 55,238 alleles with 3,148,567 differences, the bases that it gives for GRCh38 are right without exception. 240 alleles of the genome CHM13 were rebuilt from the table, and all 240 are in the published CHM13 letter for letter.
-- **It does not cover every gene.** 112 of 120 genes of the main regions are covered, and 7 of 10 of the development regions. A gene of which it covers less than half is "not covered" and named. 1.4% of the bases of the covered genes lie outside the database, where the answer is "cannot tell". The final list of regions will change these numbers a little.
+- **It does not cover every gene.** 112 of 120 genes of the main regions are covered, and 7 of 10 of the development regions. A gene of which it covers less than half is "not covered" and named. 1.4% of the bases of the covered genes lie outside the database, where the answer is "cannot tell". These are the 37 regions published on 24 December; the final list is [above](#the-main-run-of-ctyper).
 - **It holds none of the 137 possible test people** and none of their known relatives. One of the ten development people is in it. That person gets no answer, and the other nine set the quality limit.
 
 ### From alleles to changes
@@ -101,13 +126,9 @@ All numbers: [`region_tool_locityper.json`](../results/region_tool_locityper.jso
 - Its authors [advise against](https://github.com/ChaissonLab/Ctyper/tree/main/tools/Annotation/VCF) using changes derived this way in population studies, and note that choosing whole alleles gives single bases less exactly than aligned reads do. The comparison has to say so.
 - Copy numbers are kept but not judged, since there is no truth for them here.
 
-### Estimate for the main test
-
-In the rehearsal two people ran at once on 8 processors. A person took 26 minutes, 2 more to fetch the reads, and 9.3 GB. The setup took 18 minutes and the whole run 2.6 hours, about $1. At that pace 25 people take 6.5 to 7.3 hours and cost $2.60 to $2.90. ctyper reads all of its genes for everybody, so more regions only lengthen the preparation and the last step, by a guess of up to 50 minutes.
-
 ### What the rehearsal gave
 
-Nine of the ten development people, in the three development regions. This is about the form of the answers and says nothing about how good they are.
+It took 2.6 hours, about $1. Nine of the ten development people, in the three development regions. This is about the form of the answers and says nothing about how good they are.
 
 | | chr15:43558938 | chr16:20411068 | chr22:23306926 |
 |---|---|---|---|

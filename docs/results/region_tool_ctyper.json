@@ -559,5 +559,122 @@
     }
    }
   }
+ },
+ "main_run": {
+  "date": "2026-12-28",
+  "commit": "9c6c4f191caa1e87986b9f94236534a68e5a1e3b",
+  "machine": "c2d-standard-8 (8 processors, 32 GB), two people at once",
+  "people": 25,
+  "regions": 62,
+  "job_seconds": 24484,
+  "setup_seconds": 1073,
+  "last_step_seconds": 797,
+  "dollars_per_hour": 0.4,
+  "dollars": 2.72,
+  "failed": 0,
+  "coverage": {
+   "all": {
+    "genes_whole_inside_a_window": 211,
+    "covered": 188,
+    "regions_with_a_covered_gene": 50
+   },
+   "random": {
+    "genes_whole_inside_a_window": 188,
+    "covered": 167,
+    "regions_with_a_covered_gene": 49
+   },
+   "with_a_disease_gene": {
+    "genes_whole_inside_a_window": 35,
+    "covered": 33,
+    "regions_with_a_covered_gene": 3
+   }
+  },
+  "bases_of_covered_genes": 4845041,
+  "share_of_them_outside_the_database": 0.0217,
+  "alleles": 100727,
+  "alleles_without_a_place_on_grch38": 317,
+  "share_of_the_databases_bases_with_alleles": {
+   "none": 0.0325,
+   "one": 0.0471,
+   "two": 0.8608,
+   "three or more": 0.0596
+  },
+  "edits_of_two_alleles": 806743,
+  "edits_in_own_spelling": 32156,
+  "genes_without_a_locus": {
+   "chr4:8941476-9800170": {
+    "DRD5": "ctyper's database covers 0% of it",
+    "DEFB131A": "ctyper's database covers 0% of it"
+   },
+   "chr1:12780115-13393767": {
+    "PRAMEF11": "ctyper's database covers 0% of it",
+    "PRAMEF2": "ctyper's database covers 0% of it",
+    "PRAMEF4": "ctyper's database covers 0% of it",
+    "PRAMEF10": "ctyper's database covers 0% of it"
+   },
+   "chr11:89570068-90117839": {
+    "UBTFL1": "ctyper's database covers 0% of it"
+   },
+   "chr5:175902457-176301975": {
+    "SIMC1": "ctyper's database covers 0% of it"
+   },
+   "chr16:87856140-88277048": {
+    "CA5A": "ctyper's database covers 27% of it"
+   },
+   "chr2:94571014-94947869": {
+    "TEKT4": "ctyper's database covers 0% of it",
+    "AQP7B": "ctyper's database covers 0% of it"
+   },
+   "chr9:96897114-97270343": {
+    "CTSV": "ctyper's database covers 3% of it"
+   },
+   "chr10:49845539-50200897": {
+    "PARG": "ctyper's database covers 21% of it"
+   },
+   "chr19:40808992-41137775": {
+    "CYP2B6": "ctyper's database covers 0% of it"
+   },
+   "chr17:59921944-60221224": {
+    "RNFT1": "ctyper's database covers 43% of it"
+   },
+   "chr1:202368480-202646058": {
+    "PPP1R12B": "ctyper's database covers 0% of it"
+   },
+   "chr10:80018240-80258685": {
+    "TMEM254": "ctyper's database covers 0% of it",
+    "PLAC9": "ctyper's database covers 0% of it"
+   },
+   "chr1:207504629-207718405": {
+    "CR1": "ctyper's database covers 0% of it"
+   },
+   "chr9:94306787-94547629": {
+    "MFSD14B": "ctyper's database covers 0% of it"
+   },
+   "chr10:4925933-5031863": {
+    "AKR1C2": "ctyper's database covers 0% of it",
+    "AKR1C1": "ctyper's database covers 0% of it"
+   },
+   "chr7:35841535-35981126": {
+    "SEPTIN7": "ctyper's database covers 0% of it"
+   }
+  },
+  "cost": {
+   "fetch": {
+    "": {
+     "runs": 25,
+     "seconds": 117,
+     "processor_seconds": 0,
+     "most_mb": 0
+    }
+   },
+   "ctyper": {
+    "": {
+     "runs": 25,
+     "seconds": 1639,
+     "processor_seconds": 3095,
+     "most_mb": 9289
+    }
+   }
+  }
  }
 }
