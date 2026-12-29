@@ -185,6 +185,8 @@ Most of that time went into one small sum, `logsumexp` from the library scipy, w
 
 The main test uses it only after one more check on Google Cloud. The rehearsal's three fits and ten people run again, and the job stops with an error at the first line that differs. The 23 finished fits stay as they are.
 
+The first try, on 29 December 2026, stopped at such a line. The cause is very likely not the sum. Parascopy marks a doubtful stretch with words such as `NoComplReliable` and `FewReliable`, and prints them in the order of a Python set, which changes each time Python starts. The line was the first one in its file with two marks. On invented data with several marks a line, scipy's own sum gave the same lines twice with the same start value, and other orders of the marks with another one. Nothing else differed, and it was the same with the faster sum. So the check now lets the order of the marks differ and nothing else, and Python always starts with the same value (`PYTHONHASHSEED=0`). The second try has not run yet.
+
 ### What the fit on ten people gives
 
 The total copy number was given everywhere. The number of each copy was not:

@@ -15,7 +15,8 @@
     region_parascopy.py summary PLACES.json FIT CALLS OUT STEPS.tsv SUMMARY.json
         Totals that name nobody. FIT may be missing folders: those regions had no fit.
     region_parascopy.py same OLD NEW
-        Compares two folders of fits or calls line by line and ends with an error at the first difference.
+        Compares two folders of fits or calls line by line and ends with an error at the first difference. Only the order of Parascopy's
+        marks inside one filter field may differ: it prints them from a set, in an order that changes each time Python starts.
 """
 import argparse
 import csv
@@ -36,6 +37,9 @@ from region_people import place  # noqa: E402
 ARM = "parascopy"
 HEAD = "##fileformat=VCFv4.2\n#CHROM\tPOS\tID\tREF\tALT\tQUAL\tFILTER\tINFO\tFORMAT"
 KEYS = ("GT", "GQ", "PGT", "PGQ", "FILT")
+MARK = ("HighCN|NoReliable|FewReliable|NoComplReliable|LowInfoContent|UncertainCN|NoGoodPSVs|UnknownAgCN|UnknownPsCN|ConflictingCN|OutOfBounds|"
+        "ZeroPsCN|LowReadDepth|HighReadDepth|StrandBias|UnpairedBias")   # all marks of Parascopy's classes Filter and VarFilter
+MARKS = re.compile(rf"\b(?:{MARK})(?:(?:;(?:{MARK}))+|(?:,(?:{MARK}))+)\b")
 REJECTS = {"UnknownAgCN", "StrandBias", "UnpairedBias"}   # Parascopy gives these quality 0 in variants_pooled.vcf.gz, so PGQ gets it here too
 LIMITS = (10, 20, 30, 40, 50)   # of --min-samples, to say what another limit would have skipped
 
@@ -238,26 +242,35 @@ def summary(where, fit, folder, out, steps, path):
                    "genes_without_a_locus": {r: x for r, x in without.items() if x}}, fh, indent=1)
 
 
+def one_order(line):
+    """The line with the marks of each filter field in alphabetical order."""
+    return MARKS.sub(lambda m: (";" if ";" in m[0] else ",").join(sorted(re.split("[;,]", m[0]))), line)
+
+
 def same(old, new):
     """Compares two folders of results: the same files with the same lines, or an error at the first difference. Left out are comment lines
-    (they hold the command), indexes, and the files that only hold commands and times."""
+    (they hold the command), indexes, and the files that only hold commands and times. The error names columns but no person and no value."""
     def files(top):
         return {os.path.relpath(os.path.join(d, f), top) for d, _, names in os.walk(top) for f in names
                 if not f.endswith(".tbi") and f not in ("time.log", "took.tsv", "command.txt", "command_call.txt")
                 and not {"pooled_reads", "var_extra"} & set(os.path.relpath(d, top).split(os.sep))}
 
     def content(path):
-        with (gzip.open if path.endswith(".gz") else open)(path, "rb") as fh:
-            yield from (x for x in fh if not x.startswith(b"##"))
-    a, b, n = files(old), files(new), 0
+        with (gzip.open if path.endswith(".gz") else open)(path, "rt") as fh:
+            yield from (x for x in fh if not x.startswith("##"))
+    a, b, n, reordered = files(old), files(new), 0, 0
     if a != b or not a:
         raise SystemExit(f"DIFFERENT: {len(a)} and {len(b)} files, {len(a ^ b)} of them only on one side")
     for f in sorted(a):
-        for x, y in itertools.zip_longest(content(os.path.join(old, f)), content(os.path.join(new, f))):
+        for i, (x, y) in enumerate(itertools.zip_longest(content(os.path.join(old, f)), content(os.path.join(new, f))), 1):
             if x != y:
-                raise SystemExit(f"DIFFERENT: {os.path.basename(f)}, after {n} equal lines")
+                if x is None or y is None or one_order(x) != one_order(y):
+                    p, q = ((z or "").split("\t") for z in (x, y))
+                    where = [k for k, (u, v) in enumerate(itertools.zip_longest(p, q), 1) if u is None or v is None or one_order(u) != one_order(v)]
+                    raise SystemExit(f"DIFFERENT: {os.path.basename(f)}, line {i} without comments, columns {where}, after {n} equal lines")
+                reordered += 1
             n += 1
-    print(json.dumps({"files": len(a), "lines": n, "different": 0}))
+    print(json.dumps({"files": len(a), "lines": n, "different": 0, "lines_with_marks_in_another_order": reordered}))
 
 
 def main(argv=None):
