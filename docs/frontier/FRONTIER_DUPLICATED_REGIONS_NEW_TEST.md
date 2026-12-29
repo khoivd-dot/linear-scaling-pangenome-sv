@@ -1,6 +1,6 @@
 # Duplicated regions: design of a test on unused people and regions (B06, B09)
 
-Status: **approved by Khoa on 28 December 2026 at 11:15 UTC ("Yes, 75 regions, 25 people"). Nothing has been built, read or scored yet.** The card named 75 regions, 25 people whose reads are opened once, and about $24 to $36. The single cutoffs below are Claude's proposals and were not listed on it. What follows from an answer is Khoa's decision. The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and its result stay as they are.
+Status: **approved by Khoa on 28 December 2026 at 11:15 UTC ("Yes, 75 regions, 25 people"). The panels are built and [counted](#the-panels-before-any-read-was-opened). No read has been opened and nothing scored.** The card named 75 regions, 25 people whose reads are opened once, and about $24 to $36. The single cutoffs below are Claude's proposals and were not listed on it. What follows from an answer is Khoa's decision. The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and its result stay as they are.
 
 **The test has 75 unused regions and 25 unused people, for about $24 to $36.** That should settle whether path-walk's panel is as good as HPRC's when both get the same repair. The answer holds only for duplicated regions with a readable share of 40% or more, and only after a change of method that was chosen on regions of the main test. The five hardest regions that are left are run as well, but only described. The test will probably not show how much the repair gains.
 
@@ -63,6 +63,27 @@ Written on 28 December 2026, after the approval and before any truth, panel or g
 - the large changes that are found with the second file
 - the comparisons without the stretches that HMM-Flagger marks, for the people who have its files
 - in the regions of the first draw, which were chosen for a gene: the changes in genes on the right copy, for each panel without a quality limit and with the limit of 10 that both panels had in the main test
+
+## The panels, before any read was opened
+
+*Counted on 29 December 2026 in the finished panels. No setting, region or step changes because of these numbers.*
+
+**All 80 regions are in, and none was exchanged.** Each has a truth that is thick enough, and all panels could be built. In 21 of the 75 tested regions the step changes path-walk's panel, and in 22 HPRC's.
+
+**The 20% limit takes nothing from path-walk's panel and a little from HPRC's.** A site is dropped when more than 20% of the haplotypes have no genotype there. In the 75 tested regions, HPRC's panel loses 0.4% of its changes without the step (5,692 of 1,411,617) and 0.9% with it (12,480 of 1,411,506). A change counts once for every haplotype that has it. All of this happens in four regions:
+
+| Region | Changes that the limit takes from HPRC's panel | The same, with the step |
+|---|---|---|
+| `chr20:25752457-26285964` | 0% | 20.2% |
+| `chr12:9283606-9579442` | 18.2% | 18.2% |
+| `chr1:196742575-196951222` | 6.0% | 6.0% |
+| `chr15:23069448-23450769` | 0% | 2.0% |
+
+**In the first and last region the step itself is the cause.** Where it sets a rare long call aside, the haplotype that carried the call has no genotype under it any more. At three large sites this leaves 8 of 38 haplotypes (21%) without one, just over the limit, so the whole site is dropped. Before the step, at most one was missing there. HPRC's panel with the step therefore starts with fewer changes in these two regions. In the window of the first, 9,367 of its 34,625 changes (27%) are only in the second file, from which F1 is not computed; for path-walk it is one change. The limit accounts for 6,289 of them. Nearly all others belong to haplotypes that count as missing at sites that stay. That can favour path-walk in steps 1 and 4, and it can hold back step 3. Four regions of 75 can move the mean only a little, but the result has to say it.
+
+**Path-walk writes GRCh38 without having compared a haplotype in one region only.** In `chr2:95399416-96073263` this concerns one of 38 haplotypes and 372,887 bases, or 1.5% of what all haplotypes together have there. If these genotypes were marked as missing, the limit would still drop no site.
+
+B07's program made the counts for each region. A second program, written apart from it, counted the dropped sites and changes and the stretches that were not compared again from the exports, and found the same numbers in all 80. Everything by region: [`region_new_test_panels.json`](../results/region_new_test_panels.json).
 
 ## What I would propose after each answer
 
