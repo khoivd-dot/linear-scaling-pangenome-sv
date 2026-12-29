@@ -14,10 +14,13 @@
         OUT/regions/REGION/analysed.bed: the bases that were analysed in at least half of the people.
     region_parascopy.py summary PLACES.json FIT CALLS OUT STEPS.tsv SUMMARY.json
         Totals that name nobody. FIT may be missing folders: those regions had no fit.
+    region_parascopy.py same OLD NEW
+        Compares two folders of fits or calls line by line and ends with an error at the first difference.
 """
 import argparse
 import csv
 import gzip
+import itertools
 import json
 import os
 import re
@@ -230,21 +233,44 @@ def summary(where, fit, folder, out, steps, path):
     cost = {k: {"runs": len(v), "seconds": round(statistics.mean(x[0] for x in v)), "most_seconds": max(x[0] for x in v),
                 "processor_seconds": round(statistics.mean(x[1] for x in v)), "most_mb_of_one_process": max(x[2] for x in v)} for k, v in took.items()}
     with open(path, "w") as fh:
-        json.dump({"schema_version": "1", "people": len(people), "regions": regions, "cost": cost,
+        json.dump({"schema_version": "1", "sum_of_logarithms": "quick_logsumexp.py in place of scipy's, for all people; fits made before 29 December 2026 used scipy's",
+                   "people": len(people), "regions": regions, "cost": cost,
                    "genes_without_a_locus": {r: x for r, x in without.items() if x}}, fh, indent=1)
+
+
+def same(old, new):
+    """Compares two folders of results: the same files with the same lines, or an error at the first difference. Left out are comment lines
+    (they hold the command), indexes, and the files that only hold commands and times."""
+    def files(top):
+        return {os.path.relpath(os.path.join(d, f), top) for d, _, names in os.walk(top) for f in names
+                if not f.endswith(".tbi") and f not in ("time.log", "took.tsv", "command.txt", "command_call.txt")
+                and not {"pooled_reads", "var_extra"} & set(os.path.relpath(d, top).split(os.sep))}
+
+    def content(path):
+        with (gzip.open if path.endswith(".gz") else open)(path, "rb") as fh:
+            yield from (x for x in fh if not x.startswith(b"##"))
+    a, b, n = files(old), files(new), 0
+    if a != b or not a:
+        raise SystemExit(f"DIFFERENT: {len(a)} and {len(b)} files, {len(a ^ b)} of them only on one side")
+    for f in sorted(a):
+        for x, y in itertools.zip_longest(content(os.path.join(old, f)), content(os.path.join(new, f))):
+            if x != y:
+                raise SystemExit(f"DIFFERENT: {os.path.basename(f)}, after {n} equal lines")
+            n += 1
+    print(json.dumps({"files": len(a), "lines": n, "different": 0}))
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
-    for cmd, words in (("places", "windows gtf screen out"), ("calls", "where genome folder out"), ("summary", "where fit folder out steps path")):
+    for cmd, words in (("places", "windows gtf screen out"), ("calls", "where genome folder out"), ("summary", "where fit folder out steps path"), ("same", "old new")):
         p = sub.add_parser(cmd)
         for x in words.split():
             p.add_argument(x)
         if cmd == "places":
             p.add_argument("regions", nargs="+")
     a = vars(ap.parse_args(argv))
-    {"places": places, "calls": calls, "summary": summary}[a.pop("cmd")](**a)
+    {"places": places, "calls": calls, "summary": summary, "same": same}[a.pop("cmd")](**a)
 
 
 if __name__ == "__main__":

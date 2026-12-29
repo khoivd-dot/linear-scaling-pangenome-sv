@@ -220,5 +220,71 @@
   "settings": {
    "--min-samples": 30
   }
+ },
+ "estimate_main_test_29_december": {
+  "date": "2026-12-29",
+  "replaces": "estimate_main_test",
+  "regions": 62,
+  "people": 25,
+  "people_of_the_fit": 60,
+  "basis": "the rehearsal of 28 December and the 23 regions that were fitted by 29 December, 01:56 UTC",
+  "rehearsal": {
+   "regions": 3,
+   "people": 10,
+   "people_of_the_fit": 60,
+   "seconds": 15323,
+   "dollars": 0.85
+  },
+  "fits_done": {
+   "regions": 23,
+   "processor_hours": 127.6,
+   "longest_seconds": 37477,
+   "most_memory_mb": 4110,
+   "failed": 0
+  },
+  "fits_left": {
+   "regions": 39,
+   "processor_hours_with_scipys_sum": 89,
+   "processor_hours_with_the_faster_sum": 50
+  },
+  "people_processor_hours_with_scipys_sum": [
+   220,
+   380
+  ],
+  "people_dollars_with_scipys_sum": [
+   11,
+   19
+  ],
+  "people_dollars_with_the_faster_sum": [
+   4,
+   7
+  ],
+  "dollars_per_processor_hour": 0.05
+ },
+ "faster_sum": {
+  "file": "pipeline/benchmark/frontier/region_screen/quick_logsumexp.py",
+  "replaces": "scipy.special.logsumexp, for one row of ordinary numbers",
+  "microseconds_per_sum": {
+   "scipy": 64,
+   "quick_logsumexp": 4.8
+  },
+  "random_rows_compared": 300000,
+  "rows_with_another_bit": 0,
+  "whole_job_on_invented_data": {
+   "files": 167,
+   "lines": 35328,
+   "different": 0,
+   "processor_seconds_before": {
+    "fit": 652,
+    "numbers": 18,
+    "calls": 114
+   },
+   "processor_seconds_now": {
+    "fit": 233,
+    "numbers": 12,
+    "calls": 35
+   }
+  },
+  "check_on_the_rehearsal": "not run yet; the main test waits for it"
  }
 }

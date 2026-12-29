@@ -18,10 +18,12 @@ mkdir -p "$1/done" "$1/log" "$2"; W=$(readlink -f "$1"); OUT=$(readlink -f "$2")
 H=$(dirname "$(readlink -f "$0")"); PY=${PY:-python3}; THREADS=${THREADS:-$(nproc)}; MIN_SAMPLES=${MIN_SAMPLES:-30}; : "${SOURCE:?}"
 BASE=(-t "$W/table.bed.gz" -f "$W/genome.fa")
 
-para() { PYTHONPATH=$SOURCE/src "$PY" -c 'import sys; from parascopy.entry_point import main; sys.argv[0] = "parascopy"; sys.exit(main())' "$@"; }
+# quick_logsumexp.py stands in for one function of scipy: the same results in less time
+para() { PYTHONPATH=$SOURCE/src "$PY" -c 'import sys; sys.path.append(sys.argv.pop(1)); import quick_logsumexp; quick_logsumexp.install()
+from parascopy.entry_point import main; sys.argv[0] = "parascopy"; sys.exit(main())' "$H" "$@"; }
 step() {   # NAME COMMAND...: once. Several may run at the same time, so steps.sh, which looks at the whole machine, does not fit
   local n=$1 rc=0; shift; [ ! -e "$W/done/$n" ] || return 0
-  export -f para sliced; export PY SOURCE W THREADS
+  export -f para sliced; export PY SOURCE H W THREADS
   /usr/bin/time -q -o "$W/log/$n.time" -f '%e %U %S %M' bash -c 'set -euo pipefail; "$@"' - "$@" > "$W/log/$n.log" 2>&1 || rc=$?
   tail -1 "$W/log/$n.time" | awk -v n="$n" -v rc=$rc '{printf "%s\t%d\t%d\t%d\t%d\n", n, $1 + .5, $2 + $3 + .5, $4 / 1024, rc}' >> "$OUT/steps.tsv"
   [ $rc = 0 ] || { tail -25 "$W/log/$n.log"; echo "FATAL: $n failed"; return 1; }
