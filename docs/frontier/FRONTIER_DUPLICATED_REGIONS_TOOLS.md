@@ -183,9 +183,11 @@ That is $14 at $0.20 an hour for four processors, and I would plan $17, because 
 
 Most of that time went into one small sum, `logsumexp` from the library scipy, which spends about nine tenths of its time on general checks. [`quick_logsumexp.py`](../../pipeline/benchmark/frontier/region_screen/quick_logsumexp.py) does the same operations in the same order without them. 300,000 random rows gave the same result to the last bit, and so did all 35,328 lines of fits and calls in a job on invented data. No setting changed. With it, the other fits should cost about $2.50 and the 25 people $4 to $7.
 
-The main test uses it only after one more check on Google Cloud. The rehearsal's three fits and ten people run again, and the job stops with an error at the first line that differs. The 23 finished fits stay as they are.
+**The check on real reads passed on 29 December 2026.** The rehearsal's three fits and ten people ran again on Google Cloud, and all 966,486 lines agree with the ones made with scipy's sum: every number, quality and genotype. In 564 lines the marks of a filter field stand in another order. Processor time fell from 11,222 to 4,923 seconds for the fits, and from 5,636 to 2,179 for the ten people.
 
-The first try, on 29 December 2026, stopped at such a line. The cause is very likely not the sum. Parascopy marks a doubtful stretch with words such as `NoComplReliable` and `FewReliable`, and prints them in the order of a Python set, which changes each time Python starts. The line was the first one in its file with two marks. On invented data with several marks a line, scipy's own sum gave the same lines twice with the same start value, and other orders of the marks with another one. Nothing else differed, and it was the same with the faster sum. So the check now lets the order of the marks differ and nothing else, and Python always starts with the same value (`PYTHONHASHSEED=0`). The second try has not run yet.
+The marks are words such as `NoComplReliable` and `FewReliable` for a doubtful stretch. Parascopy prints them in the order of a Python set, which changes each time Python starts. A first try of the check stopped at such a line. On invented data, scipy's own sum differs from itself in the same way and in nothing else, so the rule was changed before the second try: the order of the marks may differ, and nothing else. Python now always starts with the same value (`PYTHONHASHSEED=0`).
+
+The 23 finished fits stay as they are. The main test uses the faster sum for the other 39 and for all 25 people.
 
 ### What the fit on ten people gives
 

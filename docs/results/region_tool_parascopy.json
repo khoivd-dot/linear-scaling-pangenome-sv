@@ -245,7 +245,10 @@
   "fits_left": {
    "regions": 39,
    "processor_hours_with_scipys_sum": 89,
-   "processor_hours_with_the_faster_sum": 50
+   "processor_hours_with_the_faster_sum": [
+    39,
+    50
+   ]
   },
   "people_processor_hours_with_scipys_sum": [
    220,
@@ -291,9 +294,37 @@
     "result": "stopped at the first difference, line 1,393 of one res.samples.bed.gz without comments",
     "seconds": 2509,
     "dollars": 0.14,
-    "cause": "very likely the order of two marks, which Parascopy prints from a Python set. The line is the first one of that file with two marks. The two lines themselves were not kept"
+    "cause": "the order of two marks, which Parascopy prints from a Python set. The two lines themselves were not kept, but the line is the first one of that file with two marks, and the second check found nothing else"
    },
-   "second check not run yet; the main test waits for it"
+   {
+    "date": "2026-12-29",
+    "result": "passed",
+    "seconds": 3215,
+    "dollars": 0.18,
+    "commit": "94e0dab9c06011cf02384bba0298a0a12a271e00",
+    "fits": {
+     "files": 12,
+     "lines": 34739,
+     "different": 0,
+     "lines_with_marks_in_another_order": 5
+    },
+    "calls": {
+     "files": 970,
+     "lines": 931747,
+     "different": 0,
+     "lines_with_marks_in_another_order": 559
+    },
+    "processor_seconds_before": {
+     "fit": 11222,
+     "numbers": 987,
+     "calls": 4649
+    },
+    "processor_seconds_now": {
+     "fit": 4923,
+     "numbers": 706,
+     "calls": 1473
+    }
+   }
   ],
   "two_marks_on_invented_data": {
    "what": "one invented region, fit, numbers and calls, with two thresholds of Parascopy changed so that lines carry three marks",
