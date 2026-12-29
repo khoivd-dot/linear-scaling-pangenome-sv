@@ -237,7 +237,7 @@ def summary(where, fit, folder, out, steps, path):
     cost = {k: {"runs": len(v), "seconds": round(statistics.mean(x[0] for x in v)), "most_seconds": max(x[0] for x in v),
                 "processor_seconds": round(statistics.mean(x[1] for x in v)), "most_mb_of_one_process": max(x[2] for x in v)} for k, v in took.items()}
     with open(path, "w") as fh:
-        json.dump({"schema_version": "1", "sum_of_logarithms": "quick_logsumexp.py in place of scipy's, for all people; fits made before 29 December 2026 used scipy's",
+        json.dump({"schema_version": "1", "sum_of_logarithms": "quick_logsumexp.py in place of scipy's, for all people; the first 23 regions, fitted by 29 December 2026, 03:00 UTC, used scipy's",
                    "people": len(people), "regions": regions, "cost": cost,
                    "genes_without_a_locus": {r: x for r, x in without.items() if x}}, fh, indent=1)
 
