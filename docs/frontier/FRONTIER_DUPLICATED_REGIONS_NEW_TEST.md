@@ -1,6 +1,6 @@
 # Duplicated regions: design of a test on unused people and regions (B06, B09)
 
-Status: **approved by Khoa on 28 December 2026 at 11:15 UTC ("Yes, 75 regions, 25 people"). Nothing has been built, read or scored yet.** The card named 75 regions, 25 people whose reads are opened once, and about $24 to $36. The single cutoffs below are Claude's proposals and were not listed on it. What follows from an answer is Khoa's decision. The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and its result stay as they are.
+Status: **approved by Khoa on 28 December 2026 at 11:15 UTC ("Yes, 75 regions, 25 people"). The truth and the panels are built, and the [two counts](#the-two-counts-before-any-read-was-opened) from the panels are below. No read has been opened, and nothing has been genotyped or scored.** The card named 75 regions, 25 people whose reads are opened once, and about $24 to $36. The single cutoffs below are Claude's proposals and were not listed on it. What follows from an answer is Khoa's decision. The [main test](FRONTIER_DUPLICATED_REGIONS_RESULT.md) and its result stay as they are.
 
 **The test has 75 unused regions and 25 unused people, for about $24 to $36.** That should settle whether path-walk's panel is as good as HPRC's when both get the same repair. The answer holds only for duplicated regions with a readable share of 40% or more, and only after a change of method that was chosen on regions of the main test. The five hardest regions that are left are run as well, but only described. The test will probably not show how much the repair gains.
 
@@ -63,6 +63,28 @@ Written on 28 December 2026, after the approval and before any truth, panel or g
 - the large changes that are found with the second file
 - the comparisons without the stretches that HMM-Flagger marks, for the people who have its files
 - in the regions of the first draw, which were chosen for a gene: the changes in genes on the right copy, for each panel without a quality limit and with the limit of 10 that both panels had in the main test
+
+## The two counts, before any read was opened
+
+Counted on 29 December 2026 in the finished panels. All drawn regions had enough truth and all panels were built, so no region was exchanged: the test has 30 and 45 regions, and the five hardest are described. Every number is in [`region_new_test_panels.json`](../results/region_new_test_panels.json). As fixed above, nothing changes because of these counts.
+
+**1. What the 20% limit takes.** Path-walk's panels lose nothing, with or without the step. HPRC's route loses this inside the regions:
+
+| Readable share | Sites taken, without the step | Changes taken | Sites taken, with the step | Changes taken |
+|---|---|---|---|---|
+| 40 to 60% (30 regions) | 313 of 35,575 | 4,764 of 512,742 (0.9%) | 316 of 36,956 | 11,552 of 512,653 (2.3%) |
+| 60% or more (45 regions) | 120 of 68,313 | 928 of 898,875 (0.1%) | 120 of 69,011 | 928 of 898,853 (0.1%) |
+| 20 to 40% (5 regions, described only) | 0 of 9,550 | 0 of 136,837 | 0 of 9,550 | 0 of 136,830 |
+
+A change counts once for every haplotype that carries it. Haplotypes without a genotype are not in these numbers, so the shares are too low as a measure of what is lost.
+
+- **Few regions carry the loss.** Without the step it is `chr12:9283606-9579442` (18% of its changes) and `chr1:196742575-196951222` (6%). With the step come `chr20:25752457-26285964` (20%, all in one site) and `chr15:23069448-23450769` (2%).
+- **In the last two, the step itself causes it.** Haplotypes whose long calls are set aside count as missing under those calls. In three sites that brings the missing share over 20%. The changes are not lost: they are in the second file. But F1 is computed from the first file alone.
+- **The second file is much larger for HPRC's route.** In the windows of the 75 tested regions it holds 10,225 of 1,876,926 changes, against 1,597 of 1,909,494 for path-walk. Of the 10,225, 9,367 are in `chr20:25752457-26285964`.
+
+**2. Where path-walk writes GRCh38 without having compared.** This happens inside one tested region, `chr2:95399416-96073263`, for one haplotype of 38: 372,887 bases, or 1.5% of the region's sequence over all haplotypes, and 1,710 genotypes. If they were written as missing, the limit would drop no site there. In four more windows there are such genotypes only beside the region.
+
+**What this can do to the result.** Changes that the limit takes can't be found by HPRC's route, while path-walk loses none this way. That could help path-walk in steps 1 and 4, most likely in the four regions named above. In step 3 it could make the step look worse for HPRC's route, above all in `chr20:25752457-26285964`. The second count can lower path-walk's score in one region. How large any of this is in F1 can't be read from the panels.
 
 ## What I would propose after each answer
 
