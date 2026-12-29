@@ -21,8 +21,21 @@ The 32 people of the [SMN study](FRONTIER_SMN_LONG_READS.md#the-main-run). They 
 
 - The same runs are used as at SMN. Three runs that did not clearly belong to their person stay out.
 - A person whose reading fails is read once more. If it fails again, all their changes count as not found. The verdict without such people stands beside. Nobody is replaced.
+- If a step after the reading fails, it is run once more from the saved molecules ([rule of 29 December](#a-step-after-the-reading-that-fails)).
 - For each gene only people whose copies are all known count, by the [rule of the first trial](FRONTIER_GENE_PAIRS.md#the-count-on-assemblies). Everybody else is left out at that gene, and the page says how many.
 - **After this the 32 people are used up for these seven genes.** No later version of the method can be tested on them there.
+
+### A step after the reading that fails
+
+**Added on 29 December 2026, after such a failure and before any comparison.** The rules above cover only a failed reading. After 21 of the 32 people were read, one step for naming and calling had stopped, in fewer than 5 people. longcallD had asked for 16 GiB of memory in one piece, and the machine has 16 GB in all. I had seen only logs and exit codes, no calls. B06 agreed to this rule the same day:
+
+1. It holds for every gene run after the reading that did not end with exit code 0, for all 32 people.
+2. The step is run once more from the saved molecules, with the same programs and settings and more memory. No long-read file is opened again. Its calls then count like all others.
+3. All seven genes of such a person are run. At the genes that went well the first time, the calls, the names of the molecules and the VCF lines below the header must be the same byte for byte. If one differs, nothing is taken over and the work stops.
+4. The whole folder of the failed gene is taken over, never single files. The checksums of both runs are kept.
+5. If the step fails again, all changes of that person at that gene count as not found. The verdict without them stands beside, without its shares, because so small a group could be worked out by subtraction.
+
+The page with the result says in how many people this was used ("fewer than 5" for a small number), and it does not say at which gene.
 
 ## What is fixed before anything is opened
 
