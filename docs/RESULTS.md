@@ -287,7 +287,7 @@ These are development results and no evidence for a panel. The main test came la
 | Panels, genotypes and scores | [about $20](frontier/FRONTIER_DUPLICATED_REGIONS_GENOTYPES.md#what-it-cost) | for 62 different regions, without the other tools |
 | Locityper | [about $4](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run) | measured: all 25 people in 11.6 hours. It covers 200 of the 211 genes that lie whole inside a window |
 | ctyper | [about $2.70](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#the-main-run-of-ctyper) | measured: all 25 people in 6.8 hours. It covers 188 of the 211 genes |
-| Parascopy | [$14 to $17](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#parascopy) | with its fit on 60 people outside the test |
+| Parascopy | [$13 to $16](frontier/FRONTIER_DUPLICATED_REGIONS_TOOLS.md#parascopy) | with its fit on 60 people outside the test and a faster sum, which must first give the same results on real reads |
 
 #### Other programs on the genes
 
