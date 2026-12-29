@@ -90,3 +90,34 @@ def test_stretches_that_another_limit_would_have_skipped(tmp_path):
     assert rp.fitted(str(tmp_path)) == {"stretches": 3, "people_with_the_usual_number": {"lowest": 9, "median": 35},
                                         "stretches_with_fewer_people_than": {10: 1, 20: 1, 30: 1, 40: 2, 50: 2}, "markers": 3, "markers_that_can_be_trusted": 1}
     assert rp.fitted(str(tmp_path / "none")) is None
+
+
+def results(folder, genotype="0/1", clock="0:01", more=()):
+    person(folder / "chr1_1-9", [line(110, 1, "T", f"{genotype}:.:.:9:9:.")], [(100, 200, 4, "2,2", "chr1:9-9:+")])
+    (folder / "chr1_1-9/took.tsv").write_text(clock)
+    with gzip.open(folder / "chr1_1-9/r.bed.gz", "wt") as fh:
+        fh.write(f"## command at {clock}\nchr1\t1\n")
+    for f in more:
+        (folder / f).write_text("x")
+    return str(folder)
+
+
+def test_same_results_differ_only_in_commands_and_times(tmp_path, capsys):
+    rp.main(["same", results(tmp_path / "a"), results(tmp_path / "b", clock="9:59")])
+    assert json.loads(capsys.readouterr().out) == {"files": 3, "lines": 5, "different": 0}
+
+
+@pytest.mark.parametrize("other", [{"genotype": "1/1"}, {"more": ["one_file_more"]}])
+def test_any_difference_in_the_results_is_an_error(tmp_path, other):
+    with pytest.raises(SystemExit, match="DIFFERENT"):
+        rp.main(["same", results(tmp_path / "a"), results(tmp_path / "b", **other)])
+
+
+def test_the_faster_sum_gives_scipys_bits():
+    pytest.importorskip("scipy")
+    import quick_logsumexp as q
+    assert q.differs(q.rows(20_000)) is None
+    np = q.np
+    assert q.fast(np.array([-np.inf, -np.inf])) == -np.inf and np.isnan(q.fast(np.array([np.nan, 1.0])))
+    x = np.arange(6.0).reshape(2, 3)
+    assert (q.fast(x, axis=1) == q.slow(x, axis=1)).all() and q.fast((0.0, -1.0), b=(1, -1)) == q.slow((0.0, -1.0), b=(1, -1))

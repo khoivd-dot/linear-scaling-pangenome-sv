@@ -1,6 +1,6 @@
 # Duplicated regions: what the other tools cost
 
-Status: **28 December 2026. Locityper and ctyper have run on the 25 people of the main test, and Parascopy on ten development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). How Locityper does on the genes is [here](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md), and what each tool is compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool).
+Status: **29 December 2026. Locityper and ctyper have run on the 25 people of the main test, and Parascopy on ten development people. This page is about time, memory and output, and says nothing about how good a tool is.** It belongs to the [study of duplicated regions with short reads](FRONTIER_DUPLICATED_REGIONS.md). How Locityper does on the genes is [here](FRONTIER_DUPLICATED_REGIONS_TOOLS_RESULT.md), and what each tool is compared on is in the [scoring rules](FRONTIER_DUPLICATED_REGIONS_SCORING.md#what-can-be-compared-with-each-other-tool).
 
 ## Locityper
 
@@ -147,7 +147,7 @@ All numbers: [`region_tool_ctyper.json`](../results/region_tool_ctyper.json). Co
 
 ## Parascopy
 
-**Parascopy ran on ten development people. In the main test, about 64 regions and 25 people, it should cost $14 to $17, an estimate. Its fit on ten people is not good enough to use, so the main test fits it on 60 people outside the test.**
+**Parascopy ran on ten development people. In the main test, 62 regions and 25 people, it should cost $13 to $16, an estimate of 29 December 2026. Its fit on ten people is not good enough to use, so the main test fits it on 60 people outside the test.**
 
 [Parascopy](https://doi.org/10.1038/s41467-022-30930-3) 1.19.2 gathers the reads of all copies of a gene and works out how many copies a person has, in total and of each one. It then calls changes for all copies together and, where it can, for each copy. To tell copies apart it uses positions where they differ in GRCh38. A fit on many people says which of these positions can be trusted. It ran on Test 2's ten people without NA12878, in the three development regions, with the authors' [table of similar places](https://doi.org/10.5281/zenodo.15019940).
 
@@ -178,6 +178,12 @@ The final list of regions does not exist yet. A list drawn the same way has 64 r
 | All | | 287 |
 
 That is $14 at $0.20 an hour for four processors, and I would plan $17, because the processors are not always busy. The fit measured here skipped much of one region, so a complete one takes longer. One region uses one processor, and the largest should take about six hours. This replaces the estimate of 24 December for 37 regions.
+
+**New estimate, 29 December 2026.** The fits take longer than that table says. The first 23 of the final list's 62 regions took 128 processor hours, and the longest took 10.4 hours instead of six. The other 39 should take about 89 more. The rehearsal showed that calling takes longer where a region has more copies, so the 25 people would need 220 to 380 processor hours, $11 to $19.
+
+Most of that time went into one small sum, `logsumexp` from the library scipy, which spends about nine tenths of its time on general checks. [`quick_logsumexp.py`](../../pipeline/benchmark/frontier/region_screen/quick_logsumexp.py) does the same operations in the same order without them. 300,000 random rows gave the same result to the last bit, and so did all 35,328 lines of fits and calls in a job on invented data. No setting changed. With it, the other fits should cost about $2.50 and the 25 people $4 to $7.
+
+The main test uses it only after one more check on Google Cloud. The rehearsal's three fits and ten people run again, and the job stops with an error at the first line that differs. The 23 finished fits stay as they are.
 
 ### What the fit on ten people gives
 
