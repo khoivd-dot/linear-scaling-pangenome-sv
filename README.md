@@ -1,6 +1,6 @@
 # Pangenome graphs in pieces, and the right gene copy
 
-[![Tests](https://img.shields.io/badge/tests-970%20passed%2C%2017%20skipped-brightgreen)](tests/)
+[![Tests](https://img.shields.io/badge/tests-975%20passed%2C%2017%20skipped-brightgreen)](tests/)
 [![Website](https://img.shields.io/badge/website-live-blue)](https://web-lemon-zeta-40.vercel.app)
 [![GitHub Pages](https://img.shields.io/badge/GitHub%20Pages-live-2ea44f)](https://khoivd-dot.github.io/linear-scaling-pangenome-sv/)
 [![DNAnexus](https://img.shields.io/badge/DNAnexus-Group11__2026-orange)]()
@@ -79,7 +79,7 @@ Some long stretches of the human genome exist in two or more near-identical copi
 
 | Study | Question | State |
 |---|---|---|
-| New test of path-walk, short reads | Is path-walk as good as HPRC's route when both get the repair for smaller sites? | [Designed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) for 75 unused regions and 25 unused people, and approved on 28 December. The people, regions and scoring rules are fixed, and no reads are opened |
+| New test of path-walk, short reads | Is path-walk as good as HPRC's route when both get the repair for smaller sites? | [Designed](docs/frontier/FRONTIER_DUPLICATED_REGIONS_NEW_TEST.md) for 75 unused regions and 25 unused people, and approved on 28 December. The people, regions and scoring rules are fixed and the panels are built. No reads are opened |
 | Larger panel, short reads | Would a panel of 100 haplotypes hold more of a person's changes than one of 40? | [Yes, by a count](docs/RESULTS.md#would-other-panel-haplotypes-help): the share that no haplotype has falls from 5.3% to 2.8%. Whether genotypes get better is not tested |
 | Other tools, short reads | How does Parascopy compare in the genes of the main test? | Locityper and ctyper are compared. Parascopy has only been tried on people already used |
 | Two methods together, short reads | Is a change that ctyper and path-walk both report more reliable? | [Rules](docs/frontier/FRONTIER_DUPLICATED_REGIONS_AGREEMENT.md) fixed for nine people already used, nothing counted |
