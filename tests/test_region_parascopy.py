@@ -92,25 +92,34 @@ def test_stretches_that_another_limit_would_have_skipped(tmp_path):
     assert rp.fitted(str(tmp_path / "none")) is None
 
 
-def results(folder, genotype="0/1", clock="0:01", more=()):
-    person(folder / "chr1_1-9", [line(110, 1, "T", f"{genotype}:.:.:9:9:.")], [(100, 200, 4, "2,2", "chr1:9-9:+")])
+def results(folder, genotype="0/1", clock="0:01", marks="FewReliable;NoReliable", few="LowReadDepth,StrandBias", more=()):
+    person(folder / "chr1_1-9", [line(110, 1, "T", f"{genotype}:.:.:9:9:{few}")], [(100, 200, 4, "2,2", "chr1:9-9:+")])
     (folder / "chr1_1-9/took.tsv").write_text(clock)
     with gzip.open(folder / "chr1_1-9/r.bed.gz", "wt") as fh:
-        fh.write(f"## command at {clock}\nchr1\t1\n")
+        fh.write(f"## command at {clock}\nchr1\t1\t{marks}\t2,2\n")
     for f in more:
         (folder / f).write_text("x")
     return str(folder)
 
 
-def test_same_results_differ_only_in_commands_and_times(tmp_path, capsys):
-    rp.main(["same", results(tmp_path / "a"), results(tmp_path / "b", clock="9:59")])
-    assert json.loads(capsys.readouterr().out) == {"files": 3, "lines": 5, "different": 0}
+def test_same_results_may_differ_in_commands_times_and_the_order_of_marks(tmp_path, capsys):
+    a = results(tmp_path / "a")
+    for b, moved in ((results(tmp_path / "b", clock="9:59"), 0), (results(tmp_path / "c", marks="NoReliable;FewReliable", few="StrandBias,LowReadDepth"), 2)):
+        rp.main(["same", a, b])
+        assert json.loads(capsys.readouterr().out) == {"files": 3, "lines": 5, "different": 0, "lines_with_marks_in_another_order": moved}
 
 
-@pytest.mark.parametrize("other", [{"genotype": "1/1"}, {"more": ["one_file_more"]}])
-def test_any_difference_in_the_results_is_an_error(tmp_path, other):
+@pytest.mark.parametrize("other", [{"genotype": "1/1"}, {"marks": "NoReliable"}, {"marks": "NoReliable;HighCN"}, {"marks": "NoReliable,FewReliable"},
+                                   {"marks": "NoReliable;FewReliable", "genotype": "1/0"}, {"more": ["one_file_more"]}])
+def test_any_other_difference_in_the_results_is_an_error(tmp_path, other):
     with pytest.raises(SystemExit, match="DIFFERENT"):
         rp.main(["same", results(tmp_path / "a"), results(tmp_path / "b", **other)])
+
+
+def test_only_known_marks_change_places():
+    for x in ("T,C", "2,1", "NAME_B;NAME_A", "FewReliableX;AnyMark", "x=NoReliable;b=FewReliable"):
+        assert rp.one_order(x) == x
+    assert rp.one_order("4 PASS 1.0 2,2 NoReliable;FewReliable 1,1") == "4 PASS 1.0 2,2 FewReliable;NoReliable 1,1"
 
 
 def test_the_faster_sum_gives_scipys_bits():

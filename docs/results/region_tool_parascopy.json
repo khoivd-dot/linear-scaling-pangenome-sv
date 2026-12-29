@@ -285,6 +285,32 @@
     "calls": 35
    }
   },
-  "check_on_the_rehearsal": "not run yet; the main test waits for it"
+  "check_on_the_rehearsal": [
+   {
+    "date": "2026-12-29",
+    "result": "stopped at the first difference, line 1,393 of one res.samples.bed.gz without comments",
+    "seconds": 2509,
+    "dollars": 0.14,
+    "cause": "very likely the order of two marks, which Parascopy prints from a Python set. The line is the first one of that file with two marks. The two lines themselves were not kept"
+   },
+   "second check not run yet; the main test waits for it"
+  ],
+  "two_marks_on_invented_data": {
+   "what": "one invented region, fit, numbers and calls, with two thresholds of Parascopy changed so that lines carry three marks",
+   "runs": {
+    "scipy, seed 1": 2,
+    "scipy, seed 2": 1,
+    "quick_logsumexp, seed 1": 1,
+    "quick_logsumexp, seed 2": 1
+   },
+   "lines_compared_in_each_pair": 36672,
+   "different_besides_the_order_of_marks_and_the_clock": 0,
+   "lines_with_marks_in_another_order": {
+    "same seed, scipy against itself": 0,
+    "same seed, scipy against quick_logsumexp": 0,
+    "other seed, scipy against itself": 191,
+    "other seed, scipy against quick_logsumexp": 191
+   }
+  }
  }
 }

@@ -18,8 +18,8 @@ mkdir -p "$1/done" "$1/log" "$2"; W=$(readlink -f "$1"); OUT=$(readlink -f "$2")
 H=$(dirname "$(readlink -f "$0")"); PY=${PY:-python3}; THREADS=${THREADS:-$(nproc)}; MIN_SAMPLES=${MIN_SAMPLES:-30}; : "${SOURCE:?}"
 BASE=(-t "$W/table.bed.gz" -f "$W/genome.fa")
 
-# quick_logsumexp.py stands in for one function of scipy: the same results in less time
-para() { PYTHONPATH=$SOURCE/src "$PY" -c 'import sys; sys.path.append(sys.argv.pop(1)); import quick_logsumexp; quick_logsumexp.install()
+# quick_logsumexp.py stands in for one function of scipy: the same results in less time. The fixed hash seed keeps the order of marks in a filter field
+para() { PYTHONHASHSEED=0 PYTHONPATH=$SOURCE/src "$PY" -c 'import sys; sys.path.append(sys.argv.pop(1)); import quick_logsumexp; quick_logsumexp.install()
 from parascopy.entry_point import main; sys.argv[0] = "parascopy"; sys.exit(main())' "$H" "$@"; }
 step() {   # NAME COMMAND...: once. Several may run at the same time, so steps.sh, which looks at the whole machine, does not fit
   local n=$1 rc=0; shift; [ ! -e "$W/done/$n" ] || return 0
