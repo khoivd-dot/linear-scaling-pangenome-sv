@@ -83,7 +83,7 @@ Written on 28 December 2026, after the approval and before any truth, panel or g
 
 **Path-walk writes GRCh38 without having compared a haplotype in one region only.** In `chr2:95399416-96073263` this concerns one of 38 haplotypes and 372,887 bases, or 1.5% of what all haplotypes together have there. If these genotypes were marked as missing, the limit would still drop no site.
 
-B07's program made the counts for each region. A second program, written apart from it, counted both again from the exports and found the same numbers in all 80. Everything by region: [`region_new_test_panels.json`](../results/region_new_test_panels.json).
+B07's program made the counts for each region. A second program, written apart from it, counted the dropped sites and changes and the stretches that were not compared again from the exports, and found the same numbers in all 80. Everything by region: [`region_new_test_panels.json`](../results/region_new_test_panels.json).
 
 ## What I would propose after each answer
 
