@@ -83,7 +83,7 @@ Some long stretches of the human genome exist in two or more near-identical copi
 | Larger panel, short reads | Would a panel of 100 haplotypes hold more of a person's changes than one of 40? | [Yes, by a count](docs/RESULTS.md#would-other-panel-haplotypes-help): the share that no haplotype has falls from 5.3% to 2.8%. Whether genotypes get better is not tested |
 | Other tools, short reads | How does Parascopy compare in the genes of the main test? | Locityper and ctyper are compared. Parascopy has only been tried on people already used |
 | Two methods together, short reads | Is a change that ctyper and path-walk both report more reliable? | [Rules](docs/frontier/FRONTIER_DUPLICATED_REGIONS_AGREEMENT.md) fixed for nine people already used, nothing counted |
-| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | A test of seven genes in 32 people who are new to them was approved on 28 December and is being prepared |
+| Eight other disease genes, long reads | Does the SMN method work at genes such as *PMS2* and *GBA1*? | A test of seven genes in 32 people who are new to them was approved on 28 December. The reads of 21 of them were done by 29 December, and nothing is compared yet |
 
 The rules of each study are written down before its results are opened, and results that miss their rule are reported too. [How each one works](docs/RESULTS.md#part-3-putting-a-change-on-the-right-copy)
 
